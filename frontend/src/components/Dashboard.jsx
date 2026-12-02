@@ -156,7 +156,7 @@ export default function Dashboard({ company, code }) {
               {/* v0.61.0 · el Resumen de dirección por preguntas (ADR 0066) */}
               {w.kind === 'headline' && <DashHeadline company={company} widget={w} />}
               {w.kind === 'waterfall' && <DashFall company={company} widget={w} />}
-              {w.kind === 'trust' && <DashTrust company={company} widget={w} />}
+              {w.kind === 'trust' && <DashTrust company={company} widget={w} here={code} />}
               {w.kind === 'zones' && <DashZones company={company} widget={w} />}
             </section>
           ))}

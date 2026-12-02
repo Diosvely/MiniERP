@@ -98,6 +98,9 @@ export default function TaxSettlement({ company, readOnly }) {
 
   const boxes = (side) => (calc?.boxes ?? []).filter((b) => b.side === side)
   const diff = Number(calc?.difference ?? 0)
+  // v0.61.2 · AF-46: cada lado por separado. Dos desvíos opuestos dejan el neto a 0 y no se verían
+  const diffOut = Number(calc?.difference_output ?? 0), diffIn = Number(calc?.difference_input ?? 0)
+  const sideDiff = Math.abs(diffOut) >= 0.005 || Math.abs(diffIn) >= 0.005
   const final = Number(calc?.final_result ?? 0)
 
   return (
@@ -190,6 +193,12 @@ export default function TaxSettlement({ company, readOnly }) {
             <strong>{diff === 0 ? `✓ ${t('balanced')}` : `${t('difference')}: ${m(diff)}`}</strong>
           </div>
           {diff !== 0 && <p className="ayuda">{t('differenceHelp')}</p>}
+          {sideDiff && (
+            <p className="aviso-reves" role="note">
+              ⚠ {t('differenceSides').replace('{o}', m(diffOut)).replace('{i}', m(diffIn))}
+              {diff === 0 && <> {t('differenceSidesNet')}</>}
+            </p>
+          )}
           {diff !== 0 && !calc.settled && !readOnly && (
             <label className="opcion">
               <input type="checkbox" checked={acceptDiff} onChange={(e) => setAcceptDiff(e.target.checked)} />

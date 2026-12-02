@@ -51,7 +51,7 @@ española y el funcionamiento real de un ERP. Los ERP comerciales son caros y di
 propia, así que decidí **construir uno**. Diseñar la tabla de asientos obliga a entender *por qué* un ERP impone
 cada regla. Además, todo el código está en inglés para practicar el vocabulario técnico de BC y SAP.
 
-## ¿Qué hace hoy? (v0.61.1)
+## ¿Qué hace hoy? (v0.61.2)
 
 **Primeros pasos y navegación**
 - **Pantalla de Inicio** en cada empresa:
@@ -186,6 +186,8 @@ cada regla. Además, todo el código está en inglés para practicar el vocabula
   resultado**, las **desviaciones grandes** (●), la **cascada del cambio del resultado** («¿por qué ganamos X € menos?»)
   y los márgenes; y el Balance, el **peso de cada masa** (a la fecha y al cierre anterior), el fondo de maniobra, el
   endeudamiento y una ✕ en las partidas con un saldo imposible.
+  Desde la v0.61.2, cada informe enseña, plegadas, **las reglas que sigue** (no compensación, signos, apertura y cierre,
+  orden del PGC, fechas de comparación…).
 - **Estado de flujos de efectivo** por el método **directo** y el **indirecto**, con el cuadre del auditor entre
   los dos (el pago de una factura se clasifica por lo que compró), y una **cascada** que enseña de dónde viene y a dónde va el dinero del año.
 - **Ratios:**
@@ -294,7 +296,7 @@ cada regla. Además, todo el código está en inglés para practicar el vocabula
 | Web | **React + Vite** | Componentes por pantalla, i18n propio (es/en), rutas con almohadilla, iconos `lucide-react` |
 | IA | **Cloudflare Workers AI** + Pages Functions | `/api/ai` (Mistral Small 3.1) y `/api/tutor` (gpt-oss-120b); la clave nunca llega al navegador |
 | Despliegue | **Cloudflare Pages** | Despliegue automático desde `main`, dirección de prueba por rama y cabeceras de seguridad (`_headers`) |
-| Calidad | **GitHub Actions** + **Vitest** + Dependabot | 85 pruebas SQL, la prueba del diagnóstico, 383 tests de la web, lint, build y auditoría de dependencias en cada Pull Request |
+| Calidad | **GitHub Actions** + **Vitest** + Dependabot | 86 pruebas SQL, la prueba del diagnóstico, 387 tests de la web, lint, build y auditoría de dependencias en cada Pull Request |
 | Versionado | Git + GitHub | Ramas, Pull Requests, `main` protegida, versiones etiquetadas y decisiones documentadas (ADR) |
 
 **Principio clave:** la web nunca es la única barrera. Aunque alguien manipule el navegador, PostgreSQL rechaza:
@@ -358,7 +360,7 @@ Detalle en [`docs/modelo-datos.md`](docs/modelo-datos.md) y vocabulario español
 ├── scripts/generar-diagnostico.sh  genera database/diagnostico-supabase.sql (¿le falta algo a tu Supabase?)
 ├── scripts/generar-permisos.mjs    genera docs/permisos.md desde la prueba de permisos (fase 79)
 ├── database/
-│   ├── migrations/            0001 → 0101, se ejecutan en orden en Supabase
+│   ├── migrations/            0001 → 0102, se ejecutan en orden en Supabase
 │   ├── funciones/             versión vigente de cada función, para estudiarla (generado)
 │   ├── diagnostico-supabase.sql  consulta de solo lectura: qué le falta a tu Supabase (generado)
 │   ├── reset/                 reset del schema antiguo (solo histórico)
@@ -402,13 +404,13 @@ Detalle en [`docs/modelo-datos.md`](docs/modelo-datos.md) y vocabulario español
     ├── seguridad-supabase.md  lista de ajustes de seguridad del panel de Supabase
     ├── powerbi/GUIA.md        guía para conectar Power BI al esquema bi
     ├── capturas/              capturas de la app para el README
-    └── decisiones/            ADR 0001 → 0067
+    └── decisiones/            ADR 0001 → 0068
 ```
 
 ## Calidad
 
 - **Integración continua** (GitHub Actions) en cada Pull Request:
-  - las 85 pruebas de la base de datos sobre PostgreSQL 16, cada una en una base limpia con todas las migraciones
+  - las 86 pruebas de la base de datos sobre PostgreSQL 16, cada una en una base limpia con todas las migraciones
     (la fase 23 vigila también que toda clave foránea tenga índice; la 34 lanza unas 300 operaciones al azar por
     empresa y exige nueve invariantes contables; la 35 compara al céntimo cinco supuestos calculados desde la norma;
     de la 69 a la 78, cada tablero cuadra al céntimo con su informe: PyG, Balance, Ratios y liquidación; la 79 exige la
@@ -416,8 +418,9 @@ Detalle en [`docs/modelo-datos.md`](docs/modelo-datos.md) y vocabulario español
     que la misma semilla da la misma contabilidad y que cada empresa sintética cuadra; la 82, que los tres modelos
     del Balance suman lo mismo; la 83, que ningún texto de la base de datos nombra un programa comercial; y la 84,
     que el Balance compensado, sus ratios y las tarjetas de saldos al revés dan lo que se calcula a mano; la 85, que el
-    Resumen por preguntas separa compras y variación de existencias y que su cascada cuadra con el resultado);
-  - **383 tests de la web con Vitest**: formatos, rutas, importadores, errores, idiomas (español e inglés con las
+    Resumen por preguntas separa compras y variación de existencias y que su cascada cuadra con el resultado; la 86,
+    que las vistas de control de Power BI dan lo mismo que el ERP a cada fin de mes);
+  - **387 tests de la web con Vitest**: formatos, rutas, importadores, errores, idiomas (español e inglés con las
     mismas claves), glosario, plantillas, la defensa de las funciones de IA, la lectura por páginas, el borrado por
     tandas, la fecha de trabajo, los gráficos, el análisis horizontal, la exportación a Excel y los tableros (unidades,
     trimestres, rankings, lista de control y saldos al revés) y que la tabla de roles dice lo mismo que la matriz de
@@ -482,7 +485,7 @@ Detalle en [`docs/modelo-datos.md`](docs/modelo-datos.md) y vocabulario español
 Con PostgreSQL instalado (Linux, WSL o Git Bash):
 
 ```bash
-bash scripts/test-db.sh            # las 85 pruebas, cada una en una base limpia
+bash scripts/test-db.sh            # las 86 pruebas, cada una en una base limpia
 bash scripts/test-db.sh fase25     # solo las que contienen "fase25"
 ```
 
@@ -580,6 +583,7 @@ cuadrados. El ERP también lee directamente los diarios en Excel y los de Busine
 - [x] **v0.60.11**: la sociedad nueva eleva al año su cifra para sugerir el régimen del Impuesto sobre Sociedades, el tercero siempre de su empresa, textos de norma y revisión ética, y modo oscuro también en los controles del navegador
 - [x] **v0.61.0**: tableros que cuentan una historia (fase 2): el «Resumen de dirección» por preguntas, con una frase resumen hecha con reglas fijas, la cascada de las ventas al resultado y los ratios sobre su zona; y los Ratios en tarjetas con la fórmula a la vista
 - [x] **v0.61.1**: la PyG y el Balance que se explican: % sobre ventas, la variación con el color de su efecto, las desviaciones grandes, la cascada del cambio del resultado y los márgenes; el peso de cada masa del Balance, ✕ en los saldos imposibles y los descubiertos junto al efectivo en el Resumen
+- [x] **v0.61.2**: auditoría a la vista: «Saldos al revés» en tabla, las reglas que sigue cada informe (R1 a R8), dos vistas de control para cuadrar Power BI a cualquier fin de mes y la liquidación de IVA/IGIC que compara cada lado con el libro registro
 - [ ] Más botones en la barra superior
 - [ ] Ontología contable y chat con la IA (consulta, nunca calcula)
 - [ ] Más informes en Power BI e incrustarlos en el ERP con RLS por empresa

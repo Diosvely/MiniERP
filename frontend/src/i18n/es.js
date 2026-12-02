@@ -364,6 +364,8 @@ export default {
   accountsLabel: 'Contabilidad',
   registerLabel: 'Libro registro',
   differenceHelp: 'Hay apuntes en cuentas 472/477 que no vienen de facturas (asientos manuales). Revísalos antes de liquidar: lo que se declara es el libro registro.',
+  differenceSides: 'Por separado, el devengado difiere del libro registro en {o} y el deducible en {i}.',
+  differenceSidesNet: 'El neto da cero porque se compensan: revisa los dos.',
   acceptDifference: 'Liquidar igualmente con la diferencia (quedará anotada)',
   settlementEntry: 'Asiento de liquidación',
   noSettlementEntry: 'Sin movimiento en las cuentas de impuesto: no se genera asiento.',
@@ -680,6 +682,19 @@ export default {
   ratiosNote: 'La zona de referencia es orientativa (manuales españoles de análisis de estados financieros): cada sector tiene sus valores normales. Un supermercado vive con fondo de maniobra negativo; una bodega, con muchos días de existencias. Lo importante es la evolución y la comparación con empresas parecidas.',
   ratioReference: 'Zona de referencia',
   ratioStatus: { ok: 'En la zona de referencia', low: 'Por debajo', high: 'Por encima' },
+  // v0.61.2 · Reglas que sigue cada informe (ADR 0068)
+  rules: {
+    title: 'Reglas que sigue este informe',
+    intro: 'Cómo se hace este informe, regla a regla, para que se pueda revisar sin leer el código.',
+    R1: 'Cada subcuenta va a su partida según su propio saldo: no se compensa (principio de no compensación, Marco Conceptual del PGC). Un proveedor con saldo deudor va al activo; un banco en descubierto, al pasivo.',
+    R2: 'Signos: en el activo, Debe − Haber; en patrimonio neto y pasivo, Haber − Debe (todo en positivo). En la PyG, Haber − Debe: los ingresos en positivo y los gastos en negativo.',
+    R3: 'El Balance incluye el asiento de apertura y no el de cierre; la PyG no incluye ni la regularización ni el cierre. Por eso el informe es igual antes y después de cerrar el ejercicio.',
+    R4: 'El resultado del ejercicio sale de los grupos 6 y 7. La regularización no se incluye, así que el resultado nunca se cuenta dos veces.',
+    R5: 'Orden oficial del PGC (RD 1514/2007 y RD 1515/2007). Cada partida se identifica por su código, no por su nombre: «Deudas con entidades de crédito» existe a largo y a corto plazo.',
+    R6: 'Lo que es un «saldo al revés» lo decide la regla más específica: la del prefijo de cuenta más largo (la 281, amortización acumulada, antes que la 2, inmovilizado).',
+    R7: 'Ejercicio y fecha: el Balance se compara con el cierre del ejercicio anterior y la PyG con el mismo periodo del año anterior (NIC 34, párrafo 20).',
+    R8: 'Los ratios usan los importes acumulados hasta la fecha, sin anualizar. Si un ratio no tiene sentido (dividir por cero, un patrimonio neto negativo), sale «—» en vez de un número engañoso.',
+  },
   // v0.61.1 · la PyG y el Balance que se explican (ADR 0067)
   fsStory: {
     share: '% s/ ventas', big: 'Desviación grande', points: 'p.',
@@ -967,7 +982,7 @@ export default {
   // Provisiones, existencias y asistente de cierre (v0.37.0)
   prv: {
     title: 'Provisiones',
-    intro: 'Obligaciones que ya existen por algo que pasó, pero cuyo importe o fecha son inciertos (NRV 15.ª): un litigio, un acta de Hacienda, las garantías de lo vendido. Se dotan por la mejor estimación, se revisan en cada cierre y se aplican al pagar.',
+    intro: 'Obligaciones que ya existen por algo que pasó, pero cuyo importe o fecha son inciertos (NRV 15.ª): un litigio, un acta de Hacienda, las garantías de lo vendido. Se dotan por la mejor estimación, se revisan en cada cierre y se aplican al pagar. Se registran sin descontar: el ERP no calcula el valor actual de las de largo plazo (NRV 15.ª).',
     dbMissing: 'Falta ejecutar la migración 0045 (Provisiones) en Supabase.',
     empty: 'Aún no hay provisiones.', emptyHelp: 'Una demanda probable, una inspección, las garantías de las ventas… Dalas de alta abajo.',
     kind: { liabilities: 'Responsabilidades', taxes: 'Impuestos', commercial: 'Operaciones comerciales' },
@@ -1615,6 +1630,12 @@ export default {
     askError: 'Pregunta del auditor: ¿qué asiento la dejó así? Este saldo no puede existir: hay que corregirlo, no reclasificarlo.',
     askReview: 'Pregunta del auditor: ¿es real (un anticipo, un descubierto, un pago a cuenta) o es un error? Si es real, el Balance ya la presenta en su sitio; si no, se corrige.',
     ledger: 'Ver su libro mayor',
+    // v0.61.2 · la tabla (vista por defecto)
+    view: 'Ver como', views: { table: 'Tabla', cards: 'Tarjetas' },
+    col: { severity: 'Gravedad', account: 'Subcuenta', balance: 'Saldo', should: 'Debería ser', why: 'Por qué',
+           debit: 'deudora', credit: 'acreedora' },
+    ledgerShort: 'Mayor →',
+    sideHelp: 'Saldo con su lado: D (deudor, más Debe que Haber) o H (acreedor). Primero los errores (✕): no pueden quedar así; después los avisos (!): hay que revisarlos.',
   },
   cmp: {   // v0.60.7 · Balance compensado
     label: 'Comparar con:',

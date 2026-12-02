@@ -48,7 +48,8 @@ Llevar esa forma de contar a dos pantallas que ya existen, sin pantallas ni men�
 ## Consecuencias
 
 - Ninguna cifra cambia: las métricas nuevas salen de las mismas reglas que la PyG (compras + variación de existencias
-  = partida 4) y la fase 69 sigue comprobando que el Resumen cuadra al céntimo con el Balance, la PyG y los Ratios.
+  + deterioro de existencias, 6931-6933 y 7931-7933, = partida 4; corregido en la v0.61.2, AF-44: la frase solo usa las
+  compras y la variación, así que un deterioro de existencias no sale en ella) y la fase 69 sigue comprobando que el Resumen cuadra al céntimo con el Balance, la PyG y los Ratios.
 - **La frase separa las compras de la variación de existencias**, porque el ERP trabaja con las cuentas. En La Brújula
   (datos ficticios) cambia el diagnóstico: el margen bruto pasa del 55,0 % al 50,4 % por una regularización de
   existencias imposible (−6.000 €), no por las compras, que bajan del 45,0 % al 44,1 % de las ventas.

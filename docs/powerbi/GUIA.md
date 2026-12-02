@@ -30,6 +30,8 @@ publicarla como demo y desaparece al quitarle la marca. Las temporales nunca lle
 | `fact_saldos_mes` | cuenta × fin de mes × estado | empresa_id, ejercicio, fin_mes, cuenta_id, estado, `clave_hoja`, saldo, **importe** |
 | `fact_flujos` | movimiento de tesorería clasificado | empresa_id, ejercicio, estado (`efe_indirecto` / `efe_directo`), `clave_hoja`, subcuenta, nombre, importe |
 | `control_estados` | lo que enseña el ERP | empresa_id, ejercicio, fecha, estado, `clave_linea`, importe, numerador, denominador |
+| `control_tablero` (v0.61.2) | cifra × fin de mes | empresa_id, ejercicio, fecha, `codigo` (SALES, RESULT, CASH, WC, CR, QR, CASHR, DEBT, GM_PCT, NPM, INVVAR…), valor |
+| `control_saldos_reves` (v0.61.2) | subcuenta al revés × fin de mes | empresa_id, ejercicio, fecha, subcuenta, nombre, saldo (Debe − Haber), deberia_ser (`debit` / `credit`), gravedad (`error` / `warning`) |
 
 **Reglas de los importes** (para no tener que pensar en signos):
 - `fact_saldos_mes[importe]` ya lleva el signo con que se enseña: **activo, patrimonio neto y pasivo en positivo**; en la
@@ -42,6 +44,10 @@ publicarla como demo y desaparece al quitarle la marca. Las temporales nunca lle
   criterio que los saldos del ERP.
 - `fact_flujos` es por **ejercicio**; `control_estados` trae el balance y la PyG por **fin de mes**, y los flujos y los
   ratios por **ejercicio** (con fecha = último día del ejercicio).
+- **v0.61.2:** `control_tablero` trae las cifras y los ratios del «Resumen de dirección» a **cada fin de mes** (los
+  mismos que enseña el tablero, de `erp.dash_metric_values`); `control_saldos_reves`, las subcuentas con saldo al revés a
+  cada fin de mes (las mismas que el tablero «Saldos al revés», de `erp.balance_anomalies`). Con ellas, una página de
+  cuadre compara los ratios y los saldos al revés **a cualquier fin de mes**, no solo al cierre.
 
 ---
 
@@ -288,6 +294,34 @@ conectado:
 > 6. Trabaja por etapas (modelo, medidas, páginas, comprobación) y para al final de cada una para que la revise.
 
 ---
+
+## 7 bis. Cuadre de ratios y saldos al revés a un fin de mes (v0.61.2)
+
+El ratio del ERP a la fecha de corte, para restarlo del que calcula el informe:
+
+```DAX
+Prueba ácida ERP =
+VAR corte = [Fecha de corte]
+RETURN
+    CALCULATE (
+        SUM ( control_tablero[valor] ),
+        control_tablero[codigo] = "QR",
+        control_tablero[fecha] = corte
+    )
+```
+
+Cuántos saldos al revés coinciden («15 de 15»): las subcuentas que el informe marca, frente a las del ERP a la misma
+fecha.
+
+```DAX
+Saldos al revés ERP =
+CALCULATE (
+    COUNTROWS ( control_saldos_reves ),
+    control_saldos_reves[fecha] = [Fecha de corte]
+)
+```
+
+Las dos vistas, como `control_estados`, solo traen las **empresas demo**.
 
 ## 8. Cómo crece (escalable)
 

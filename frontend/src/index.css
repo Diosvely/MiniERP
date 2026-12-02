@@ -1485,3 +1485,17 @@ button.enlace.pgc-ir { display: inline; align-self: auto; font: inherit; text-de
 .muestra-masa { display: inline-block; width: 10px; height: 10px; border-radius: 2px; vertical-align: middle; }
 .cifra-nota { display: block; font-size: .8rem; color: var(--tablero-rojo); }
 @media print { .historia-pyg, .historia-balance { break-inside: avoid; } }
+
+/* --- v0.61.2 · Auditoría a la vista (ADR 0068) --- */
+.reves-tabla td { vertical-align: top; }
+.reves-tabla .reves-gravedad { white-space: nowrap; font-weight: 600; }
+.reves-tabla .reves-gravedad.error { color: var(--tablero-rojo); }
+.reves-tabla .reves-gravedad.warning { color: var(--tablero-ambar); }
+.reves-tabla .reves-porque { color: var(--suave); min-width: 220px; }
+.reglas-informe { margin-top: 12px; border-top: 1px solid var(--borde); padding-top: 8px; }
+.reglas-informe summary { cursor: pointer; font-weight: 600; }
+.reglas-informe dl { margin: 6px 0 0; display: grid; gap: 6px; }
+.reglas-informe .regla { display: grid; grid-template-columns: 2.5em 1fr; gap: 8px; }
+.reglas-informe dt { font-weight: 700; color: var(--tablero-azul); }
+.reglas-informe dd { margin: 0; }
+@media print { .reglas-informe { display: none; } }

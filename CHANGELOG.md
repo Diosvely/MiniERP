@@ -2,6 +2,22 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [0.61.2] - 2026-12-02
+### Añadido
+- **«Saldos al revés» en tabla** (P-08, ADR 0068), como vista por defecto: gravedad, subcuenta, saldo con su lado,
+  lo que debería ser, dónde lo pone el Balance, por qué y el enlace al Mayor; al lado, la alarma de la prueba ácida.
+- **«Reglas que sigue este informe»** (R1 a R8), plegadas al pie del Balance, de la PyG y de Ratios.
+- **Cuadre con Power BI** (migración 0102): `bi.control_tablero` (las cifras y los ratios del Resumen a cada fin de mes)
+  y `bi.control_saldos_reves` (los saldos al revés a cada fin de mes). Solo empresas demo; `docs/powerbi/GUIA.md`.
+### Corregido
+- **Liquidación de IVA/IGIC** (AF-46): además del neto, la diferencia del devengado y la del deducible con el libro
+  registro, por separado; dos desvíos opuestos ya no se anulan sin avisar.
+- **Textos** (AF-41, AF-43, AF-44): el periodo medio de pago usa toda la partida «Proveedores» (ADR 0018); las
+  provisiones se registran sin descontar (ADR 0035 y la ayuda de Provisiones); la partida 4 incluye el deterioro de
+  existencias (ADR 0066 y la ayuda de la variación de existencias).
+### Pruebas
+- Fase 86 (nueva), fase 7 (regresión de AF-46) y `frontend/tests/auditView.test.js`.
+
 ## [0.61.1] - 2026-12-02
 ### Añadido
 - **La PyG que se explica** (P-07, ADR 0067): % sobre ventas en los dos periodos, la variación con el color de su

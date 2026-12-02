@@ -42,7 +42,7 @@ De ahí su regla: **cuando se crea algo, el sistema tiene que confirmar si se hi
 ## Alternativas descartadas
 - **Subir el límite de 8 s del rol `authenticated`.** Afectaría a todas las pantallas y escondería el problema: una
   consulta lenta tiene que arreglarse, no esperar más.
-- **Un aviso que desaparece solo** (como el *MessageToast* de SAP Fiori) para el éxito al crear. Diosvely pidió un
+- **Un aviso que desaparece solo** para el éxito al crear. Diosvely pidió un
   diálogo que haya que cerrar: crear una empresa o contabilizar es una acción importante y tiene que quedar confirmada.
   El aviso breve queda para los cambios pequeños.
 - **Migrar ya las 28 pantallas.** Es mucho cambio de golpe en pantallas que funcionan. Se hace poco a poco, con la red
@@ -69,8 +69,8 @@ De ahí su regla: **cuando se crea algo, el sistema tiene que confirmar si se hi
 - **Por qué un límite de tiempo:** un servidor compartido no deja que una llamada ocupe la base de datos sin fin. Si
   pasa del límite, se corta y se deshace (atomicidad: o todo o nada).
 - **Por qué tandas:** cada tanda es su propia transacción. Si una falla, las anteriores quedan hechas y se puede
-  continuar. Es lo que hacen los procesos largos de un ERP: la cola de proyectos (*Job Queue*) de Business Central y
-  los trabajos de fondo (*background jobs*) de SAP.
+  continuar. Es lo que hacen los procesos largos de un ERP: trabajar por lotes en segundo plano.
 - **Confirmar lo que se crea:** una acción importante sin respuesta visible genera dudas («¿se hizo?») y repeticiones.
-  El diálogo obliga a leer el resultado, como el *MessageBox* de SAP Fiori o los mensajes de Business Central.
-- *(Pendiente de validar por Diosvely la equivalencia con BC y SAP.)*
+  El diálogo obliga a leer el resultado.
+
+*Revisión ética (v0.60.11, 2026-11-27): se quitan las comparaciones con programas comerciales que quedaban en «Cómo explicarlo» (AF-37). La decisión y sus consecuencias no cambian.*

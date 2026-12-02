@@ -7,10 +7,10 @@ import { GLOSSARY } from './glossary'
 // Índices en memoria: cuentas ordenadas, fichas por código y, por cada NRV, las fichas que la citan
 export function buildPgc({ groups = [], subgroups = [], accounts = [], cards = [], rules = [], principles = [] }) {
   const byCode = (rows, key) => Object.fromEntries(rows.map((r) => [r[key], r]))
-  const list = [...accounts].sort((x, y) => x.account.localeCompare(y.account))
+  const list = accounts.toSorted((x, y) => x.account.localeCompare(y.account))
   const cardMap = byCode(cards, 'code')
   const nrvRefs = {}
-  for (const c of [...cards].sort((x, y) => x.code.localeCompare(y.code))) {
+  for (const c of cards.toSorted((x, y) => x.code.localeCompare(y.code))) {
     for (const n of c.nrv ?? []) (nrvRefs[n] ??= []).push(c.code)
   }
   return { groups: byCode(groups, 'grp'), subgroups: byCode(subgroups, 'subgroup'), accounts: list, accountMap: byCode(list, 'account'),

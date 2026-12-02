@@ -98,6 +98,7 @@ El diseño se validó antes de construir (`diseno-v0.59.0.md`), y Diosvely acept
 - **La huella** es como el código de control de una factura: si cambia un céntimo, cambia la huella.
 - **Probar con los caminos del usuario:** generar con las funciones de cada módulo es lo que hace un buen generador de
   datos de prueba en un ERP. Los datos «imposibles» no prueban nada.
-- **En BC y SAP:** Business Central trae empresas de demostración (CRONUS) y la *Contoso Coffee Demo Data*; SAP, la
-  empresa modelo y los datos de prueba de *SAP Best Practices*. Ninguna de las dos genera una contabilidad distinta
-  para cada número. *(Pendiente de validar por Diosvely.)*
+- **Empresa de demostración frente a semilla:** una empresa de demostración es siempre la misma; con una semilla, cada
+  número da una contabilidad distinta pero repetible, que es lo que hace falta para practicar y para probar.
+
+*Revisión ética (v0.60.11, 2026-11-27): se quitan las comparaciones con programas comerciales que quedaban en «Cómo explicarlo» (AF-37). La decisión y sus consecuencias no cambian.*

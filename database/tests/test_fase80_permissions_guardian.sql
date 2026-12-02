@@ -693,4 +693,23 @@ reset role;
 select set_config('request.jwt.claim.sub', '', false) \gset
 select set_config('request.jwt.claims', '', false) \gset
 
+-- v0.60.11 · SEG-27 · una factura, un pago, un deterioro o una baja solo con un tercero de su misma empresa. La API no
+-- escribe esas tablas; esto protege también lo que escriban las funciones (se prueba como la base de datos)
+do $$
+declare ajeno uuid; e text; r record;
+begin
+  assert (select count(*) from public.mapa where param in ('p_invoice', 'p_payment', 'p_impairment', 'p_writeoff') and real is not null) = 4,
+         'hay una fila de cada tabla para probar';
+  for r in select m.tabla, m.real from public.mapa m
+           where m.param in ('p_invoice', 'p_payment', 'p_impairment', 'p_writeoff') and m.real is not null loop
+    execute format('select b.id from erp.business_partners b join erp.%I x on x.id = %L where b.company_id <> x.company_id limit 1',
+                   r.tabla, r.real) into ajeno;
+    perform set_config('erp.deleting_company', 'on', true);   -- salta la protección de las facturas, no esta
+    e := public.falla(format('update erp.%I set partner_id = %L where id = %L', r.tabla, ajeno, r.real));
+    perform set_config('erp.deleting_company', '', true);
+    assert e like '%partner does not belong to this company%', 'SEG-27 en ' || r.tabla || ': ' || coalesce(e, 'lo dejó hacer');
+  end loop;
+  raise notice 'OK  · SEG-27: facturas, pagos, deterioros y bajas no aceptan un tercero de otra empresa';
+end $$;
+
 \echo 'FASE 80 OK'

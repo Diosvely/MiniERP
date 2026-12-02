@@ -59,7 +59,7 @@ export function exerciseState(progress) {
 
 // El siguiente supuesto (en el orden de la lista); después del último, el primero sin resolver
 export function nextExercise(exercises, key, progress = []) {
-  const list = [...exercises].sort((a, b) => a.sort - b.sort)
+  const list = exercises.toSorted((a, b) => a.sort - b.sort)
   const i = list.findIndex((x) => x.key === key)
   const solved = new Set(progress.filter((r) => r.solved).map((r) => r.key))
   const after = list.slice(i + 1).find((x) => !solved.has(x.key)) ?? list.find((x) => x.key !== key && !solved.has(x.key))

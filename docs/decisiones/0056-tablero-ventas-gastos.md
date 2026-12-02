@@ -81,8 +81,9 @@ que tienen todas es una subcuenta por tercero.
   pendiente de cobro.
 - **Gastos por naturaleza frente a por función:** el PGC español clasifica los gastos por su naturaleza (compras,
   servicios, personal, amortización…), no por departamentos; esa es la vista de la contabilidad de gestión (fase 2).
-- **En BC y SAP:** Business Central enseña «Top 10 clientes» y «Top 10 proveedores» en el *Role Center*, a partir de los
-  *Customer / Vendor Ledger Entries*; SAP S/4HANA, las *Fiori apps* de análisis de ventas y de cuentas a pagar.
-  *(Pendiente de validar por Diosvely.)*
+- **Los diez primeros:** los mayores clientes y proveedores salen de sus subcuentas, no de las facturas sueltas: así
+  cuentan también los abonos y los apuntes manuales.
 
 *Revisión ética (v0.60.1, 2026-11-08): se quitan los nombres de programas comerciales (ADR 0063). La decisión y sus consecuencias no cambian.*
+
+*Revisión ética (v0.60.11, 2026-11-27): se quitan las comparaciones con programas comerciales que quedaban en «Cómo explicarlo» (AF-37). La decisión y sus consecuencias no cambian.*

@@ -88,7 +88,7 @@ export default function WebUsage() {
           <table className="informe">
             <thead><tr><th>{t('usage.day')}</th><th className="num">{t('usage.guests')}</th><th className="num">{t('usage.signups')}</th></tr></thead>
             <tbody>
-              {[...series].reverse().map((d) => (
+              {series.toReversed().map((d) => (
                 <tr key={d.day}><td>{dayLabel(d.day, true)}</td><td className="num">{n(d.guests)}</td><td className="num">{n(d.signups)}</td></tr>
               ))}
             </tbody>

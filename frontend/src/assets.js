@@ -74,7 +74,7 @@ export function invoiceAssetLines(lines, accounts, invoices, type, used = new Se
 // Clases fiscales: primero las del grupo del PGC de la cuenta elegida (217 → equipos informáticos)
 export function classesFor(classes, accountNo) {
   const p = String(accountNo ?? '').slice(0, 3)
-  return [...classes].sort((a, b) => (b.pgc_prefix === p) - (a.pgc_prefix === p) || a.sort - b.sort)
+  return classes.toSorted((a, b) => (b.pgc_prefix === p) - (a.pgc_prefix === p) || a.sort - b.sort)
 }
 
 // Totales de la lista: coste, amortización acumulada y valor neto contable de los activos en uso

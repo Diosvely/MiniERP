@@ -86,8 +86,9 @@ de construir (`diseno-v0.57.0.md`), con cuatro decisiones de Diosvely:
   deudor sí (un anticipo). Las primeras son errores; las segundas, avisos.
 - **Lista de control frente a auditoría:** lo que un contable mira cada día (borradores, meses, liquidaciones,
   vencidos) frente a lo que revisa un auditor al cierre (Comprobaciones).
-- **En BC y SAP:** Business Central tiene las *cues* del *Role Center* del contable (documentos sin registrar,
-  vencidos, *VAT Returns* abiertos); SAP S/4HANA, el *Advanced Financial Closing* con su lista de tareas del cierre.
-  *(Pendiente de validar por Diosvely.)*
+- **Una lista de tareas del cierre:** contar lo pendiente (borradores, meses abiertos, liquidaciones, vencidos) es la
+  forma de saber cuánto falta para poder cerrar.
 
 *Revisión ética (v0.60.1, 2026-11-08): se quitan los nombres de programas comerciales (ADR 0063). La decisión y sus consecuencias no cambian.*
+
+*Revisión ética (v0.60.11, 2026-11-27): se quitan las comparaciones con programas comerciales que quedaban en «Cómo explicarlo» (AF-37). La decisión y sus consecuencias no cambian.*

@@ -1,5 +1,5 @@
 -- =====================================================================
--- DIAGNÓSTICO DE SUPABASE · migraciones 0001 … 0099 (GENERADO por scripts/generar-diagnostico.sh: no editar)
+-- DIAGNÓSTICO DE SUPABASE · migraciones 0001 … 0100 (GENERADO por scripts/generar-diagnostico.sh: no editar)
 -- ---------------------------------------------------------------------
 -- Pégalo en el SQL Editor de Supabase y pulsa Run. SOLO LEE: no cambia nada.
 -- Devuelve una fila por cada diferencia con el repositorio. Ninguna fila («No rows returned») = todo al día.
@@ -106,7 +106,7 @@ f(sig, hash) as (values
   ('erp.corporate_tax_prepare(uuid,integer)', '21f5fd0a8a5aac030952e137c1e131f2'),
   ('erp.corporate_tax_proposals(uuid,integer)', 'cecd27dad2ff1d09b22900d891444cde'),
   ('erp.corporate_tax_quota(integer,text,numeric,integer)', '3bd0b0dcb09eea25137d84f1f4523785'),
-  ('erp.corporate_tax_regime_hint(uuid,integer)', '579d92d2723d223a12158ae063da0122'),
+  ('erp.corporate_tax_regime_hint(uuid,integer)', '5c85a461a9ddd4560edbf870474c3753'),
   ('erp.corporate_tax_settings(uuid,text,boolean)', 'ce5aaaf44cd76e3e94b40f269fffa974'),
   ('erp.counts_in_reports(text,uuid)', '1a407aba5391ef28eea7df79706bb182'),
   ('erp.create_accrual(jsonb)', 'dc990ed17bcc6375abcf735b8464cb99'),
@@ -363,6 +363,7 @@ f(sig, hash) as (values
   ('erp.tg_line_validate()', '84cf0b7ecfc9c55c58284807260f1702'),
   ('erp.tg_partner_account()', '8b952675c242bb4c8cc311f85338d2be'),
   ('erp.tg_partner_equivalence()', 'ea6815de01942e6268c313f70e724b62'),
+  ('erp.tg_partner_same_company()', '27c7d8973a847e156a209e28c0df26f2'),
   ('erp.tg_partner_sync_account_name()', '1704f429e4e9d8bf3e1188f63260b2cd'),
   ('erp.tg_partner_validate()', 'ac563add12522d8642fb5ebaac519f04'),
   ('erp.tg_partner_withholding_validate()', 'f29aa9369987084ebba7c10ce09a2eb9'),

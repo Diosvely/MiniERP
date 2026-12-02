@@ -51,7 +51,7 @@ española y el funcionamiento real de un ERP. Los ERP comerciales son caros y di
 propia, así que decidí **construir uno**. Diseñar la tabla de asientos obliga a entender *por qué* un ERP impone
 cada regla. Además, todo el código está en inglés para practicar el vocabulario técnico de BC y SAP.
 
-## ¿Qué hace hoy? (v0.60.11)
+## ¿Qué hace hoy? (v0.61.0)
 
 **Primeros pasos y navegación**
 - **Pantalla de Inicio** en cada empresa:
@@ -189,13 +189,18 @@ cada regla. Además, todo el código está en inglés para practicar el vocabula
   - periodos medios de cobro y de pago;
   - zonas de referencia y explicación de cada uno;
   - **evolución de cada ratio** en todos los ejercicios, con su zona de referencia sombreada.
+  - desde la v0.61.0, **una tarjeta por ratio** con la pregunta que responde y la **fórmula a la vista**: sus dos
+    componentes con los importes de la empresa, la operación y el resultado; y una alarma si la prueba ácida supera a
+    la liquidez (solo pasa con existencias negativas).
 - **Libro diario**, **sumas y saldos**, **libro mayor** y **saldos anómalos** (saldo contrario a su naturaleza y
   reclasificación al cierre).
 - En los informes, el **«hasta» se escribe como en los asientos** (`0102`) o con los **botones de mes**, y una casilla
   hace una **simulación con los asientos en edición**: el balance, la PyG, los flujos o los ratios como quedarían al
   contabilizarlos.
-- **Tableros** en una **barra superior**: el «Resumen de dirección» (cifras clave frente al año anterior, ingresos y
-  gastos de cada mes, resultado y tesorería mes a mes y salud financiera) y **«Rentabilidad y márgenes»** (margen bruto,
+- **Tableros** en una **barra superior**: el «Resumen de dirección», ordenado por preguntas desde la v0.61.0 (una
+  frase resumen hecha con reglas fijas, cifras clave frente al año anterior, ventas de cada mes frente al año anterior,
+  la cascada de las ventas al resultado, «¿Me puedo fiar de la contabilidad?» y los ratios sobre su zona de
+  referencia) y **«Rentabilidad y márgenes»** (margen bruto,
   EBITDA y resultado, los márgenes a lo largo del año y la estructura de costes sobre las ventas) y **«Tesorería y
   circulante»** (tesorería, clientes, proveedores y fondo de maniobra; entradas y salidas de cada mes; liquidez y
   periodos medios de cobro y de pago) e **«Impuestos»** (IVA / IGIC devengado y deducible, resultado y retenciones de
@@ -285,7 +290,7 @@ cada regla. Además, todo el código está en inglés para practicar el vocabula
 | Web | **React + Vite** | Componentes por pantalla, i18n propio (es/en), rutas con almohadilla, iconos `lucide-react` |
 | IA | **Cloudflare Workers AI** + Pages Functions | `/api/ai` (Mistral Small 3.1) y `/api/tutor` (gpt-oss-120b); la clave nunca llega al navegador |
 | Despliegue | **Cloudflare Pages** | Despliegue automático desde `main`, dirección de prueba por rama y cabeceras de seguridad (`_headers`) |
-| Calidad | **GitHub Actions** + **Vitest** + Dependabot | 84 pruebas SQL, la prueba del diagnóstico, 360 tests de la web, lint, build y auditoría de dependencias en cada Pull Request |
+| Calidad | **GitHub Actions** + **Vitest** + Dependabot | 85 pruebas SQL, la prueba del diagnóstico, 373 tests de la web, lint, build y auditoría de dependencias en cada Pull Request |
 | Versionado | Git + GitHub | Ramas, Pull Requests, `main` protegida, versiones etiquetadas y decisiones documentadas (ADR) |
 
 **Principio clave:** la web nunca es la única barrera. Aunque alguien manipule el navegador, PostgreSQL rechaza:
@@ -349,7 +354,7 @@ Detalle en [`docs/modelo-datos.md`](docs/modelo-datos.md) y vocabulario español
 ├── scripts/generar-diagnostico.sh  genera database/diagnostico-supabase.sql (¿le falta algo a tu Supabase?)
 ├── scripts/generar-permisos.mjs    genera docs/permisos.md desde la prueba de permisos (fase 79)
 ├── database/
-│   ├── migrations/            0001 → 0100, se ejecutan en orden en Supabase
+│   ├── migrations/            0001 → 0101, se ejecutan en orden en Supabase
 │   ├── funciones/             versión vigente de cada función, para estudiarla (generado)
 │   ├── diagnostico-supabase.sql  consulta de solo lectura: qué le falta a tu Supabase (generado)
 │   ├── reset/                 reset del schema antiguo (solo histórico)
@@ -393,21 +398,22 @@ Detalle en [`docs/modelo-datos.md`](docs/modelo-datos.md) y vocabulario español
     ├── seguridad-supabase.md  lista de ajustes de seguridad del panel de Supabase
     ├── powerbi/GUIA.md        guía para conectar Power BI al esquema bi
     ├── capturas/              capturas de la app para el README
-    └── decisiones/            ADR 0001 → 0065
+    └── decisiones/            ADR 0001 → 0066
 ```
 
 ## Calidad
 
 - **Integración continua** (GitHub Actions) en cada Pull Request:
-  - las 84 pruebas de la base de datos sobre PostgreSQL 16, cada una en una base limpia con todas las migraciones
+  - las 85 pruebas de la base de datos sobre PostgreSQL 16, cada una en una base limpia con todas las migraciones
     (la fase 23 vigila también que toda clave foránea tenga índice; la 34 lanza unas 300 operaciones al azar por
     empresa y exige nueve invariantes contables; la 35 compara al céntimo cinco supuestos calculados desde la norma;
     de la 69 a la 78, cada tablero cuadra al céntimo con su informe: PyG, Balance, Ratios y liquidación; la 79 exige la
     matriz de permisos y la 80, la guardiana, prueba todas las funciones contra las empresas de otro usuario; la 81,
     que la misma semilla da la misma contabilidad y que cada empresa sintética cuadra; la 82, que los tres modelos
     del Balance suman lo mismo; la 83, que ningún texto de la base de datos nombra un programa comercial; y la 84,
-    que el Balance compensado, sus ratios y las tarjetas de saldos al revés dan lo que se calcula a mano);
-  - **360 tests de la web con Vitest**: formatos, rutas, importadores, errores, idiomas (español e inglés con las
+    que el Balance compensado, sus ratios y las tarjetas de saldos al revés dan lo que se calcula a mano; la 85, que el
+    Resumen por preguntas separa compras y variación de existencias y que su cascada cuadra con el resultado);
+  - **373 tests de la web con Vitest**: formatos, rutas, importadores, errores, idiomas (español e inglés con las
     mismas claves), glosario, plantillas, la defensa de las funciones de IA, la lectura por páginas, el borrado por
     tandas, la fecha de trabajo, los gráficos, el análisis horizontal, la exportación a Excel y los tableros (unidades,
     trimestres, rankings, lista de control y saldos al revés) y que la tabla de roles dice lo mismo que la matriz de
@@ -472,7 +478,7 @@ Detalle en [`docs/modelo-datos.md`](docs/modelo-datos.md) y vocabulario español
 Con PostgreSQL instalado (Linux, WSL o Git Bash):
 
 ```bash
-bash scripts/test-db.sh            # las 84 pruebas, cada una en una base limpia
+bash scripts/test-db.sh            # las 85 pruebas, cada una en una base limpia
 bash scripts/test-db.sh fase25     # solo las que contienen "fase25"
 ```
 
@@ -565,9 +571,10 @@ cuadrados. El ERP también lee directamente los diarios en Excel y los de Busine
 - [x] **v0.60.6**: operaciones societarias según la LSC (reparto con pérdidas, reducción de capital, art. 326), ajustes de la empresa y meses protegidos, cuota de IA devuelta si falla
 - [x] **v0.60.7**: el Balance «comparado con el compensado» (lo que esconde y sus ratios), el menú «Auditorías» con el tablero «Saldos al revés» y la caja en negativo en el activo, restando en la tesorería
 - [x] **v0.60.8**: correcciones de la etapa: el cierre de los grupos 8 y 9 contra su cuenta del PGC (133, 1340, 1341, 135), el ECPN con las transferencias en su sitio, el plazo de pago de la Ley 3/2004, textos y seguridad
-- [x] **v0.60.11**: la sociedad nueva eleva al año su cifra para sugerir el régimen del Impuesto sobre Sociedades, el tercero siempre de su empresa, textos de norma y revisión ética, y modo oscuro también en los controles del navegador
-- [x] **v0.60.10**: partidas específicas del Balance de la norma 6.ª (diferencia de conversión y deuda con características especiales), cuentas con apuntes protegidas, el diagnóstico avisa de roles que saltan el RLS y la guía de Power BI corregida
 - [x] **v0.60.9**: cierre de la etapa de correcciones: la cifra de negocios de un año corto se eleva al año para sugerir el régimen del Impuesto sobre Sociedades, el aviso del primer período impositivo, la portada «Un laboratorio para aprender contabilidad española» y textos revisados contra la norma
+- [x] **v0.60.10**: partidas específicas del Balance de la norma 6.ª (diferencia de conversión y deuda con características especiales), cuentas con apuntes protegidas, el diagnóstico avisa de roles que saltan el RLS y la guía de Power BI corregida
+- [x] **v0.60.11**: la sociedad nueva eleva al año su cifra para sugerir el régimen del Impuesto sobre Sociedades, el tercero siempre de su empresa, textos de norma y revisión ética, y modo oscuro también en los controles del navegador
+- [x] **v0.61.0**: tableros que cuentan una historia (fase 2): el «Resumen de dirección» por preguntas, con una frase resumen hecha con reglas fijas, la cascada de las ventas al resultado y los ratios sobre su zona; y los Ratios en tarjetas con la fórmula a la vista
 - [ ] Más botones en la barra superior
 - [ ] Ontología contable y chat con la IA (consulta, nunca calcula)
 - [ ] Más informes en Power BI e incrustarlos en el ERP con RLS por empresa

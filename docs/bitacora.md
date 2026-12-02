@@ -2118,3 +2118,14 @@ portada; el glosario, el README y once ADR.
   (P-05, de una revisión de buenas prácticas web).
 - **Lo aprendido:** una duda de norma que se aparca no se resuelve sola; una revisión con tiempo y la fuente oficial
   delante cierra varias de golpe.
+
+## 2026-12-02 · v0.61.0 · Tableros que cuentan una historia
+- **Por qué:** Diosvely diseñó en Power BI un tablero de La Brújula con preguntas por título, una frase resumen, la
+  fórmula de los ratios a la vista y alarmas enlazadas. El Mini ERP ya calculaba todas esas cifras; le faltaba la forma
+  de contarlas. Es la primera versión de la fase 2.
+- **Qué se hizo:** el «Resumen de dirección» por preguntas (frase resumen, cascada, «¿Me puedo fiar?» y ratios sobre su
+  zona) y los Ratios en tarjetas. Ninguna pantalla nueva y ninguna cifra distinta.
+- **Lo aprendido:** el ERP puede contar mejor que el tablero porque ve las cuentas, no solo las partidas. En La Brújula
+  la frase separa las compras de la variación de existencias, y el diagnóstico cambia: el margen no baja por comprar
+  más caro, sino por una regularización de existencias imposible.
+

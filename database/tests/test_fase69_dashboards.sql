@@ -38,9 +38,9 @@ $$;
 grant execute on function public.fs(uuid, int, text, text, date) to authenticated;
 -- Una métrica de una tarjeta del tablero: { value, prev, series… }
 create or replace function public.item(t jsonb, metric text) returns jsonb language sql as $$
-  -- la de un gráfico si la hay (lleva las series); si no, la de las cifras clave
+  -- la de un gráfico si la hay (lleva las series); si no, la de las cifras clave (0101: hay más bloques sin series)
   select i from jsonb_array_elements(t -> 'widgets') w, jsonb_array_elements(w -> 'items') i
-  where i ->> 'code' = metric order by (w ->> 'kind') = 'kpis' limit 1;
+  where i ->> 'code' = metric order by (w ->> 'kind') in ('bars', 'lines') desc, (w ->> 'kind') = 'kpis' desc limit 1;
 $$;
 grant execute on function public.item(jsonb, text) to authenticated;
 
@@ -58,7 +58,7 @@ begin
   t := erp.dashboard_data(c, 'resumen', 2026);
   assert t ->> 'to' = '2026-12-31' and not (t ->> 'has_prev')::boolean, 'sin «hasta», el ejercicio entero; 2025 no existe';
   assert jsonb_array_length(t -> 'months') = 12, '12 fines de mes';
-  assert (select count(*) from jsonb_array_elements(t -> 'widgets')) = 5, 'las 5 tarjetas del resumen';
+  assert (select count(*) from jsonb_array_elements(t -> 'widgets')) = 8, 'las 8 tarjetas del resumen (0101: por preguntas)';
   -- Cifras clave al cierre
   assert (public.item(t, 'SALES') ->> 'value')::numeric = public.fs(c, 2026, 'pyg', 'P1', null), 'cifra de negocios = PyG 1';
   assert (public.item(t, 'RESULT') ->> 'value')::numeric = public.fs(c, 2026, 'pyg', 'PD', null), 'resultado = PyG D';
@@ -70,7 +70,7 @@ begin
   assert (public.item(t, 'WC') ->> 'value')::numeric = (select r.value from erp.financial_ratios(c, 2026) r where r.code = 'WC'), 'WC = Ratios';
   assert (public.item(t, 'CR') ->> 'value')::numeric = (select r.value from erp.financial_ratios(c, 2026) r where r.code = 'CR'), 'CR = Ratios';
   assert (public.item(t, 'DEBT') ->> 'value')::numeric = (select r.value from erp.financial_ratios(c, 2026) r where r.code = 'DEBT'), 'DEBT = Ratios';
-  assert (public.item(t, 'NPM') ->> 'value')::numeric = (select r.value from erp.financial_ratios(c, 2026) r where r.code = 'NPM'), 'NPM = Ratios';
+  assert (public.item(t, 'QR') ->> 'value')::numeric = (select r.value from erp.financial_ratios(c, 2026) r where r.code = 'QR'), 'QR = Ratios';
   assert (public.item(t, 'CR') ->> 'ref_min')::numeric = 1.5, 'la zona de referencia es la de los Ratios';
   raise notice 'OK  · cifras clave y salud financiera = Balance, PyG y Ratios';
 
@@ -79,12 +79,12 @@ begin
     m := (t -> 'months' ->> i)::date;
     assert (public.item(t, 'RESULT') -> 'series' ->> i)::numeric = public.fs(c, 2026, 'pyg', 'PD', m), format('resultado a %s', m);
     assert (public.item(t, 'CASH') -> 'series' ->> i)::numeric = public.fs(c, 2026, 'balance', 'AC.VI', m), format('tesorería a %s', m);
-    -- ingresos − gastos de cada mes, acumulados = el resultado a ese fin de mes
-    acc := acc + (public.item(t, 'INCOME') -> 'series' ->> i)::numeric - (public.item(t, 'EXPENSES') -> 'series' ->> i)::numeric;
-    assert acc = public.fs(c, 2026, 'pyg', 'PD', m), format('ingresos − gastos acumulados a %s', m);
+    -- las ventas de cada mes, acumuladas = la cifra de negocios a ese fin de mes (0101: el Resumen enseña las ventas)
+    acc := acc + (public.item(t, 'SALES') -> 'series' ->> i)::numeric;
+    assert acc = public.fs(c, 2026, 'pyg', 'P1', m), format('ventas acumuladas a %s', m);
   end loop;
-  assert (select sum(x::numeric) from jsonb_array_elements_text(public.item(t, 'INCOME') -> 'series') x)
-       = (public.item(t, 'INCOME') ->> 'value')::numeric, 'los ingresos de los 12 meses suman los del año';
+  assert (select sum(x::numeric) from jsonb_array_elements_text(public.item(t, 'SALES') -> 'series') x)
+       = (public.item(t, 'SALES') ->> 'value')::numeric, 'las ventas de los 12 meses suman las del año';
   raise notice 'OK  · las series cuadran con el Balance y la PyG en los 12 fines de mes';
 
   -- 2027 hasta el 30/06, frente a 2026 a la misma fecha
@@ -120,8 +120,8 @@ begin
   s := erp.dashboard_data(c, 'resumen', 2027, '2027-06-30', true);
   assert (s ->> 'simulation')::boolean;
   assert (public.item(s, 'CASH') ->> 'value')::numeric = (public.item(antes, 'CASH') ->> 'value')::numeric - 450, 'la tesorería baja 450';
-  assert (public.item(s, 'EXPENSES') -> 'series' ->> 2)::numeric = (public.item(antes, 'EXPENSES') -> 'series' ->> 2)::numeric + 450,
-         'el gasto cae en marzo';
+  assert (public.item(s, 'RESULT') -> 'series' ->> 2)::numeric = (public.item(antes, 'RESULT') -> 'series' ->> 2)::numeric - 450,
+         'el gasto cae en marzo: el resultado a fin de marzo baja 450';
   assert not erp.simulating(), 'al terminar, la simulación se apaga';
   insert into public.fotos values ('sim', s);
   perform erp.post_entry(a);

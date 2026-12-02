@@ -17,6 +17,7 @@ import DashChart from './DashChart'
 import DashRanking from './DashRanking'
 import DashChecklist from './DashChecklist'
 import DashReverse from './DashReverse'
+import { DashFall, DashHeadline, DashTrust, DashZones } from './DashStory'
 
 // UN TABLERO (v0.52.0 · ADR 0052): la web dibuja lo que dice el catálogo de la base de datos (0075). Una sola llamada,
 // erp.dashboard_data, trae cada cifra con el año anterior a la misma fecha y las series de cada fin de mes, calculadas
@@ -143,13 +144,18 @@ export default function Dashboard({ company, code }) {
       {data && (
         <div className="tablero">
           {data.widgets.map((w) => (
-            <section key={w.sort} className={`tarjeta tablero-tarjeta ${w.size === 'half' ? 'media' : 'entera'}`}>
+            <section key={w.sort} className={`tarjeta tablero-tarjeta ${w.size === 'half' ? 'media' : 'entera'}${w.kind === 'headline' ? ' tarjeta-frase' : ''}`}>
               {w.kind === 'kpis' && <Kpis company={company} data={data} widget={w} />}
               {(w.kind === 'bars' || w.kind === 'lines') && <DashChart data={data} widget={w} />}
               {w.kind === 'table' && <Health company={company} data={data} widget={w} />}
               {w.kind === 'ranking' && <DashRanking company={company} data={data} widget={w} />}
               {w.kind === 'checklist' && <DashChecklist company={company} widget={w} />}
               {w.kind === 'reverse_cards' && <DashReverse company={company} data={data} widget={w} />}
+              {/* v0.61.0 · el Resumen de dirección por preguntas (ADR 0066) */}
+              {w.kind === 'headline' && <DashHeadline company={company} widget={w} />}
+              {w.kind === 'waterfall' && <DashFall company={company} widget={w} />}
+              {w.kind === 'trust' && <DashTrust company={company} widget={w} />}
+              {w.kind === 'zones' && <DashZones company={company} widget={w} />}
             </section>
           ))}
         </div>

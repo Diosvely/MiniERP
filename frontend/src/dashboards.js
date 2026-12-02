@@ -141,3 +141,98 @@ export function reverseSummary(cards) {
 export const filterCards = (cards, f) => (cards ?? []).filter((c) => f === 'all' || c.severity === f)
 //   la partida en la que la presenta el Balance en el modelo elegido (el de la pantalla del Balance); si no, PYMES
 export const cardLine = (card, model) => card?.lines?.[model] ?? card?.lines?.pymes ?? null
+
+// ---------------------------------------------------------------------------------------------------------------------
+// v0.61.0 · TABLEROS QUE CUENTAN UNA HISTORIA (ADR 0066): las piezas del «Resumen de dirección» por preguntas
+// ---------------------------------------------------------------------------------------------------------------------
+
+// Un importe en euros enteros, con el signo menos tipográfico: −6.000 €
+export function euros(v, language) {
+  if (v == null) return '—'
+  const n = Math.round(Number(v))
+  const s = Math.abs(n).toLocaleString(language === 'en' ? 'en-GB' : 'es-ES', { maximumFractionDigits: 0, useGrouping: 'always' })
+  return `${n < 0 ? '−' : ''}${s} €`
+}
+// Un % con su signo: +6,4 % · −13,7 %
+export function signedPct(x, language) {
+  if (x == null) return '—'
+  const s = Math.abs(x * 100).toLocaleString(language === 'en' ? 'en-GB' : 'es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+  return `${x > 0 ? '+' : x < 0 ? '−' : ''}${s} %`
+}
+const byCode = (items) => Object.fromEntries((items ?? []).map((it) => [it.code, it]))
+const num = (x) => (x == null ? null : Number(x))
+
+// LA FRASE RESUMEN: reglas fijas (sin IA), para que con los mismos datos diga siempre lo mismo.
+//   title: cómo se mueven las ventas y el resultado frente al año anterior a la misma fecha (upUp, upDown, downUp,
+//          downDown) o noPrev (sin año anterior)
+//   line: 'inventory' si la variación de existencias (61) se mueve más que las compras (60): el margen no lo explican
+//         las compras; si no, 'proc' (ventas y aprovisionamientos)
+//   errors: saldos al revés imposibles (los de erp.reverse_cards)
+export function storyHeadline(items, cards) {
+  const m = byCode(items)
+  const v = (c) => num(m[c]?.value), p = (c) => num(m[c]?.prev)
+  const errors = (cards ?? []).filter((c) => c.severity === 'error').length
+  if (v('SALES') == null || p('SALES') == null || v('RESULT') == null || p('RESULT') == null) {
+    return { title: 'noPrev', line: null, errors, params: {} }
+  }
+  const title = `${v('SALES') >= p('SALES') ? 'up' : 'down'}${v('RESULT') >= p('RESULT') ? 'Up' : 'Down'}`
+  const dInv = Math.abs((v('INVVAR') ?? 0) - (p('INVVAR') ?? 0))
+  const dPurch = Math.abs((v('PURCH') ?? 0) - (p('PURCH') ?? 0))
+  const share = (a, b) => (a == null || !b ? null : a / b)
+  return {
+    title,
+    line: dInv >= 0.005 && dInv > dPurch ? 'inventory' : 'proc',
+    errors,
+    params: {
+      gm: v('GM_PCT'), gmPrev: p('GM_PCT'),
+      sales: change(v('SALES'), p('SALES'))?.pct ?? null,
+      proc: change(v('PROC'), p('PROC'))?.pct ?? null,
+      inv: v('INVVAR') == null ? null : -v('INVVAR'),        // su efecto en el resultado (gasto: negativo)
+      purch: share(v('PURCH'), v('SALES')), purchPrev: share(p('PURCH'), p('SALES')),
+    },
+  }
+}
+// El texto de la frase, en el idioma: { title, line, warn } (line y warn pueden ser '')
+export function headlineText(h, t, language) {
+  const pct = (x) => fmtMetric(x, 'pct', language)
+  const fill = (s, o) => Object.entries(o).reduce((acc, [k, x]) => acc.replace(`{${k}}`, x), s)
+  const P = h.params
+  const line = h.line === 'inventory'
+    ? fill(t('dash.story.inventory'), { a: pct(P.gmPrev), b: pct(P.gm), x: euros(P.inv, language), c: pct(P.purch), d: pct(P.purchPrev) })
+    : h.line === 'proc'
+      ? fill(t('dash.story.proc'), { s: signedPct(P.sales, language), p: signedPct(P.proc, language), a: pct(P.gmPrev), b: pct(P.gm) })
+      : ''
+  const warn = h.errors === 0 ? '' : h.errors === 1 ? t('dash.story.warnOne') : fill(t('dash.story.warn'), { n: h.errors })
+  return { title: t(`dash.story.title.${h.title}`), line, warn }
+}
+
+// LA CASCADA de las ventas al resultado: el primero es el punto de partida, el último el total; los intermedios suman
+// con su signo (sign −1: el gasto llega en positivo y resta). Lo que no está en los pasos sale como «Otras partidas»
+// (key 'other'), para que la cascada cuadre siempre con el resultado. Los pasos a cero no se dibujan.
+export function waterfallSteps(items) {
+  const list = items ?? []
+  if (list.length < 2) return null
+  const first = list[0], last = list[list.length - 1]
+  const steps = list.slice(1, -1).map((it) => ({ key: it.code, label: it, value: (it.sign === -1 ? -1 : 1) * (num(it.value) ?? 0) }))
+  const reached = steps.reduce((a, s) => a + s.value, num(first.value) ?? 0)
+  const other = Math.round(((num(last.value) ?? 0) - reached) * 100) / 100
+  if (Math.abs(other) >= 0.005) steps.push({ key: 'other', label: null, value: other })
+  return { start: { key: first.code, label: first, value: num(first.value) ?? 0 }, steps: steps.filter((s) => Math.abs(s.value) >= 0.005),
+           end: { key: last.code, label: last, value: num(last.value) ?? 0 }, other }
+}
+
+// UN RATIO SOBRE SU ZONA: la escala (de 0, o del valor si es negativo, al mayor de valor y zona × 1,5) y las posiciones
+// en % del ancho de la barra
+export function zoneBar(value, min, max) {
+  const v = num(value)
+  const top = Math.max(v ?? 0, num(max) ?? num(min) ?? 0) * 1.5 || 1
+  const lo = Math.min(0, v ?? 0)
+  const pos = (x) => (x == null ? null : Math.max(0, Math.min(100, ((Number(x) - lo) / (top - lo)) * 100)))
+  return { value: pos(v), from: pos(min ?? lo), to: pos(max ?? top) }
+}
+
+// LA ALARMA DE LOS RATIOS: la prueba ácida resta las existencias a la liquidez, así que nunca puede ser mayor… salvo
+// que las existencias sean negativas (un error contable, no más liquidez)
+export function quickAlarm(cr, qr, inventories) {
+  return cr != null && qr != null && Number(qr) > Number(cr) + 0.00005 && (inventories == null || Number(inventories) < 0)
+}

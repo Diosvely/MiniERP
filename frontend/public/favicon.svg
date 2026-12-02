@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -20 340 340" width="512" height="512" role="img" aria-label="MiniERP">
+  <defs><linearGradient id="azul" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0ec5f4"/><stop offset="1" stop-color="#1d6cf2"/></linearGradient></defs>
+  <path d="M70 236 C28 236 18 168 62 150 C58 92 120 66 160 92 C178 40 268 38 290 100 C330 102 342 160 316 190 C338 220 318 236 290 236" fill="none" stroke="#1d6cf2" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="104" y="168" width="38" height="96" rx="6" fill="url(#azul)"/>
+  <rect x="158" y="132" width="38" height="132" rx="6" fill="url(#azul)"/>
+  <rect x="212" y="92" width="38" height="172" rx="6" fill="url(#azul)"/>
+</svg>

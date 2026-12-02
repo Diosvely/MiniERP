@@ -1,6 +1,6 @@
 # Funciones del esquema erp (versión vigente)
 
-Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0100`.
+Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0101`.
 No se edita a mano: el código fuente son las migraciones. Esto es para **estudiar** cada función en su forma
 actual sin rastrear sus redefiniciones.
 
@@ -126,7 +126,7 @@ actual sin rastrear sus redefiniciones.
 | [`dash_quarters`](dash_quarters.sql) | 1 | 0082_tax_dashboard | invoker |
 | [`dash_ranking`](dash_ranking.sql) | 2 | 0084_quality_dashboard | security definer |
 | [`dash_ranking_card`](dash_ranking_card.sql) | 2 | 0084_quality_dashboard | invoker |
-| [`dashboard_data`](dashboard_data.sql) | 5 | 0096_compensated_balance_and_audits | invoker |
+| [`dashboard_data`](dashboard_data.sql) | 6 | 0101_story_dashboards_and_ratio_cards | invoker |
 | [`delete_company`](delete_company.sql) | 1 | 0004_journal_entries | security definer |
 | [`delete_company_step`](delete_company_step.sql) | 12 | 0072_temporary_companies | security definer |
 | [`delete_draft`](delete_draft.sql) | 1 | 0070_entries_screen | security definer |

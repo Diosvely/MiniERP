@@ -681,6 +681,10 @@ export default {
   ratiosNote: 'The reference range is a guide (Spanish financial analysis textbooks): every industry has its own normal values. A supermarket lives with negative working capital; a winery, with many days of inventory. What matters is the trend and the comparison with similar companies.',
   ratioReference: 'Reference range',
   ratioStatus: { ok: 'Within the reference range', low: 'Below', high: 'Above' },
+  // v0.61.0 · ratio cards (ADR 0066)
+  ratioCard: { zone: 'Reference range {z}', noZone: 'No reference range', prev: '{y}: {v}', seeAlerts: 'see alerts',
+               alarm: 'It exceeds the current ratio ({c}): inventories are negative ({i}).', days: '× 365',
+               worse: 'worse than {y}', more: 'More', less: 'Less' },
   ratioGroup: { liquidity: 'Liquidity', solvency: 'Solvency and debt', profitability: 'Profitability', activity: 'Activity (average periods)', cash: 'Cash flows' },
   ratioGroupHelp: {
     liquidity: 'Can it pay what falls due within a year?',
@@ -1620,6 +1624,24 @@ export default {
             payments: 'See receipts and payments', cashflow: 'See the cash flow statement',   // v0.54.0
             settlement: 'See the tax return', withholdings: 'See withholdings' },   // v0.55.0
     taxType: 'Company tax: {t} (the one of its territory, the same as the tax return).',
+    // v0.61.0 · Management summary by questions (ADR 0066)
+    story: {
+      title: { upUp: 'Selling more and earning more.', upDown: 'Selling more, but earning less.', downUp: 'Selling less, but earning more.',
+               downDown: 'Selling less and earning less.', noPrev: 'There is no previous year to compare with yet.' },
+      inventory: 'The gross margin goes from {a} to {b} because of the change in inventories ({x}), not because of purchases: purchases are {c} of sales, against {d}.',
+      proc: 'Sales {s} and procurements {p}: the gross margin goes from {a} to {b}.',
+      warn: 'Careful: there are {n} accounting errors affecting these figures.',
+      warnOne: 'Careful: there is one accounting error affecting these figures.',
+      seeAlerts: 'See alerts',
+    },
+    fall: { other: 'Other items', otherShort: 'Other', summary: 'From {a} of sales to {b} of profit.',
+            otherNote: '«Other items» ({x}): what the previous steps do not include.',
+            short: { SALES: 'Sales', PROC: 'Procur.', STAFF: 'Staff', OPEX: 'Other exp.', DEPR: 'Depr.', FINRES: 'Finance', TAXPL: 'Tax', RESULT: 'Profit' } },
+    trust: {
+      reverse: 'balances against their nature', errors: 'errors', none: 'No balances against their nature: nothing to review.',
+      alarm: 'Alarm:', alarmText: 'the quick ratio ({q}) exceeds the current ratio ({c}). It only happens with negative inventories: {i}.',
+    },
+    zones: { high: 'above {z}', low: 'below {z}', ok: 'within {z}', band: 'Reference range' },
     check: {   // v0.57.0 · checklist
       ok: 'fine', info: 'normal', warning: 'warning', error: 'error', na: 'not applicable',
       extra: { anomalies: '({x} impossible)', drafts: '({x} with a problem)', overdue_in: '({x} over 90 days)', overdue_out: '({x} over 90 days)' },

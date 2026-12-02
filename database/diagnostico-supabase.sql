@@ -1,5 +1,5 @@
 -- =====================================================================
--- DIAGNÓSTICO DE SUPABASE · migraciones 0001 … 0100 (GENERADO por scripts/generar-diagnostico.sh: no editar)
+-- DIAGNÓSTICO DE SUPABASE · migraciones 0001 … 0101 (GENERADO por scripts/generar-diagnostico.sh: no editar)
 -- ---------------------------------------------------------------------
 -- Pégalo en el SQL Editor de Supabase y pulsa Run. SOLO LEE: no cambia nada.
 -- Devuelve una fila por cada diferencia con el repositorio. Ninguna fila («No rows returned») = todo al día.
@@ -122,7 +122,7 @@ f(sig, hash) as (values
   ('erp.dash_quarters(date[],jsonb,jsonb,date,text)', '2b819c8c6337de32b22fc3eadf3438cd'),
   ('erp.dash_ranking(uuid,integer,date,text)', 'b2bf8d883c1b1beca51d469ed40e7cde'),
   ('erp.dash_ranking_card(uuid,integer,date,date,boolean,text,integer,numeric,numeric)', '410a5dcd437d8831962aac07739554d7'),
-  ('erp.dashboard_data(uuid,text,integer,date,boolean)', '5b15714d61da8db98f9b2021ef617a03'),
+  ('erp.dashboard_data(uuid,text,integer,date,boolean)', '625d6eabc1f3658da83bdbbe44345a97'),
   ('erp.delete_company(uuid)', 'b8909d45c67d75b34080e784cb423291'),
   ('erp.delete_company_step(uuid,integer)', 'acac93b47ec194cc249ce6b60011e079'),
   ('erp.delete_draft(uuid)', 'c4b82bcb8f533c8c1072c4f2592a82c0'),

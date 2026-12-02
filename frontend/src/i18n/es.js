@@ -680,6 +680,10 @@ export default {
   ratiosNote: 'La zona de referencia es orientativa (manuales españoles de análisis de estados financieros): cada sector tiene sus valores normales. Un supermercado vive con fondo de maniobra negativo; una bodega, con muchos días de existencias. Lo importante es la evolución y la comparación con empresas parecidas.',
   ratioReference: 'Zona de referencia',
   ratioStatus: { ok: 'En la zona de referencia', low: 'Por debajo', high: 'Por encima' },
+  // v0.61.0 · tarjetas de los ratios (ADR 0066)
+  ratioCard: { zone: 'Zona de referencia {z}', noZone: 'Sin zona de referencia', prev: '{y}: {v}', seeAlerts: 'ver alertas',
+               alarm: 'Supera a la liquidez general ({c}): las existencias son negativas ({i}).', days: '× 365',
+               worse: 'empeora frente a {y}', more: 'Más', less: 'Menos' },
   ratioGroup: { liquidity: 'Liquidez', solvency: 'Solvencia y endeudamiento', profitability: 'Rentabilidad', activity: 'Actividad (periodos medios)', cash: 'Flujos de caja' },
   ratioGroupHelp: {
     liquidity: '¿Puede pagar lo que vence en menos de un año?',
@@ -1619,6 +1623,24 @@ export default {
             payments: 'Ver cobros y pagos', cashflow: 'Ver el estado de flujos',   // v0.54.0
             settlement: 'Ver la liquidación', withholdings: 'Ver las retenciones' },   // v0.55.0
     taxType: 'Impuesto de la empresa: {t} (el de su territorio, el mismo que la liquidación).',
+    // v0.61.0 · Resumen de dirección por preguntas (ADR 0066)
+    story: {
+      title: { upUp: 'Vende más y gana más.', upDown: 'Vende más, pero gana menos.', downUp: 'Vende menos, pero gana más.',
+               downDown: 'Vende menos y gana menos.', noPrev: 'Todavía no hay año anterior con el que comparar.' },
+      inventory: 'El margen bruto pasa del {a} al {b} por la variación de existencias ({x}), no por las compras: las compras son el {c} de las ventas, frente al {d}.',
+      proc: 'Ventas {s} y aprovisionamientos {p}: el margen bruto pasa del {a} al {b}.',
+      warn: 'Ojo: hay {n} errores contables que afectan a estas cifras.',
+      warnOne: 'Ojo: hay un error contable que afecta a estas cifras.',
+      seeAlerts: 'Ver alertas',
+    },
+    fall: { other: 'Otras partidas', otherShort: 'Otras', summary: 'De {a} de ventas a {b} de resultado.',
+            otherNote: '«Otras partidas» ({x}): lo que no está en los pasos anteriores.',
+            short: { SALES: 'Ventas', PROC: 'Aprov.', STAFF: 'Personal', OPEX: 'Otros g.', DEPR: 'Amort.', FINRES: 'Financ.', TAXPL: 'Impuesto', RESULT: 'Result.' } },
+    trust: {
+      reverse: 'saldos al revés', errors: 'errores', none: 'Sin saldos al revés: nada que revisar.',
+      alarm: 'Alarma:', alarmText: 'la prueba ácida ({q}) supera a la liquidez general ({c}). Solo pasa con existencias negativas: {i}.',
+    },
+    zones: { high: 'por encima de {z}', low: 'por debajo de {z}', ok: 'dentro de {z}', band: 'Zona de referencia' },
     check: {   // v0.57.0 · lista de control
       ok: 'bien', info: 'normal', warning: 'aviso', error: 'error', na: 'no aplica',
       extra: { anomalies: '({x} imposibles)', drafts: '({x} con problema)', overdue_in: '({x} a más de 90 días)', overdue_out: '({x} a más de 90 días)' },

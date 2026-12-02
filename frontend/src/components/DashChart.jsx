@@ -10,6 +10,7 @@ import { monthNames } from '../reportPeriod'
 // gris; con varias, cada uno en el color de su serie y discontinuo.
 //   data: la respuesta de erp.dashboard_data · widget: la tarjeta (kind 'bars' | 'lines')
 const PAD = { l: 56, r: 12, t: 12, b: 26 }
+const items0 = (w) => w.items ?? []
 
 export default function DashChart({ data, widget }) {
   const { t, language } = useI18n()
@@ -32,7 +33,8 @@ export default function DashChart({ data, widget }) {
   const months = periods(data, widget)
   const mName = (p) => periodLabel(p, language, names)
   const lines = widget.kind === 'lines'
-  const withPrev = lines && data.has_prev
+  // v0.61.0: con una sola serie, también las barras llevan el mismo mes del año anterior (en gris, a la izquierda)
+  const withPrev = (lines || items0(widget).length === 1) && data.has_prev
   const items = widget.items
   const unit = items[0]?.unit
   const all = items.flatMap((it) => [...(it.series ?? []), ...(withPrev ? it.series_prev ?? [] : [])])
@@ -58,7 +60,8 @@ export default function DashChart({ data, widget }) {
 
   // Una polilínea por tramos (un mes sin dato la corta)
   const path = (vals) => vals.map((v, i) => (v == null ? null : `${cx(i)},${y(v)}`)).filter(Boolean).join(' ')
-  const barW = Math.max(3, Math.min(22, (slot * 0.7) / Math.max(items.length, 1)))
+  const nBars = items.length + (!lines && withPrev ? 1 : 0)
+  const barW = Math.max(3, Math.min(22, (slot * 0.7) / Math.max(nBars, 1)))
 
   function onMove(e) {
     const r = e.currentTarget.getBoundingClientRect()
@@ -112,11 +115,18 @@ export default function DashChart({ data, widget }) {
                 {(it.series ?? []).map((v, i) => v != null && (i === lastIdx || i === hover) && (
                   <circle key={i} className={`serie-punto serie-${k}`} r="4" cx={cx(i)} cy={y(v)} />))}
               </g>
-            )) : items.map((it, k) => (it.series ?? []).map((v, i) => v != null && (
-              <rect key={`${it.code}${i}`} className={`serie-barra serie-${k}${hover === i ? ' activa' : ''}`}
-                    x={cx(i) - (barW * items.length) / 2 + k * barW} width={barW - 1}
-                    y={Math.min(y(v), y(0))} height={Math.max(1, Math.abs(y(v) - y(0)))} />
-            )))}
+            )) : <>
+              {withPrev && items.map((it) => (it.series_prev ?? []).map((v, i) => v != null && (
+                <rect key={`${it.code}p${i}`} className={`serie-barra anterior${hover === i ? ' activa' : ''}`}
+                      x={cx(i) - (barW * nBars) / 2} width={barW - 1}
+                      y={Math.min(y(v), y(0))} height={Math.max(1, Math.abs(y(v) - y(0)))} />
+              )))}
+              {items.map((it, k) => (it.series ?? []).map((v, i) => v != null && (
+                <rect key={`${it.code}${i}`} className={`serie-barra serie-${k}${hover === i ? ' activa' : ''}`}
+                      x={cx(i) - (barW * nBars) / 2 + (k + (withPrev ? 1 : 0)) * barW} width={barW - 1}
+                      y={Math.min(y(v), y(0))} height={Math.max(1, Math.abs(y(v) - y(0)))} />
+              )))}
+            </>}
             {hover !== null && lines && <line className="cruz" x1={cx(hover)} x2={cx(hover)} y1={PAD.t} y2={H - PAD.b} />}
             <rect x={PAD.l} y={PAD.t} width={W - PAD.l - PAD.r} height={H - PAD.t - PAD.b} fill="transparent"
                   onMouseMove={onMove} onMouseLeave={() => setHover(null)} />

@@ -2,6 +2,27 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [0.61.0] - 2026-12-02
+### Añadido
+- **El «Resumen de dirección», por preguntas** (P-04, migración 0101, ADR 0066), a partir del tablero de Power BI de
+  la empresa de práctica La Brújula:
+  - una **frase resumen** hecha con reglas fijas (sin IA): cómo se mueven las ventas y el resultado, qué explica el
+    margen (separa las compras, grupo 60, de la variación de existencias, grupo 61) y un aviso si hay errores contables;
+  - la **cascada de las ventas al resultado**, con «Otras partidas» para que cuadre siempre;
+  - **«¿Me puedo fiar de la contabilidad?»**: saldos al revés, errores y la alarma de la prueba ácida mayor que la
+    liquidez;
+  - **los ratios sobre su zona de referencia**, con su estado y una lectura si están fuera; sustituye a la tabla «Salud
+    financiera»;
+  - las ventas de cada mes, frente al mismo mes del año anterior.
+- **Ratios en tarjetas**, con la pregunta que responde cada uno y la **fórmula a la vista** (sus dos componentes con los
+  importes de la empresa, la operación y el resultado). Al pulsar «Más», lo de siempre.
+- Los colores del tablero, en claro y oscuro (`light-dark()`); la cascada del estado de flujos usa el mismo dibujo.
+### Pruebas
+- Fase 85 (nueva) y fase 69 (el Resumen nuevo); `frontend/tests/story.test.js`.
+### Seguridad
+- Dependencias solo de desarrollo (las usa el lint, no llegan a la web): cross-spawn 7.1.2 (GHSA-ghv9-86vm-4v8m) y
+  minimatch 11.0.10 (GHSA-cf2h-pxjq-68xw, GHSA-c859-jr93-m5j4 y GHSA-hqmv-qgp3-jx75). `npm audit`: 0 avisos.
+
 ## [0.60.11] - 2026-11-27
 ### Corregido
 - **La sociedad nueva eleva al año su cifra de negocios** (AF-33, migración 0100): sin año anterior, la sugerencia del

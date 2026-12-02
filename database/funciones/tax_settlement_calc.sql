@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.tax_settlement_calc · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0012_tax_settlement 0019_reverse_charge_surcharge 0020_pro_rata 0039_review_fixes 0082_tax_dashboard   →   la vigente es la de 0082_tax_dashboard
+-- Definida en: 0012_tax_settlement 0019_reverse_charge_surcharge 0020_pro_rata 0039_review_fixes 0082_tax_dashboard 0102_audit_view_and_powerbi_control   →   la vigente es la de 0102_audit_view_and_powerbi_control
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.tax_settlement_calc(p_company uuid, p_tax_type text, p_year integer, p_quarter integer, p_refund boolean DEFAULT false)
@@ -140,6 +140,8 @@ begin
     'register_output', v_reg_out, 'register_input', v_reg_in,
     -- Cuadre auditor: el libro registro debe coincidir con la contabilidad
     'difference', (v_out - v_in) - (v_reg_out - v_reg_in),
+    -- 0102 · AF-46: cada lado por separado (dos desvíos opuestos dejan el neto a cero y no se verían)
+    'difference_output', v_out - v_reg_out, 'difference_input', v_in - v_reg_in,
     'result', v_result, 'carry_available', v_carry, 'carry_applied', v_applied,
     'final_result', v_final, 'outcome', v_outcome,
     'can_refund', p_quarter = 4 and v_final < 0,

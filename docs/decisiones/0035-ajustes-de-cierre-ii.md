@@ -80,6 +80,10 @@ una de integración.
 - El ERP hace los ajustes de cierre habituales de una pyme y guía el orden en que se hacen.
 - **Limitación conocida:** la **rectificativa de la venta de un activo** no ajusta el resultado de su baja. La prueba
   al azar la encontró y pasa al backlog.
+- **Limitación conocida (v0.61.2, AF-43):** las provisiones se registran por la mejor estimación **sin descontar**: no
+  hay actualización financiera de las de largo plazo. La NRV 15.ª pide el valor actual de la mejor estimación (y
+  registrar la actualización como gasto financiero), salvo que el vencimiento sea de un año o menos y el efecto no sea
+  significativo. Calcular el valor actual (fecha estimada y tipo de descuento) queda como idea de la fase 2.
 - **Pruebas:** 43 de 43 en la base de datos y 118 tests en la web.
   - **Fase 40:** provisiones, con su supuesto de referencia calculado a mano.
   - **Fase 41:** deterioro del inmovilizado y rectificativas de compra, con su supuesto.

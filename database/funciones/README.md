@@ -1,6 +1,6 @@
 # Funciones del esquema erp (versión vigente)
 
-Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0101`.
+Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0102`.
 No se edita a mano: el código fuente son las migraciones. Esto es para **estudiar** cada función en su forma
 actual sin rastrear sus redefiniciones.
 
@@ -327,7 +327,7 @@ actual sin rastrear sus redefiniciones.
 | [`tax_form_lines`](tax_form_lines.sql) | 1 | 0051_tax_forms | invoker |
 | [`tax_moves_at`](tax_moves_at.sql) | 1 | 0082_tax_dashboard | security definer |
 | [`tax_rate_text`](tax_rate_text.sql) | 1 | 0010_tax_setup | invoker |
-| [`tax_settlement_calc`](tax_settlement_calc.sql) | 5 | 0082_tax_dashboard | invoker |
+| [`tax_settlement_calc`](tax_settlement_calc.sql) | 6 | 0102_audit_view_and_powerbi_control | invoker |
 | [`temp_capacity`](temp_capacity.sql) | 1 | 0072_temporary_companies | security definer |
 | [`temp_cleanup`](temp_cleanup.sql) | 2 | 0085_permissions_ownership | security definer |
 | [`temp_expired`](temp_expired.sql) | 1 | 0072_temporary_companies | invoker |

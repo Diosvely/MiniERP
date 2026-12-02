@@ -16,6 +16,7 @@ import { balanceKeys, bigDeviation, effect, extremes, margins, resultBridge, sal
 import { waterfall } from '../chart'
 import { euros, zoneStatus } from '../dashboards'
 import Waterfall from './Waterfall'
+import ReportRules from './ReportRules'
 import { companyPath } from '../router'
 import Link from './Link'
 import Sources from './Sources'
@@ -326,6 +327,8 @@ export default function FinancialStatements({ company, statement }) {
       {hasPrev && <p className="ayuda">{comp ? t('cmp.help') : t(statement === 'balance' ? 'fsCompareBalance' : 'fsComparePyg')}</p>}
       {pygx && rows.length > 0 && <PygStory rows={rows} year={year} />}
       <p className="ayuda">{t('statementsNote')}</p>
+      {/* v0.61.2: las reglas con las que se hace el informe (plegadas) */}
+      {!comp && <ReportRules which={statement === 'balance' ? 'balance' : 'pyg'} />}
     </section>
   )
 }

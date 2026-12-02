@@ -2138,3 +2138,12 @@ portada; el glosario, el README y once ADR.
 - **Lo aprendido:** una decisión antigua (la variación sin color) seguía teniendo razón para el Balance, pero no para la
   PyG, donde el efecto en el resultado es objetivo. Se cambia solo donde el argumento lo pide.
 
+## 2026-12-02 · v0.61.2 · Auditoría a la vista y el cuadre con Power BI
+- **Por qué:** tercera parte de la experiencia visual: las páginas «Alertas» y «Cuadre» del tablero de Power BI de
+  Diosvely, y cuatro fichas de Control que estaban listas.
+- **Qué se hizo:** «Saldos al revés» en tabla, las reglas de cada informe a la vista, dos vistas de control en `bi` para
+  cuadrar a cualquier fin de mes, la liquidación que compara cada lado con el libro registro y tres textos corregidos
+  (uno de ellos, del propio constructor en la v0.61.0).
+- **Lo aprendido:** las reglas ya estaban en el código; escribirlas al pie del informe las convierte en algo que se puede
+  revisar. Y un cuadre por neto puede esconder dos errores: hay que mirar cada lado.
+

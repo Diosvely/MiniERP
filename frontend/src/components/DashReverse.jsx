@@ -10,10 +10,12 @@ import Link from './Link'
 // Cada tarjeta: la cuenta, lo que debería ser, el importe, «imposible» o «revisar», dónde la pone el Balance (en el
 // modelo elegido en la pantalla del Balance), la nota de la regla, la pregunta de un auditor y el enlace a su Mayor.
 // Lo decide la base de datos (erp.reverse_cards, con las reglas de erp.balance_rules); aquí solo se dibuja.
+// v0.61.2 (ADR 0068): también en TABLA, que es la vista por defecto (se lee de un vistazo); las tarjetas, a un clic.
 //   data: la respuesta de erp.dashboard_data · widget: la tarjeta (kind 'reverse_cards', con widget.cards)
 export default function DashReverse({ company, data, widget }) {
   const { t, language } = useI18n()
   const [filter, setFilter] = useState('all')
+  const [view, setView] = useState('table')   // v0.61.2: 'table' | 'cards'
   const model = readModel()
   const cards = widget.cards ?? []
   const sum = reverseSummary(cards)
@@ -35,7 +37,43 @@ export default function DashReverse({ company, data, widget }) {
               </button>
             ))}
           </div>
-          <ul className="reves-tarjetas">
+          <div className="pestanas-modelo" role="radiogroup" aria-label={t('rev.view')}>
+            {['table', 'cards'].map((v) => (
+              <button key={v} type="button" role="radio" aria-checked={view === v}
+                      className={view === v ? 'activa' : 'secundario'} onClick={() => setView(v)}>{t(`rev.views.${v}`)}</button>
+            ))}
+          </div>
+          {view === 'table' && (
+            <div className="tabla-ancha" tabIndex={0} role="region" aria-label={textOf(widget, 'label', language)}>
+              <table className="informe reves-tabla">
+                <thead>
+                  <tr>
+                    <th>{t('rev.col.severity')}</th><th>{t('rev.col.account')}</th><th className="num">{t('rev.col.balance')}</th>
+                    <th>{t('rev.col.should')}</th><th>{t('rev.where').replace('{m}', t(`fsModel.${model}`)).replace(':', '')}</th>
+                    <th>{t('rev.col.why')}</th><th><span className="oculto">{t('rev.ledger')}</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {shown.map((c) => {
+                    const line = cardLine(c, model)
+                    return (
+                      <tr key={c.account_no} className={c.severity}>
+                        <td className={`reves-gravedad ${c.severity}`}>{c.severity === 'error' ? `✕ ${t('rev.chipError')}` : `! ${t('rev.chipReview')}`}</td>
+                        <td><span className="codigo">{c.account_no}</span> {textOf(c, 'name', language)}</td>
+                        <td className="num">{side(c.balance)}</td>
+                        <td>{t(c.expected === 'debit' ? 'rev.col.debit' : 'rev.col.credit')}</td>
+                        <td>{line ? textOf(line, 'label', language) : '—'}</td>
+                        <td className="reves-porque">{textOf(c, 'note', language)}</td>
+                        <td><Link to={companyPath(company.id, `reports/mayor/${c.account_no}/${data.year}`)} className="enlace">{t('rev.ledgerShort')}</Link></td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+          {view === 'table' && <p className="ayuda">{t('rev.sideHelp')}</p>}
+          {view === 'cards' && <ul className="reves-tarjetas">
             {shown.map((c) => {
               const line = cardLine(c, model)
               return (
@@ -53,7 +91,7 @@ export default function DashReverse({ company, data, widget }) {
                 </li>
               )
             })}
-          </ul>
+          </ul>}
         </>
       )}
       {textOf(widget, 'help', language) && <p className="ayuda">{textOf(widget, 'help', language)}</p>}

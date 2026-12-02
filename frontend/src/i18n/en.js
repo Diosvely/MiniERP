@@ -364,6 +364,8 @@ export default {
   accountsLabel: 'Accounts',
   registerLabel: 'Invoice register',
   differenceHelp: 'There are postings on 472/477 accounts that do not come from invoices (manual entries). Review them before settling: the return is based on the invoice register.',
+  differenceSides: 'Separately, output tax differs from the register by {o} and input tax by {i}.',
+  differenceSidesNet: 'The net is zero because they offset each other: review both.',
   acceptDifference: 'Settle anyway with the difference (it will be recorded)',
   settlementEntry: 'Settlement entry',
   noSettlementEntry: 'No movements on the tax accounts: no entry is created.',
@@ -681,6 +683,19 @@ export default {
   ratiosNote: 'The reference range is a guide (Spanish financial analysis textbooks): every industry has its own normal values. A supermarket lives with negative working capital; a winery, with many days of inventory. What matters is the trend and the comparison with similar companies.',
   ratioReference: 'Reference range',
   ratioStatus: { ok: 'Within the reference range', low: 'Below', high: 'Above' },
+  // v0.61.2 · Rules each report follows (ADR 0068)
+  rules: {
+    title: 'Rules this report follows',
+    intro: 'How this report is built, rule by rule, so it can be reviewed without reading the code.',
+    R1: 'Each account goes to its line according to its own balance: no offsetting (no-offsetting principle, PGC Conceptual Framework). A supplier with a debit balance goes to assets; an overdrawn bank, to liabilities.',
+    R2: 'Signs: in assets, debit − credit; in equity and liabilities, credit − debit (all positive). In the income statement, credit − debit: income positive and expenses negative.',
+    R3: 'The balance sheet includes the opening entry and not the closing one; the income statement includes neither the closing-of-income entry nor the closing one. So the report is the same before and after closing the year.',
+    R4: 'Profit for the year comes from groups 6 and 7. The closing-of-income entry is not included, so profit is never counted twice.',
+    R5: 'Official PGC order (RD 1514/2007 and RD 1515/2007). Each line is identified by its code, not by its name: «Bank borrowings» exists in the long and the short term.',
+    R6: 'What counts as a balance against its nature is decided by the most specific rule: the longest account prefix (281, accumulated depreciation, before 2, fixed assets).',
+    R7: 'Year and date: the balance sheet is compared with the previous year-end and the income statement with the same period of the previous year (IAS 34, paragraph 20).',
+    R8: 'Ratios use the amounts to date, not annualised. If a ratio makes no sense (division by zero, negative equity), it shows «—» instead of a misleading number.',
+  },
   // v0.61.1 · income statement and balance sheet that explain themselves (ADR 0067)
   fsStory: {
     share: '% of sales', big: 'Large deviation', points: 'pp',
@@ -968,7 +983,7 @@ export default {
   // Provisions, inventory and closing wizard (v0.37.0)
   prv: {
     title: 'Provisions',
-    intro: 'Present obligations from past events with an uncertain amount or date (PGC rule 15): a lawsuit, a tax assessment, warranties on sales. They are recorded at the best estimate, reviewed at each year end and applied when paid.',
+    intro: 'Present obligations from past events with an uncertain amount or date (PGC rule 15): a lawsuit, a tax assessment, warranties on sales. They are recorded at the best estimate, reviewed at each year end and applied when paid. They are recorded undiscounted: the ERP does not compute the present value of long-term ones (PGC rule 15).',
     dbMissing: 'Migration 0045 (Provisions) has not been run in Supabase.',
     empty: 'No provisions yet.', emptyHelp: 'A probable lawsuit, a tax inspection, warranties on sales… Add them below.',
     kind: { liabilities: 'Liabilities', taxes: 'Taxes', commercial: 'Trade operations' },
@@ -1616,6 +1631,12 @@ export default {
     askError: 'Auditor\'s question: which entry left it like this? This balance cannot exist: it must be corrected, not reclassified.',
     askReview: 'Auditor\'s question: is it real (an advance, an overdraft, a payment on account) or an error? If real, the balance sheet already shows it in its place; if not, it is corrected.',
     ledger: 'See its ledger',
+    // v0.61.2 · the table (default view)
+    view: 'View as', views: { table: 'Table', cards: 'Cards' },
+    col: { severity: 'Severity', account: 'Account', balance: 'Balance', should: 'Should be', why: 'Why',
+           debit: 'debit', credit: 'credit' },
+    ledgerShort: 'Ledger →',
+    sideHelp: 'Balance with its side: D (debit, more debits than credits) or H (credit). Errors first (✕): they cannot stay like this; then warnings (!): to be reviewed.',
   },
   cmp: {   // v0.60.7 · offset balance sheet
     label: 'Compare with:',

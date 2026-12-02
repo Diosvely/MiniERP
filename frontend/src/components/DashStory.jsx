@@ -58,7 +58,7 @@ export function DashFall({ company, widget }) {
 }
 
 // ¿Me puedo fiar de la contabilidad? Saldos al revés, errores y la alarma de la prueba ácida
-export function DashTrust({ company, widget }) {
+export function DashTrust({ company, widget, here }) {
   const { t, language } = useI18n()
   const s = reverseSummary(widget.cards)
   const cr = item(widget, 'CR'), qr = item(widget, 'QR'), inv = item(widget, 'INV')
@@ -79,7 +79,8 @@ export function DashTrust({ company, widget }) {
             .replace('{c}', fmtMetric(cr.value, 'ratio', language)).replace('{i}', euros(inv.value, language))}
         </p>
       )}
-      {s.total > 0 && <Link to={dashPath(company.id, 'saldos_reves')} className="enlace">{t('dash.story.seeAlerts')} →</Link>}
+      {/* v0.61.2: en el propio tablero «Saldos al revés» el enlace sobra */}
+      {s.total > 0 && here !== 'saldos_reves' && <Link to={dashPath(company.id, 'saldos_reves')} className="enlace">{t('dash.story.seeAlerts')} →</Link>}
     </>
   )
 }

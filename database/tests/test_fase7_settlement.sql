@@ -140,7 +140,18 @@ begin
 
   -- ---------- 4T negativo: devolución ----------
   perform public.factura(e, 'purchase', prov, 'P-4T', '2026-11-10', '60000001', 3000);  -- IGIC 210
+  -- 0102 · AF-46: un apunte manual de 7 en la 472 y otro de 7 en la 477, sin factura. El neto con el libro registro da 0
+  -- (los dos desvíos se anulan), pero cada lado por separado no: la pantalla avisa
+  insert into erp.journal_entries (company_id, fiscal_year_id, posting_date, description)
+  values (e, ej, '2026-11-11', 'Dos apuntes manuales opuestos') returning id into a;
+  insert into erp.journal_lines (entry_id, line_no, gl_account_id, debit, credit) values
+    (a, 1, (select id from erp.gl_accounts where company_id = e and account_no = '47210007'), 7, 0),
+    (a, 2, (select id from erp.gl_accounts where company_id = e and account_no = '47710007'), 0, 7);
+  perform erp.post_entry(a);
   c := erp.tax_settlement_calc(e, 'IGIC', 2026, 4);
+  assert (c->>'difference')::numeric = 0, 'el neto no ve nada: ' || c::text;
+  assert (c->>'difference_output')::numeric = 7 and (c->>'difference_input')::numeric = 7, 'cada lado, sí: ' || c::text;
+  raise notice 'OK  · AF-46: dos desvíos opuestos de 7 dejan el neto a 0, pero el devengado y el deducible avisan';
   assert (c->>'can_refund')::boolean and c->>'outcome' = 'carry_forward';
   select * into r from erp.post_tax_settlement(e, 'IGIC', 2026, 4, true);
   assert r.outcome = 'refund' and r.final_result = -210;

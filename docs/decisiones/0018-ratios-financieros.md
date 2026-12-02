@@ -44,5 +44,7 @@ El objetivo es aprender a leerlos, no solo a calcularlos. Por eso cada ratio tie
   - empresas que ganan por rotación y no por margen.
 - **Limitaciones conocidas:**
   - el periodo medio de cobro sale algo alto, porque los clientes llevan IVA / IGIC y la cifra de negocios no;
-  - el periodo medio de pago solo mide proveedores 400 frente a los aprovisionamientos.
+  - el periodo medio de pago usa la partida «Proveedores» del Balance (grupo 40: 400, 401…; la 406 resta y una 407
+    acreedora suma) frente a los aprovisionamientos; no incluye los acreedores varios (41), que no son compras de
+    mercaderías (corregido en la v0.61.2, AF-41: el texto decía «solo proveedores 400»).
 - **Pendiente para más adelante:** comparar varias empresas en una misma pantalla y llevar los ratios a Power BI.

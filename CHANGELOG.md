@@ -2,6 +2,18 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [0.61.1] - 2026-12-02
+### Añadido
+- **La PyG que se explica** (P-07, ADR 0067): % sobre ventas en los dos periodos, la variación con el color de su
+  efecto en el resultado (▲ mejora, ▼ empeora), ● en las desviaciones grandes (al menos 1.000 € y el 10 %), la cascada
+  del cambio del resultado en ocho pasos con lo que más empeora y lo que más mejora, y los márgenes bruto, de
+  explotación y neto. El Excel gana las columnas de % sobre ventas.
+- **El Balance que se explica:** el peso de cada masa a la fecha y al cierre anterior, el fondo de maniobra y el
+  endeudamiento, y ✕ (importe en rojo) en las partidas con un saldo imposible. La variación sigue sin color.
+- **Resumen de dirección:** bajo la tesorería, los descubiertos que están en el pasivo.
+### Pruebas
+- `frontend/tests/statementStory.test.js`. Sin migración.
+
 ## [0.61.0] - 2026-12-02
 ### Añadido
 - **El «Resumen de dirección», por preguntas** (P-04, migración 0101, ADR 0066), a partir del tablero de Power BI de

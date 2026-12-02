@@ -12,6 +12,10 @@ import MonthPicker from './MonthPicker'
 import SimulationToggle, { SimulationBanner } from './SimulationToggle'
 import { moveToYear, reportBase, simTitle } from '../reportPeriod'
 import { accountSubLine, anomalyByAccount, anomalyCounts } from '../anomalies'
+import { balanceKeys, bigDeviation, effect, extremes, margins, resultBridge, salesShares, structure } from '../statementStory'
+import { waterfall } from '../chart'
+import { euros, zoneStatus } from '../dashboards'
+import Waterfall from './Waterfall'
 import { companyPath } from '../router'
 import Link from './Link'
 import Sources from './Sources'
@@ -26,6 +30,10 @@ import { BALANCE_MODELS, modelFor, modelSource, readModel, saveModel } from '../
 // v0.51.0 · «hasta» con la fecha rápida y los botones de mes, y la simulación con los asientos en edición (ADR 0051).
 // v0.57.0 · SALDOS AL REVÉS (ADR 0057): el ERP no compensa; en el Balance avisa con una franja, un ⚠ en cada partida
 // que contiene alguna cuenta al revés y, al desplegarla, el ⚠ y la nota de la cuenta (erp.fs_line_anomalies).
+// v0.61.1 · LA PyG Y EL BALANCE QUE SE EXPLICAN (ADR 0067): en la PyG, el % sobre ventas de los dos años, la variación
+// con el color de su efecto en el resultado, ● en las desviaciones grandes, la cascada del cambio del resultado y los
+// márgenes; en el Balance, el peso de cada masa, el fondo de maniobra y el endeudamiento, y ✕ en las partidas con un
+// saldo imposible. La variación del Balance sigue sin color (decisión D4).
 // v0.60.0 · MODELOS (ADR 0062): el Balance en el modelo PYMES (por defecto), abreviado o normal del PGC. Es el mismo
 // balance: las mismas cuentas con el mismo saldo, recolocadas en las partidas de cada modelo. La PyG, solo en PYMES.
 // v0.60.7 · BALANCE COMPENSADO (ADR 0064): «Comparar con» el ejercicio anterior (por defecto, lo de siempre) o con el
@@ -128,8 +136,10 @@ export default function FinancialStatements({ company, statement }) {
     columns: [
       { header: t('fsLine'), key: 'label', type: 'text', width: 60 },
       { header: comp ? `${year} · ${t('cmp.uncomp')}` : String(year), key: 'amount', type: 'money' },
+      ...(pygx ? [{ header: `${t('fsStory.share')} ${year}`, key: 'share', type: 'pct' }] : []),   // v0.61.1
       ...(hasPrev ? [
         { header: colPrev, key: 'amount_prev', type: 'money' },
+        ...(pygx ? [{ header: `${t('fsStory.share')} ${colPrev}`, key: 'share_prev', type: 'pct' }] : []),
         { header: colChange, key: 'change', type: 'money' },
         { header: '%', key: 'pct', type: 'pct' },
       ] : []),
@@ -137,6 +147,7 @@ export default function FinancialStatements({ company, statement }) {
     rows: visible.map((r) => ({
       label: `${'   '.repeat(r.level)}${label(r)}`, amount: r.amount, amount_prev: r.amount_prev, change: diff(r),
       pct: Math.abs(Number(r.amount_prev)) < 0.005 ? null : diff(r) / Math.abs(Number(r.amount_prev)),
+      share: shares[r.code]?.cur ?? null, share_prev: shares[r.code]?.prev ?? null,
     })),
   })
 
@@ -147,6 +158,11 @@ export default function FinancialStatements({ company, statement }) {
   const byAccount = anomalyByAccount(shown)
   const errors = shown.filter((a) => a.severity === 'error').length
   const visible = rows.filter((r) => !hideZero || r.is_total || Number(r.amount) !== 0 || Number(r.amount_prev) !== 0)
+  // v0.61.1: la PyG con su % sobre ventas, el efecto de cada variación y las desviaciones grandes
+  const pygx = statement === 'pyg' && hasPrev && !comp
+  const shares = pygx ? salesShares(rows) : {}
+  const sharePct = (x) => (x == null ? '' : `${x < -0.0005 ? '−' : ''}${Math.abs(x * 100).toLocaleString(language === 'en' ? 'en-GB' : 'es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} %`)
+  const EFFECT = { up: '▲', down: '▼', same: '' }
 
   return (
     <section className="tarjeta">
@@ -208,6 +224,7 @@ export default function FinancialStatements({ company, statement }) {
       )}
 
       {comp && rows.length > 0 && <Compensated ratios={ratios} />}
+      {statement === 'balance' && !comp && rows.length > 0 && <BalanceStory company={company} rows={rows} year={year} hasPrev={hasPrev} />}
 
       {shown.length > 0 && (
         <p className="aviso-reves" role="note">
@@ -227,12 +244,15 @@ export default function FinancialStatements({ company, statement }) {
               <th />
               <th className="num">{year}{toDate && <small>{t('fsAt').replace('{d}', shortDate(toDate))}</small>}
                 {comp && <small>{t('cmp.uncomp')}</small>}</th>
+              {pygx && <th className="num">{t('fsStory.share')}</th>}
               {hasPrev && <>
                 <th className="num">{colPrev}
                   {!comp && <small>{prevDate ? t('fsAt').replace('{d}', shortDate(prevDate)) : toDate ? t('fsClosing') : ''}</small>}
                 </th>
+                {pygx && <th className="num">{t('fsStory.share')}</th>}
                 <th className="num">{colChange}</th>
                 <th className="num">%</th>
+                {pygx && <th className="num"><span className="oculto">{t('fsStory.big')}</span></th>}
               </>}
             </tr>
           </thead>
@@ -246,15 +266,26 @@ export default function FinancialStatements({ company, statement }) {
                     {marks[r.code] && (
                       <span className={`marca-reves${marks[r.code].errors ? ' error' : ''}`}
                             title={t('reverse.line').replace('{n}', marks[r.code].n)}>
-                        {' '}⚠ {marks[r.code].n}<span className="oculto"> {t('reverse.line').replace('{n}', marks[r.code].n)}</span>
+                        {/* v0.61.1: ✕ si la partida tiene algún saldo imposible; ⚠ si solo hay avisos */}
+                        {' '}{marks[r.code].errors ? '✕' : '⚠'} {marks[r.code].n}<span className="oculto"> {t('reverse.line').replace('{n}', marks[r.code].n)}</span>
                       </span>
                     )}
                   </td>
-                  <td className="num">{m(r.amount)}</td>
+                  <td className={`num${marks[r.code]?.errors && !r.is_total ? ' importe-error' : ''}`}>{m(r.amount)}</td>
+                  {pygx && <td className="num anterior">{sharePct(shares[r.code]?.cur)}</td>}
                   {hasPrev && <>
                     <td className="num anterior">{m(r.amount_prev)}</td>
+                    {pygx && <td className="num anterior">{sharePct(shares[r.code]?.prev)}</td>}
                     <td className="num variacion">{Math.abs(diff(r)) < 0.005 ? '' : m(diff(r))}</td>
-                    <td className="num variacion">{pct(r)}</td>
+                    {pygx
+                      ? <td className={`num variacion efecto-${effect(r.amount, r.amount_prev) ?? ''}`}>
+                          {pct(r) && <>{EFFECT[effect(r.amount, r.amount_prev)]} {pct(r)}</>}
+                          {pct(r) && effect(r.amount, r.amount_prev) !== 'same' && (
+                            <span className="oculto"> {t(`fsStory.effect.${effect(r.amount, r.amount_prev)}`)}</span>)}
+                        </td>
+                      : <td className="num variacion">{pct(r)}</td>}
+                    {pygx && <td className="num desviacion">{bigDeviation(r.amount, r.amount_prev) && !r.is_total
+                      ? <span title={t('fsStory.big')}>●<span className="oculto"> {t('fsStory.big')}</span></span> : ''}</td>}
                   </>}
                 </tr>
                 {open[r.code]?.map((a) => (
@@ -273,22 +304,27 @@ export default function FinancialStatements({ company, statement }) {
                       )}
                     </td>
                     <td className="num">{m(a.amount)}</td>
+                    {pygx && <td />}
                     {hasPrev && <>
                       <td className="num anterior">{a.amount_prev == null ? '' : m(a.amount_prev)}</td>
+                      {pygx && <td />}
                       <td className="num variacion">{Math.abs(diff(a)) < 0.005 ? '' : m(diff(a))}</td>
                       <td className="num variacion">{pct(a)}</td>
+                      {pygx && <td />}
                     </>}
                   </tr>
                 ))}
                 {open[r.code]?.length === 0 && (
-                  <tr key={`${r.code}-vacio`} className="cuenta-partida"><td colSpan={hasPrev ? 5 : 2} className="ayuda">{t('noAccountsInLine')}</td></tr>
+                  <tr key={`${r.code}-vacio`} className="cuenta-partida"><td colSpan={(hasPrev ? 5 : 2) + (pygx ? 3 : 0)} className="ayuda">{t('noAccountsInLine')}</td></tr>
                 )}
               </Fragment>
             ))}
           </tbody>
         </table>
       </div>
+      {pygx && <p className="ayuda">{t('fsStory.legend')}</p>}
       {hasPrev && <p className="ayuda">{comp ? t('cmp.help') : t(statement === 'balance' ? 'fsCompareBalance' : 'fsComparePyg')}</p>}
+      {pygx && rows.length > 0 && <PygStory rows={rows} year={year} />}
       <p className="ayuda">{t('statementsNote')}</p>
     </section>
   )
@@ -327,5 +363,119 @@ function Compensated({ ratios }) {
         })}
       </div>
     </>
+  )
+}
+
+// v0.61.1 · ¿Por qué ganamos más o menos que el año pasado? La cascada del cambio del resultado, lo que más empeora y
+// lo que más mejora, y los tres márgenes sobre ventas
+function PygStory({ rows, year }) {
+  const { t, language } = useI18n()
+  const b = resultBridge(rows)
+  if (!b) return null
+  const prevYear = Number(year) - 1
+  const bars = waterfall(b.start, b.steps.filter((s) => Math.abs(s.value) >= 0.005))
+  const label = (k, short) => (k === 'start' ? String(prevYear) : k === 'end' ? String(year)
+    : t(`fsStory.step${short ? 'Short' : ''}.${k}`))
+  const d = b.end - b.start
+  const e = extremes(b.steps)
+  const eur = (v) => `${v > 0.5 ? '+' : ''}${euros(v, language)}`
+  const title = Math.abs(d) < 0.005 ? t('fsStory.same').replace('{y}', prevYear)
+    : t(d < 0 ? 'fsStory.less' : 'fsStory.more').replace('{x}', euros(Math.abs(d), language).replace(' €', '')).replace('{y}', prevYear)
+  const mg = margins(rows)
+  const locale = language === 'en' ? 'en-GB' : 'es-ES'
+  const pctTxt = (x) => (x == null ? '—' : `${(x * 100).toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} %`)
+  const pts = (a, p) => {
+    if (a == null || p == null) return ''
+    const v = (a - p) * 100
+    if (Math.abs(v) < 0.05) return `= ${pctTxt(p)}`
+    return `${v > 0 ? '▲' : '▼'} ${Math.abs(v).toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} ${t('fsStory.points')} · ${prevYear}: ${pctTxt(p)}`
+  }
+  return (
+    <div className="historia-pyg">
+      <section className="historia-bloque">
+        <h3>{title}</h3>
+        <p className="ayuda">{t('fsStory.bridgeHelp').replace('{y}', prevYear).replace('{z}', year)}</p>
+        <Waterfall bars={bars} label={label}
+                   summary={t('fsStory.bridgeSummary').replace('{a}', eur(b.start)).replace('{b}', eur(b.end))} />
+        {(e.worst || e.best) && (
+          <p>
+            {e.worst && <>{t('fsStory.worst')} <strong>{t(`fsStory.step.${e.worst.key}`).toLowerCase()} ({eur(e.worst.value)})</strong></>}
+            {e.worst && e.best && '; '}
+            {e.best && <>{t(e.worst ? 'fsStory.bestAfter' : 'fsStory.best')} <strong>{t(`fsStory.step.${e.best.key}`).toLowerCase()} ({eur(e.best.value)})</strong></>}.
+          </p>
+        )}
+      </section>
+      {mg.cur && (
+        <section className="historia-bloque">
+          <h3>{t('fsStory.margins')}</h3>
+          <div className="margenes">
+            {['gross', 'operating', 'net'].map((k) => {
+              const a = mg.cur[k], p = mg.prev?.[k]
+              const dir = p == null ? '' : a > p + 0.0005 ? 'up' : a < p - 0.0005 ? 'down' : ''
+              return (
+                <div key={k} className="margen">
+                  <span>{t(`fsStory.margin.${k}`)}</span>
+                  <strong>{pctTxt(a)}</strong>
+                  <small className={`efecto-${dir}`}>{pts(a, p)}</small>
+                </div>
+              )
+            })}
+          </div>
+        </section>
+      )}
+    </div>
+  )
+}
+
+// v0.61.1 · ¿Cómo se invierte y cómo se financia? El peso de cada masa (a la fecha y al cierre anterior), el fondo de
+// maniobra y el endeudamiento (las fórmulas y la zona de Ratios)
+function BalanceStory({ company, rows, year, hasPrev }) {
+  const { t, language } = useI18n()
+  const now = structure(rows), before = hasPrev ? structure(rows, 'amount_prev') : null
+  if (!now) return null
+  const k = balanceKeys(rows)
+  const locale = language === 'en' ? 'en-GB' : 'es-ES'
+  const p0 = (x) => `${Math.round(x * 100).toLocaleString(locale)} %`
+  const debtSt = zoneStatus(k.debt, 0.4, 0.6)
+  return (
+    <div className="historia-balance">
+      <section className="historia-bloque">
+        <h3>{t('fsStory.structure')}</h3>
+        <div className="masas-fila"><span>{t('fsStory.assets')} · {year}</span><MassBar p0={p0} parts={now.assets} kind="activo" /></div>
+        {before && <div className="masas-fila anterior"><span>{t('fsStory.assets')} · {t('fsStory.prevClose')}</span><MassBar p0={p0} parts={before.assets} kind="activo" /></div>}
+        <div className="masas-fila"><span>{t('fsStory.funding')} · {year}</span><MassBar p0={p0} parts={now.funding} kind="financiacion" /></div>
+        {before && <div className="masas-fila anterior"><span>{t('fsStory.funding')} · {t('fsStory.prevClose')}</span><MassBar p0={p0} parts={before.funding} kind="financiacion" /></div>}
+        <p className="leyenda-masas">
+          {['ANC', 'AC', 'PN', 'PNC', 'PC'].map((x) => <span key={x}><i className={`muestra-masa masa-${x}`} aria-hidden="true" /> {t(`fsStory.mass.${x}`)}</span>)}
+        </p>
+      </section>
+      <section className="historia-bloque claves-balance">
+        <div className="margen">
+          <span>{t('fsStory.wc')}</span>
+          <strong>{money(k.wc, language)} €</strong>
+          <small>{t('fsStory.wcHelp')}</small>
+        </div>
+        <div className="margen">
+          <span>{t('fsStory.debt')}</span>
+          <strong>{k.debt == null ? '—' : k.debt.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+            {debtSt && <span className={`ratio-estado ${debtSt}`}> {debtSt === 'ok' ? '✓' : '!'}</span>}</strong>
+          <small>{t('fsStory.debtHelp')} <Link to={companyPath(company.id, 'ratios')} className="enlace">{t('dash.link.ratios')}</Link></small>
+        </div>
+      </section>
+    </div>
+  )
+}
+
+// Una barra con el peso de cada masa (el % escrito dentro si cabe; el nombre, en la leyenda y para el lector)
+function MassBar({ parts, kind, p0 }) {
+  const { t } = useI18n()
+  return (
+    <div className={`barra-masas ${kind}`} role="img"
+         aria-label={parts.map((x) => `${t(`fsStory.mass.${x.key}`)} ${p0(x.share)}`).join(' · ')}>
+      {parts.map((x) => Math.abs(x.share) >= 0.005 && (
+        <span key={x.key} className={`masa masa-${x.key}`} style={{ flexGrow: Math.max(x.share, 0) }}
+              title={`${t(`fsStory.mass.${x.key}`)} ${p0(x.share)}`}>{x.share >= 0.08 ? p0(x.share) : ''}</span>
+      ))}
+    </div>
   )
 }

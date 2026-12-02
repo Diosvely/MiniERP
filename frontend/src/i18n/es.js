@@ -680,6 +680,24 @@ export default {
   ratiosNote: 'La zona de referencia es orientativa (manuales españoles de análisis de estados financieros): cada sector tiene sus valores normales. Un supermercado vive con fondo de maniobra negativo; una bodega, con muchos días de existencias. Lo importante es la evolución y la comparación con empresas parecidas.',
   ratioReference: 'Zona de referencia',
   ratioStatus: { ok: 'En la zona de referencia', low: 'Por debajo', high: 'Por encima' },
+  // v0.61.1 · la PyG y el Balance que se explican (ADR 0067)
+  fsStory: {
+    share: '% s/ ventas', big: 'Desviación grande', points: 'p.',
+    effect: { up: 'mejora el resultado', down: 'empeora el resultado' },
+    legend: 'Color de la variación según su efecto en el resultado: ▲ mejora (verde), ▼ empeora (rojo); vale igual para un ingreso que sube que para un gasto que baja. ● = desviación grande (al menos 1.000 € y el 10 %). % sobre las ventas del mismo periodo.',
+    less: '¿Por qué ganamos {x} € menos que en {y}?', more: '¿Por qué ganamos {x} € más que en {y}?', same: 'El mismo resultado que en {y}',
+    bridgeHelp: 'Del resultado de {y} al de {z}, al mismo día: cada paso es la diferencia de una partida.',
+    bridgeSummary: 'Cascada del cambio del resultado: de {a} a {b}.',
+    worst: 'Lo que más empeora:', best: 'Lo que más mejora:', bestAfter: 'lo que más mejora:',
+    step: { P1: 'Cifra de negocios', P4: 'Aprovisionamientos', P6: 'Gastos de personal', P7: 'Otros gastos de explotación', P8: 'Amortización', OTHER: 'Otras partidas de explotación', PB: 'Resultado financiero', TAX: 'Impuesto sobre beneficios' },
+    stepShort: { P1: 'Ventas', P4: 'Aprov.', P6: 'Personal', P7: 'Otros g.', P8: 'Amort.', OTHER: 'Otras', PB: 'Financ.', TAX: 'Impuesto' },
+    margins: 'Márgenes sobre ventas',
+    margin: { gross: 'Margen bruto', operating: 'Margen de explotación', net: 'Margen neto' },
+    structure: '¿Cómo se invierte y cómo se financia?', assets: 'Activo', funding: 'Patrimonio neto y pasivo', prevClose: 'cierre anterior',
+    mass: { ANC: 'No corriente', AC: 'Corriente', PN: 'Patrimonio neto', PNC: 'Pasivo no corriente', PC: 'Pasivo corriente' },
+    wc: 'Fondo de maniobra', wcHelp: 'Activo corriente − pasivo corriente.',
+    debt: 'Endeudamiento', debtHelp: 'Pasivo / (patrimonio neto + pasivo); zona 0,40–0,60.',
+  },
   // v0.61.0 · tarjetas de los ratios (ADR 0066)
   ratioCard: { zone: 'Zona de referencia {z}', noZone: 'Sin zona de referencia', prev: '{y}: {v}', seeAlerts: 'ver alertas',
                alarm: 'Supera a la liquidez general ({c}): las existencias son negativas ({i}).', days: '× 365',
@@ -1641,6 +1659,7 @@ export default {
       alarm: 'Alarma:', alarmText: 'la prueba ácida ({q}) supera a la liquidez general ({c}). Solo pasa con existencias negativas: {i}.',
     },
     zones: { high: 'por encima de {z}', low: 'por debajo de {z}', ok: 'dentro de {z}', band: 'Zona de referencia' },
+    overdraft: 'Descubiertos en el pasivo: {x}',
     check: {   // v0.57.0 · lista de control
       ok: 'bien', info: 'normal', warning: 'aviso', error: 'error', na: 'no aplica',
       extra: { anomalies: '({x} imposibles)', drafts: '({x} con problema)', overdue_in: '({x} a más de 90 días)', overdue_out: '({x} a más de 90 días)' },

@@ -681,6 +681,24 @@ export default {
   ratiosNote: 'The reference range is a guide (Spanish financial analysis textbooks): every industry has its own normal values. A supermarket lives with negative working capital; a winery, with many days of inventory. What matters is the trend and the comparison with similar companies.',
   ratioReference: 'Reference range',
   ratioStatus: { ok: 'Within the reference range', low: 'Below', high: 'Above' },
+  // v0.61.1 · income statement and balance sheet that explain themselves (ADR 0067)
+  fsStory: {
+    share: '% of sales', big: 'Large deviation', points: 'pp',
+    effect: { up: 'improves profit', down: 'worsens profit' },
+    legend: 'Change coloured by its effect on profit: ▲ improves (green), ▼ worsens (red); the same for income that rises as for an expense that falls. ● = large deviation (at least €1,000 and 10%). % of sales of the same period.',
+    less: 'Why did we earn €{x} less than in {y}?', more: 'Why did we earn €{x} more than in {y}?', same: 'The same profit as in {y}',
+    bridgeHelp: 'From {y} profit to {z} profit, at the same day: each step is the change in one line.',
+    bridgeSummary: 'Profit change waterfall: from {a} to {b}.',
+    worst: 'What worsens most:', best: 'What improves most:', bestAfter: 'what improves most:',
+    step: { P1: 'Revenue', P4: 'Procurements', P6: 'Personnel expenses', P7: 'Other operating expenses', P8: 'Depreciation', OTHER: 'Other operating items', PB: 'Finance result', TAX: 'Income tax' },
+    stepShort: { P1: 'Sales', P4: 'Procur.', P6: 'Staff', P7: 'Other exp.', P8: 'Depr.', OTHER: 'Other', PB: 'Finance', TAX: 'Tax' },
+    margins: 'Margins on sales',
+    margin: { gross: 'Gross margin', operating: 'Operating margin', net: 'Net margin' },
+    structure: 'How is it invested and how is it financed?', assets: 'Assets', funding: 'Equity and liabilities', prevClose: 'previous close',
+    mass: { ANC: 'Non-current', AC: 'Current', PN: 'Equity', PNC: 'Non-current liabilities', PC: 'Current liabilities' },
+    wc: 'Working capital', wcHelp: 'Current assets − current liabilities.',
+    debt: 'Debt ratio', debtHelp: 'Liabilities / (equity + liabilities); range 0.40–0.60.',
+  },
   // v0.61.0 · ratio cards (ADR 0066)
   ratioCard: { zone: 'Reference range {z}', noZone: 'No reference range', prev: '{y}: {v}', seeAlerts: 'see alerts',
                alarm: 'It exceeds the current ratio ({c}): inventories are negative ({i}).', days: '× 365',
@@ -1642,6 +1660,7 @@ export default {
       alarm: 'Alarm:', alarmText: 'the quick ratio ({q}) exceeds the current ratio ({c}). It only happens with negative inventories: {i}.',
     },
     zones: { high: 'above {z}', low: 'below {z}', ok: 'within {z}', band: 'Reference range' },
+    overdraft: 'Overdrafts in liabilities: {x}',
     check: {   // v0.57.0 · checklist
       ok: 'fine', info: 'normal', warning: 'warning', error: 'error', na: 'not applicable',
       extra: { anomalies: '({x} impossible)', drafts: '({x} with a problem)', overdue_in: '({x} over 90 days)', overdue_out: '({x} over 90 days)' },

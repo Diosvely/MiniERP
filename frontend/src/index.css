@@ -1447,3 +1447,41 @@ button.enlace.pgc-ir { display: inline; align-self: auto; font: inherit; text-de
 .ratio-tarjeta .ayuda { margin: 0; }
 .rt-mas { align-self: flex-start; }
 @media print { .rt-mas { display: none; } }
+
+/* --- v0.61.1 · La PyG y el Balance que se explican (ADR 0067) --- */
+.estado td.variacion.efecto-up { color: var(--tablero-verde); }
+.estado td.variacion.efecto-down { color: var(--tablero-rojo); }
+.estado .desviacion { color: var(--tablero-azul); width: 1.5em; }
+.estado .importe-error { color: var(--tablero-rojo); font-weight: 600; }
+.historia-pyg, .historia-balance { display: grid; gap: 16px; margin: 12px 0; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1000px) {
+  .historia-pyg { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+  .historia-balance { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+}
+.historia-bloque { border: 1px solid var(--borde); border-radius: 10px; padding: 12px; background: var(--tarjeta); }
+.historia-bloque h3 { margin: 0 0 6px; font-size: 1rem; }
+.historia-pyg .cascada .tramo.total rect { fill: var(--tablero-azul); }
+.historia-pyg .cascada .tramo.down rect { fill: var(--tablero-rojo); }
+.historia-pyg .cascada .tramo.up rect { fill: var(--tablero-verde); }
+.margenes { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+.margen { display: flex; flex-direction: column; gap: 2px; background: light-dark(#f1f4f8, #232a36); border-radius: 8px; padding: 8px 10px; }
+.margen > span { font-size: .85rem; color: var(--suave); }
+.margen strong { font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+.margen small { font-size: .8rem; color: var(--suave); }
+.margen small.efecto-up { color: var(--tablero-verde); }
+.margen small.efecto-down { color: var(--tablero-rojo); }
+.claves-balance { display: grid; gap: 8px; align-content: start; }
+.masas-fila { display: grid; grid-template-columns: minmax(110px, 1fr) minmax(0, 3fr); gap: 10px; align-items: center; margin: 6px 0; }
+.masas-fila > span { font-size: .85rem; }
+.masas-fila.anterior > span { color: var(--suave); }
+.masas-fila.anterior .barra-masas { height: 14px; opacity: .7; }
+.barra-masas { display: flex; height: 28px; border-radius: 6px; overflow: hidden; gap: 2px; }
+.masa { display: flex; align-items: center; justify-content: center; min-width: 2px; color: #fff; font-size: .8rem;
+  font-weight: 600; font-variant-numeric: tabular-nums; }
+.masas-fila.anterior .masa { font-size: 0; }
+.masa-ANC { background: #1e3a5f; } .masa-AC { background: #56677f; }   /* texto blanco: contraste AA */
+.masa-PN { background: #0d6b6b; } .masa-PNC { background: #3a6aa3; } .masa-PC { background: #3d776f; }
+.leyenda-masas { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .85rem; color: var(--suave); margin: 8px 0 0; }
+.muestra-masa { display: inline-block; width: 10px; height: 10px; border-radius: 2px; vertical-align: middle; }
+.cifra-nota { display: block; font-size: .8rem; color: var(--tablero-rojo); }
+@media print { .historia-pyg, .historia-balance { break-inside: avoid; } }

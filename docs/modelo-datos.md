@@ -7,7 +7,7 @@ nombres van en inglés, al estilo de BC y SAP; el vocabulario está en [glosario
 - **Cada función, en su versión vigente:** [`database/funciones/`](../database/funciones/README.md) (349 funciones,
   generado con `scripts/volcar-funciones.sh`). Este documento es el mapa; el detalle está allí y en cada ADR.
 - **89 tablas y 23 vistas** en `erp`, agrupadas abajo por área, con la migración que crea cada una.
-- Las equivalencias con BC y SAP son orientativas, para situarse *(pendiente de validar por Diosvely)*.
+- Las equivalencias con BC y SAP solo sirven para situar el concepto; no son una comparación.
 
 ## El núcleo
 

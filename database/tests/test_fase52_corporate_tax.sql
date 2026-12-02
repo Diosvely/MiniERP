@@ -165,6 +165,17 @@ begin
   g := erp.corporate_tax_regime_hint(e, 2027);
   assert (g->>'turnover')::numeric = 595108.70 and (g->>'annualized')::boolean and (g->>'basis_days')::int = 184
      and g->>'suggested' = 'micro' and (g->>'basis_year')::int = 2026, 'AF-27: cifra elevada al año: ' || g::text;
+  -- v0.60.11 (AF-33): la sociedad nueva sin año anterior usa su primer período y, si es corto, también se eleva
+  assert not exists (select 1 from erp.fiscal_years where company_id = e and year = 2025), 'la empresa no tiene 2025';
+  g := erp.corporate_tax_regime_hint(e, 2026);
+  assert (g->>'turnover')::numeric = 595108.70 and (g->>'annualized')::boolean and (g->>'basis_days')::int = 184
+     and (g->>'basis_year')::int = 2026 and g->>'suggested' = 'micro', 'AF-33: primer período de 184 días, elevado: ' || g::text;
+  -- v0.60.11 (SEG-32): un comienzo guardado fuera del ejercicio se ignora: el ejercicio entero, sin error
+  perform public.como_bd(format('update erp.corporate_tax_returns set period_start = %L where id = %L', '2027-03-01', v_ret));
+  g := erp.corporate_tax_regime_hint(e, 2027);
+  assert (g->>'turnover')::numeric = 300000 and not (g->>'annualized')::boolean and (g->>'basis_days')::int = 365,
+         'SEG-32: período incoherente, sin error y sin elevar: ' || g::text;
+  perform public.como_bd(format('update erp.corporate_tax_returns set period_start = %L where id = %L', '2026-07-01', v_ret));
   -- AF-26: el mismo tramo por días con los tipos de 2028 (17 % / 20 %): 25.205,48 × 17 % + 14.794,52 × 20 %
   assert (erp.corporate_tax_quota(2028, 'micro', 40000, 184)->>'quota')::numeric = 7243.83, 'AF-26: 184 días en 2028';
   assert public.falla(format($q$select erp.corporate_tax_period(%L, '2025-12-31')$q$, v_ret), 'within the fiscal year'), 'fuera del ejercicio: no';
@@ -173,6 +184,7 @@ begin
      and (erp.corporate_tax_calc(e, 2026)->>'quota')::numeric = 37976, 'el 1 de enero = el ejercicio entero, como antes';
   g := erp.corporate_tax_regime_hint(e, 2027);
   assert (g->>'turnover')::numeric = 300000 and not (g->>'annualized')::boolean, 'AF-27: con el año entero, la cifra tal cual';
+  assert (erp.corporate_tax_regime_hint(e, 2026)->>'turnover')::numeric = 300000, 'AF-33: la sociedad nueva con el año entero, tal cual';
   perform public.como_bd(format('update erp.companies set start_date = null where id = %L', e));
   raise notice 'OK  · período impositivo del 01-07 al 31-12: 184 días, tramo de 25.205,48 y cuota 38.471,89; por defecto, el año entero';
 

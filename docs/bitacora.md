@@ -2107,3 +2107,14 @@ portada; el glosario, el README y once ADR.
   RLS (SEG-26), `orden_informe` y la guía de Power BI corregida (M-03 y M-04), y la ADR 0051 sin comparaciones (AF-34).
 - **Lo aprendido:** la primera idea (copiar la estructura del modelo 200 de la AEAT) era excesiva. El PGC consolidado
   tiene los epígrafes de siempre y la norma 6.ª dice cuándo crear los demás. Se comprobó en la fuente antes de construir.
+
+## 2026-11-27 · v0.60.11 · Una revisión ampliada
+- **Por qué:** Diosvely pidió a los dos procesos de Control una revisión más larga de lo normal para traer mejoras de
+  norma. Control · norma resolvió con fuente oficial tres puntos que esperaban validación y encontró dos textos;
+  Control · seguridad cerró dos dudas (las dependencias están limpias) y dejó dos arreglos pequeños.
+- **Qué se hizo:** la sociedad nueva eleva al año su cifra de negocios (AF-33), el período incoherente no rompe la
+  sugerencia (SEG-32), el tercero siempre de su empresa (SEG-27), VAT0, la NIC 34 y los tipos del IS de 2026 (AF-38,
+  AF-32 y AF-40), los ADR 0055 a 0060 sin comparaciones (AF-37) y el modo oscuro en los controles del navegador
+  (P-05, de una revisión de buenas prácticas web).
+- **Lo aprendido:** una duda de norma que se aparca no se resuelve sola; una revisión con tiempo y la fuente oficial
+  delante cierra varias de golpe.

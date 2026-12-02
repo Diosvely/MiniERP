@@ -132,9 +132,10 @@ Dos hallazgos del chat de auditoría fiscal (AF-02 y AF-03), aprobados por Diosv
    - **Limitación (AF-25, opción a, v0.60.9):** el ERP calcula períodos que terminan en el cierre del ejercicio. Los que
      terminan antes (extinción, cambio de residencia, transformación, art. 27.2 LIS) no se calculan; la pantalla lo dice.
    - **La cifra de negocios de un año corto se eleva al año (AF-27, v0.60.9, migración 0098):** para sugerir el régimen,
-     si el período del año anterior duró menos de un año, cifra × 365 / días (art. 101.2 LIS). Sin año anterior (la
-     sociedad nueva usa su primer período) no se eleva: *pendiente de validar por Diosvely* si la segunda frase del
-     art. 101.2 lo exigiría.
+     si el período del año anterior duró menos de un año, cifra × 365 / días (art. 101.2 LIS).
+   - **La sociedad nueva también (AF-33, v0.60.11, migración 0100):** sin año anterior usa la cifra de su primer
+     período y, si dura menos de un año, se eleva igual (art. 101.2 LIS, 2.ª frase; AEAT, Manual de Sociedades 2025,
+     «Ámbito de aplicación», 02-06-2026). Un comienzo del período guardado fuera de su ejercicio se ignora (SEG-32).
 
 **Pruebas:** fase 52 con la regresión de los dos hallazgos (falla sin la 0091). 83 de 83 en la base de datos y 341 tests
 de la web.

@@ -2,6 +2,23 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [0.60.11] - 2026-11-27
+### Corregido
+- **La sociedad nueva eleva al año su cifra de negocios** (AF-33, migración 0100): sin año anterior, la sugerencia del
+  régimen del Impuesto sobre Sociedades usa su primer período y, si dura menos de un año, la eleva al año (art. 101.2
+  LIS, 2.ª frase; AEAT, Manual de Sociedades 2025). Un comienzo del período guardado fuera de su ejercicio se ignora
+  (SEG-32).
+- **El tercero, de la misma empresa** (SEG-27): facturas, pagos, deterioros y bajas de clientes no aceptan un tercero de
+  otra empresa, tampoco desde las funciones.
+- **Textos de norma:** VAT0 es la exención del art. 20 LIVA (AF-38); la NIC 34 se cita con su párrafo 20 (AF-32); los
+  tipos del Impuesto sobre Sociedades de 2026 de la migración 0057 quedan validados con la AEAT (AF-40).
+- **Revisión ética** (AF-37): los ADR 0055 a 0060, el glosario y el modelo de datos, sin comparaciones con programas
+  comerciales.
+- **Modo oscuro** (P-05): los controles del navegador (casillas, desplegables, barras de desplazamiento) también se
+  ponen oscuros (`color-scheme: light dark`); seis ordenaciones de listas, con los métodos modernos de JavaScript.
+### Pruebas
+- Fases 5, 52 y 80.
+
 ## [0.60.10] - 2026-11-18
 ### Corregido
 - **Partidas específicas del Balance** (AF-35, migración 0099, ADR 0065): «Diferencia de conversión» en A-2 (135, y 82/92

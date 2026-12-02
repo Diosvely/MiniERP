@@ -87,6 +87,7 @@ decisiones de Diosvely:
   contara, cada trimestre daría cero.
 - **Retenciones:** las practicadas son dinero de terceros que la empresa ingresa por ellos (111, 115, 123); las
   soportadas, un adelanto de su propio Impuesto sobre Sociedades.
-- **En BC y SAP:** Business Central tiene el *VAT Statement* y los *VAT Returns*, que leen los *VAT Entries* del
-  periodo; SAP S/4HANA, el *Advanced Compliance Reporting* y la *Fiori app* «Tax Reconciliation Account Balance».
-  *(Pendiente de validar por Diosvely.)*
+- **De dónde sale cada cifra:** cualquier declaración de IVA o IGIC de un sistema contable se construye igual, leyendo
+  los apuntes de impuestos del periodo; por eso el tablero sale de los mismos apuntes que la liquidación.
+
+*Revisión ética (v0.60.11, 2026-11-27): se quitan las comparaciones con programas comerciales que quedaban en «Cómo explicarlo» (AF-37). La decisión y sus consecuencias no cambian.*

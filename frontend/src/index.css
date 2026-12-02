@@ -1,4 +1,5 @@
 :root {
+  color-scheme: light dark;   /* v0.60.11 (P-05): los controles del navegador también siguen el modo oscuro */
   --fondo: #f5f6f8; --tarjeta: #ffffff; --texto: #1d2330; --suave: #5b6475;
   --primario: #1f5eff; --borde: #d9dde5; --aviso: #b42318;
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;

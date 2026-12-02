@@ -153,6 +153,11 @@ begin
 end $$;
 
 reset role;
+-- v0.60.11 (AF-38): VAT0 es solo la exención interior; las no sujetas, las exportaciones y la UE tienen su código
+do $$ begin
+  assert (select description from erp.tax_codes where code = 'VAT0') = 'Operaciones exentas (art. 20 LIVA)', 'AF-38: VAT0';
+  assert (select count(*) from erp.tax_codes where code in ('VAT_NS', 'VAT_EXP', 'VAT_EU')) = 3, 'las otras tienen su código';
+end $$;
 drop table public.ctx;
 drop function public.debe_fallar(text, text, text);
 \echo '=========== TODAS LAS PRUEBAS DE LA FASE 5 (IMPUESTOS) PASARON ==========='

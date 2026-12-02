@@ -373,7 +373,7 @@ export default function JournalEntryForm({ company, onPosted, draft, editId }) {
         <h2>{editing ? t('editDraft') : t('newEntry')}</h2>
         <Link to={companyPath(company.id, 'entries')} className="enlace">← {t('backToEntries')}</Link>
         <button type="button" className="secundario boton-pgc" aria-expanded={Boolean(pgc)} aria-controls="panel-pgc"
-                onClick={() => (pgc ? closePgc() : openPgc([...lines].reverse().map(pgcCode).find(Boolean)))}>
+                onClick={() => (pgc ? closePgc() : openPgc(lines.map(pgcCode).findLast(Boolean)))}>
           <BookMarked {...ICON} /> {t('pgc.button')}
         </button>
       </div>

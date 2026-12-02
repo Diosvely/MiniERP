@@ -94,6 +94,12 @@ Se hizo en tres pasos: medir sin cambiar nada (283), fijar y arreglar (284) y pu
     los accesos y de los ejercicios) encontró 8 fugas.
   - Las fases 24 y 66 cambian: antes exigían que el administrador no usara la IA.
 
+## Actualización (v0.60.11, 2026-11-27): el tercero, de la misma empresa (SEG-27)
+Una factura, un pago, un deterioro o una baja de un cliente solo pueden llevar un tercero de su misma empresa
+(trigger `partner_same_company`, migración 0100). La API ya no dejaba escribir esas tablas y las funciones lo
+comprobaban; ahora lo asegura también la base de datos, como hacían las líneas de asiento desde la v0.60.5. Prueba:
+fase 80.
+
 ## Cómo explicarlo
 - **Separación de funciones:** en una empresa real, quien registra, quien autoriza y quien paga son personas distintas,
   para que un error o un fraude necesite a dos. En un ERP de estudio, la misma persona hace los tres papeles para
@@ -105,9 +111,8 @@ Se hizo en tres pasos: medir sin cambiar nada (283), fijar y arreglar (284) y pu
   empresa inventada, no ha visto nada tuyo.
 - **NULL en una condición de seguridad:** en SQL, `true and NULL` es NULL, y `if not NULL` no entra. Una comprobación
   de permiso tiene que convertir el NULL en «no» (`coalesce`).
-- **En BC y SAP:** Business Central separa las empresas por *Company* y los permisos por *Permission Sets*; los
-  auditores revisan la separación de funciones con informes de conflictos (*SoD*). SAP S/4HANA hace lo mismo con los
-  roles PFCG, los *authorization objects* y SAP GRC Access Control. *(Pendiente de validar por Diosvely.)*
+- **Separación de funciones:** un auditor revisa que cada persona solo pueda hacer lo que le toca y que ningún usuario
+  vea datos de otra empresa; es la misma idea que «lo tuyo, todo; lo de otro, nada».
 
 ## Actualización (v0.60.3, 2026-11-09): las escrituras directas por la API
 
@@ -129,3 +134,5 @@ encontró cuatro huecos (SEG-09 a SEG-12), ninguno para leer datos de otro usuar
 - **Dos puertas a la misma casa.** La web entra por las funciones, que comprueban quién eres; la API también deja
   entrar por las tablas. La seguridad tiene que estar en la casa (RLS y disparadores), no solo en la puerta que usa la
   web.
+
+*Revisión ética (v0.60.11, 2026-11-27): se quitan las comparaciones con programas comerciales que quedaban en «Cómo explicarlo» (AF-37). La decisión y sus consecuencias no cambian.*

@@ -4,7 +4,7 @@ Vocabulario del proyecto en español, inglés y cómo lo llaman Business Central
 
 El glosario completo, con la definición de cada término y sus cuentas del PGC, está en la propia aplicación (pantalla
 Glosario; `frontend/src/glossary.js`, copiado en `erp.concepts`). Este documento recoge el vocabulario básico y el de
-los tableros. Las equivalencias con BC y SAP son orientativas *(pendiente de validar por Diosvely)*.
+los tableros. Las equivalencias con BC y SAP solo sirven para situar el concepto; no son una comparación.
 
 ## Estructura
 

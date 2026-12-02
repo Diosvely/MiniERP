@@ -18,6 +18,8 @@ import DashRanking from './DashRanking'
 import DashChecklist from './DashChecklist'
 import DashReverse from './DashReverse'
 import { DashFall, DashHeadline, DashTrust, DashZones } from './DashStory'
+import { overdrafts } from '../statementStory'
+import { money } from '../format'
 
 // UN TABLERO (v0.52.0 · ADR 0052): la web dibuja lo que dice el catálogo de la base de datos (0075). Una sola llamada,
 // erp.dashboard_data, trae cada cifra con el año anterior a la misma fecha y las series de cada fin de mes, calculadas
@@ -168,6 +170,10 @@ export default function Dashboard({ company, code }) {
 function Kpis({ company, data, widget }) {
   const { t, language } = useI18n()
   const locale = language === 'en' ? 'en-GB' : 'es-ES'
+  // v0.61.1 (D2): bajo el efectivo, los descubiertos que están en el pasivo (bancos 572-575 con saldo acreedor, de las
+  // tarjetas de saldos al revés que trae el tablero). La caja negativa no: es un error y ya resta en el efectivo.
+  const cards = data.widgets.find((w) => Array.isArray(w.cards))?.cards
+  const overdraft = overdrafts(cards)
   return (
     <>
       <h3 className="oculto">{textOf(widget, 'label', language)}</h3>
@@ -185,6 +191,8 @@ function Kpis({ company, data, widget }) {
                   <small> · {Number(data.year) - 1}: {fmtMetric(it.prev, it.unit, language)}</small>
                 </span>
               )}
+              {it.code === 'CASH' && overdraft >= 0.005 && (
+                <small className="cifra-nota">{t('dash.overdraft').replace('{x}', `${money(overdraft, language)} €`)}</small>)}
               {it.link && <Link to={companyPath(company.id, it.link)} className="enlace">{t(`dash.link.${it.link}`)}</Link>}
             </div>
           )

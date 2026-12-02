@@ -51,7 +51,7 @@ española y el funcionamiento real de un ERP. Los ERP comerciales son caros y di
 propia, así que decidí **construir uno**. Diseñar la tabla de asientos obliga a entender *por qué* un ERP impone
 cada regla. Además, todo el código está en inglés para practicar el vocabulario técnico de BC y SAP.
 
-## ¿Qué hace hoy? (v0.61.0)
+## ¿Qué hace hoy? (v0.61.1)
 
 **Primeros pasos y navegación**
 - **Pantalla de Inicio** en cada empresa:
@@ -182,6 +182,10 @@ cada regla. Además, todo el código está en inglés para practicar el vocabula
   subcuenta y **análisis horizontal**: año anterior, variación en importe y en %. A mitad de ejercicio, la PyG se
   compara con el mismo periodo y el Balance con el cierre anterior, como pide el párrafo 20 de la NIC 34 a la información intermedia
   (el PGC no regula los estados intermedios).
+  Desde la v0.61.1, la PyG enseña el **% sobre ventas** de cada partida, la variación con el **color de su efecto en el
+  resultado**, las **desviaciones grandes** (●), la **cascada del cambio del resultado** («¿por qué ganamos X € menos?»)
+  y los márgenes; y el Balance, el **peso de cada masa** (a la fecha y al cierre anterior), el fondo de maniobra, el
+  endeudamiento y una ✕ en las partidas con un saldo imposible.
 - **Estado de flujos de efectivo** por el método **directo** y el **indirecto**, con el cuadre del auditor entre
   los dos (el pago de una factura se clasifica por lo que compró), y una **cascada** que enseña de dónde viene y a dónde va el dinero del año.
 - **Ratios:**
@@ -290,7 +294,7 @@ cada regla. Además, todo el código está en inglés para practicar el vocabula
 | Web | **React + Vite** | Componentes por pantalla, i18n propio (es/en), rutas con almohadilla, iconos `lucide-react` |
 | IA | **Cloudflare Workers AI** + Pages Functions | `/api/ai` (Mistral Small 3.1) y `/api/tutor` (gpt-oss-120b); la clave nunca llega al navegador |
 | Despliegue | **Cloudflare Pages** | Despliegue automático desde `main`, dirección de prueba por rama y cabeceras de seguridad (`_headers`) |
-| Calidad | **GitHub Actions** + **Vitest** + Dependabot | 85 pruebas SQL, la prueba del diagnóstico, 373 tests de la web, lint, build y auditoría de dependencias en cada Pull Request |
+| Calidad | **GitHub Actions** + **Vitest** + Dependabot | 85 pruebas SQL, la prueba del diagnóstico, 383 tests de la web, lint, build y auditoría de dependencias en cada Pull Request |
 | Versionado | Git + GitHub | Ramas, Pull Requests, `main` protegida, versiones etiquetadas y decisiones documentadas (ADR) |
 
 **Principio clave:** la web nunca es la única barrera. Aunque alguien manipule el navegador, PostgreSQL rechaza:
@@ -398,7 +402,7 @@ Detalle en [`docs/modelo-datos.md`](docs/modelo-datos.md) y vocabulario español
     ├── seguridad-supabase.md  lista de ajustes de seguridad del panel de Supabase
     ├── powerbi/GUIA.md        guía para conectar Power BI al esquema bi
     ├── capturas/              capturas de la app para el README
-    └── decisiones/            ADR 0001 → 0066
+    └── decisiones/            ADR 0001 → 0067
 ```
 
 ## Calidad
@@ -413,7 +417,7 @@ Detalle en [`docs/modelo-datos.md`](docs/modelo-datos.md) y vocabulario español
     del Balance suman lo mismo; la 83, que ningún texto de la base de datos nombra un programa comercial; y la 84,
     que el Balance compensado, sus ratios y las tarjetas de saldos al revés dan lo que se calcula a mano; la 85, que el
     Resumen por preguntas separa compras y variación de existencias y que su cascada cuadra con el resultado);
-  - **373 tests de la web con Vitest**: formatos, rutas, importadores, errores, idiomas (español e inglés con las
+  - **383 tests de la web con Vitest**: formatos, rutas, importadores, errores, idiomas (español e inglés con las
     mismas claves), glosario, plantillas, la defensa de las funciones de IA, la lectura por páginas, el borrado por
     tandas, la fecha de trabajo, los gráficos, el análisis horizontal, la exportación a Excel y los tableros (unidades,
     trimestres, rankings, lista de control y saldos al revés) y que la tabla de roles dice lo mismo que la matriz de
@@ -575,6 +579,7 @@ cuadrados. El ERP también lee directamente los diarios en Excel y los de Busine
 - [x] **v0.60.10**: partidas específicas del Balance de la norma 6.ª (diferencia de conversión y deuda con características especiales), cuentas con apuntes protegidas, el diagnóstico avisa de roles que saltan el RLS y la guía de Power BI corregida
 - [x] **v0.60.11**: la sociedad nueva eleva al año su cifra para sugerir el régimen del Impuesto sobre Sociedades, el tercero siempre de su empresa, textos de norma y revisión ética, y modo oscuro también en los controles del navegador
 - [x] **v0.61.0**: tableros que cuentan una historia (fase 2): el «Resumen de dirección» por preguntas, con una frase resumen hecha con reglas fijas, la cascada de las ventas al resultado y los ratios sobre su zona; y los Ratios en tarjetas con la fórmula a la vista
+- [x] **v0.61.1**: la PyG y el Balance que se explican: % sobre ventas, la variación con el color de su efecto, las desviaciones grandes, la cascada del cambio del resultado y los márgenes; el peso de cada masa del Balance, ✕ en los saldos imposibles y los descubiertos junto al efectivo en el Resumen
 - [ ] Más botones en la barra superior
 - [ ] Ontología contable y chat con la IA (consulta, nunca calcula)
 - [ ] Más informes en Power BI e incrustarlos en el ERP con RLS por empresa

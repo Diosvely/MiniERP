@@ -2129,3 +2129,12 @@ portada; el glosario, el README y once ADR.
   la frase separa las compras de la variación de existencias, y el diagnóstico cambia: el margen no baja por comprar
   más caro, sino por una regularización de existencias imposible.
 
+## 2026-12-02 · v0.61.1 · La PyG y el Balance que se explican
+- **Por qué:** segunda parte de la experiencia visual: las páginas de la PyG y del Balance del tablero de Power BI de
+  Diosvely, y las dos decisiones que quedaron de la v0.61.0 (el descubierto junto al efectivo y el color por efecto).
+- **Qué se hizo:** en la PyG, % sobre ventas, color por efecto, desviaciones grandes, la cascada del cambio y los
+  márgenes; en el Balance, el peso de las masas, el fondo de maniobra, el endeudamiento y ✕ en los saldos imposibles.
+  Solo web: ninguna migración.
+- **Lo aprendido:** una decisión antigua (la variación sin color) seguía teniendo razón para el Balance, pero no para la
+  PyG, donde el efecto en el resultado es objetivo. Se cambia solo donde el argumento lo pide.
+

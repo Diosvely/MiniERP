@@ -1499,3 +1499,18 @@ button.enlace.pgc-ir { display: inline; align-self: auto; font: inherit; text-de
 .reglas-informe dt { font-weight: 700; color: var(--tablero-azul); }
 .reglas-informe dd { margin: 0; }
 @media print { .reglas-informe { display: none; } }
+
+/* v0.62.0 · Tesorería I (ADR 0069): fichas de tesorería, traspasos y anticipos */
+tr.inactiva td { opacity: 0.6; }
+.tre-estado { display: block; font-size: 0.8em; }
+.tre-estado.warn { color: var(--tablero-ambar); }
+.tre-estado.error { color: var(--aviso); }
+.tre-ficha, .fila-formulario { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: flex-end; margin: 0.5rem 0 1rem; }
+.tre-ficha h4 { flex-basis: 100%; margin: 0; }
+.tre-ficha > label, .fila-formulario > label { display: flex; flex-direction: column; gap: 0.2rem; min-width: 10rem; }
+.tre-ficha > label.casilla { flex-direction: row; align-items: center; }
+.tre-ficha .ayuda { flex-basis: 100%; }
+.lista-simple { list-style: none; padding: 0; margin: 0.5rem 0; }
+.lista-simple li { padding: 0.35rem 0; border-bottom: 1px solid var(--borde); }
+.anticipos button { margin-left: 0.25rem; }
+.linea-anticipo { color: var(--tablero-ambar); font-style: normal; }

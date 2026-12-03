@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.open_items · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0035_payments   →   la vigente es la de 0035_payments
+-- Definida en: 0035_payments 0103_treasury_accounts_transfers_advances   →   la vigente es la de 0103_treasury_accounts_transfers_advances
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.open_items(p_company uuid, p_date date DEFAULT NULL::date)
@@ -19,7 +19,9 @@ AS $function$
                      join erp.payments p on p.id = a.payment_id
                      where a.invoice_id = i.id and p.payment_date <= d.d
                        and (p.cancel_entry_id is null
-                            or (select ce.posting_date from erp.journal_entries ce where ce.id = p.cancel_entry_id) > d.d)), 0) as paid,
+                            or (select ce.posting_date from erp.journal_entries ce where ce.id = p.cancel_entry_id) > d.d)
+                       -- 0103 · H-011: una aplicación desaplicada (pago vinculado anulado) cuenta hasta el día anterior
+                       and (a.unapplied_on is null or a.unapplied_on > d.d)), 0) as paid,
            d.d as at
     from erp.invoices i
     cross join d

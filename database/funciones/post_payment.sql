@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.post_payment · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0035_payments   →   la vigente es la de 0035_payments
+-- Definida en: 0035_payments 0103_treasury_accounts_transfers_advances   →   la vigente es la de 0103_treasury_accounts_transfers_advances
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.post_payment(p jsonb)
@@ -42,6 +42,11 @@ begin
     raise exception 'Choose a cash or bank account (57)';
   end if;
   if v_cash.blocked then raise exception 'Account % is blocked', v_cash.account_no; end if;
+  -- 0103 · Tesorería I: una cuenta de tesorería dada de baja no admite movimientos. (La caja en negativo ya la impide,
+  -- en los dos modos, el bloqueo de saldos al revés de la 570 desde la v0.13.0: erp.tg_entry_check_inverse.)
+  if exists (select 1 from erp.cash_accounts ca where ca.gl_account_id = v_cash.id and not ca.active) then
+    raise exception 'Cash account % is closed', v_cash.account_no;
+  end if;
 
   v_sum := erp.check_payment_applications(v_company, v_partner.id, v_type, p->'applications');
 

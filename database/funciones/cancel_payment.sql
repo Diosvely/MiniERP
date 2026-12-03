@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.cancel_payment · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0035_payments   →   la vigente es la de 0035_payments
+-- Definida en: 0035_payments 0103_treasury_accounts_transfers_advances   →   la vigente es la de 0103_treasury_accounts_transfers_advances
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.cancel_payment(p_payment uuid, p_date date DEFAULT NULL::date, p_reason text DEFAULT NULL::text)
@@ -16,18 +16,29 @@ declare
 begin
   select * into v_p from erp.payments where id = p_payment;
   if not found or not erp.can_write(v_p.company_id) then raise exception 'Payment not found (or no permission)'; end if;
-  if v_p.cancel_entry_id is not null then raise exception 'This payment is already cancelled'; end if;
+  if v_p.cancel_entry_id is not null or v_p.cancelled_on is not null then raise exception 'This payment is already cancelled'; end if;
 
   if v_p.linked then
-    delete from erp.payments where id = v_p.id;   -- el asiento manual se queda como estaba
+    -- 0103 · H-011: antes se borraba (y con él, qué facturas pagaba). Ahora se marca: el asiento manual se queda como
+    -- estaba y las aplicaciones quedan desaplicadas con fecha y usuario
+    update erp.payments set cancelled_on = coalesce(p_date, current_date), cancelled_by = auth.uid(),
+                            cancel_reason = nullif(btrim(p_reason), '')
+    where id = v_p.id;
+    -- el vínculo era un error desde el principio: deja de contar desde la fecha del pago (no hay contraasiento)
+    update erp.payment_applications set unapplied_on = v_p.payment_date, unapplied_by = auth.uid()
+    where payment_id = v_p.id;
     return null;
   end if;
 
   perform set_config('erp.payment_engine', 'on', true);
   v_no := erp.reverse_entry(v_p.entry_id, coalesce(p_date, v_p.payment_date), coalesce(nullif(btrim(p_reason), ''), 'Pago anulado'));
   perform set_config('erp.payment_engine', 'off', true);
-  update erp.payments set cancel_entry_id = (select reversed_by from erp.journal_entries where id = v_p.entry_id)
+  update erp.payments set cancel_entry_id = (select reversed_by from erp.journal_entries where id = v_p.entry_id),
+                          cancelled_on = coalesce(p_date, v_p.payment_date), cancelled_by = auth.uid(),
+                          cancel_reason = nullif(btrim(p_reason), '')
   where id = v_p.id;
+  update erp.payment_applications set unapplied_on = coalesce(p_date, v_p.payment_date), unapplied_by = auth.uid()
+  where payment_id = v_p.id;
   return v_no;
 end $function$
 ;

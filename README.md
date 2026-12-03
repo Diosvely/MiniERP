@@ -51,7 +51,7 @@ española y el funcionamiento real de un ERP. Los ERP comerciales son caros y di
 propia, así que decidí **construir uno**. Diseñar la tabla de asientos obliga a entender *por qué* un ERP impone
 cada regla. Además, todo el código está en inglés para practicar el vocabulario técnico de BC y SAP.
 
-## ¿Qué hace hoy? (v0.62.0)
+## ¿Qué hace hoy? (v0.62.1)
 
 **Primeros pasos y navegación**
 - **Pantalla de Inicio** en cada empresa:
@@ -121,7 +121,9 @@ cada regla. Además, todo el código está en inglés para practicar el vocabula
   movimientos sin vincular. Días de pago del tercero, vencimiento y estado de cada factura.
 - **Tesorería** (v0.62.0): la ficha de cada caja, banco o póliza (IBAN siempre inventado, límite, abierta o cerrada),
   su saldo y lo disponible, **traspasos** entre cuentas propias y **anticipos con su factura** (438 y 407, con su
-  IVA/IGIC) que se descuentan en la factura final. Un pago anulado conserva su fecha y su motivo.
+  IVA/IGIC) que se descuentan en la factura final. Un pago anulado conserva su fecha y su motivo. **Previsión a 13
+  semanas** (v0.62.1): lo que ya está en el ERP, en la semana en la que se cobrará o pagará, con la primera semana que
+  no llega.
 - **Cuentas controladas** con un interruptor por empresa: **estricto** como SAP o Business Central (un asiento
   manual sobre la 410, la 430 o la 472 no se contabiliza: se registra desde su pantalla) o **guiado** como los ERP
   españoles (avisa antes y lo lista después). **Comprobaciones del auditor** a una fecha: IVA/IGIC frente al libro
@@ -299,7 +301,7 @@ cada regla. Además, todo el código está en inglés para practicar el vocabula
 | Web | **React + Vite** | Componentes por pantalla, i18n propio (es/en), rutas con almohadilla, iconos `lucide-react` |
 | IA | **Cloudflare Workers AI** + Pages Functions | `/api/ai` (Mistral Small 3.1) y `/api/tutor` (gpt-oss-120b); la clave nunca llega al navegador |
 | Despliegue | **Cloudflare Pages** | Despliegue automático desde `main`, dirección de prueba por rama y cabeceras de seguridad (`_headers`) |
-| Calidad | **GitHub Actions** + **Vitest** + Dependabot | 87 pruebas SQL, la prueba del diagnóstico, 392 tests de la web, lint, build y auditoría de dependencias en cada Pull Request |
+| Calidad | **GitHub Actions** + **Vitest** + Dependabot | 88 pruebas SQL, la prueba del diagnóstico, 395 tests de la web, lint, build y auditoría de dependencias en cada Pull Request |
 | Versionado | Git + GitHub | Ramas, Pull Requests, `main` protegida, versiones etiquetadas y decisiones documentadas (ADR) |
 
 **Principio clave:** la web nunca es la única barrera. Aunque alguien manipule el navegador, PostgreSQL rechaza:
@@ -363,7 +365,7 @@ Detalle en [`docs/modelo-datos.md`](docs/modelo-datos.md) y vocabulario español
 ├── scripts/generar-diagnostico.sh  genera database/diagnostico-supabase.sql (¿le falta algo a tu Supabase?)
 ├── scripts/generar-permisos.mjs    genera docs/permisos.md desde la prueba de permisos (fase 79)
 ├── database/
-│   ├── migrations/            0001 → 0103, se ejecutan en orden en Supabase
+│   ├── migrations/            0001 → 0104, se ejecutan en orden en Supabase
 │   ├── funciones/             versión vigente de cada función, para estudiarla (generado)
 │   ├── diagnostico-supabase.sql  consulta de solo lectura: qué le falta a tu Supabase (generado)
 │   ├── reset/                 reset del schema antiguo (solo histórico)
@@ -407,13 +409,13 @@ Detalle en [`docs/modelo-datos.md`](docs/modelo-datos.md) y vocabulario español
     ├── seguridad-supabase.md  lista de ajustes de seguridad del panel de Supabase
     ├── powerbi/GUIA.md        guía para conectar Power BI al esquema bi
     ├── capturas/              capturas de la app para el README
-    └── decisiones/            ADR 0001 → 0069
+    └── decisiones/            ADR 0001 → 0070
 ```
 
 ## Calidad
 
 - **Integración continua** (GitHub Actions) en cada Pull Request:
-  - las 87 pruebas de la base de datos sobre PostgreSQL 16, cada una en una base limpia con todas las migraciones
+  - las 88 pruebas de la base de datos sobre PostgreSQL 16, cada una en una base limpia con todas las migraciones
     (la fase 23 vigila también que toda clave foránea tenga índice; la 34 lanza unas 300 operaciones al azar por
     empresa y exige nueve invariantes contables; la 35 compara al céntimo cinco supuestos calculados desde la norma;
     de la 69 a la 78, cada tablero cuadra al céntimo con su informe: PyG, Balance, Ratios y liquidación; la 79 exige la
@@ -423,7 +425,7 @@ Detalle en [`docs/modelo-datos.md`](docs/modelo-datos.md) y vocabulario español
     que el Balance compensado, sus ratios y las tarjetas de saldos al revés dan lo que se calcula a mano; la 85, que el
     Resumen por preguntas separa compras y variación de existencias y que su cascada cuadra con el resultado; la 86,
     que las vistas de control de Power BI dan lo mismo que el ERP a cada fin de mes);
-  - **392 tests de la web con Vitest**: formatos, rutas, importadores, errores, idiomas (español e inglés con las
+  - **395 tests de la web con Vitest**: formatos, rutas, importadores, errores, idiomas (español e inglés con las
     mismas claves), glosario, plantillas, la defensa de las funciones de IA, la lectura por páginas, el borrado por
     tandas, la fecha de trabajo, los gráficos, el análisis horizontal, la exportación a Excel y los tableros (unidades,
     trimestres, rankings, lista de control y saldos al revés) y que la tabla de roles dice lo mismo que la matriz de
@@ -488,7 +490,7 @@ Detalle en [`docs/modelo-datos.md`](docs/modelo-datos.md) y vocabulario español
 Con PostgreSQL instalado (Linux, WSL o Git Bash):
 
 ```bash
-bash scripts/test-db.sh            # las 87 pruebas, cada una en una base limpia
+bash scripts/test-db.sh            # las 88 pruebas, cada una en una base limpia
 bash scripts/test-db.sh fase25     # solo las que contienen "fase25"
 ```
 
@@ -588,7 +590,8 @@ cuadrados. El ERP también lee directamente los diarios en Excel y los de Busine
 - [x] **v0.61.1**: la PyG y el Balance que se explican: % sobre ventas, la variación con el color de su efecto, las desviaciones grandes, la cascada del cambio del resultado y los márgenes; el peso de cada masa del Balance, ✕ en los saldos imposibles y los descubiertos junto al efectivo en el Resumen
 - [x] **v0.61.2**: auditoría a la vista: «Saldos al revés» en tabla, las reglas que sigue cada informe (R1 a R8), dos vistas de control para cuadrar Power BI a cualquier fin de mes y la liquidación de IVA/IGIC que compara cada lado con el libro registro
 - [x] **v0.62.0**: Tesorería I: la ficha de cada caja, banco o póliza con su saldo y lo disponible, traspasos entre cuentas propias, anticipos con su factura que se descuentan en la final y el historial de los pagos anulados
-- [ ] **v0.62.1**: previsión de tesorería a 13 semanas · **v0.62.2**: conciliación bancaria con extractos ficticios
+- [x] **v0.62.1**: Tesorería II: la previsión a 13 semanas (partidas abiertas con el retraso real de cada cliente, préstamos, impuestos, nóminas y partidas manuales) y la caja en negativo que en modo guiado avisa en vez de bloquear
+- [ ] **v0.62.2**: conciliación bancaria con extractos ficticios
 - [ ] Más botones en la barra superior
 - [ ] Ontología contable y chat con la IA (consulta, nunca calcula)
 - [ ] Más informes en Power BI e incrustarlos en el ERP con RLS por empresa

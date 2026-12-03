@@ -1,5 +1,5 @@
 -- =====================================================================
--- DIAGNÓSTICO DE SUPABASE · migraciones 0001 … 0103 (GENERADO por scripts/generar-diagnostico.sh: no editar)
+-- DIAGNÓSTICO DE SUPABASE · migraciones 0001 … 0104 (GENERADO por scripts/generar-diagnostico.sh: no editar)
 -- ---------------------------------------------------------------------
 -- Pégalo en el SQL Editor de Supabase y pulsa Run. SOLO LEE: no cambia nada.
 -- Devuelve una fila por cada diferencia con el repositorio. Ninguna fila («No rows returned») = todo al día.
@@ -7,7 +7,7 @@
 -- pide una reparación con solo lo que falta, en su versión vigente (como reparacion-paso204.sql en la v0.40.0).
 -- =====================================================================
 with
-r(name, kind) as (values ('accounting_periods', 'tabla'), ('accruals', 'tabla'), ('ai_calls', 'tabla'), ('ai_feedback', 'tabla'), ('ai_usage', 'tabla'), ('app_profiles', 'tabla'), ('asset_depreciations', 'tabla'), ('asset_events', 'tabla'), ('audit_checks', 'tabla'), ('balance_rules', 'tabla'), ('business_partners', 'tabla'), ('case_entries', 'tabla'), ('case_expected', 'tabla'), ('case_steps', 'tabla'), ('cases', 'tabla'), ('cash_accounts', 'tabla'), ('cash_transfers', 'tabla'), ('cf_lines', 'tabla'), ('cf_mapping', 'tabla'), ('coa_template', 'tabla'), ('companies', 'tabla'), ('company_users', 'tabla'), ('concepts', 'tabla'), ('control_rules', 'tabla'), ('corporate_tax_adjustments', 'tabla'), ('corporate_tax_rates', 'tabla'), ('corporate_tax_returns', 'tabla'), ('dash_metrics', 'tabla'), ('dash_widgets', 'tabla'), ('dashboards', 'tabla'), ('depreciation_classes', 'tabla'), ('employees', 'tabla'), ('equity_operations', 'tabla'), ('exercise_attempts', 'tabla'), ('exercises', 'tabla'), ('fiscal_years', 'tabla'), ('fixed_assets', 'tabla'), ('fs_lines', 'tabla'), ('fs_mapping', 'tabla'), ('fs_model_lines', 'tabla'), ('fs_model_mapping', 'tabla'), ('fs_models', 'tabla'), ('gl_accounts', 'tabla'), ('grant_events', 'tabla'), ('grants', 'tabla'), ('guest_history', 'tabla'), ('import_batches', 'tabla'), ('import_lines', 'tabla'), ('inventory_count_lines', 'tabla'), ('inventory_counts', 'tabla'), ('invoice_lines', 'tabla'), ('invoice_tax_lines', 'tabla'), ('invoices', 'tabla'), ('journal_entries', 'tabla'), ('journal_lines', 'tabla'), ('loan_events', 'tabla'), ('loan_schedule', 'tabla'), ('loans', 'tabla'), ('operations', 'tabla'), ('payment_applications', 'tabla'), ('payments', 'tabla'), ('payroll_runs', 'tabla'), ('payslips', 'tabla'), ('pgc_accounts', 'tabla'), ('pgc_cards', 'tabla'), ('pgc_distinct_accounts', 'tabla'), ('pgc_groups', 'tabla'), ('pgc_principles', 'tabla'), ('pgc_subgroups', 'tabla'), ('pgc_valuation_rules', 'tabla'), ('pro_rata', 'tabla'), ('provision_movements', 'tabla'), ('provisions', 'tabla'), ('quality_check_defs', 'tabla'), ('ratio_defs', 'tabla'), ('receivable_impairments', 'tabla'), ('receivable_writeoffs', 'tabla'), ('sources', 'tabla'), ('ss_limits', 'tabla'), ('ss_rates', 'tabla'), ('synthetic_plan', 'tabla'), ('tax_codes', 'tabla'), ('tax_settlement_setup', 'tabla'), ('tax_settlements', 'tabla'), ('tax_setup', 'tabla'), ('temp_settings', 'tabla'), ('user_settings', 'tabla'), ('v_accruals', 'vista'), ('v_exercise_progress', 'vista'), ('v_fixed_assets', 'vista'), ('v_general_journal', 'vista'), ('v_general_ledger', 'vista'), ('v_import_batches', 'vista'), ('v_invoice_register', 'vista'), ('v_invoices', 'vista'), ('v_my_companies', 'vista'), ('v_partners', 'vista'), ('v_payments', 'vista'), ('v_payroll_runs', 'vista'), ('v_pro_rata', 'vista'), ('v_provisions', 'vista'), ('v_receivable_impairments', 'vista'), ('v_receivable_writeoffs', 'vista'), ('v_tax_book', 'vista'), ('v_tax_settlement_setup', 'vista'), ('v_tax_settlements', 'vista'), ('v_tax_setup', 'vista'), ('v_withholding_register', 'vista'), ('v_withholding_setup', 'vista'), ('v_year_closings', 'vista'), ('valuation_rules', 'tabla'), ('withholding_codes', 'tabla'), ('withholding_rules', 'tabla'), ('withholding_setup', 'tabla'), ('year_closings', 'tabla')),
+r(name, kind) as (values ('accounting_periods', 'tabla'), ('accruals', 'tabla'), ('ai_calls', 'tabla'), ('ai_feedback', 'tabla'), ('ai_usage', 'tabla'), ('app_profiles', 'tabla'), ('asset_depreciations', 'tabla'), ('asset_events', 'tabla'), ('audit_checks', 'tabla'), ('balance_rules', 'tabla'), ('business_partners', 'tabla'), ('case_entries', 'tabla'), ('case_expected', 'tabla'), ('case_steps', 'tabla'), ('cases', 'tabla'), ('cash_accounts', 'tabla'), ('cash_forecast_items', 'tabla'), ('cash_transfers', 'tabla'), ('cf_lines', 'tabla'), ('cf_mapping', 'tabla'), ('coa_template', 'tabla'), ('companies', 'tabla'), ('company_users', 'tabla'), ('concepts', 'tabla'), ('control_rules', 'tabla'), ('corporate_tax_adjustments', 'tabla'), ('corporate_tax_rates', 'tabla'), ('corporate_tax_returns', 'tabla'), ('dash_metrics', 'tabla'), ('dash_widgets', 'tabla'), ('dashboards', 'tabla'), ('depreciation_classes', 'tabla'), ('employees', 'tabla'), ('equity_operations', 'tabla'), ('exercise_attempts', 'tabla'), ('exercises', 'tabla'), ('fiscal_years', 'tabla'), ('fixed_assets', 'tabla'), ('fs_lines', 'tabla'), ('fs_mapping', 'tabla'), ('fs_model_lines', 'tabla'), ('fs_model_mapping', 'tabla'), ('fs_models', 'tabla'), ('gl_accounts', 'tabla'), ('grant_events', 'tabla'), ('grants', 'tabla'), ('guest_history', 'tabla'), ('import_batches', 'tabla'), ('import_lines', 'tabla'), ('inventory_count_lines', 'tabla'), ('inventory_counts', 'tabla'), ('invoice_lines', 'tabla'), ('invoice_tax_lines', 'tabla'), ('invoices', 'tabla'), ('journal_entries', 'tabla'), ('journal_lines', 'tabla'), ('loan_events', 'tabla'), ('loan_schedule', 'tabla'), ('loans', 'tabla'), ('operations', 'tabla'), ('payment_applications', 'tabla'), ('payments', 'tabla'), ('payroll_runs', 'tabla'), ('payslips', 'tabla'), ('pgc_accounts', 'tabla'), ('pgc_cards', 'tabla'), ('pgc_distinct_accounts', 'tabla'), ('pgc_groups', 'tabla'), ('pgc_principles', 'tabla'), ('pgc_subgroups', 'tabla'), ('pgc_valuation_rules', 'tabla'), ('pro_rata', 'tabla'), ('provision_movements', 'tabla'), ('provisions', 'tabla'), ('quality_check_defs', 'tabla'), ('ratio_defs', 'tabla'), ('receivable_impairments', 'tabla'), ('receivable_writeoffs', 'tabla'), ('sources', 'tabla'), ('ss_limits', 'tabla'), ('ss_rates', 'tabla'), ('synthetic_plan', 'tabla'), ('tax_codes', 'tabla'), ('tax_settlement_setup', 'tabla'), ('tax_settlements', 'tabla'), ('tax_setup', 'tabla'), ('temp_settings', 'tabla'), ('user_settings', 'tabla'), ('v_accruals', 'vista'), ('v_exercise_progress', 'vista'), ('v_fixed_assets', 'vista'), ('v_general_journal', 'vista'), ('v_general_ledger', 'vista'), ('v_import_batches', 'vista'), ('v_invoice_register', 'vista'), ('v_invoices', 'vista'), ('v_my_companies', 'vista'), ('v_partners', 'vista'), ('v_payments', 'vista'), ('v_payroll_runs', 'vista'), ('v_pro_rata', 'vista'), ('v_provisions', 'vista'), ('v_receivable_impairments', 'vista'), ('v_receivable_writeoffs', 'vista'), ('v_tax_book', 'vista'), ('v_tax_settlement_setup', 'vista'), ('v_tax_settlements', 'vista'), ('v_tax_setup', 'vista'), ('v_withholding_register', 'vista'), ('v_withholding_setup', 'vista'), ('v_year_closings', 'vista'), ('valuation_rules', 'tabla'), ('withholding_codes', 'tabla'), ('withholding_rules', 'tabla'), ('withholding_setup', 'tabla'), ('year_closings', 'tabla')),
 f(sig, hash) as (values
   ('erp.account_balance_in_year(uuid,uuid,date)', '2e57240eaf505397ff79987708d47b9b'),
   ('erp.account_matches(text,text)', '39cf5188fc0722bd209e89462f735921'),
@@ -70,9 +70,11 @@ f(sig, hash) as (values
   ('erp.case_payment(uuid,text,uuid,date,uuid)', 'a077485e2f9a5a6b090cab7059332bbb'),
   ('erp.case_progress(uuid)', 'de9020f60e76d9af25ede35fc6349699'),
   ('erp.cash_balance(uuid,date)', '5c3b8687c6ef3e108fbea54c44bae408'),
-  ('erp.cash_check(uuid,text,date,numeric)', 'd27a822fb09b5a7655dd749691933290'),
+  ('erp.cash_check(uuid,text,date,numeric)', '187c531bb8ef7c289308bc0ba7b2e103'),
   ('erp.cash_flow_check(uuid,integer,boolean)', '02e888b54efbfb1ab7d2dd8f51c41402'),
   ('erp.cash_flow_statement(uuid,integer,text,boolean)', '670c6dd40e393706cca0156fcd2c42c2'),
+  ('erp.cash_forecast(uuid,date,text)', '2f7e8a2b8fdc22325f9207c5fa3bf0e7'),
+  ('erp.cash_forecast_rows(uuid,date,text)', 'f1a66b38ad99ada90b95e04d641aa8b2'),
   ('erp.cash_moves_at(uuid,integer,date[])', '1ae57844b62764af9169952b035af2dc'),
   ('erp.cf_account_flows(uuid,integer)', '48429048ec2a08f717ca85d6ada61245'),
   ('erp.cf_account_map(text)', 'c52a335c06406f207b27533c43ddc157'),
@@ -131,6 +133,7 @@ f(sig, hash) as (values
   ('erp.delete_company(uuid)', 'b8909d45c67d75b34080e784cb423291'),
   ('erp.delete_company_step(uuid,integer)', 'acac93b47ec194cc249ce6b60011e079'),
   ('erp.delete_draft(uuid)', 'c4b82bcb8f533c8c1072c4f2592a82c0'),
+  ('erp.delete_forecast_item(uuid)', 'dfcfa53fa7386046122498ab7eb30baf'),
   ('erp.depreciation_schedule(uuid)', 'c8a0dbcc1708e15a492d78efb88b6c39'),
   ('erp.dispose_asset(jsonb)', 'bfd34f49095672f63903e59ced386765'),
   ('erp.draft_problem(uuid)', 'ce78204bc0ae3a6c3f04a80394e36cea'),
@@ -168,6 +171,7 @@ f(sig, hash) as (values
   ('erp.financial_ratios(uuid,integer,boolean)', '0c89db915c69ad67dc63dfdc550aaa03'),
   ('erp.financial_statement(uuid,integer,text,date,boolean,text)', '9bce6b9a43a8e6fa4532c8dc4ded79ef'),
   ('erp.fiscal_year_company(uuid)', 'ff84eeb4f7fde9142da55cad2ce7aa5b'),
+  ('erp.forecast_split(uuid,text,date,date)', 'b6df36f45dc989f2b86e0b2891a40f79'),
   ('erp.form_347(uuid,integer)', '0605037c5282f940c585479df5aab819'),
   ('erp.form_349(uuid,integer,integer)', '626fbd7713c2e210392b402510657c01'),
   ('erp.form_349_period(uuid,integer,integer)', '334cd6e28fc229bdd21adf949e77cad2'),
@@ -258,6 +262,7 @@ f(sig, hash) as (values
   ('erp.open_items(uuid,date)', 'e9db1011153447da2315d85a8c34368f'),
   ('erp.operation_for_lines(jsonb)', 'c6b41ee33e36f175f9b73ce467082c11'),
   ('erp.partner_control_account(text)', 'a5c9df22bd6e8e6507d1c2f6e0cb1243'),
+  ('erp.partner_payment_delay(uuid)', '39c7ac4c0459d514bd1b5620e5ae85d6'),
   ('erp.pay_payroll(jsonb)', '37519741685f30cd4fdcd314d9cb287e'),
   ('erp.payslip_calc(uuid,date)', '9d8aa11b978f42eefd809b56ebef211c'),
   ('erp.pct_text(numeric,text)', '1c8d86a6e1c119d1117e631ee18a9b01'),
@@ -286,6 +291,7 @@ f(sig, hash) as (values
   ('erp.quality_checks(uuid,integer,date,boolean)', '1d46c1879587d97bbb9424ae4877d653'),
   ('erp.quarter_end(integer,integer)', 'b98619cc1b0e6fd9ce7016626b3f9e40'),
   ('erp.quarter_start(integer,integer)', '6b269be5c57e25815592fadfecc888f0'),
+  ('erp.quarter_tax_deadline(date)', 'c9aaf7b332b5e6470ec742b1fae81cc7'),
   ('erp.ratio_parts(uuid,integer)', 'a9585c23ac1c5f17f0dac869d0d77828'),
   ('erp.reclassify_provision(uuid,date)', '941b90cf82e0921bd84a43667f65649a'),
   ('erp.reopen_fiscal_year(uuid,integer)', '926de264da3931c6eb58624192b4c612'),
@@ -305,6 +311,7 @@ f(sig, hash) as (values
   ('erp.save_cash_account(jsonb)', '0e434113e1e28cb661d58c09fde1b25c'),
   ('erp.save_draft(jsonb)', '9d9890314b43b226a226681a9ec2fddd'),
   ('erp.save_employee(jsonb)', '18eb3d4e095bd39f669b45caedc64280'),
+  ('erp.save_forecast_item(jsonb)', 'd0f6f1861367f79d48741854fe454b2e'),
   ('erp.set_company_demo(uuid,boolean,text)', '80cbfa2149ffe0d8b12f9b2927d56ece'),
   ('erp.set_control_mode(uuid,text)', '04dea6e83445d4240ddc133d83ffa14c'),
   ('erp.set_legal_form(uuid,text)', '24eaa8aea7644491c6da13dd310e449f'),
@@ -348,7 +355,7 @@ f(sig, hash) as (values
   ('erp.tg_company_vat_regime()', 'aa9136e3eea2ed3c743e00fd0bc62201'),
   ('erp.tg_entry_adjust_reverse()', '3e3eae876c48bbd4aa172e738c9b55a0'),
   ('erp.tg_entry_asset_reverse()', '40766bf69db825da77129cb1b9dca023'),
-  ('erp.tg_entry_check_inverse()', '5cd3d78245fb848060d839228c42c36e'),
+  ('erp.tg_entry_check_inverse()', '209cbf4b19f088cf73cd657088b8871d'),
   ('erp.tg_entry_controlled_accounts()', 'c2afdc09f2da610295a36fab98191bf3'),
   ('erp.tg_entry_invoice_reverse()', '17619655cabe6f7d75b9198696db3d53'),
   ('erp.tg_entry_payment_reverse()', '96da1f490ac01116da91db422da04317'),
@@ -402,7 +409,7 @@ f(sig, hash) as (values
 c(key) as (values ('debit'), ('credit'), ('doubleEntry'), ('entry'), ('draft'), ('posting'), ('reversal'), ('subaccount'), ('chart'), ('partner'), ('fiscalYear'), ('closing'), ('journal'), ('ledger'), ('trialBalance'), ('inverseBalance'), ('balance'), ('pyg'), ('equity'), ('cashflow'), ('ratio'), ('workingCapital'), ('depreciation'), ('vat'), ('igic'), ('inputTax'), ('outputTax'), ('taxBase'), ('invoice'), ('creditMemo'), ('settlement'), ('prorata'), ('reverseCharge'), ('surcharge'), ('withholding'), ('openItem'), ('aging'), ('controlledAccount'), ('controlMode'), ('auditCheck'), ('fixedAsset'), ('netBookValue'), ('deferral'), ('badDebt'), ('provision'), ('assetImpairment'), ('inventoryChange'), ('accrual'), ('payroll'), ('socialSecurity'), ('taxForm'), ('thirdPartyReturn'), ('exercise'), ('operationCatalog'), ('taxableBase'), ('temporaryDifference'), ('currentTax'), ('deferredTax'), ('legalReserve'), ('interimDividend'), ('sharePremium'), ('uncalledCapital'), ('amortizedCost'), ('effectiveRate'), ('financeLease'), ('debtMaturity'), ('capitalGrant'), ('refundableGrant'), ('groupsEightNine'), ('equityStatement')),
 k(code) as (values ('vat_input'), ('vat_output'), ('tax_forms_settlements'), ('tax_quota'), ('withholdings'), ('partners'), ('form347_missing_vat'), ('anomalies'), ('assets_ledger'), ('assets_pending'), ('adjustments_ledger'), ('accruals_unreversed'), ('impairments_collected'), ('provisions_ledger'), ('provisions_review'), ('inventory_ledger'), ('payroll_ledger'), ('financing_ledger'), ('tax_territory'), ('grants_ledger'), ('advances_ledger'), ('controlled'), ('sources_review')),
 s(key) as (values ('aeat303'), ('aeat347faq'), ('aeat390'), ('aeat390manual'), ('atc420'), ('atc425'), ('cotizacion2026'), ('ley20_1991'), ('lgss'), ('lirpf'), ('lis'), ('liva'), ('lsc'), ('pgc'), ('pgcmodelos'), ('pgcpymes'), ('rd1065'), ('rirpf'), ('riva')),
-rls(name) as (values ('accounting_periods'), ('accruals'), ('ai_calls'), ('ai_feedback'), ('ai_usage'), ('app_profiles'), ('asset_depreciations'), ('asset_events'), ('audit_checks'), ('balance_rules'), ('business_partners'), ('case_entries'), ('case_expected'), ('case_steps'), ('cases'), ('cash_accounts'), ('cash_transfers'), ('cf_lines'), ('cf_mapping'), ('coa_template'), ('companies'), ('company_users'), ('concepts'), ('control_rules'), ('corporate_tax_adjustments'), ('corporate_tax_rates'), ('corporate_tax_returns'), ('dash_metrics'), ('dash_widgets'), ('dashboards'), ('depreciation_classes'), ('employees'), ('equity_operations'), ('exercise_attempts'), ('exercises'), ('fiscal_years'), ('fixed_assets'), ('fs_lines'), ('fs_mapping'), ('fs_model_lines'), ('fs_model_mapping'), ('fs_models'), ('gl_accounts'), ('grant_events'), ('grants'), ('guest_history'), ('import_batches'), ('import_lines'), ('inventory_count_lines'), ('inventory_counts'), ('invoice_lines'), ('invoice_tax_lines'), ('invoices'), ('journal_entries'), ('journal_lines'), ('loan_events'), ('loan_schedule'), ('loans'), ('operations'), ('payment_applications'), ('payments'), ('payroll_runs'), ('payslips'), ('pgc_accounts'), ('pgc_cards'), ('pgc_distinct_accounts'), ('pgc_groups'), ('pgc_principles'), ('pgc_subgroups'), ('pgc_valuation_rules'), ('pro_rata'), ('provision_movements'), ('provisions'), ('quality_check_defs'), ('ratio_defs'), ('receivable_impairments'), ('receivable_writeoffs'), ('sources'), ('ss_limits'), ('ss_rates'), ('synthetic_plan'), ('tax_codes'), ('tax_settlement_setup'), ('tax_settlements'), ('tax_setup'), ('temp_settings'), ('user_settings'), ('valuation_rules'), ('withholding_codes'), ('withholding_rules'), ('withholding_setup'), ('year_closings')),
+rls(name) as (values ('accounting_periods'), ('accruals'), ('ai_calls'), ('ai_feedback'), ('ai_usage'), ('app_profiles'), ('asset_depreciations'), ('asset_events'), ('audit_checks'), ('balance_rules'), ('business_partners'), ('case_entries'), ('case_expected'), ('case_steps'), ('cases'), ('cash_accounts'), ('cash_forecast_items'), ('cash_transfers'), ('cf_lines'), ('cf_mapping'), ('coa_template'), ('companies'), ('company_users'), ('concepts'), ('control_rules'), ('corporate_tax_adjustments'), ('corporate_tax_rates'), ('corporate_tax_returns'), ('dash_metrics'), ('dash_widgets'), ('dashboards'), ('depreciation_classes'), ('employees'), ('equity_operations'), ('exercise_attempts'), ('exercises'), ('fiscal_years'), ('fixed_assets'), ('fs_lines'), ('fs_mapping'), ('fs_model_lines'), ('fs_model_mapping'), ('fs_models'), ('gl_accounts'), ('grant_events'), ('grants'), ('guest_history'), ('import_batches'), ('import_lines'), ('inventory_count_lines'), ('inventory_counts'), ('invoice_lines'), ('invoice_tax_lines'), ('invoices'), ('journal_entries'), ('journal_lines'), ('loan_events'), ('loan_schedule'), ('loans'), ('operations'), ('payment_applications'), ('payments'), ('payroll_runs'), ('payslips'), ('pgc_accounts'), ('pgc_cards'), ('pgc_distinct_accounts'), ('pgc_groups'), ('pgc_principles'), ('pgc_subgroups'), ('pgc_valuation_rules'), ('pro_rata'), ('provision_movements'), ('provisions'), ('quality_check_defs'), ('ratio_defs'), ('receivable_impairments'), ('receivable_writeoffs'), ('sources'), ('ss_limits'), ('ss_rates'), ('synthetic_plan'), ('tax_codes'), ('tax_settlement_setup'), ('tax_settlements'), ('tax_setup'), ('temp_settings'), ('user_settings'), ('valuation_rules'), ('withholding_codes'), ('withholding_rules'), ('withholding_setup'), ('year_closings')),
 pol(tbl, name, cmd, hash) as (values
   ('accounting_periods', 'manage', 'ALL', '5784762a1033af00550a9e2438251ac3'),
   ('accounting_periods', 'read', 'SELECT', '7388075b3fbe2874581bf4d66f3c1492'),
@@ -422,6 +429,7 @@ pol(tbl, name, cmd, hash) as (values
   ('case_steps', 'read', 'SELECT', '3487dee6c36f89861cb5259783c3da01'),
   ('cases', 'read', 'SELECT', '3487dee6c36f89861cb5259783c3da01'),
   ('cash_accounts', 'read', 'SELECT', '0be601e5dd52f8f0685beab3f42f9b07'),
+  ('cash_forecast_items', 'read', 'SELECT', '0be601e5dd52f8f0685beab3f42f9b07'),
   ('cash_transfers', 'read', 'SELECT', '0be601e5dd52f8f0685beab3f42f9b07'),
   ('cf_lines', 'read', 'SELECT', '3487dee6c36f89861cb5259783c3da01'),
   ('cf_mapping', 'read', 'SELECT', '3487dee6c36f89861cb5259783c3da01'),
@@ -550,6 +558,8 @@ tg(tbl, rol, privs) as (values
   ('cases', 'authenticated', 'select'),
   ('cash_accounts', 'anon', ''),
   ('cash_accounts', 'authenticated', 'select'),
+  ('cash_forecast_items', 'anon', ''),
+  ('cash_forecast_items', 'authenticated', 'select'),
   ('cash_transfers', 'anon', ''),
   ('cash_transfers', 'authenticated', 'select'),
   ('cf_lines', 'anon', ''),
@@ -804,6 +814,7 @@ fg(sig, rol) as (values
   ('erp.cash_check(uuid,text,date,numeric)', 'authenticated'),
   ('erp.cash_flow_check(uuid,integer,boolean)', 'authenticated'),
   ('erp.cash_flow_statement(uuid,integer,text,boolean)', 'authenticated'),
+  ('erp.cash_forecast(uuid,date,text)', 'authenticated'),
   ('erp.cash_moves_at(uuid,integer,date[])', 'authenticated'),
   ('erp.cf_line_accounts(uuid,integer,text,text,boolean)', 'authenticated'),
   ('erp.check_advance_line(uuid,text,uuid,uuid,text,text,numeric,integer)', 'authenticated'),
@@ -852,6 +863,7 @@ fg(sig, rol) as (values
   ('erp.delete_company(uuid)', 'authenticated'),
   ('erp.delete_company_step(uuid,integer)', 'authenticated'),
   ('erp.delete_draft(uuid)', 'authenticated'),
+  ('erp.delete_forecast_item(uuid)', 'authenticated'),
   ('erp.depreciation_schedule(uuid)', 'authenticated'),
   ('erp.dispose_asset(jsonb)', 'authenticated'),
   ('erp.draft_ready(uuid)', 'authenticated'),
@@ -962,6 +974,7 @@ fg(sig, rol) as (values
   ('erp.open_items(uuid,date)', 'authenticated'),
   ('erp.operation_for_lines(jsonb)', 'authenticated'),
   ('erp.partner_control_account(text)', 'authenticated'),
+  ('erp.partner_payment_delay(uuid)', 'authenticated'),
   ('erp.pay_payroll(jsonb)', 'authenticated'),
   ('erp.payslip_calc(uuid,date)', 'authenticated'),
   ('erp.pct_text(numeric,text)', 'authenticated'),
@@ -1004,6 +1017,7 @@ fg(sig, rol) as (values
   ('erp.save_cash_account(jsonb)', 'authenticated'),
   ('erp.save_draft(jsonb)', 'authenticated'),
   ('erp.save_employee(jsonb)', 'authenticated'),
+  ('erp.save_forecast_item(jsonb)', 'authenticated'),
   ('erp.set_company_demo(uuid,boolean,text)', 'authenticated'),
   ('erp.set_control_mode(uuid,text)', 'authenticated'),
   ('erp.set_legal_form(uuid,text)', 'authenticated'),

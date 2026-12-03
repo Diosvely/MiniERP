@@ -2157,3 +2157,13 @@ portada; el glosario, el README y once ADR.
 - **Lo aprendido:** el diseño pedía solo avisar de una caja en negativo en el modo guiado, pero el ERP ya la bloqueaba en
   todos los modos desde la v0.13. Antes de construir una regla, conviene buscar si ya existe: aquí la decisión correcta
   era mantener la más estricta.
+
+## 2026-12-03 · v0.62.1 · Tesorería II: la previsión a 13 semanas
+- **Por qué:** con las fichas de la v0.62.0 el ERP sabe cuánto hay; faltaba saber si llega las próximas semanas. Y
+  Diosvely revisó G1: en modo guiado, la caja en negativo avisa, no bloquea.
+- **Qué se hizo:** la pestaña «Previsión» (13 semanas, tabla, gráfico, alarma, vencido aparte, partidas manuales y
+  Excel), `erp.cash_forecast` y el retraso real de cada cliente; la regla de la caja solo bloquea en modo estricto.
+  Migración 0104.
+- **Lo aprendido:** casi todo lo que necesita una previsión ya estaba en el ERP (vencimientos, cuadros de préstamos,
+  nóminas, saldos de impuestos). Lo difícil no es el cálculo, sino decidir qué no se suma: lo vencido sin cobrar y el
+  IVA a devolver.

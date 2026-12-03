@@ -185,6 +185,9 @@ const RULES = [
   [/^Choose an active cash account to transfer to$/, 'trTo', 'treasury'],
   [/^Choose two different accounts$/, 'trSame', 'treasury'],
   [/^This transfer is already cancelled$/, 'trAlreadyCancelled', 'treasury'],
+  [/^The forecast item date is required$/, 'fcDate', 'treasury'],
+  [/^The forecast item amount cannot be zero$/, 'fcZero', 'treasury'],
+  [/^Write what the forecast item is$/, 'fcDescription', 'treasury'],
   [/^No permission to register payments in this company$/, 'payNoPermission'],
 
   // Inmovilizado (v0.35.0)

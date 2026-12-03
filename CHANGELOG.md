@@ -2,6 +2,20 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [0.62.1] - 2026-12-03
+### Añadido
+- **Previsión de tesorería a 13 semanas** (Tesorería → «Previsión», ADR 0070, migración 0104): cobros y pagos de las
+  partidas abiertas (con el retraso real de cada cliente o al vencimiento), cuotas de préstamos, IVA/IGIC, retenciones,
+  Seguridad Social, nóminas e Impuesto sobre Sociedades en su plazo, y partidas manuales con repetición. Tabla, gráfico,
+  la primera semana que no llega (y si el crédito la cubre), lo vencido sin cobrar aparte y Excel. No contabiliza nada.
+### Cambiado
+- **G1:** la caja en negativo solo se bloquea en modo estricto; en modo guiado se contabiliza y sale en «Saldos al
+  revés». El aviso antes de pagar o traspasar dice cuál de las dos cosas pasará.
+### Corregido
+- Las listas de traspasos y de partidas manuales se leen en una línea.
+### Pruebas
+- Fase 88 (nueva), fases 8, 80 y 87, y `frontend/src/treasury.test.js`.
+
 ## [0.62.0] - 2026-12-03
 ### Añadido
 - **Tesorería** (pantalla nueva, ADR 0069): la ficha de cada caja, cuenta corriente o póliza de crédito (banco, IBAN

@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.audit_lines · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0037_audit_checks 0041_fixed_assets 0043_year_end_adjustments 0045_provisions 0046_asset_impairment 0047_inventory_closing 0049_payroll 0058_corporate_tax_posting 0060_equity_operations 0062_loans 0064_grants 0076_performance 0077_large_companies 0078_company_isolation   →   la vigente es la de 0078_company_isolation
+-- Definida en: 0037_audit_checks 0041_fixed_assets 0043_year_end_adjustments 0045_provisions 0046_asset_impairment 0047_inventory_closing 0049_payroll 0058_corporate_tax_posting 0060_equity_operations 0062_loans 0064_grants 0076_performance 0077_large_companies 0078_company_isolation 0103_treasury_accounts_transfers_advances   →   la vigente es la de 0103_treasury_accounts_transfers_advances
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.audit_lines(p_company uuid, p_year integer, p_to_date date DEFAULT NULL::date)
@@ -28,7 +28,7 @@ AS $function$
     union all select ge.entry_id, 11, 'grant' from erp.grant_events ge where ge.company_id = p_company
     -- v0.38.0: nóminas y sus pagos
     union all select x, 12, 'payroll' from erp.payroll_runs pr, unnest(array[pr.entry_id, pr.net_payment_entry_id, pr.ss_payment_entry_id]) x where pr.company_id = p_company
-    union all select x, 13, 'payment' from erp.payments py, unnest(array[py.entry_id, py.cancel_entry_id]) x where py.company_id = p_company and not py.linked
+    union all select x, 13, 'payment' from erp.payments py, unnest(array[py.entry_id, py.cancel_entry_id]) x where py.cancelled_on is null and py.company_id = p_company and not py.linked
     union all select d.entry_id, 14, 'asset' from erp.asset_depreciations d where d.company_id = p_company
     union all select fa.disposal_entry_id, 14, 'asset' from erp.fixed_assets fa where fa.company_id = p_company
     union all select ae.entry_id, 14, 'asset' from erp.asset_events ae where ae.company_id = p_company

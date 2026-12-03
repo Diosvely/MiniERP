@@ -7,6 +7,7 @@ import { workDate } from '../workDate'
 import DateField from './DateField'
 import { companyPath } from '../router'
 import { buildApplications, linkCandidates, partnersWithPending, previewEntry } from '../payments'
+import { cashWarning } from '../treasury'
 import Link from './Link'
 import Empty from './Empty'
 import ErrorBox from './ErrorBox'
@@ -43,14 +44,15 @@ export default function Payments({ company, readOnly }) {
       supabase.rpc('open_items', { p_company: company.id }),
       supabase.from('v_payments').select('*').eq('company_id', company.id)
         .order('payment_date', { ascending: false }).order('entry_no', { ascending: false }),
-      fetchAll(() => supabase.from('gl_accounts').select('account_no, name, blocked')
+      fetchAll(() => supabase.from('gl_accounts').select('account_no, name, blocked, cash_accounts(active)')
         .eq('company_id', company.id).eq('account_type', 'posting').like('account_no', '57%').order('account_no')),
     ])
     const failed = o.error || p.error || c.error
     if (failed) return setError(failed.code === 'PGRST202' ? t('pay.dbMissing') : failed.message)
     setItems(o.data ?? [])
     setPayments(p.data ?? [])
-    const cash = (c.data ?? []).filter((a) => !a.blocked && a.account_no.startsWith('57'))
+    // v0.62.0: sin las cuentas cerradas en su ficha de Tesorería
+    const cash = (c.data ?? []).filter((a) => !a.blocked && a.account_no.startsWith('57') && [a.cash_accounts].flat()[0]?.active !== false)
     setCashAccounts(cash)
     setForm((f) => ({ ...f, cash: f.cash || cash.find((a) => a.account_no.startsWith('572'))?.account_no || cash[0]?.account_no || '' }))
   }
@@ -85,9 +87,18 @@ export default function Payments({ company, readOnly }) {
       .select('entry_id, fiscal_year, entry_no, posting_date, description, debit, credit, source')
       .eq('company_id', company.id).eq('account_no', partner.account_no).order('posting_date', { ascending: false }).limit(200)
     if (error) return setError(error.message)
-    const linked = new Set(payments.filter((p) => p.linked && !p.cancel_entry_no).map((p) => `${p.fiscal_year}/${p.entry_no}`))
+    const linked = new Set(payments.filter((p) => p.linked && !p.cancel_entry_no && !p.cancelled_on).map((p) => `${p.fiscal_year}/${p.entry_no}`))
     setCandidates(linkCandidates(data ?? [], type, linked))
   }
+
+  // v0.62.0: el aviso de tesorería antes de pagar (la caja no puede quedar en negativo; el banco, por debajo de su límite)
+  const [cashWarn, setCashWarn] = useState(null)
+  useEffect(() => {
+    if (type !== 'payment' || !form.cash || !(total > 0) || !form.date) return
+    supabase.rpc('cash_check', { p_company: company.id, p_account_no: form.cash, p_date: form.date, p_amount: total })
+      .then(({ data }) => setCashWarn({ for: `${form.cash}|${form.date}|${total}`, ...cashWarning(data) }))
+  }, [type, form.cash, form.date, total, company.id])
+  const cashWarnNow = type === 'payment' && cashWarn?.key && cashWarn.for === `${form.cash}|${form.date}|${total}` ? cashWarn : null
 
   async function post() {
     setError(''); setMessage(''); setBusy(true)
@@ -203,6 +214,11 @@ export default function Payments({ company, readOnly }) {
                 </div>
                 <input placeholder={t('pay.descriptionOptional')} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
                 {cashAccounts.length === 0 && <p className="aviso">⚠ {t('pay.noCash')}</p>}
+                {cashWarnNow && (
+                  <p className={cashWarnNow.key === 'cash_negative' ? 'error' : 'aviso'} role="status">
+                    {cashWarnNow.key === 'cash_negative' ? '✕' : '⚠'} {t(`tre.warn.${cashWarnNow.key}`).replace('{x}', m(cashWarnNow.after)).replace('{l}', m(cashWarnNow.limit))}
+                  </p>
+                )}
                 {canPost && (
                   <div className="vista-asiento" aria-live="polite">
                     <strong>{t('pay.preview')}</strong>
@@ -256,14 +272,17 @@ export default function Payments({ company, readOnly }) {
               <strong>
                 {shortDate(p.payment_date)} · {p.partner_name} · {m(p.amount)}
                 {p.linked && <span className="insignia">{t('pay.linkedBadge')}</span>}
-                {p.cancel_entry_no && <span className="insignia">{t('cancelled')}</span>}
+                {(p.cancel_entry_no || p.cancelled_on) && <span className="insignia">{t('cancelled')}</span>}
               </strong>
               <span>
                 {t('pay.invoices')}: {p.invoices ?? '—'}{p.cash_account_no && ` · ${p.cash_account_no}`}
                 {' · '}{t('entry')} {entryLink(p.fiscal_year, p.entry_no)}
                 {p.cancel_entry_no && <> · {t('pay.cancelEntry')} {entryLink(p.fiscal_year, p.cancel_entry_no)}</>}
               </span>
-              {!readOnly && !p.cancel_entry_no && (cancelling?.id === p.id ? (
+              {p.cancelled_on && (
+                <span className="ayuda">{t('pay.cancelledOn').replace('{d}', shortDate(p.cancelled_on))}{p.cancel_reason && ` · ${p.cancel_reason}`}</span>
+              )}
+              {!readOnly && !p.cancel_entry_no && !p.cancelled_on && (cancelling?.id === p.id ? (
                 <div className="anular-pago">
                   {!p.linked && (
                     <>

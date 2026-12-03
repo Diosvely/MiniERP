@@ -19,12 +19,13 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
   const { t, language } = useI18n()
   const emptyHeader = () => ({
     document_kind: 'invoice', partner_id: '', external_document_no: '', invoice_date: workDate(company),
-    posting_date: '', description: '', corrected_invoice_id: '', corrected_reference: '', withholding_code: '',
+    posting_date: '', description: '', corrected_invoice_id: '', corrected_reference: '', withholding_code: '', is_advance: false,
   })
   const [header, setHeader] = useState(emptyHeader())
   const [lines, setLines] = useState([emptyLine()])
   const [partners, setPartners] = useState([])
-  const [accounts, setAccounts] = useState([])
+  const [allAccounts, setAllAccounts] = useState([])
+  const [advances, setAdvances] = useState([])     // v0.62.0: anticipos del tercero pendientes de descontar
   const [taxes, setTaxes] = useState([])
   const [withholdings, setWithholdings] = useState([])
   const [preview, setPreview] = useState(null)
@@ -53,7 +54,7 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
       if (failed) return setError(failed.message)
       setPartners(p.data.filter((r) => !r.blocked))
       // v0.42.0: en las recibidas, también la 113 (gastos de constitución o de ampliación de capital, contra reservas)
-      setAccounts(a.data.filter((r) => groups.includes(r.account_no[0]) || (purchase && r.account_no.startsWith('113'))))
+      setAllAccounts(a.data.map((r) => ({ ...r, normal: groups.includes(r.account_no[0]) || (purchase && r.account_no.startsWith('113')) })))
       // Primero los tipos con cuota (de mayor a menor) y después las operaciones sin cuota con su causa
       const keys = Object.fromEntries(k.data.map((c) => [c.code, c.exemption_key]))
       setTaxes(x.data.map((r) => ({ ...r, exemption_key: keys[r.tax_code] })))
@@ -62,6 +63,19 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
     setHeader(emptyHeader()); setLines([emptyLine()]); setPreview(null); setError(''); setMessage('')
   }, [company.id, invoiceType])
 
+  useEffect(() => {
+    if (!header.partner_id) return
+    supabase.rpc('pending_advances', { p_company: company.id, p_partner: header.partner_id, p_type: invoiceType })
+      .then(({ data }) => setAdvances(data ?? []))
+  }, [header.partner_id, company.id, invoiceType])
+  // Descontar un anticipo: una línea a su cuenta, con su impuesto y lo que queda pendiente (se puede bajar)
+  const deductAdvance = (a) => {
+    const line = { account_no: a.account_no ?? '', amount: String(a.pending), tax_code: a.tax_code ?? '', description: '', advance_invoice_id: a.invoice_id }
+    setLines((prev) => [...prev.filter((l) => l.account_no.trim() || l.amount), line])
+    setPreview(null)
+  }
+  const partnerAdvances = header.partner_id ? advances.filter((a) => !a.partner_id || a.partner_id === header.partner_id) : []
+  const advanceOf = (id) => advances.find((a) => a.invoice_id === id)
   const set = (field) => (e) => { setHeader({ ...header, [field]: e.target.value }); setPreview(null) }
   // Al elegir el tercero de una factura recibida, su retención por defecto (la ficha manda, como en BC o SAP)
   const choosePartner = (e) => {
@@ -74,10 +88,13 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
     setLines((prev) => prev.map((l, j) => (j === i ? { ...l, [field]: value } : l)))
     setPreview(null)
   }
-  const byNo = (no) => accounts.find((a) => a.account_no === no.trim())
+  // v0.62.0 (ADR 0069): una factura de anticipo va a la 438 (de clientes) o la 407 (a proveedores), no a ventas o compras
+  const advancePrefix = purchase ? '407' : '438'
+  const accounts = allAccounts.filter((a) => (header.is_advance ? a.account_no.startsWith(advancePrefix) : a.normal))
+  const byNo = (no) => allAccounts.find((a) => a.account_no === no.trim())
   const rate = (code) => Number(taxes.find((x) => x.tax_code === code)?.rate_pct ?? 0)
   const credit = header.document_kind === 'credit_memo'
-  const reduces = (l) => credit || REDUCING.includes(byNo(l.account_no)?.template_account)
+  const reduces = (l) => credit || Boolean(l.advance_invoice_id) || REDUCING.includes(byNo(l.account_no)?.template_account)
 
   // Totales orientativos en pantalla (el cálculo oficial lo hace la base de datos)
   const usedLines = lines.filter((l) => l.account_no.trim() && cents(l.amount) > 0)
@@ -109,6 +126,7 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
       company_id: company.id,
       invoice_type: invoiceType,
       ...header,
+      is_advance: header.document_kind === 'invoice' && header.is_advance,
       withholding_code: header.withholding_code || null,
       posting_date: header.posting_date || header.invoice_date,
       lines: usedLines.map((l) => ({ ...l, amount: cents(l.amount) / 100 })),
@@ -158,6 +176,29 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
       </div>
       {partners.length === 0 && (
         <p className="aviso">{t('noPartnersForInvoice')} <Link to={companyPath(company.id, 'partners')} className="enlace">{t('actionAddPartner')} →</Link></p>
+      )}
+      {header.document_kind === 'invoice' && (
+        <label className="casilla">
+          <input type="checkbox" checked={header.is_advance}
+                 onChange={(e) => { setHeader({ ...header, is_advance: e.target.checked }); setLines([emptyLine()]); setPreview(null) }} />
+          {' '}{t('adv.isAdvance')}
+        </label>
+      )}
+      {header.is_advance && header.document_kind === 'invoice' && (
+        <p className="ayuda">💶 {t(purchase ? 'adv.helpPurchase' : 'adv.helpSale')}
+          {accounts.length === 0 && <> <Link to={companyPath(company.id, 'accounts')} className="enlace">{t('adv.createAccount').replace('{a}', advancePrefix)} →</Link></>}
+        </p>
+      )}
+      {!header.is_advance && header.document_kind === 'invoice' && partnerAdvances.length > 0 && (
+        <div className="aviso anticipos">
+          {t('adv.pending')}
+          {partnerAdvances.map((a) => (
+            <button key={a.invoice_id} type="button" className="enlace" disabled={lines.some((l) => l.advance_invoice_id === a.invoice_id)}
+                    onClick={() => deductAdvance(a)}>
+              {' '}{t('adv.deduct').replace('{n}', a.external_document_no || a.invoice_no).replace('{x}', money(a.pending, language))}
+            </button>
+          ))}
+        </div>
       )}
       {!purchase && partner?.equivalence_surcharge && <p className="ayuda">➕ {t('reCustomerHint')}</p>}
       {purchase && companyRE && <p className="ayuda">➕ {t('reCompanyHint')}</p>}
@@ -227,16 +268,17 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
           <div key={i} className="linea-factura">
             <div className="cuenta-linea">
               <input list={listId} placeholder={t('baseAccount')} aria-label={t('baseAccount')} value={l.account_no} autoComplete="off"
-                     inputMode="numeric" className={l.account_no.trim() && !account ? 'invalido' : ''}
+                     disabled={Boolean(l.advance_invoice_id)} inputMode="numeric" className={l.account_no.trim() && !account ? 'invalido' : ''}
                      onChange={(e) => setLine(i, 'account_no', e.target.value)} />
               <span className="nombre-cuenta">
                 {account ? accountName(account, language) : l.account_no.trim() ? t('accountNotFound') : ''}
                 {account && reduces(l) && <strong className="reduce"> · {t('reduces')}</strong>}
+                {l.advance_invoice_id && <em className="linea-anticipo"> · {t('adv.line').replace('{n}', advanceOf(l.advance_invoice_id)?.external_document_no || advanceOf(l.advance_invoice_id)?.invoice_no || '')}</em>}
               </span>
             </div>
             <input placeholder={t('baseAmount')} aria-label={t('baseAmount')} inputMode="decimal" value={l.amount}
                    onChange={(e) => setLine(i, 'amount', e.target.value)} />
-            <select value={l.tax_code} aria-label={t('taxCode')} onChange={(e) => setLine(i, 'tax_code', e.target.value)}>
+            <select value={l.tax_code} aria-label={t('taxCode')} disabled={Boolean(l.advance_invoice_id)} onChange={(e) => setLine(i, 'tax_code', e.target.value)}>
               <option value="">{t('taxCode')}</option>
               {taxes.map((x) => (
                 <option key={x.tax_code} value={x.tax_code}>{taxLabel(x, t, language)}</option>

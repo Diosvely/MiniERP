@@ -169,6 +169,9 @@ begin
   -- Anular el vínculo no toca el asiento manual
   assert erp.cancel_payment(pl) is null;
   assert (select reversed_by from erp.journal_entries where id = manual) is null, 'el asiento manual sigue intacto';
+  -- v0.62.0 · H-011: el pago vinculado anulado no se borra; su aplicación queda desaplicada
+  assert exists (select 1 from erp.payments where id = pl and cancelled_on is not null), 'el pago sigue, marcado como anulado';
+  assert (select count(*) from erp.payment_applications where payment_id = pl and unapplied_on is not null) = 1, 'y su aplicación, desaplicada';
   assert (select status from erp.open_items(e, '2026-05-31') x where x.invoice_id = f3) <> 'paid';
   pl := erp.link_payment(jsonb_build_object('company_id', e, 'entry_id', manual, 'partner_id', otro,
           'applications', jsonb_build_array(jsonb_build_object('invoice_id', f3, 'amount', 242))));

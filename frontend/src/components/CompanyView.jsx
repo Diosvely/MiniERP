@@ -32,6 +32,7 @@ import Dashboard from './Dashboard'
 import Entries from './Entries'
 import Withholdings from './Withholdings'
 import Payments from './Payments'
+import Treasury from './Treasury'
 import ProRata from './ProRata'
 import CashFlow from './CashFlow'
 import Ratios from './Ratios'
@@ -71,6 +72,7 @@ const SCREENS = [
   { id: 'payroll', group: 'menuAccounting' },   // v0.38.0
   { id: 'invoices', group: 'menuInvoices', basic: true },
   { id: 'payments', group: 'menuInvoices', basic: true },
+  { id: 'treasury', group: 'menuInvoices' },
   { id: 'settlement', group: 'menuTaxes', basic: true },
   { id: 'forms', group: 'menuTaxes' },   // v0.39.0
   { id: 'withholdings', group: 'menuTaxes' },
@@ -359,6 +361,7 @@ export default function CompanyView({ company: base, readOnly, canPublish, isOwn
         {section === 'case' && <CaseStudy company={company} />}
         {section === 'invoices' && <Invoices company={company} readOnly={readOnly} />}
         {section === 'payments' && <Payments company={company} readOnly={readOnly} />}
+        {section === 'treasury' && <Treasury company={company} readOnly={readOnly} />}
         {section === 'assets' && <Assets company={company} readOnly={readOnly} />}
         {section === 'adjustments' && <Adjustments company={company} readOnly={readOnly} />}
         {section === 'payroll' && <Payroll company={company} readOnly={readOnly} />}

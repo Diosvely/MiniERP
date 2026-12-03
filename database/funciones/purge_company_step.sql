@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.purge_company_step · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0072_temporary_companies   →   la vigente es la de 0072_temporary_companies
+-- Definida en: 0072_temporary_companies 0103_treasury_accounts_transfers_advances   →   la vigente es la de 0103_treasury_accounts_transfers_advances
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.purge_company_step(p_company uuid, p_batch integer DEFAULT 5000)
@@ -31,6 +31,7 @@ begin
   delete from erp.accruals               where company_id = p_company;   -- v0.36.0
   delete from erp.asset_depreciations where company_id = p_company;
   delete from erp.fixed_assets    where company_id = p_company;
+  delete from erp.cash_transfers  where company_id = p_company;   -- v0.62.0 (apuntan a asientos)
   delete from erp.payments        where company_id = p_company;   -- sus aplicaciones, en cascada
   delete from erp.year_closings   where company_id = p_company;
   delete from erp.pro_rata        where company_id = p_company;

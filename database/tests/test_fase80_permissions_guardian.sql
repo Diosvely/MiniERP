@@ -67,6 +67,10 @@ do $$ declare r record; c uuid; fy uuid; a uuid; begin
     'amount', 1000, 'provision_date', '2026-12-31'));
   perform erp.write_off_receivable(jsonb_build_object('invoice_id', o.invoice_id, 'writeoff_date', '2026-12-31'))
   from erp.open_items(c, '2026-12-31') o where o.pending > 0 limit 1;
+  -- v0.62.0: una caja y un traspaso del banco a la caja (erp.cancel_cash_transfer no debe tocárselo a otro)
+  perform erp.create_posting_account(c, '57000001', 'Caja');
+  perform erp.post_cash_transfer(jsonb_build_object('company_id', c, 'transfer_date', '2026-12-31',
+    'from_account_no', '57200001', 'to_account_no', '57000001', 'amount', 10));
   -- una importación empezada (la víctima es miembro: la importa en permanente)
   select * into r from erp.import_start('Importada', 8, 'mainland', 'services', 'sage', 'diario.csv');
   insert into public.ctx values ('I', r.company_id), ('LOTE', r.batch_id);
@@ -116,7 +120,7 @@ insert into public.mapa (param, tabla) values
   ('p_impairment', 'receivable_impairments'), ('p_writeoff', 'receivable_writeoffs'), ('p_employee', 'employees'),
   ('p_count', 'inventory_counts'), ('p_settlement', 'tax_settlements'), ('p_payment', 'payments'),
   ('p_operation', 'equity_operations'), ('p_grant', 'grants'), ('p_run', 'payroll_runs'), ('p_user', 'auth.users'),
-  ('p_adjustment', 'corporate_tax_adjustments'), ('p_call', 'ai_calls');
+  ('p_adjustment', 'corporate_tax_adjustments'), ('p_call', 'ai_calls'), ('p_transfer', 'cash_transfers');   -- v0.62.0
 -- v0.60.6 (H-079): un justificante de IA de la víctima (erp.ai_refund no debe devolvérselo a otro)
 insert into erp.ai_calls (user_id, used_on) values ('00000000-0000-0000-0000-0000000000b1', current_date);
 update public.mapa m set real = case

@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.run_audit_checks · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0037_audit_checks 0039_review_fixes 0042_assets_integration 0044_adjustments_integration 0046_asset_impairment 0048_closing_integration 0050_payroll_integration 0053_forms_integration 0061_equity_integration 0063_financing_integration 0065_grants_integration 0077_large_companies 0078_company_isolation 0079_checks_relevant_lines 0095_equity_and_company_rules   →   la vigente es la de 0095_equity_and_company_rules
+-- Definida en: 0037_audit_checks 0039_review_fixes 0042_assets_integration 0044_adjustments_integration 0046_asset_impairment 0048_closing_integration 0050_payroll_integration 0053_forms_integration 0061_equity_integration 0063_financing_integration 0065_grants_integration 0077_large_companies 0078_company_isolation 0079_checks_relevant_lines 0095_equity_and_company_rules 0103_treasury_accounts_transfers_advances   →   la vigente es la de 0103_treasury_accounts_transfers_advances
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.run_audit_checks(p_company uuid, p_year integer, p_to_date date DEFAULT NULL::date)
@@ -239,7 +239,7 @@ begin
                or (v_rules -> g.account_no ->> 'side' = 'credit' and coalesce(l.credit, 0) > 0))
           and not exists (select 1 from erp.journal_entries x
                           where x.reversal_of = m.entry_id and x.status = 'posted' and x.posting_date <= v_to)
-          and not exists (select 1 from erp.payments py where py.entry_id = m.entry_id and py.linked)
+          and not exists (select 1 from erp.payments py where py.entry_id = m.entry_id and py.linked and py.cancelled_on is null)
         order by m.entry_id, l.line_no
       ), n as (
         select hit.*, row_number() over (order by hit.posting_date, hit.entry_no) as rn from hit
@@ -374,7 +374,7 @@ begin
       into v_items, v_det
       from n;
 
-    elsif r.code in ('provisions_ledger', 'inventory_ledger', 'payroll_ledger', 'financing_ledger', 'grants_ledger') then
+    elsif r.code in ('provisions_ledger', 'inventory_ledger', 'payroll_ledger', 'financing_ledger', 'grants_ledger', 'advances_ledger') then
       -- v0.37.0 · las cuentas de provisiones (141 / 142 / 5292 / 5293 / 499) y de existencias (30-36 / 39) frente a lo
       --   que han contabilizado sus módulos: la diferencia es un asiento manual o un saldo importado sin su ficha
       with lm as (
@@ -387,7 +387,11 @@ begin
                        or exists (select 1 from erp.loan_events le where le.entry_id = e.id and le.status = 'posted')
                        -- v0.44.0: las subvenciones, y la regularización de los grupos 8 y 9 contra la 130 del cierre
                        or exists (select 1 from erp.grant_events ge where ge.entry_id = e.id and ge.status = 'posted')
-                       or e.entry_type = 'closing_pl') as module
+                       or e.entry_type = 'closing_pl'
+                       -- v0.62.0: las facturas de anticipo y las que lo descuentan (438 / 407)
+                       or exists (select 1 from erp.invoices iv where iv.entry_id = e.id
+                                  and (iv.is_advance or exists (select 1 from erp.invoice_lines il
+                                                                where il.invoice_id = iv.id and il.advance_invoice_id is not null)))) as module
         from erp.journal_lines jl join erp.journal_entries e on e.id = jl.entry_id
         join erp.gl_accounts g on g.id = jl.gl_account_id
         where e.company_id = p_company and e.status = 'posted' and e.posting_date <= v_to and e.entry_type <> 'closing'
@@ -397,6 +401,7 @@ begin
                           when 'payroll_ledger' then g.account_no ~ '^(465|476)'   -- v0.38.0
                           when 'financing_ledger' then g.account_no ~ '^(170|171|174|520|521|524|527|528)'   -- v0.43.0
                           when 'grants_ledger' then g.account_no ~ '^(13[0-2]|172|522|4708|8|9)'   -- v0.44.0
+                          when 'advances_ledger' then g.account_no ~ '^(407|438)'   -- v0.62.0
                           else g.account_no ~ '^3[0-6]|^39' end
           -- un movimiento anulado y su contraasiento se compensan: ninguno de los dos cuenta como del módulo
           and not (e.reversal_of is not null or e.reversed_by is not null)

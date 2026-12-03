@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.link_payment · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0035_payments   →   la vigente es la de 0035_payments
+-- Definida en: 0035_payments 0103_treasury_accounts_transfers_advances   →   la vigente es la de 0103_treasury_accounts_transfers_advances
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.link_payment(p jsonb)
@@ -41,7 +41,7 @@ begin
   from erp.journal_lines l where l.entry_id = v_e.id and l.gl_account_id = v_partner.gl_account_id;
   select coalesce(sum(pa.amount), 0) into v_used
   from erp.payments py join erp.payment_applications pa on pa.payment_id = py.id
-  where py.entry_id = v_e.id and py.cancel_entry_id is null;
+  where py.entry_id = v_e.id and py.cancel_entry_id is null and py.cancelled_on is null;   -- 0103 · H-011
 
   v_sum := erp.check_payment_applications(v_company, v_partner.id, v_type, p->'applications');
   if v_sum > v_side - v_used then

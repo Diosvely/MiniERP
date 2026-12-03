@@ -2147,3 +2147,13 @@ portada; el glosario, el README y once ADR.
 - **Lo aprendido:** las reglas ya estaban en el código; escribirlas al pie del informe las convierte en algo que se puede
   revisar. Y un cuadre por neto puede esconder dos errores: hay que mirar cada lado.
 
+
+## 2026-12-03 · v0.62.0 · Tesorería I
+- **Por qué:** la tesorería era solo un grupo de cuentas. Faltaba saber de qué banco es cada 572 y cuánto descubierto
+  tiene, mover dinero entre cuentas propias sin un asiento a mano, facturar los anticipos (H-007) y no perder el rastro
+  de un pago anulado (H-011).
+- **Qué se hizo:** la pantalla Tesorería (fichas y traspasos), la casilla «Es un anticipo» y «Descontar anticipo» en
+  las facturas, el historial de los pagos anulados y una comprobación del auditor nueva. Migración 0103.
+- **Lo aprendido:** el diseño pedía solo avisar de una caja en negativo en el modo guiado, pero el ERP ya la bloqueaba en
+  todos los modos desde la v0.13. Antes de construir una regla, conviene buscar si ya existe: aquí la decisión correcta
+  era mantener la más estricta.

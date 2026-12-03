@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.cf_line_flows · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0066_complete_case 0074_report_simulation 0076_performance 0077_large_companies 0078_company_isolation   →   la vigente es la de 0078_company_isolation
+-- Definida en: 0066_complete_case 0074_report_simulation 0076_performance 0077_large_companies 0078_company_isolation 0103_treasury_accounts_transfers_advances   →   la vigente es la de 0103_treasury_accounts_transfers_advances
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.cf_line_flows(p_company uuid, p_year integer)
@@ -60,8 +60,8 @@ AS $function$
     union all
     select inv.invoice_id, x.entry_id, inv.partner_acc, pa.amount * sign(pa.total)
     from inv
-    join (select a.*, sum(a.amount) over (partition by a.payment_id) as total from erp.payment_applications a) pa on pa.invoice_id = inv.invoice_id
-    join erp.payments p on p.id = pa.payment_id
+    join (select a.*, sum(a.amount) over (partition by a.payment_id) as total from erp.payment_applications a where a.unapplied_on is null) pa on pa.invoice_id = inv.invoice_id
+    join erp.payments p on p.id = pa.payment_id and p.cancelled_on is null and pa.unapplied_on is null   -- 0103 · H-011
     cross join lateral (select p.entry_id union select p.cancel_entry_id
                         union select r.id from erp.journal_entries r where r.reversal_of = p.entry_id) x(entry_id)
     where inv.invoice_id in (select invoice_id from ratio) and x.entry_id is not null),

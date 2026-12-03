@@ -2,6 +2,22 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [0.62.0] - 2026-12-03
+### Añadido
+- **Tesorería** (pantalla nueva, ADR 0069): la ficha de cada caja, cuenta corriente o póliza de crédito (banco, IBAN
+  inventado, límite, abierta o cerrada), con su saldo y lo disponible; los **traspasos** entre cuentas propias, con su
+  anulación. Migración 0103.
+- **Anticipos con su factura** (H-007): la casilla «Es un anticipo» (438 o 407, con su IVA/IGIC) y «Descontar
+  anticipo» en la factura final. Comprobación del auditor `advances_ledger`.
+- **Aviso de tesorería** antes de pagar o traspasar: la caja no puede quedar en negativo; un banco, por debajo de su
+  límite.
+### Cambiado
+- **Un pago anulado conserva su historial** (H-011): fecha, usuario y motivo; las partidas abiertas, el estado de flujos
+  y el auditor lo leen a cada fecha.
+- Cobros y pagos ya no ofrece las cuentas cerradas en Tesorería.
+### Pruebas
+- Fase 87 (nueva), fases 29, 31 y 80, y `frontend/src/treasury.test.js`.
+
 ## [0.61.2] - 2026-12-02
 ### Añadido
 - **«Saldos al revés» en tabla** (P-08, ADR 0068), como vista por defecto: gravedad, subcuenta, saldo con su lado,

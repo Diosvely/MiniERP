@@ -6,6 +6,7 @@ import { workDate } from '../workDate'
 import { useNotice } from '../notice'
 import { accountState, available, cashWarning, ibanBlocks, kindsFor } from '../treasury'
 import DateField from './DateField'
+import TreasuryForecast from './TreasuryForecast'
 import ErrorBox from './ErrorBox'
 import Empty from './Empty'
 
@@ -13,6 +14,23 @@ import Empty from './Empty'
 // disponible) y los traspasos entre ellas. Los anticipos van en Facturas («Es un anticipo» y «Descontar anticipo»);
 // el historial de cobros y pagos anulados, en Cobros y pagos.
 export default function Treasury({ company, readOnly }) {
+  const { t } = useI18n()
+  const [tab, setTab] = useState('accounts')   // v0.62.1: cuentas y traspasos · previsión a 13 semanas
+  return (
+    <>
+      <div className="pestanas">
+        {['accounts', 'forecast'].map((x) => (
+          <button key={x} type="button" className={tab === x ? 'activa' : ''} onClick={() => setTab(x)}>
+            {t(`tre.tab.${x}`)}<small>{t(`tre.tab.${x}Sub`)}</small>
+          </button>
+        ))}
+      </div>
+      {tab === 'accounts' ? <TreasuryAccounts company={company} readOnly={readOnly} /> : <TreasuryForecast company={company} readOnly={readOnly} />}
+    </>
+  )
+}
+
+function TreasuryAccounts({ company, readOnly }) {
   const { t, language } = useI18n()
   const notice = useNotice()
   const m = (v) => `${money(v, language)} €`
@@ -195,8 +213,8 @@ export default function Treasury({ company, readOnly }) {
         </div>
       )}
       {warnNow && (
-        <p className={warnNow.key === 'cash_negative' ? 'error' : 'aviso'} role="status">
-          {warnNow.key === 'cash_negative' ? '✕' : '⚠'} {t(`tre.warn.${warnNow.key}`).replace('{x}', m(warnNow.after)).replace('{l}', m(warnNow.limit))}
+        <p className={warnNow.blocked ? 'error' : 'aviso'} role="status">
+          {warnNow.blocked ? '✕' : '⚠'} {t(`tre.warn.${warnNow.key}`).replace('{x}', m(warnNow.after)).replace('{l}', m(warnNow.limit))}
         </p>
       )}
       {transfers.length === 0 ? <Empty text={t('tre.noTransfers')} /> : (

@@ -215,8 +215,8 @@ export default function Payments({ company, readOnly }) {
                 <input placeholder={t('pay.descriptionOptional')} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
                 {cashAccounts.length === 0 && <p className="aviso">⚠ {t('pay.noCash')}</p>}
                 {cashWarnNow && (
-                  <p className={cashWarnNow.key === 'cash_negative' ? 'error' : 'aviso'} role="status">
-                    {cashWarnNow.key === 'cash_negative' ? '✕' : '⚠'} {t(`tre.warn.${cashWarnNow.key}`).replace('{x}', m(cashWarnNow.after)).replace('{l}', m(cashWarnNow.limit))}
+                  <p className={cashWarnNow.blocked ? 'error' : 'aviso'} role="status">
+                    {cashWarnNow.blocked ? '✕' : '⚠'} {t(`tre.warn.${cashWarnNow.key}`).replace('{x}', m(cashWarnNow.after)).replace('{l}', m(cashWarnNow.limit))}
                   </p>
                 )}
                 {canPost && (

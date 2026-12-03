@@ -3,8 +3,8 @@
 -- ---------------------------------------------------------------------
 -- Aprobado por Diosvely (03-12-2026; G1 a G4). Los casos de La Brújula (datos ficticios), en una empresa canaria:
 --   1. las fichas: cada 57 tiene la suya sola (570 caja, 572 banco); la póliza, a mano; no vale una cuenta que no toca;
---   2. la caja (error E1): un pago de 1.712 con 100 en caja: aviso antes (cash_check) y no se registra en ningún modo
---      (la 570 bloquea los saldos al revés desde la v0.13.0); una cuenta corriente pasa su límite: solo aviso;
+--   2. la caja (error E1): un pago de 1.712 con 100 en caja: aviso antes (cash_check) y en estricto no se registra
+--      (desde la v0.62.1, en guiado sí: fase 88); una cuenta corriente pasa su límite: solo aviso;
 --   3. el traspaso (error E2): del Banco Sur al Norte deja el descubierto en 0; anularlo lo devuelve;
 --   4. el anticipo de un cliente con IGIC (H-007): factura de anticipo a la 438 con su IGIC, cobro, factura final que lo
 --      descuenta; la 438 queda a cero, la comprobación del auditor en verde; no se descuenta dos veces ni con otro tipo;
@@ -112,10 +112,7 @@ begin
   fp := public.factura(e, 'purchase', prov, '2026-12-15', '[{"account_no":"62200001","amount":1600,"tax_code":"IGIC7"}]');   -- 1.712
   c := erp.cash_check(e, '57000001', '2026-12-15', 1712);
   assert (c->>'warning') = 'cash_negative' and (c->>'after')::numeric = -1612, 'aviso: la caja quedaría en −1.612 ' || c::text;
-  -- G1: no se registra en ningún modo (la 570 bloquea los saldos al revés desde la v0.13.0)
-  assert public.falla(format('select public.pago(%L, %L, %L, %L, %L, %L)', e, 'payment', prov, '2026-12-15', '57000001',
-           jsonb_build_array(jsonb_build_object('invoice_id', fp, 'amount', 1712))), 'blocked for inverse balances'),
-         'guiado: no se paga en efectivo más de lo que hay';
+  -- G1 (v0.62.1): en modo guiado se registra; en estricto, no
   perform erp.set_control_mode(e, 'strict');
   assert public.falla(format('select public.pago(%L, %L, %L, %L, %L, %L)', e, 'payment', prov, '2026-12-15', '57000001',
            jsonb_build_array(jsonb_build_object('invoice_id', fp, 'amount', 1712))), 'blocked for inverse balances'),
@@ -124,7 +121,7 @@ begin
   c := erp.cash_check(e, '57200002', '2026-12-20', 1500);
   assert (c->>'warning') = 'over_limit' and (c->>'limit')::numeric = 1000, 'el Norte pasaría su límite de 1.000: aviso (G2)';
   assert (erp.cash_check(e, '57200002', '2026-12-20', 900)->>'warning') is null, 'dentro del límite, nada';
-  raise notice 'OK  · caja: −1.612 → aviso antes y no se registra en ningún modo; cuenta corriente sobre su límite: solo aviso';
+  raise notice 'OK  · caja: −1.612 → aviso antes y en estricto no se registra (en guiado sí: fase 88); cuenta corriente sobre su límite: solo aviso';
 
   -- ---------- 3. Traspasos (E2) ----------
   p := public.pago(e, 'payment', prov, '2026-12-15', '57200002', jsonb_build_array(jsonb_build_object('invoice_id', fp, 'amount', 1712)));
@@ -138,9 +135,11 @@ begin
            'from_account_no', '57200001', 'to_account_no', '57200001', 'amount', 1)), 'two different accounts'), 'a sí misma, no';
   assert public.falla(format('select erp.post_cash_transfer(%L)', jsonb_build_object('company_id', e, 'transfer_date', '2026-12-16',
            'from_account_no', '62300001', 'to_account_no', '57200001', 'amount', 1)), 'active cash account'), 'desde un gasto, no';
+  perform erp.set_control_mode(e, 'strict');
   assert public.falla(format('select erp.post_cash_transfer(%L)', jsonb_build_object('company_id', e, 'transfer_date', '2026-12-16',
            'from_account_no', '57000001', 'to_account_no', '57200001', 'amount', 500)), 'blocked for inverse balances'),
-         'sacar de la caja lo que no hay, tampoco';
+         'estricto: sacar de la caja lo que no hay, tampoco';
+  perform erp.set_control_mode(e, 'guided');
   -- disponer de la póliza y anular un traspaso
   perform erp.post_cash_transfer(jsonb_build_object('company_id', e, 'transfer_date', '2026-12-17',
     'from_account_no', '52010001', 'to_account_no', '57200002', 'amount', 3000));

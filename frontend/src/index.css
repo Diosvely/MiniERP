@@ -1511,6 +1511,22 @@ tr.inactiva td { opacity: 0.6; }
 .tre-ficha > label.casilla { flex-direction: row; align-items: center; }
 .tre-ficha .ayuda { flex-basis: 100%; }
 .lista-simple { list-style: none; padding: 0; margin: 0.5rem 0; }
-.lista-simple li { padding: 0.35rem 0; border-bottom: 1px solid var(--borde); }
+.lista-simple li { display: block; padding: 0.35rem 0; border-bottom: 1px solid var(--borde); }   /* v0.62.1: en línea (el li global va en columna) */
 .anticipos button { margin-left: 0.25rem; }
 .linea-anticipo { color: var(--tablero-ambar); font-style: normal; }
+
+/* v0.62.1 · Tesorería II (ADR 0070): la previsión a 13 semanas */
+.tabla-prevision th[scope="row"] { text-align: left; white-space: nowrap; font-weight: 500; }
+.tabla-prevision td, .tabla-prevision thead th { white-space: nowrap; }
+.tabla-prevision tr.subtotal th, .tabla-prevision tr.subtotal td { color: var(--suave); }
+.tabla-prevision tr.total th { font-weight: 700; }
+.tabla-prevision sup { color: var(--tablero-ambar); }
+.grafico-prevision { width: 100%; max-width: 760px; height: auto; margin: 8px 0 12px; }
+.grafico-prevision .cero { stroke: var(--suave); stroke-dasharray: 2 3; }
+.grafico-prevision .eje, .grafico-prevision .leyenda { font-size: 11px; fill: var(--suave); }
+.grafico-prevision .linea-saldo { fill: none; stroke: var(--tablero-azul); stroke-width: 2.5; }
+.grafico-prevision .linea-disponible { fill: none; stroke: var(--tablero-verde); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.grafico-prevision .punto-saldo { fill: var(--tablero-azul); }
+.grafico-prevision .punto-negativo { fill: var(--tablero-rojo); }
+.vencido-aparte { margin: 8px 0 16px; }
+.vencido-aparte summary { cursor: pointer; font-weight: 600; }

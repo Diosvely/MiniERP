@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.tg_entry_check_inverse · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0013_balance_rules 0021_journal_import   →   la vigente es la de 0021_journal_import
+-- Definida en: 0013_balance_rules 0021_journal_import 0104_treasury_forecast   →   la vigente es la de 0104_treasury_forecast
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.tg_entry_check_inverse()
@@ -13,6 +13,10 @@ declare
 begin
   -- Diarios importados: los saldos inversos se SEÑALAN (informe de saldos anómalos), no se bloquean
   if coalesce(current_setting('erp.import_engine', true), '') = 'on' then
+    return new;
+  end if;
+  -- 0104 · G1: en modo guiado (control después) tampoco se bloquean; salen en «Saldos al revés»
+  if (select c.control_mode from erp.companies c where c.id = new.company_id) = 'guided' then
     return new;
   end if;
   for r in

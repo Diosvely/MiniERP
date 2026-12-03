@@ -71,6 +71,7 @@ Todo lo demás (inmovilizado, nóminas, préstamos, liquidaciones, cierre…) ge
 | `withholding_rules` | Qué retención corresponde a cada tipo de tercero | — | — | 0033 |
 | `payments` / `payment_applications` | Cobros y pagos aplicados a las facturas | Payment Journal · Apply Entries | F-28 / F-53 | 0035 |
 | `cash_accounts` / `cash_transfers` | Ficha de cada caja, banco o póliza y traspasos entre ellas (v0.62.0) | Bank Account Card · Transfer Journal | FI-BL (casas bancarias) | 0103 |
+| `cash_forecast_items` | Partidas manuales de la previsión de tesorería a 13 semanas (v0.62.1) | Cash Flow Forecast (manual lines) | — | 0104 |
 
 ### Fin de ejercicio y módulos
 | Tabla | Qué guarda | Business Central | SAP | Migración |

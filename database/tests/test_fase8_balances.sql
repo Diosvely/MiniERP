@@ -92,12 +92,14 @@ begin
   assert not exists (select 1 from erp.balance_anomalies(e, 2026, null, '2026-01-31'));
   raise notice 'OK  · el informe respeta nivel y fecha de corte';
 
-  -- ---------- Caja bloqueada: no puede quedar acreedora ----------
+  -- ---------- Caja bloqueada: no puede quedar acreedora (en modo estricto: v0.62.1, G1) ----------
+  perform erp.set_control_mode(e, 'strict');
   perform public.debe_fallar(format('select public.asiento(%L, %L, %L)', e, '2026-03-01',
         '[["62300001",2000,0],["57000001",0,2000]]'), 'blocked for inverse balances', 'pagar con caja más de lo que hay');
   -- El asiento no se contabilizó (todo o nada): la caja sigue en 1.150
   assert (select sum(l.debit - l.credit) from erp.journal_lines l join erp.journal_entries j on j.id = l.entry_id and j.status = 'posted'
           join erp.gl_accounts g on g.id = l.gl_account_id where g.company_id = e and g.account_no = '57000001') = 1150;
+  perform erp.set_control_mode(e, 'guided');
   -- Un pago que cabe sí entra
   perform public.asiento(e, '2026-03-01', '[["62300001",1000,0],["57000001",0,1000]]');
   -- Se puede desbloquear una cuenta (decisión del usuario)

@@ -1,0 +1,44 @@
+// PANTALLAS de la empresa. Desde la v0.63.0 se llega a ellas por las ÁREAS de arriba y su cinta (src/areas.js, ADR 0072).
+//   · Modo BÁSICO (por defecto): en cada área, solo lo del día a día (basic: true).
+//   · Modo AUDITOR: todo.
+//   (group: el área antigua del menú lateral; ya no se usa para el menú)
+// Cada entrada lleva un nombre sencillo y, debajo, el término técnico (nav.<id>.label / nav.<id>.sub en el i18n).
+//   basic: true      → sale en el menú Básico
+//   basic: 'hidden'  → no sale en el menú Básico, pero es del modo Básico (se llega desde Inicio; sin aviso)
+//   write: true      → solo si se puede escribir (no en demos ni para el rol viewer)
+export const SCREENS = [
+  { id: 'home', group: '', basic: true },
+  { id: 'tableros', group: '', basic: 'hidden', menu: false },   // v0.52.0 · desde la barra superior (#/…/tableros/<código>)
+  { id: 'entries', group: 'menuAccounting', basic: true },   // v0.47.0 · la pantalla principal: una fila por asiento
+  { id: 'entry', group: 'menuAccounting', basic: true, write: true, menu: false },   // v0.47.0 · se abre desde «Asientos» (+ Nuevo)
+  { id: 'journal', group: 'menuAccounting', basic: true },
+  { id: 'corporate_tax', group: 'menuAccounting' },   // v0.41.0 · antes del cierre
+  { id: 'closing', group: 'menuAccounting' },
+  { id: 'equity', group: 'menuAccounting' },   // v0.42.0 · el reparto, después del cierre
+  { id: 'financing', group: 'menuAccounting' },   // v0.43.0 · préstamos y leasing
+  { id: 'grants', group: 'menuAccounting' },   // v0.44.0 · subvenciones
+  { id: 'assets', group: 'menuAccounting', basic: 'hidden' },
+  { id: 'adjustments', group: 'menuAccounting' },
+  { id: 'payroll', group: 'menuAccounting' },   // v0.38.0
+  { id: 'invoices', group: 'menuInvoices', basic: true },
+  { id: 'payments', group: 'menuInvoices', basic: true },
+  { id: 'treasury', group: 'menuInvoices' },
+  { id: 'settlement', group: 'menuTaxes', basic: true },
+  { id: 'forms', group: 'menuTaxes' },   // v0.39.0
+  { id: 'withholdings', group: 'menuTaxes' },
+  { id: 'prorata', group: 'menuTaxes' },
+  { id: 'taxes', group: 'menuTaxes', basic: 'hidden' },
+  { id: 'case', group: 'menuReports', basic: true, caseOnly: true },   // v0.46.0 · solo en la empresa de un caso completo
+  { id: 'balance', group: 'menuReports', basic: true },
+  { id: 'pyg', group: 'menuReports', basic: true },
+  { id: 'cashflow', group: 'menuReports' },
+  { id: 'ecpn', group: 'menuReports' },   // v0.44.0 · estado de cambios en el patrimonio neto
+  { id: 'ratios', group: 'menuReports' },
+  { id: 'reports', group: 'menuReports' },
+  { id: 'checks', group: 'menuReports' },
+  { id: 'accounts', group: 'menuMasterData' },
+  { id: 'partners', group: 'menuMasterData', basic: true },
+  { id: 'access', group: 'menuMasterData', owner: true },
+  // Ficha de un asiento: no sale en ningún menú, se llega desde el libro mayor (#/…/asiento/<año>/<nº>)
+  { id: 'asiento', group: 'menuAccounting', basic: 'hidden', menu: false },
+]

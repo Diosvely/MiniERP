@@ -161,6 +161,22 @@ export default {
     kind: 'Tipo', in: 'Entrada', out: 'Salida', repeatLabel: 'Repetir', until: 'hasta',
     repeat: { none: 'Una vez', weekly: 'Cada semana', monthly: 'Cada mes' },
   },
+  area: {
+    auditorHint: 'Del modo Auditor: al pulsar se cambia a Auditor', nav: 'Áreas', ribbon: 'Pantallas de {a}', shortcut: 'Acceso directo: la pantalla está en Informes',
+    home: 'Inicio', accounting: 'Contabilidad', billing: 'Facturación', treasury: 'Tesorería', taxes: 'Impuestos',
+    business: 'Gestión empresarial', reports: 'Informes', learn: 'Aprender', config: 'Configuración',
+  },
+  areaGroup: {
+    record: 'Registrar', consult: 'Consultar', close: 'Cierre', documents: 'Documentos', partners: 'Terceros',
+    collect: 'Cobros y pagos', cash: 'Cuentas y bancos', vat: 'IVA / IGIC', withholding: 'Retenciones',
+    corporate: 'Sociedades', taxSetup: 'Configuración', assets: 'Inmovilizado', people: 'Personal', funding: 'Financiación',
+    company: 'Sociedad', statements: 'Estados financieros', analysis: 'Análisis', audit: 'Auditoría', case: 'Caso',
+    study: 'Estudio', access: 'Accesos', companyActions: 'Empresa',
+  },
+  areaItem: {
+    practice: 'Supuestos prácticos', pgc: 'PGC de estudio',
+    treasury_accounts: 'Cuentas y traspasos', treasury_forecast: 'Previsión a 13 semanas', treasury_reconcile: 'Conciliación bancaria',
+  },
   rec: {
     title: 'Conciliación bancaria', sheet: 'Conciliación', reportTitle: 'Estado de conciliación',
     intro: 'Compara, movimiento a movimiento, el extracto del banco con el Mayor de su 572. Las diferencias tienen siempre las mismas causas: lo que el banco apuntó y la empresa no (comisiones, intereses, un cobro), lo que la empresa apuntó y el banco aún no (tránsito) y los errores de importe. Solo extractos de práctica: los fabrica el ERP o los escribes tú; nunca el fichero de un banco real. Datos ficticios.',

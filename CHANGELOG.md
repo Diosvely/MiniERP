@@ -2,7 +2,20 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
-## [0.62.2] - 2026-12-04
+## [0.63.0] - 2026-12-04
+### Cambiado
+- **Interfaz por áreas** (ADR 0072): las áreas en pestañas arriba (Inicio, Contabilidad, Facturación, Tesorería,
+  Impuestos, Gestión empresarial, Informes, Aprender y Configuración) y, debajo, una cinta con las pantallas del área
+  abierta en grupos con nombre. Sustituye al menú lateral en acordeón y deja el ancho a las tablas.
+- Balance y PyG viven en Informes; Cierre los enlaza como acceso directo. Los tableros y las auditorías, en la cinta
+  de Informes. Las pestañas de Tesorería, en la cinta y en la dirección.
+- En modo Básico salen todas las áreas: las pantallas del modo Auditor, atenuadas con la etiqueta «Auditor» (al pulsarlas
+  se cambia a Auditor). Los tableros salen en los dos modos. Las rutas y los permisos no cambian.
+### Pruebas
+- `frontend/src/areas.test.js`: cada pantalla en una sola área, máximo de grupos y botones, modo Básico, permisos y
+  textos en los dos idiomas.
+
+ - 2026-12-04
 ### Añadido
 - **Conciliación bancaria** (Tesorería → «Conciliación», ADR 0071, migración 0105): extractos de práctica generados
   con semilla (con un pago en tránsito, un error de importe, una comisión, intereses y un cobro sin registrar) o

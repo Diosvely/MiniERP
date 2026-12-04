@@ -1573,3 +1573,23 @@ tr.inactiva td { opacity: 0.6; }
   .cinta-grupo + .cinta-grupo { border-left: 0; padding-left: 0; }
   .cinta { gap: 8px; }
 }
+
+/* v0.64.0 · Cartera de efectos (ADR 0073) */
+.cifras-efectos { list-style: none; padding: 0; margin: 0 0 14px; display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+.cifras-efectos li { border: 1px solid var(--borde); border-radius: 10px; padding: 10px 14px; display: flex; flex-direction: column; gap: 2px; }
+.cifras-efectos span { font-size: .8rem; color: var(--suave); }
+.cifras-efectos strong { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.selector-segmentos { display: inline-flex; border: 1px solid var(--borde); border-radius: 999px; padding: 3px; gap: 2px; }
+.selector-segmentos button { background: transparent; color: var(--suave); padding: 6px 14px; border-radius: 999px; }
+.selector-segmentos button.activo { background: var(--primario); color: var(--sobre-color); }
+.chip-efecto { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: .8rem; white-space: nowrap;
+  background: color-mix(in srgb, var(--suave) 14%, transparent); }
+.chip-efecto.collection { background: color-mix(in srgb, var(--primario) 16%, transparent); color: var(--primario); }
+.chip-efecto.paid, .chip-efecto.recovered { background: color-mix(in srgb, var(--exito) 16%, transparent); color: var(--exito); }
+.chip-efecto.unpaid { background: color-mix(in srgb, var(--aviso) 16%, transparent); color: var(--aviso); }
+.chip-efecto.cancelled { text-decoration: line-through; }
+.tabla-efectos tr.anulada td { color: var(--suave); }
+.tabla-efectos tr.detalle > td { background: color-mix(in srgb, var(--primario) 4%, var(--tarjeta)); }
+.historia-efecto { margin: 0; padding-left: 20px; }
+.historia-efecto li { display: list-item; padding: 2px 0; }
+.historia-efecto li.deshecho { color: var(--suave); text-decoration: line-through; }

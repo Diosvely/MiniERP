@@ -23,6 +23,7 @@ export const AREAS = [
   { id: 'treasury', groups: [
     { id: 'collect', items: ['payments'] },
     { id: 'cash', items: ['treasury', 'treasury/forecast', 'treasury/reconcile'] },
+    { id: 'bills', items: ['treasury/bills', 'treasury/remittances'] },   // v0.64.0 · cartera de efectos
   ] },
   { id: 'taxes', groups: [
     { id: 'vat', items: ['settlement', 'forms', 'prorata'] },

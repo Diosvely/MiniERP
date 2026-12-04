@@ -25,7 +25,9 @@ export function billActions(bill) {
   const r = bill.direction === 'receivable'
   switch (bill.status) {
     case 'portfolio': return r ? ['collect', 'unpaid', 'undo'] : ['pay', 'undo']
-    case 'collection': return ['collect', 'unpaid']
+    case 'collection':
+    case 'discounted':   // v0.64.1 · al vencer: atendido o impagado
+    case 'factored': return ['collect', 'unpaid']
     case 'unpaid': return ['recover', 'undo']
     case 'paid':
     case 'recovered': return ['undo']
@@ -35,7 +37,7 @@ export function billActions(bill) {
 
 // Las cifras de arriba: a cobrar en cartera, en gestión de cobro e impagado (con los gastos repercutidos); a pagar
 export function billTotals(bills) {
-  const t = { portfolio: 0, collection: 0, unpaid: 0, payable: 0 }
+  const t = { portfolio: 0, collection: 0, discounted: 0, factored: 0, unpaid: 0, payable: 0 }
   for (const b of bills ?? []) {
     if (b.direction === 'payable') { if (b.status === 'portfolio') t.payable += cents(b.amount) }
     else if (b.status === 'unpaid') t.unpaid += cents(b.amount) + cents(b.expenses)
@@ -45,12 +47,20 @@ export function billTotals(bills) {
 }
 
 // Los efectos que se pueden remesar y lo que suma la selección
-export const remittable = (bills) => (bills ?? []).filter((b) => b.direction === 'receivable' && b.status === 'portfolio')
+export const remittable = (bills) => (bills ?? []).filter((b) => b.direction === 'receivable' && b.status === 'portfolio' && b.instrument !== 'factoring')
 export function remitSelection(bills, ids) {
   const sel = remittable(bills).filter((b) => ids.includes(b.id))
   return { n: sel.length, total: sel.reduce((s, b) => s + cents(b.amount), 0) / 100 }
 }
 
+// v0.64.1 · Los intereses del descuento: nominal × tipo anual × días hasta el vencimiento / 360 (año comercial), efecto
+// a efecto. Es una propuesta: la liquidación del banco manda y se puede cambiar.
+export function discountInterest(bills, ratePct, date) {
+  const r = Number(ratePct) || 0
+  const days = (b) => Math.max(0, Math.round((Date.parse(`${b.due_date}T00:00:00Z`) - Date.parse(`${date}T00:00:00Z`)) / 86400000))
+  return Math.round((bills ?? []).reduce((s, b) => s + Number(b.amount) * r / 100 * days(b) / 360, 0) * 100) / 100
+}
+
 // ¿Vencido sin cobrar? (para marcarlo en la tabla)
 export const isOverdue = (bill, today) =>
-  ['portfolio', 'collection'].includes(bill.status) && bill.direction === 'receivable' && bill.due_date < today
+  ['portfolio', 'collection', 'discounted', 'factored'].includes(bill.status) && bill.direction === 'receivable' && bill.due_date < today

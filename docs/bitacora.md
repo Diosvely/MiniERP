@@ -2197,3 +2197,12 @@ portada; el glosario, el README y once ADR.
   cuadren sin tocar sus pantallas. Y en una misma transacción `now()` no cambia: el orden de los pasos necesita su propia
   secuencia.
 
+## 2026-12-04 · v0.64.1 · Cartera de efectos II: descuento y factoring
+- **Por qué:** cierra los temas 46 y 51: las dos formas de cobrar antes del vencimiento, y quién asume el riesgo.
+- **Qué se hizo:** remesas al descuento con la liquidación del banco (4311, 5208, 6653, 626); al vencer, atendido o
+  impagado. Factoring sin recurso (baja del crédito) y con recurso (432 y 5209). El riesgo vivo en la Cartera y en la
+  Previsión, y un aviso del auditor para los efectos vencidos sin su paso. De paso, SEG-35, AF-56 y AF-58.
+- **Lo aprendido:** la diferencia entre «sin recurso» y «con recurso» se ve entera en el Balance: o desaparece el
+  crédito, o se quedan el crédito y una deuda. Y una prueba de ética puede confundir el código de una regla interna con un nombre
+  comercial: las notas de pendiente se escriben con palabras.
+

@@ -1,6 +1,6 @@
 # Funciones del esquema erp (versión vigente)
 
-Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0106`.
+Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0107`.
 No se edita a mano: el código fuente son las migraciones. Esto es para **estudiar** cada función en su forma
 actual sin rastrear sus redefiniciones.
 
@@ -9,7 +9,7 @@ actual sin rastrear sus redefiniciones.
 - **Tipo:** *invoker* (se ejecuta con los permisos de quien llama: manda la RLS), *security definer* (con los del
   dueño: comprueba ella misma los permisos) o *trigger*.
 
-427 funciones.
+433 funciones.
 
 | Función | Versiones | Vigente en | Tipo |
 |---|---|---|---|
@@ -50,13 +50,17 @@ actual sin rastrear sus redefiniciones.
 | [`auto_match`](auto_match.sql) | 1 | 0105_bank_reconciliation | security definer |
 | [`balance_anomalies`](balance_anomalies.sql) | 2 | 0074_report_simulation | invoker |
 | [`balance_nature`](balance_nature.sql) | 1 | 0013_balance_rules | invoker |
-| [`bill_account`](bill_account.sql) | 1 | 0106_bills_portfolio | security definer |
+| [`bill_account`](bill_account.sql) | 2 | 0107_bills_discount_factoring | security definer |
+| [`bill_bank_account`](bill_bank_account.sql) | 1 | 0107_bills_discount_factoring | security definer |
 | [`bill_cash`](bill_cash.sql) | 1 | 0106_bills_portfolio | security definer |
+| [`bill_check_settlement`](bill_check_settlement.sql) | 1 | 0107_bills_discount_factoring | invoker |
 | [`bill_label`](bill_label.sql) | 1 | 0106_bills_portfolio | invoker |
 | [`bill_last_event`](bill_last_event.sql) | 1 | 0106_bills_portfolio | invoker |
 | [`bill_post`](bill_post.sql) | 1 | 0106_bills_portfolio | security definer |
 | [`bill_root`](bill_root.sql) | 1 | 0106_bills_portfolio | invoker |
-| [`bill_unpaid`](bill_unpaid.sql) | 1 | 0106_bills_portfolio | security definer |
+| [`bill_state_account`](bill_state_account.sql) | 1 | 0107_bills_discount_factoring | security definer |
+| [`bill_unpaid`](bill_unpaid.sql) | 2 | 0107_bills_discount_factoring | security definer |
+| [`bills_risk`](bills_risk.sql) | 1 | 0107_bills_discount_factoring | security definer |
 | [`can_manage_access`](can_manage_access.sql) | 1 | 0085_permissions_ownership | security definer |
 | [`can_read`](can_read.sql) | 2 | 0007_demo_and_limits | security definer |
 | [`can_report`](can_report.sql) | 1 | 0077_large_companies | security definer |
@@ -152,6 +156,7 @@ actual sin rastrear sus redefiniciones.
 | [`delete_forecast_item`](delete_forecast_item.sql) | 1 | 0104_treasury_forecast | security definer |
 | [`delete_statement`](delete_statement.sql) | 1 | 0105_bank_reconciliation | security definer |
 | [`depreciation_schedule`](depreciation_schedule.sql) | 2 | 0046_asset_impairment | invoker |
+| [`discount_bills`](discount_bills.sql) | 1 | 0107_bills_discount_factoring | security definer |
 | [`dispose_asset`](dispose_asset.sql) | 3 | 0065_grants_integration | security definer |
 | [`draft_problem`](draft_problem.sql) | 1 | 0070_entries_screen | security definer |
 | [`draft_ready`](draft_ready.sql) | 1 | 0074_report_simulation | security definer |
@@ -185,6 +190,7 @@ actual sin rastrear sus redefiniciones.
 | [`equity_statement_column`](equity_statement_column.sql) | 1 | 0065_grants_integration | invoker |
 | [`equity_statement_lines`](equity_statement_lines.sql) | 1 | 0065_grants_integration | security definer |
 | [`equity_status`](equity_status.sql) | 1 | 0060_equity_operations | security definer |
+| [`factor_invoices`](factor_invoices.sql) | 1 | 0107_bills_discount_factoring | security definer |
 | [`financial_ratios`](financial_ratios.sql) | 2 | 0074_report_simulation | security definer |
 | [`financial_statement`](financial_statement.sql) | 4 | 0089_balance_models | invoker |
 | [`fiscal_year_company`](fiscal_year_company.sql) | 2 | 0085_permissions_ownership | security definer |
@@ -289,7 +295,7 @@ actual sin rastrear sus redefiniciones.
 | [`pct_text`](pct_text.sql) | 1 | 0051_tax_forms | invoker |
 | [`pending_advances`](pending_advances.sql) | 1 | 0103_treasury_accounts_transfers_advances | invoker |
 | [`pgc_account_problem`](pgc_account_problem.sql) | 1 | 0056_grader_fixes | invoker |
-| [`post_bank_line`](post_bank_line.sql) | 1 | 0105_bank_reconciliation | security definer |
+| [`post_bank_line`](post_bank_line.sql) | 2 | 0107_bills_discount_factoring | security definer |
 | [`post_cash_transfer`](post_cash_transfer.sql) | 1 | 0103_treasury_accounts_transfers_advances | security definer |
 | [`post_closing_entry`](post_closing_entry.sql) | 1 | 0017_year_closing | invoker |
 | [`post_depreciation`](post_depreciation.sql) | 2 | 0046_asset_impairment | security definer |
@@ -332,7 +338,7 @@ actual sin rastrear sus redefiniciones.
 | [`reverse_impairment`](reverse_impairment.sql) | 1 | 0043_year_end_adjustments | security definer |
 | [`revise_provision`](revise_provision.sql) | 1 | 0045_provisions | security definer |
 | [`revoke_company_access`](revoke_company_access.sql) | 2 | 0085_permissions_ownership | security definer |
-| [`run_audit_checks`](run_audit_checks.sql) | 17 | 0105_bank_reconciliation | security definer |
+| [`run_audit_checks`](run_audit_checks.sql) | 18 | 0107_bills_discount_factoring | security definer |
 | [`run_payroll`](run_payroll.sql) | 1 | 0049_payroll | security definer |
 | [`save_cash_account`](save_cash_account.sql) | 1 | 0103_treasury_accounts_transfers_advances | security definer |
 | [`save_draft`](save_draft.sql) | 1 | 0070_entries_screen | security definer |
@@ -344,7 +350,7 @@ actual sin rastrear sus redefiniciones.
 | [`set_legal_form`](set_legal_form.sql) | 1 | 0060_equity_operations | security definer |
 | [`set_pro_rata`](set_pro_rata.sql) | 1 | 0020_pro_rata | invoker |
 | [`set_vat_regime`](set_vat_regime.sql) | 1 | 0019_reverse_charge_surcharge | invoker |
-| [`settle_bill`](settle_bill.sql) | 1 | 0106_bills_portfolio | security definer |
+| [`settle_bill`](settle_bill.sql) | 2 | 0107_bills_discount_factoring | security definer |
 | [`setup_taxes`](setup_taxes.sql) | 1 | 0010_tax_setup | invoker |
 | [`setup_withholdings`](setup_withholdings.sql) | 1 | 0018_withholding_exempt | invoker |
 | [`simulating`](simulating.sql) | 1 | 0074_report_simulation | invoker |
@@ -427,8 +433,8 @@ actual sin rastrear sus redefiniciones.
 | [`tg_year_closing_protect`](tg_year_closing_protect.sql) | 1 | 0017_year_closing | trigger |
 | [`trial_balance`](trial_balance.sql) | 4 | 0077_large_companies | security definer |
 | [`tutor_criteria_checks`](tutor_criteria_checks.sql) | 1 | 0026_tutor_checks | invoker |
-| [`undo_bill_step`](undo_bill_step.sql) | 1 | 0106_bills_portfolio | security definer |
-| [`undo_remittance`](undo_remittance.sql) | 1 | 0106_bills_portfolio | security definer |
+| [`undo_bill_step`](undo_bill_step.sql) | 2 | 0107_bills_discount_factoring | security definer |
+| [`undo_remittance`](undo_remittance.sql) | 2 | 0107_bills_discount_factoring | security definer |
 | [`unmatch`](unmatch.sql) | 1 | 0105_bank_reconciliation | security definer |
 | [`valid_spanish_tax_id`](valid_spanish_tax_id.sql) | 1 | 0009_partners | invoker |
 | [`validate_proposed_entry`](validate_proposed_entry.sql) | 3 | 0033_withholding_rules | invoker |

@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.post_bank_line · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0105_bank_reconciliation   →   la vigente es la de 0105_bank_reconciliation
+-- Definida en: 0105_bank_reconciliation 0107_bills_discount_factoring   →   la vigente es la de 0107_bills_discount_factoring
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.post_bank_line(p_line uuid, p_account_no text, p_withholding_pct numeric DEFAULT 0, p_description text DEFAULT NULL::text)
@@ -29,7 +29,7 @@ begin
   if l.match_id is not null then raise exception 'This statement line is already matched'; end if;
   select * into v_acc from erp.gl_accounts where company_id = s.company_id and account_no = p_account_no and account_type = 'posting';
   if not found then raise exception 'Account % does not exist', coalesce(p_account_no, ''); end if;
-  if v_acc.account_no ~ '^(57|43|40|41|438|407|46|47)' then
+  if v_acc.account_no ~ '^(57|43|40|41|438|407|46|47|239|209|5208|5209)' then   -- 0107 · SEG-35: anticipos de inmovilizado y deudas por efectos, por su módulo
     raise exception 'Account % is registered from its own module (payments, transfers or taxes)', v_acc.account_no;
   end if;
   if coalesce(p_withholding_pct, 0) < 0 or coalesce(p_withholding_pct, 0) >= 100 then raise exception 'Invalid withholding percentage'; end if;

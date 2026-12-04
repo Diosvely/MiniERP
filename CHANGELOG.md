@@ -2,6 +2,23 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [0.64.1] - 2026-12-04
+### Añadido
+- **Descuento comercial** (Tesorería › Remesas, ADR 0074, migración 0107): remesas al descuento con la liquidación del
+  banco (4311 D / 4310 H y 572 D + 6653 D + 626 D / 5208 H) y los intereses propuestos con el año comercial; al vencer,
+  atendido (5208 D / 4311 H) o impagado (4315 y 5208 D / 572 H).
+- **Factoring** (Tesorería › Cartera de efectos): cesión de facturas de un cliente sin recurso (baja del crédito) o con
+  recurso (432 y 5209; al vencer, cobrado por el factor o devuelto).
+- **Riesgo vivo** de lo descontado y lo cedido con recurso, en la Cartera y en la Previsión de tesorería.
+- Comprobación del auditor `bills_overdue`: efectos vencidos sin su paso. 432, 5208 y 5209, cuentas controladas.
+### Arreglado
+- SEG-35: la conciliación bancaria no registra contra la 239/209 ni la 5208/5209.
+- Textos (AF-56): «cuenta en banco» en Tesorería y la ayuda de la factura de anticipo con la 239 y la 209.
+- README (AF-58): el modo Básico enseña todas las áreas (ADR 0072) y la hoja de ruta, en orden.
+### Pruebas
+- Fase 91 (nueva): descuento, vencimiento atendido e impagado, factoring sin y con recurso, riesgo vivo, auditor,
+  SEG-35 y permisos. Fase 31 (25 comprobaciones). `frontend/src/bills.test.js` (intereses del descuento).
+
 ## [0.64.0] - 2026-12-04
 ### Añadido
 - **Cartera de efectos** (Tesorería › Efectos, ADR 0073, migración 0106): letras de cambio y pagarés, a cobrar y a

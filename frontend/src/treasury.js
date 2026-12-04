@@ -97,3 +97,48 @@ export function addDays(iso, days) {
   d.setUTCDate(d.getUTCDate() + days)
   return d.toISOString().slice(0, 10)
 }
+
+// v0.62.2 · CONCILIACIÓN (ADR 0071): la plantilla CSV propia de un extracto de PRÁCTICA (nunca el fichero de un banco
+// real: ADR 0010). Una línea por movimiento: fecha;concepto;importe[;fecha valor;referencia]. Fechas dd/mm/aaaa o
+// aaaa-mm-dd; importes con coma o punto decimal («-1.234,56» o «-1234.56»); la cabecera, si la hay, se salta.
+export const STATEMENT_TEMPLATE = 'fecha;concepto;importe;fecha_valor;referencia\n05/11/2026;Transferencia recibida;1070,00;05/11/2026;F-1\n30/11/2026;Comisión de mantenimiento;-15,00;;\n'
+
+export function parseAmount(txt) {
+  let s = String(txt ?? '').trim().replace(/\s|€/g, '')
+  if (!s) return NaN
+  if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.')
+  return Number(s)
+}
+export function parseDate(txt) {
+  const s = String(txt ?? '').trim()
+  let m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/)
+  if (m) return s
+  m = s.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/)
+  if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`
+  return null
+}
+//   → { lines: [{ booking_date, concept, amount, value_date, reference }], errors: [{ row, key }] }
+export function parseStatementCsv(text) {
+  const lines = [], errors = []
+  String(text ?? '').split(/\r?\n/).forEach((raw, i) => {
+    if (!raw.trim()) return
+    const sep = raw.includes(';') ? ';' : raw.includes('\t') ? '\t' : ','
+    const c = raw.split(sep).map((x) => x.trim())
+    const booking = parseDate(c[0])
+    if (!booking) { if (i > 0 || /\d/.test(c[0])) errors.push({ row: i + 1, key: 'date' }); return }
+    const amount = parseAmount(c[2])
+    if (!Number.isFinite(amount) || amount === 0) { errors.push({ row: i + 1, key: 'amount' }); return }
+    lines.push({ booking_date: booking, concept: c[1] || '—', amount: Math.round(amount * 100) / 100,
+                 value_date: parseDate(c[3]) ?? null, reference: c[4] || null })
+  })
+  return { lines, errors }
+}
+
+// La suma de lo marcado a cada lado: se puede emparejar si hay algo marcado y las sumas coinciden (sin línea del banco,
+// solo apuntes que se anulan entre sí: un pago mal apuntado y su contraasiento)
+export function selectionState(bankLines, ledgerLines) {
+  const sum = (xs) => Math.round(xs.reduce((t, x) => t + Number(x.amount), 0) * 100) / 100
+  const bank = sum(bankLines), books = sum(ledgerLines)
+  const ok = ledgerLines.length > 0 && bank === books && (bankLines.length > 0 || (ledgerLines.length >= 2 && books === 0))
+  return { bank, books, diff: Math.round((bank - books) * 100) / 100, ok }
+}

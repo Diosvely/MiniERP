@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { accountState, available, buildForecast, cashWarning, ibanBlocks, kindsFor } from './treasury'
+import { accountState, available, buildForecast, cashWarning, ibanBlocks, kindsFor, parseAmount, parseStatementCsv, selectionState, STATEMENT_TEMPLATE } from './treasury'
 import es from './i18n/es'
 import en from './i18n/en'
 
@@ -79,5 +79,38 @@ describe('Previsión a 13 semanas (v0.62.1)', () => {
     const sin = buildForecast(rows.filter((r) => r.line !== 'credit'), '2026-12-02')
     expect(sin.firstShort).toMatchObject({ n: 2, covered: false, available: -300 })
     expect(buildForecast([{ line: 'opening', amount: 10 }], '2026-12-02').firstShort).toBeNull()
+  })
+})
+
+describe('Conciliación bancaria (v0.62.2)', () => {
+  it('lee importes y fechas en los dos formatos', () => {
+    expect(parseAmount('-1.234,56')).toBe(-1234.56)
+    expect(parseAmount('1234.5')).toBe(1234.5)
+    expect(parseAmount('15 €')).toBe(15)
+  })
+  it('la plantilla CSV propia: salta la cabecera y avisa de las filas malas', () => {
+    const r = parseStatementCsv(STATEMENT_TEMPLATE)
+    expect(r.errors).toEqual([])
+    expect(r.lines).toEqual([
+      { booking_date: '2026-11-05', concept: 'Transferencia recibida', amount: 1070, value_date: '2026-11-05', reference: 'F-1' },
+      { booking_date: '2026-11-30', concept: 'Comisión de mantenimiento', amount: -15, value_date: null, reference: null },
+    ])
+    expect(parseStatementCsv('2026-11-01,Abono,abc\nmal;x;1').errors.map((e) => e.row)).toEqual([1, 2])
+  })
+  it('se empareja si las sumas coinciden; sin banco, solo apuntes que se anulan', () => {
+    expect(selectionState([{ amount: -2140 }], [{ amount: -2140 }]).ok).toBe(true)
+    expect(selectionState([{ amount: 1500 }], [{ amount: 1000 }, { amount: 500 }]).ok).toBe(true)
+    expect(selectionState([{ amount: -2104 }], [{ amount: -2140 }])).toMatchObject({ ok: false, diff: 36 })
+    expect(selectionState([], [{ amount: -2140 }, { amount: 2140 }]).ok).toBe(true)
+    expect(selectionState([], [{ amount: -321 }]).ok).toBe(false)
+  })
+  it('los textos en los dos idiomas', () => {
+    for (const d of [es, en]) {
+      expect(d.nav.treasury.label).toBeTruthy()
+      expect(d.tre.tab.reconcile).toBeTruthy()
+      for (const k of ['bank', 'ledgerIn', 'ledgerOut', 'bankOnly', 'adjusted', 'books', 'difference']) expect(d.rec.r[k]).toBeTruthy()
+      expect(d.rec.practiceLabel).toMatch(/ficticios|fictitious/)
+      expect(d.tre.kinds.bank).toMatch(/banco|Bank account/)
+    }
   })
 })

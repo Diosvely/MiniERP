@@ -18,7 +18,7 @@ El Mini ERP registraba cobros y pagos contra la factura (v0.32.0), pero la tesor
 
 ## Decisión
 
-1. **Ficha de cada cuenta de tesorería** (`erp.cash_accounts`): tipo (caja 570-571, cuenta corriente 572-575, póliza de
+1. **Ficha de cada cuenta de tesorería** (`erp.cash_accounts`): tipo (caja 570-571, cuenta en banco 572-575 — corriente o de ahorro —, póliza de
    crédito 5201), banco, IBAN (siempre inventado, ADR 0010), límite y si está abierta. Se crea sola para cada subcuenta
    57 de movimiento (G4) y se edita solo con `erp.save_cash_account`, que comprueba el prefijo de cada tipo. Una ficha
    cerrada no admite cobros, pagos ni traspasos.

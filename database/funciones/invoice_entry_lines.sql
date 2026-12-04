@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.invoice_entry_lines · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0011_invoices 0018_withholding_exempt 0019_reverse_charge_surcharge 0020_pro_rata 0041_fixed_assets 0061_equity_integration 0063_financing_integration 0103_treasury_accounts_transfers_advances   →   la vigente es la de 0103_treasury_accounts_transfers_advances
+-- Definida en: 0011_invoices 0018_withholding_exempt 0019_reverse_charge_surcharge 0020_pro_rata 0041_fixed_assets 0061_equity_integration 0063_financing_integration 0103_treasury_accounts_transfers_advances 0105_bank_reconciliation   →   la vigente es la de 0105_bank_reconciliation
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.invoice_entry_lines(p jsonb)
@@ -105,8 +105,13 @@ begin
     --   impuesto (el cobro anticipado devenga el IVA: art. 75.Dos LIVA); la factura final lo descuenta con una línea
     --   a esa misma cuenta, en negativo, que señala la factura de anticipo
     if erp.invoice_is_advance(p) then
-      if a.account_no !~ (case v_type when 'sale' then '^438' else '^407' end) then
-        raise exception 'Line %: an advance invoice goes to account % (advances)', r.n, case v_type when 'sale' then '438' else '407' end;
+      -- 0105 · AF-51: el anticipo de una compra de inmovilizado va a la 239 (material) o la 209 (intangible)
+      if not erp.advance_account_ok(v_type, a.account_no) then
+        raise exception 'Line %: an advance invoice goes to account % (advances)', r.n, case v_type when 'sale' then '438' else '407/239/209' end;
+      end if;
+      -- 0105 · SEG-34: una factura de anticipo no descuenta otro anticipo
+      if r.adv is not null then
+        raise exception 'Line %: an advance invoice cannot deduct another advance', r.n;
       end if;
     elsif r.adv is not null then
       perform erp.check_advance_line(v_company, v_type, v_partner.id, r.adv, a.account_no, r.code,

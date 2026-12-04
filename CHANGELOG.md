@@ -2,6 +2,25 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [0.62.2] - 2026-12-04
+### Añadido
+- **Conciliación bancaria** (Tesorería → «Conciliación», ADR 0071, migración 0105): extractos de práctica generados
+  con semilla (con un pago en tránsito, un error de importe, una comisión, intereses y un cobro sin registrar) o
+  escritos a mano con la plantilla CSV propia; emparejamiento automático (importe y ±3 días, candidato único) y a mano;
+  comisiones e intereses (con su retención) registrados desde la conciliación; el estado de conciliación; cerrar solo si
+  cuadra y reabrir con motivo; Excel. Nunca ficheros de bancos reales.
+- La ficha de cada banco enseña su última conciliación cerrada; comprobación del auditor `bank_reconciliation`.
+- **Anticipos de inmovilizado** (AF-51): la factura de anticipo de compra admite la 239 y la 209; el descuento va a la
+  misma subcuenta del anticipo.
+### Cambiado
+- Textos: la cascada de la PyG habla de resultado «peor» o «mejor» (AF-47); la regla R7 explica que la NIC 34 es un
+  criterio del ERP (AF-48); «La Brújula (empresa ficticia)» en el ADR 0067 (AF-49); «Cuenta en banco» para 572-575
+  (AF-50).
+### Corregido
+- Una factura de anticipo ya no puede descontar otro anticipo (SEG-34).
+### Pruebas
+- Fase 89 (nueva), fases 31, 66, 80 y 87, y `frontend/src/treasury.test.js`.
+
 ## [0.62.1] - 2026-12-03
 ### Añadido
 - **Previsión de tesorería a 13 semanas** (Tesorería → «Previsión», ADR 0070, migración 0104): cobros y pagos de las

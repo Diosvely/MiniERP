@@ -2167,3 +2167,13 @@ portada; el glosario, el README y once ADR.
 - **Lo aprendido:** casi todo lo que necesita una previsión ya estaba en el ERP (vencimientos, cuadros de préstamos,
   nóminas, saldos de impuestos). Lo difícil no es el cálculo, sino decidir qué no se suma: lo vencido sin cobrar y el
   IVA a devolver.
+
+## 2026-12-04 · v0.62.2 · Tesorería III: la conciliación bancaria
+- **Por qué:** conciliar el banco es una tarea de cierre de mes que el Mini ERP no tenía. Con ella termina Tesorería.
+- **Qué se hizo:** la pestaña «Conciliación» con extractos de práctica (generados con semilla o escritos a mano),
+  emparejamiento automático y a mano, comisiones e intereses registrados desde la conciliación, el estado de
+  conciliación, el cierre y la reapertura, y un aviso del auditor. También los anticipos de inmovilizado (AF-51), cuatro
+  textos de Control (AF-47 a AF-50) y SEG-34. Migración 0105.
+- **Lo aprendido:** el extracto de práctica tiene que esconder los errores como en la vida real. El de transcripción
+  solo es creíble si el banco tiene el importe bueno y la contabilidad el malo; y entonces la corrección es anular el
+  pago y hacerlo bien, y emparejar el pago anulado con su contraasiento.

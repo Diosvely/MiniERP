@@ -1,6 +1,6 @@
 # Funciones del esquema erp (versión vigente)
 
-Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0104`.
+Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0105`.
 No se edita a mano: el código fuente son las migraciones. Esto es para **estudiar** cada función en su forma
 actual sin rastrear sus redefiniciones.
 
@@ -9,7 +9,7 @@ actual sin rastrear sus redefiniciones.
 - **Tipo:** *invoker* (se ejecuta con los permisos de quien llama: manda la RLS), *security definer* (con los del
   dueño: comprueba ella misma los permisos) o *trigger*.
 
-397 funciones.
+412 funciones.
 
 | Función | Versiones | Vigente en | Tipo |
 |---|---|---|---|
@@ -22,6 +22,7 @@ actual sin rastrear sus redefiniciones.
 | [`adjust_fiscal_year`](adjust_fiscal_year.sql) | 1 | 0043_year_end_adjustments | invoker |
 | [`adjust_post`](adjust_post.sql) | 1 | 0043_year_end_adjustments | security definer |
 | [`adjust_reverse`](adjust_reverse.sql) | 1 | 0043_year_end_adjustments | security definer |
+| [`advance_account_ok`](advance_account_ok.sql) | 1 | 0105_bank_reconciliation | invoker |
 | [`advance_pending`](advance_pending.sql) | 1 | 0103_treasury_accounts_transfers_advances | invoker |
 | [`aging`](aging.sql) | 2 | 0078_company_isolation | invoker |
 | [`ai_allowed`](ai_allowed.sql) | 3 | 0085_permissions_ownership | security definer |
@@ -46,6 +47,7 @@ actual sin rastrear sus redefiniciones.
 | [`asset_tranche_at`](asset_tranche_at.sql) | 1 | 0046_asset_impairment | invoker |
 | [`audit_lines`](audit_lines.sql) | 15 | 0103_treasury_accounts_transfers_advances | security definer |
 | [`audit_lines_checks`](audit_lines_checks.sql) | 2 | 0103_treasury_accounts_transfers_advances | security definer |
+| [`auto_match`](auto_match.sql) | 1 | 0105_bank_reconciliation | security definer |
 | [`balance_anomalies`](balance_anomalies.sql) | 2 | 0074_report_simulation | invoker |
 | [`balance_nature`](balance_nature.sql) | 1 | 0013_balance_rules | invoker |
 | [`can_manage_access`](can_manage_access.sql) | 1 | 0085_permissions_ownership | security definer |
@@ -89,12 +91,14 @@ actual sin rastrear sus redefiniciones.
 | [`cf_indirect_detail`](cf_indirect_detail.sql) | 1 | 0022_cash_flow | security definer |
 | [`cf_line_accounts`](cf_line_accounts.sql) | 2 | 0074_report_simulation | security definer |
 | [`cf_line_flows`](cf_line_flows.sql) | 6 | 0103_treasury_accounts_transfers_advances | security definer |
-| [`check_advance_line`](check_advance_line.sql) | 1 | 0103_treasury_accounts_transfers_advances | invoker |
+| [`check_advance_line`](check_advance_line.sql) | 2 | 0105_bank_reconciliation | invoker |
 | [`check_payment_applications`](check_payment_applications.sql) | 1 | 0035_payments | invoker |
+| [`check_statement_period`](check_statement_period.sql) | 1 | 0105_bank_reconciliation | security definer |
 | [`check_tax_account`](check_tax_account.sql) | 1 | 0010_tax_setup | invoker |
 | [`cleanup_guests`](cleanup_guests.sql) | 2 | 0034_web_usage | security definer |
 | [`close_fiscal_year`](close_fiscal_year.sql) | 3 | 0097_closing_ecpn_and_fixes | invoker |
 | [`close_month`](close_month.sql) | 1 | 0069_monthly_accounting | security definer |
+| [`close_reconciliation`](close_reconciliation.sql) | 1 | 0105_bank_reconciliation | security definer |
 | [`closing_checklist`](closing_checklist.sql) | 5 | 0065_grants_integration | invoker |
 | [`closing_equity_name`](closing_equity_name.sql) | 1 | 0097_closing_ecpn_and_fixes | invoker |
 | [`closing_equity_target`](closing_equity_target.sql) | 1 | 0097_closing_ecpn_and_fixes | invoker |
@@ -138,6 +142,7 @@ actual sin rastrear sus redefiniciones.
 | [`delete_company_step`](delete_company_step.sql) | 12 | 0072_temporary_companies | security definer |
 | [`delete_draft`](delete_draft.sql) | 1 | 0070_entries_screen | security definer |
 | [`delete_forecast_item`](delete_forecast_item.sql) | 1 | 0104_treasury_forecast | security definer |
+| [`delete_statement`](delete_statement.sql) | 1 | 0105_bank_reconciliation | security definer |
 | [`depreciation_schedule`](depreciation_schedule.sql) | 2 | 0046_asset_impairment | invoker |
 | [`dispose_asset`](dispose_asset.sql) | 3 | 0065_grants_integration | security definer |
 | [`draft_problem`](draft_problem.sql) | 1 | 0070_entries_screen | security definer |
@@ -193,6 +198,7 @@ actual sin rastrear sus redefiniciones.
 | [`fs_model_classified_at`](fs_model_classified_at.sql) | 1 | 0089_balance_models | invoker |
 | [`fs_model_line_set`](fs_model_line_set.sql) | 1 | 0089_balance_models | invoker |
 | [`general_ledger`](general_ledger.sql) | 3 | 0077_large_companies | security definer |
+| [`generate_practice_statement`](generate_practice_statement.sql) | 1 | 0105_bank_reconciliation | security definer |
 | [`global_impairment_calc`](global_impairment_calc.sql) | 1 | 0043_year_end_adjustments | invoker |
 | [`grade_exercise`](grade_exercise.sql) | 2 | 0056_grader_fixes | invoker |
 | [`grant_cancel`](grant_cancel.sql) | 1 | 0064_grants | security definer |
@@ -225,7 +231,7 @@ actual sin rastrear sus redefiniciones.
 | [`intra_eu_lines`](intra_eu_lines.sql) | 1 | 0052_forms_347_349 | invoker |
 | [`inventory_account`](inventory_account.sql) | 1 | 0047_inventory_closing | security definer |
 | [`inventory_preview`](inventory_preview.sql) | 1 | 0047_inventory_closing | invoker |
-| [`invoice_entry_lines`](invoice_entry_lines.sql) | 8 | 0103_treasury_accounts_transfers_advances | invoker |
+| [`invoice_entry_lines`](invoice_entry_lines.sql) | 9 | 0105_bank_reconciliation | invoker |
 | [`invoice_is_advance`](invoice_is_advance.sql) | 1 | 0103_treasury_accounts_transfers_advances | invoker |
 | [`invoice_pending`](invoice_pending.sql) | 1 | 0035_payments | invoker |
 | [`is_admin`](is_admin.sql) | 3 | 0015_guest_access | invoker |
@@ -257,6 +263,7 @@ actual sin rastrear sus redefiniciones.
 | [`loan_status`](loan_status.sql) | 1 | 0062_loans | security definer |
 | [`loan_year_end`](loan_year_end.sql) | 1 | 0062_loans | security definer |
 | [`loan_year_end_preview`](loan_year_end_preview.sql) | 1 | 0062_loans | security definer |
+| [`match_lines`](match_lines.sql) | 1 | 0105_bank_reconciliation | security definer |
 | [`month_close_preview`](month_close_preview.sql) | 1 | 0069_monthly_accounting | security definer |
 | [`my_profile`](my_profile.sql) | 3 | 0072_temporary_companies | security definer |
 | [`my_role`](my_role.sql) | 1 | 0006_security_rls | security definer |
@@ -264,6 +271,7 @@ actual sin rastrear sus redefiniciones.
 | [`next_subaccount_no`](next_subaccount_no.sql) | 1 | 0025_entry_tutor | invoker |
 | [`normalize_tax_id`](normalize_tax_id.sql) | 1 | 0009_partners | invoker |
 | [`open_items`](open_items.sql) | 2 | 0103_treasury_accounts_transfers_advances | invoker |
+| [`open_statement`](open_statement.sql) | 1 | 0105_bank_reconciliation | security definer |
 | [`operation_for_lines`](operation_for_lines.sql) | 1 | 0054_operations_exercises | invoker |
 | [`partner_control_account`](partner_control_account.sql) | 1 | 0009_partners | invoker |
 | [`partner_payment_delay`](partner_payment_delay.sql) | 1 | 0104_treasury_forecast | security definer |
@@ -272,13 +280,14 @@ actual sin rastrear sus redefiniciones.
 | [`pct_text`](pct_text.sql) | 1 | 0051_tax_forms | invoker |
 | [`pending_advances`](pending_advances.sql) | 1 | 0103_treasury_accounts_transfers_advances | invoker |
 | [`pgc_account_problem`](pgc_account_problem.sql) | 1 | 0056_grader_fixes | invoker |
+| [`post_bank_line`](post_bank_line.sql) | 1 | 0105_bank_reconciliation | security definer |
 | [`post_cash_transfer`](post_cash_transfer.sql) | 1 | 0103_treasury_accounts_transfers_advances | security definer |
 | [`post_closing_entry`](post_closing_entry.sql) | 1 | 0017_year_closing | invoker |
 | [`post_depreciation`](post_depreciation.sql) | 2 | 0046_asset_impairment | security definer |
 | [`post_entries`](post_entries.sql) | 1 | 0070_entries_screen | security definer |
 | [`post_entry`](post_entry.sql) | 1 | 0004_journal_entries | invoker |
 | [`post_inventory`](post_inventory.sql) | 1 | 0047_inventory_closing | security definer |
-| [`post_invoice`](post_invoice.sql) | 5 | 0103_treasury_accounts_transfers_advances | invoker |
+| [`post_invoice`](post_invoice.sql) | 6 | 0105_bank_reconciliation | invoker |
 | [`post_payment`](post_payment.sql) | 2 | 0103_treasury_accounts_transfers_advances | security definer |
 | [`post_pro_rata_regularization`](post_pro_rata_regularization.sql) | 1 | 0020_pro_rata | invoker |
 | [`post_tax_settlement`](post_tax_settlement.sql) | 1 | 0012_tax_settlement | invoker |
@@ -290,7 +299,7 @@ actual sin rastrear sus redefiniciones.
 | [`provision_balance`](provision_balance.sql) | 1 | 0045_provisions | invoker |
 | [`provision_post`](provision_post.sql) | 1 | 0045_provisions | security definer |
 | [`provision_prefix`](provision_prefix.sql) | 1 | 0045_provisions | invoker |
-| [`purge_company_step`](purge_company_step.sql) | 2 | 0103_treasury_accounts_transfers_advances | security definer |
+| [`purge_company_step`](purge_company_step.sql) | 3 | 0105_bank_reconciliation | security definer |
 | [`quality_card`](quality_card.sql) | 1 | 0084_quality_dashboard | invoker |
 | [`quality_checks`](quality_checks.sql) | 1 | 0084_quality_dashboard | invoker |
 | [`quarter_end`](quarter_end.sql) | 1 | 0012_tax_settlement | invoker |
@@ -298,8 +307,10 @@ actual sin rastrear sus redefiniciones.
 | [`quarter_tax_deadline`](quarter_tax_deadline.sql) | 1 | 0104_treasury_forecast | invoker |
 | [`ratio_parts`](ratio_parts.sql) | 2 | 0024_ai_context | security definer |
 | [`reclassify_provision`](reclassify_provision.sql) | 1 | 0045_provisions | security definer |
+| [`reconciliation_report`](reconciliation_report.sql) | 1 | 0105_bank_reconciliation | security definer |
 | [`reopen_fiscal_year`](reopen_fiscal_year.sql) | 1 | 0017_year_closing | invoker |
 | [`reopen_month`](reopen_month.sql) | 1 | 0069_monthly_accounting | security definer |
+| [`reopen_reconciliation`](reopen_reconciliation.sql) | 1 | 0105_bank_reconciliation | security definer |
 | [`report_drafts`](report_drafts.sql) | 1 | 0074_report_simulation | invoker |
 | [`result_account_no`](result_account_no.sql) | 1 | 0017_year_closing | invoker |
 | [`reverse_accrual`](reverse_accrual.sql) | 1 | 0043_year_end_adjustments | security definer |
@@ -310,12 +321,13 @@ actual sin rastrear sus redefiniciones.
 | [`reverse_impairment`](reverse_impairment.sql) | 1 | 0043_year_end_adjustments | security definer |
 | [`revise_provision`](revise_provision.sql) | 1 | 0045_provisions | security definer |
 | [`revoke_company_access`](revoke_company_access.sql) | 2 | 0085_permissions_ownership | security definer |
-| [`run_audit_checks`](run_audit_checks.sql) | 16 | 0103_treasury_accounts_transfers_advances | security definer |
+| [`run_audit_checks`](run_audit_checks.sql) | 17 | 0105_bank_reconciliation | security definer |
 | [`run_payroll`](run_payroll.sql) | 1 | 0049_payroll | security definer |
 | [`save_cash_account`](save_cash_account.sql) | 1 | 0103_treasury_accounts_transfers_advances | security definer |
 | [`save_draft`](save_draft.sql) | 1 | 0070_entries_screen | security definer |
 | [`save_employee`](save_employee.sql) | 1 | 0049_payroll | security definer |
 | [`save_forecast_item`](save_forecast_item.sql) | 1 | 0104_treasury_forecast | security definer |
+| [`save_statement`](save_statement.sql) | 1 | 0105_bank_reconciliation | security definer |
 | [`set_company_demo`](set_company_demo.sql) | 3 | 0086_synthetic_companies | security definer |
 | [`set_control_mode`](set_control_mode.sql) | 1 | 0036_controlled_accounts | security definer |
 | [`set_legal_form`](set_legal_form.sql) | 1 | 0060_equity_operations | security definer |
@@ -326,6 +338,8 @@ actual sin rastrear sus redefiniciones.
 | [`simulating`](simulating.sql) | 1 | 0074_report_simulation | invoker |
 | [`special_tax_account`](special_tax_account.sql) | 1 | 0019_reverse_charge_surcharge | invoker |
 | [`start_accounting`](start_accounting.sql) | 1 | 0069_monthly_accounting | security definer |
+| [`statement_ledger`](statement_ledger.sql) | 1 | 0105_bank_reconciliation | security definer |
+| [`statement_opening`](statement_opening.sql) | 1 | 0105_bank_reconciliation | security definer |
 | [`submit_exercise`](submit_exercise.sql) | 2 | 0055_practice_integration | security definer |
 | [`syn_amount`](syn_amount.sql) | 1 | 0086_synthetic_companies | invoker |
 | [`syn_cif`](syn_cif.sql) | 1 | 0086_synthetic_companies | invoker |
@@ -400,6 +414,7 @@ actual sin rastrear sus redefiniciones.
 | [`tg_year_closing_protect`](tg_year_closing_protect.sql) | 1 | 0017_year_closing | trigger |
 | [`trial_balance`](trial_balance.sql) | 4 | 0077_large_companies | security definer |
 | [`tutor_criteria_checks`](tutor_criteria_checks.sql) | 1 | 0026_tutor_checks | invoker |
+| [`unmatch`](unmatch.sql) | 1 | 0105_bank_reconciliation | security definer |
 | [`valid_spanish_tax_id`](valid_spanish_tax_id.sql) | 1 | 0009_partners | invoker |
 | [`validate_proposed_entry`](validate_proposed_entry.sql) | 3 | 0033_withholding_rules | invoker |
 | [`web_usage`](web_usage.sql) | 1 | 0034_web_usage | security definer |

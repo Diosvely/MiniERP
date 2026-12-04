@@ -169,13 +169,13 @@ main:has(.empresa-layout) { max-width: 1600px; }
 .menu-grupo button.secundario { color: var(--primario); border: 1px solid var(--primario); text-align: center; }
 .ruta { display: none; color: var(--suave); font-size: .85rem; margin: 0 0 10px; }
 @media (min-width: 900px) {
-  .empresa-layout { grid-template-columns: 220px minmax(0, 1fr); }
   main:has(.empresa-layout) { padding: 16px 24px; }
   .empresa-cabecera { grid-column: 1 / -1; }
   .boton-menu { display: none; }
   .menu-empresa { display: flex; position: sticky; top: 16px; align-self: start; }
   .ruta { display: block; }
 }
+.ruta { display: block; }   /* v0.63.0: la ruta Área › Pantalla también en el móvil (ya no hay botón de menú) */
 
 /* --- K2: diario con rango y anulación --- */
 .asiento { display: flex; flex-direction: column; }
@@ -704,7 +704,7 @@ a.num-asiento { font-variant-numeric: tabular-nums; }
   :root { --fondo: #fff; --tarjeta: #fff; --texto: #000; --suave: #333; --borde: #bbb; --primario: #000; }
   body, main { background: #fff !important; color: #000; }
   main, main:has(.empresa-layout) { max-width: none; padding: 0; }
-  .cabecera, .empresa-cabecera, .menu-empresa, .boton-menu, .ruta, .acciones-informe, .rejilla-tres, .pestanas,
+  .cabecera, .empresa-cabecera, .menu-empresa, .boton-menu, .areas, .ruta, .acciones-informe, .rejilla-tres, .pestanas,
   .leyenda-ratios, button:not(.ratio-fila), .busy, .aviso-modo, .ia-analista, .desplegar { display: none !important; }
   .empresa-layout { display: block; }
   .tarjeta { border: 0; padding: 0; margin: 0 0 12px; box-shadow: none; }
@@ -1545,3 +1545,31 @@ tr.inactiva td { opacity: 0.6; }
 .estado-conciliacion th[scope="row"] { text-align: left; font-weight: 500; }
 .tre-ficha .ancho-completo { flex-basis: 100%; }
 .tre-ficha textarea { width: 100%; font-family: ui-monospace, monospace; font-size: .85rem; }
+
+/* v0.63.0 · Interfaz por áreas (ADR 0072): las áreas arriba y la cinta con las pantallas del área abierta */
+.areas { grid-column: 1 / -1; margin: 0 0 14px; border: 1px solid var(--borde); border-radius: 12px; background: var(--tarjeta); }
+.areas-pestanas { display: flex; overflow-x: auto; scrollbar-width: thin; background: light-dark(#0f1b33, #0b1220); border-radius: 11px 11px 0 0; padding: 0 8px; }
+.areas-pestanas button { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; background: transparent; color: #cbd5e1;
+  padding: 12px 14px; border-radius: 0; border-bottom: 3px solid transparent; font-size: .92rem; min-height: 44px; }
+.areas-pestanas button:hover { color: #fff; background: rgba(255,255,255,.06); }
+.areas-pestanas button.activa { color: #fff; font-weight: 600; border-bottom-color: #60a5fa; }
+.areas-pestanas button:focus-visible { outline: 2px solid #93c5fd; outline-offset: -2px; }
+.areas:not(:has(.cinta)) .areas-pestanas { border-radius: 11px; }
+.cinta { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: flex-start; padding: 10px 14px; }
+.cinta-grupo { display: flex; flex-direction: column; gap: 4px; }
+.cinta-grupo + .cinta-grupo { border-left: 1px solid var(--borde); padding-left: 18px; }
+.cinta-botones { display: flex; flex-wrap: wrap; gap: 2px; }
+.cinta-boton, .cinta .barra-item > button { background: transparent; color: var(--texto); padding: 7px 10px; border-radius: 8px;
+  font-size: .9rem; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; min-height: 36px; }
+.cinta-boton:hover, .cinta .barra-item > button:hover { background: color-mix(in srgb, var(--primario) 10%, var(--tarjeta)); }
+.cinta-boton.activa, .cinta .barra-item > button.activa { background: color-mix(in srgb, var(--primario) 16%, var(--tarjeta)); color: var(--primario); font-weight: 600; }
+.cinta-boton.atajo { color: var(--suave); }
+.cinta-boton.avanzado { color: var(--suave); }
+.etiqueta-modo { margin-left: 6px; font-size: .62rem; text-transform: uppercase; letter-spacing: .04em; padding: 1px 5px;
+  border: 1px solid var(--borde); border-radius: 6px; color: var(--suave); vertical-align: 1px; }
+.cinta-titulo { font-size: .7rem; text-transform: uppercase; letter-spacing: .05em; color: var(--suave); padding-left: 10px; }
+.cinta-acciones .menu-grupo { display: inline-flex; flex-direction: column; gap: 4px; }
+@media (max-width: 640px) {
+  .cinta-grupo + .cinta-grupo { border-left: 0; padding-left: 0; }
+  .cinta { gap: 8px; }
+}

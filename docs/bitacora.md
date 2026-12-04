@@ -2177,3 +2177,12 @@ portada; el glosario, el README y once ADR.
 - **Lo aprendido:** el extracto de práctica tiene que esconder los errores como en la vida real. El de transcripción
   solo es creíble si el banco tiene el importe bueno y la contabilidad el malo; y entonces la corrección es anular el
   pago y hacerlo bien, y emparejar el pago anulado con su contraasiento.
+
+## 2026-12-04 · v0.63.0 · Una interfaz por áreas
+- **Por qué:** el menú lateral en acordeón crecía hacia abajo con cada módulo y quitaba ancho a las tablas. Con lo que
+  falta del temario iba a ser inmanejable.
+- **Qué se hizo:** las áreas en pestañas arriba y una cinta con las pantallas del área abierta en grupos con nombre
+  (opción B del boceto, elegida por Diosvely). Balance y PyG en Informes con acceso directo desde Cierre; tableros,
+  auditorías y las pestañas de Tesorería, en la cinta. Solo web.
+- **Lo aprendido:** antes de cambiar la interfaz, un boceto con dos opciones lado a lado decide mejor que una
+  descripción. Y una regla de tamaño con su prueba (4 grupos, 5 botones) evita que el menú se vuelva a desbordar.

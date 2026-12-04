@@ -51,7 +51,7 @@ española y el funcionamiento real de un ERP. Los ERP comerciales son caros y di
 propia, así que decidí **construir uno**. Diseñar la tabla de asientos obliga a entender *por qué* un ERP impone
 cada regla. Además, todo el código está en inglés para practicar el vocabulario técnico de BC y SAP.
 
-## ¿Qué hace hoy? (v0.62.2)
+## ¿Qué hace hoy? (v0.63.0)
 
 **Primeros pasos y navegación**
 - **Pantalla de Inicio** en cada empresa:
@@ -62,8 +62,9 @@ cada regla. Además, todo el código está en inglés para practicar el vocabula
     pendiente de cobro y de pago, y la **tesorería a fin de mes** en un gráfico. Cada cifra lleva a su informe. Salen
     arriba en las empresas importadas y demos; en una empresa propia, cuando ya tiene lo básico (y la ruta se pliega
     al completarla).
-- **Modo Básico / Auditor:** un menú corto en lenguaje sencillo para quien empieza (9 entradas) o el menú completo
-  por áreas para revisar, en acordeón (una sola área abierta: la de la pantalla actual).
+- **Áreas arriba y cinta (v0.63.0):** las áreas en pestañas (Contabilidad, Facturación, Tesorería, Impuestos, Gestión
+  empresarial, Informes, Aprender, Configuración) y, debajo, la cinta con las pantallas del área abierta en grupos.
+- **Modo Básico / Auditor:** en cada área, solo lo del día a día para quien empieza, o todo para revisar.
 - **Pantalla ancha en el PC:** hasta 1.600 px, con las tarjetas pequeñas de dos en dos; en el móvil, una columna.
 - **Cada pantalla tiene su enlace** (`#/empresa/<id>/balance`): se puede recargar, volver atrás y compartir.
 - **Fecha de trabajo de cada empresa** (la *Work Date* de BC): hoy si la empresa está al día, o la de su último
@@ -302,7 +303,7 @@ cada regla. Además, todo el código está en inglés para practicar el vocabula
 | Web | **React + Vite** | Componentes por pantalla, i18n propio (es/en), rutas con almohadilla, iconos `lucide-react` |
 | IA | **Cloudflare Workers AI** + Pages Functions | `/api/ai` (Mistral Small 3.1) y `/api/tutor` (gpt-oss-120b); la clave nunca llega al navegador |
 | Despliegue | **Cloudflare Pages** | Despliegue automático desde `main`, dirección de prueba por rama y cabeceras de seguridad (`_headers`) |
-| Calidad | **GitHub Actions** + **Vitest** + Dependabot | 89 pruebas SQL, la prueba del diagnóstico, 399 tests de la web, lint, build y auditoría de dependencias en cada Pull Request |
+| Calidad | **GitHub Actions** + **Vitest** + Dependabot | 89 pruebas SQL, la prueba del diagnóstico, 401 tests de la web, lint, build y auditoría de dependencias en cada Pull Request |
 | Versionado | Git + GitHub | Ramas, Pull Requests, `main` protegida, versiones etiquetadas y decisiones documentadas (ADR) |
 
 **Principio clave:** la web nunca es la única barrera. Aunque alguien manipule el navegador, PostgreSQL rechaza:
@@ -410,7 +411,7 @@ Detalle en [`docs/modelo-datos.md`](docs/modelo-datos.md) y vocabulario español
     ├── seguridad-supabase.md  lista de ajustes de seguridad del panel de Supabase
     ├── powerbi/GUIA.md        guía para conectar Power BI al esquema bi
     ├── capturas/              capturas de la app para el README
-    └── decisiones/            ADR 0001 → 0071
+    └── decisiones/            ADR 0001 → 0072
 ```
 
 ## Calidad
@@ -426,7 +427,7 @@ Detalle en [`docs/modelo-datos.md`](docs/modelo-datos.md) y vocabulario español
     que el Balance compensado, sus ratios y las tarjetas de saldos al revés dan lo que se calcula a mano; la 85, que el
     Resumen por preguntas separa compras y variación de existencias y que su cascada cuadra con el resultado; la 86,
     que las vistas de control de Power BI dan lo mismo que el ERP a cada fin de mes);
-  - **399 tests de la web con Vitest**: formatos, rutas, importadores, errores, idiomas (español e inglés con las
+  - **401 tests de la web con Vitest**: formatos, rutas, importadores, errores, idiomas (español e inglés con las
     mismas claves), glosario, plantillas, la defensa de las funciones de IA, la lectura por páginas, el borrado por
     tandas, la fecha de trabajo, los gráficos, el análisis horizontal, la exportación a Excel y los tableros (unidades,
     trimestres, rankings, lista de control y saldos al revés) y que la tabla de roles dice lo mismo que la matriz de
@@ -592,6 +593,8 @@ cuadrados. El ERP también lee directamente los diarios en Excel y los de Busine
 - [x] **v0.61.2**: auditoría a la vista: «Saldos al revés» en tabla, las reglas que sigue cada informe (R1 a R8), dos vistas de control para cuadrar Power BI a cualquier fin de mes y la liquidación de IVA/IGIC que compara cada lado con el libro registro
 - [x] **v0.62.0**: Tesorería I: la ficha de cada caja, banco o póliza con su saldo y lo disponible, traspasos entre cuentas propias, anticipos con su factura que se descuentan en la final y el historial de los pagos anulados
 - [x] **v0.62.1**: Tesorería II: la previsión a 13 semanas (partidas abiertas con el retraso real de cada cliente, préstamos, impuestos, nóminas y partidas manuales) y la caja en negativo que en modo guiado avisa en vez de bloquear
+- [x] **v0.63.0**: interfaz por áreas: las áreas en pestañas arriba y una cinta con las pantallas de cada área en grupos (sustituye al menú lateral)
+- [ ] **v0.63.1**: Inicio nuevo, buscador «Ir a…» y botón «Nuevo»
 - [x] **v0.62.2**: Tesorería III: la conciliación bancaria con extractos de práctica (emparejamiento automático y a mano, comisiones e intereses desde la conciliación, estado de conciliación, cierre y reapertura) y los anticipos de inmovilizado (239/209)
 - [ ] Más botones en la barra superior
 - [ ] Ontología contable y chat con la IA (consulta, nunca calcula)

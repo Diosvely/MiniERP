@@ -162,6 +162,22 @@ export default {
     kind: 'Type', in: 'Inflow', out: 'Outflow', repeatLabel: 'Repeat', until: 'until',
     repeat: { none: 'Once', weekly: 'Every week', monthly: 'Every month' },
   },
+  area: {
+    auditorHint: 'Auditor mode screen: clicking switches to Auditor', nav: 'Areas', ribbon: '{a} screens', shortcut: 'Shortcut: the screen lives in Reports',
+    home: 'Home', accounting: 'Accounting', billing: 'Invoicing', treasury: 'Treasury', taxes: 'Taxes',
+    business: 'Business management', reports: 'Reports', learn: 'Learn', config: 'Settings',
+  },
+  areaGroup: {
+    record: 'Record', consult: 'Look up', close: 'Closing', documents: 'Documents', partners: 'Partners',
+    collect: 'Payments', cash: 'Accounts and banks', vat: 'VAT / IGIC', withholding: 'Withholdings',
+    corporate: 'Corporate tax', taxSetup: 'Setup', assets: 'Fixed assets', people: 'People', funding: 'Funding',
+    company: 'Company', statements: 'Financial statements', analysis: 'Analysis', audit: 'Audit', case: 'Case',
+    study: 'Study', access: 'Access', companyActions: 'Company',
+  },
+  areaItem: {
+    practice: 'Practice exercises', pgc: 'Study chart of accounts',
+    treasury_accounts: 'Accounts and transfers', treasury_forecast: '13-week forecast', treasury_reconcile: 'Bank reconciliation',
+  },
   rec: {
     title: 'Bank reconciliation', sheet: 'Reconciliation', reportTitle: 'Reconciliation statement',
     intro: 'Compares, item by item, the bank statement with the ledger of its 572. The differences always have the same causes: what the bank recorded and the company did not (fees, interest, a collection), what the company recorded and the bank not yet (in transit) and amount errors. Practice statements only: the ERP makes them or you type them; never a real bank file. Fictitious data.',

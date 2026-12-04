@@ -12,37 +12,22 @@ import Link from './Link'
 // de la contabilidad y Saldos al revés). Las direcciones de los tableros no cambian.
 // El menú lateral no cambia. Teclado: Intro o Espacio abre, ↑ ↓ se mueven por la lista, Escape cierra.
 //   active: código del tablero que se está viendo (o null)
-export default function TopBar({ company, active }) {
+// v0.63.0 · la lista de tableros de una clase ('tablero' o 'auditoria') como botón de la cinta de Informes
+export function DashboardMenu({ company, kind, active }) {
   const { t } = useI18n()
   const [list, setList] = useState(null)
-
   useEffect(() => {
     let alive = true
     supabase.from('dashboards').select('code, label, label_en, description, description_en, area').order('sort')
-      .then(({ data, error }) => {
-        if (!alive) return
-        if (!error) return setList(data ?? [])
-        // Sin la migración 0096 todavía (no existe la columna area): todos como tableros
-        supabase.from('dashboards').select('code, label, label_en, description, description_en').order('sort')
-          .then(({ data: d }) => { if (alive) setList(d ?? []) })
-      })
+      .then(({ data }) => { if (alive) setList(data ?? []) })
     return () => { alive = false }
   }, [])
-
-  const groups = list === null ? null : groupDashboards(list)
-  return (
-    <nav className="barra-superior" aria-label={t('dash.bar')}>
-      <Menu id="lista-tableros" icon={LayoutDashboard} title={t('dash.title')} empty={t('dash.none')}
-            items={groups?.tablero ?? null} company={company} active={active} />
-      {(groups === null || groups.auditoria.length > 0) && (
-        <Menu id="lista-auditorias" icon={ShieldCheck} title={t('dash.audits')} empty={t('dash.none')}
-              items={groups?.auditoria ?? null} company={company} active={active} />
-      )}
-    </nav>
-  )
+  const items = list === null ? null : (groupDashboards(list)[kind] ?? [])
+  return kind === 'auditoria'
+    ? <Menu id="cinta-auditorias" icon={ShieldCheck} title={t('dash.audits')} empty={t('dash.none')} items={items} company={company} active={active} />
+    : <Menu id="cinta-tableros" icon={LayoutDashboard} title={t('dash.title')} empty={t('dash.none')} items={items} company={company} active={active} />
 }
 
-// Un botón de la barra con su lista desplegable
 function Menu({ id, icon: Icon, title, empty, items, company, active }) {
   const { t, language } = useI18n()
   const [open, setOpen] = useState(false)

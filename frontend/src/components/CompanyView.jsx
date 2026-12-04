@@ -1,6 +1,5 @@
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { markHalves } from '../wideLayout'
-import { groupForSection, nextIndex, toggleGroup } from '../menuAccordion'
 import { supabase } from '../supabase'
 import { useI18n } from '../i18n'
 import Accounts from './Accounts'
@@ -27,7 +26,9 @@ import CaseStudy from './CaseStudy'
 import MonthBar from './MonthBar'
 import TempBadge from './TempBadge'
 import SyntheticInfo from './SyntheticInfo'
-import TopBar from './TopBar'
+import AreaNav from './AreaNav'
+import { SCREENS } from '../screens'
+import { areaOf, firstScreen, isAdvanced, visibleAreas, visibleGroups } from '../areas'
 import Dashboard from './Dashboard'
 import Entries from './Entries'
 import Withholdings from './Withholdings'
@@ -48,55 +49,6 @@ import { companyPath, navigate, useHashRoute } from '../router'
 import ErrorBox from './ErrorBox'
 import Loading from './Loading'
 import { computeWorkDate } from '../workDate'
-
-// PANTALLAS de la empresa. Dos menús sobre las mismas pantallas (como los "perfiles" de Business Central):
-//   · Modo BÁSICO (por defecto): lista corta, solo lo del día a día, en lenguaje sencillo.
-//   · Modo AUDITOR: todo, agrupado por áreas: Contabilidad · Facturas · Impuestos · Informes · Datos maestros.
-// Cada entrada lleva un nombre sencillo y, debajo, el término técnico (nav.<id>.label / nav.<id>.sub en el i18n).
-//   basic: true      → sale en el menú Básico
-//   basic: 'hidden'  → no sale en el menú Básico, pero es del modo Básico (se llega desde Inicio; sin aviso)
-//   write: true      → solo si se puede escribir (no en demos ni para el rol viewer)
-const SCREENS = [
-  { id: 'home', group: '', basic: true },
-  { id: 'tableros', group: '', basic: 'hidden', menu: false },   // v0.52.0 · desde la barra superior (#/…/tableros/<código>)
-  { id: 'entries', group: 'menuAccounting', basic: true },   // v0.47.0 · la pantalla principal: una fila por asiento
-  { id: 'entry', group: 'menuAccounting', basic: true, write: true, menu: false },   // v0.47.0 · se abre desde «Asientos» (+ Nuevo)
-  { id: 'journal', group: 'menuAccounting', basic: true },
-  { id: 'corporate_tax', group: 'menuAccounting' },   // v0.41.0 · antes del cierre
-  { id: 'closing', group: 'menuAccounting' },
-  { id: 'equity', group: 'menuAccounting' },   // v0.42.0 · el reparto, después del cierre
-  { id: 'financing', group: 'menuAccounting' },   // v0.43.0 · préstamos y leasing
-  { id: 'grants', group: 'menuAccounting' },   // v0.44.0 · subvenciones
-  { id: 'assets', group: 'menuAccounting', basic: 'hidden' },
-  { id: 'adjustments', group: 'menuAccounting' },
-  { id: 'payroll', group: 'menuAccounting' },   // v0.38.0
-  { id: 'invoices', group: 'menuInvoices', basic: true },
-  { id: 'payments', group: 'menuInvoices', basic: true },
-  { id: 'treasury', group: 'menuInvoices' },
-  { id: 'settlement', group: 'menuTaxes', basic: true },
-  { id: 'forms', group: 'menuTaxes' },   // v0.39.0
-  { id: 'withholdings', group: 'menuTaxes' },
-  { id: 'prorata', group: 'menuTaxes' },
-  { id: 'taxes', group: 'menuTaxes', basic: 'hidden' },
-  { id: 'case', group: 'menuReports', basic: true, caseOnly: true },   // v0.46.0 · solo en la empresa de un caso completo
-  { id: 'balance', group: 'menuReports', basic: true },
-  { id: 'pyg', group: 'menuReports', basic: true },
-  { id: 'cashflow', group: 'menuReports' },
-  { id: 'ecpn', group: 'menuReports' },   // v0.44.0 · estado de cambios en el patrimonio neto
-  { id: 'ratios', group: 'menuReports' },
-  { id: 'reports', group: 'menuReports' },
-  { id: 'checks', group: 'menuReports' },
-  { id: 'accounts', group: 'menuMasterData' },
-  { id: 'partners', group: 'menuMasterData', basic: true },
-  { id: 'access', group: 'menuMasterData', owner: true },
-  // Ficha de un asiento: no sale en ningún menú, se llega desde el libro mayor (#/…/asiento/<año>/<nº>)
-  { id: 'asiento', group: 'menuAccounting', basic: 'hidden', menu: false },
-]
-// v0.47.0 · Nuevo asiento no está en el menú: mientras se usa, se marca «Asientos», desde donde se abre
-const menuActive = (section, id) => section === id || (section === 'entry' && id === 'entries')
-
-// Orden del menú Básico (9 entradas como máximo, 10 en la empresa de un caso): de lo que más se usa a lo que menos
-const BASIC_ORDER = ['home', 'case', 'entries', 'invoices', 'payments', 'settlement', 'balance', 'pyg', 'partners']   // v0.47.0: «Asientos» en lugar del Libro diario
 
 // Modo elegido: se guarda en este navegador (si no deja guardar, siempre empieza en Básico)
 const savedMode = () => { try { return localStorage.getItem('erp-modo') === 'auditor' ? 'auditor' : 'basic' } catch { return 'basic' } }
@@ -149,9 +101,8 @@ export default function CompanyView({ company: base, readOnly, canPublish, isOwn
     && !(s.caseOnly && !company.case_key))
   const allowed = screens.map((s) => s.id)
   const byId = Object.fromEntries(screens.map((s) => [s.id, s]))
-  const menu = mode === 'basic'
-    ? [['', BASIC_ORDER.filter((id) => byId[id])]]
-    : [...new Set(screens.map((s) => s.group))].map((g) => [g, screens.filter((s) => s.group === g && s.menu !== false).map((s) => s.id)])
+  // v0.63.0 · las áreas arriba y la cinta (ADR 0072): lo que se ve depende de los permisos y del modo
+  const navOpts = { allowed: new Set(allowed), basic: new Set(screens.filter((s) => s.basic).map((s) => s.id)), isBasic: mode === 'basic' }
 
   // Textos del menú: el de la liquidación dice IVA (303) o IGIC (420) según el territorio
   const tax = company.tax_territory === 'canary_islands' ? { tax: 'IGIC', form: '420' } : { tax: 'IVA', form: '303' }
@@ -171,13 +122,11 @@ export default function CompanyView({ company: base, readOnly, canPublish, isOwn
   // Pantalla del modo Auditor abierta en modo Básico (por un enlace o desde el Inicio): se muestra con un aviso
   const advanced = mode === 'basic' && !byId[section]?.basic
 
-  const [menuOpen, setMenuOpen] = useState(false)
   const [refreshKey, setRefreshKey] = useState(0)
   const [error, setError] = useState('')
   const [draft, setDraft] = useState(null)   // asiento propuesto por el Tutor de asientos
 
   function go(id) {
-    setMenuOpen(false)
     navigate(companyPath(company.id, id))
     window.scrollTo?.({ top: 0 })
   }
@@ -196,18 +145,18 @@ export default function CompanyView({ company: base, readOnly, canPublish, isOwn
   const [deleting, setDeleting] = useState(false)
   const canDelete = company.my_role === 'admin'
 
-  const group = mode === 'auditor' ? byId[section]?.group : ''
-
-  // v0.41.1 · Menú en acordeón: una sola área abierta (la de la pantalla actual al entrar en ella)
-  const [openGroup, setOpenGroup] = useState(byId[section]?.group || 'menuAccounting')
-  const sectionGroup = byId[section]?.group
-  useEffect(() => { setOpenGroup((g) => groupForSection(sectionGroup, g)) }, [sectionGroup])   // eslint-disable-line react-hooks/set-state-in-effect
-  // Flechas ↑ ↓ (e Inicio / Fin) para moverse por los botones del menú
-  function menuKeys(e) {
-    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return
-    const buttons = [...e.currentTarget.querySelectorAll('button:not([disabled])')]
-    const i = nextIndex(buttons.indexOf(document.activeElement), buttons.length, e.key)
-    if (i >= 0) { e.preventDefault(); buttons[i].focus() }
+  // El área abierta: la de la pantalla actual, o la pestaña que se pulsó si no lleva a ninguna pantalla (Configuración
+  // con solo las acciones de la empresa)
+  const [picked, setPicked] = useState(null)
+  const area = picked?.at === section ? picked.area : areaOf(section)
+  const companyActions = canPublish || canDelete
+  const areas = visibleAreas(navOpts, { companyActions })
+  const groups = visibleGroups(area, navOpts)
+  // La ruta Área › Pantalla (en Tesorería, la pestaña abierta)
+  const crumb = section === 'treasury' ? t(`areaItem.treasury_${['forecast', 'reconcile'].includes(params[0]) ? params[0] : 'accounts'}`) : label(section)
+  function pickArea(a) {
+    const first = a === 'home' ? 'home' : firstScreen(a, navOpts)
+    if (first && a !== area) { setPicked(null); go(first) } else setPicked({ area: a, at: section })
   }
 
   // v0.41.2 · «Pasar al asiento» desde el Tutor del panel: lleva la propuesta a Nuevo asiento (estés donde estés)
@@ -244,44 +193,13 @@ export default function CompanyView({ company: base, readOnly, canPublish, isOwn
       {/* v0.59.0 · Empresa sintética: su semilla y «Copiar datos para informar de un error» */}
       {company.synthetic_seed && (
         <SyntheticInfo company={company} onDone={() => { onChanged({ id: company.id, synthetic_left: 0 }); setRefreshKey((k) => k + 1) }} />)}
-      {/* v0.52.0 · Barra superior: de momento, «Tableros» (el menú lateral sigue igual) */}
-      <TopBar company={company} active={section === 'tableros' ? (params[0] ?? 'resumen') : null} />
-
-      {/* Móvil: botón de menú con la ruta actual (Área › Pantalla) */}
-      <button type="button" className="boton-menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>
-        <span>☰</span> {group && <>{t(group)} › </>}<strong>{label(section)}</strong>
-      </button>
-
-      <aside className={menuOpen ? 'menu-empresa abierto' : 'menu-empresa'} onKeyDown={menuKeys}>
-        {menu.map(([g, ids]) => (
-          <div key={g || 'basico'} className={g ? `menu-grupo acordeon${openGroup === g ? ' abierto' : ''}` : 'menu-grupo'}>
-            {g && (
-              <h3>
-                <button type="button" className="titulo-grupo" aria-expanded={openGroup === g} aria-controls={`menu-${g}`}
-                        onClick={() => setOpenGroup(toggleGroup(openGroup, g))}>
-                  <span aria-hidden="true">{openGroup === g ? '▾' : '▸'}</span> {t(g)}
-                  {openGroup !== g && ids.includes(section) && <span className="punto-actual" aria-hidden="true">●</span>}
-                </button>
-              </h3>
-            )}
-            {(!g || openGroup === g) && <div id={g ? `menu-${g}` : undefined} className="menu-botones">{ids.map((id) => (
-              <button key={id} type="button" className={menuActive(section, id) ? 'activa' : ''}
-                      aria-current={menuActive(section, id) ? 'page' : undefined} onClick={() => go(id)}>
-                {label(id)}
-                {sub(id) && <small>{sub(id)}</small>}
-              </button>
-            ))}</div>}
-          </div>
-        ))}
-        {(canPublish || canDelete) && (
-          <div className={`menu-grupo acordeon${openGroup === 'menuCompany' ? ' abierto' : ''}`}>
-            <h3>
-              <button type="button" className="titulo-grupo" aria-expanded={openGroup === 'menuCompany'} aria-controls="menu-menuCompany"
-                      onClick={() => setOpenGroup(toggleGroup(openGroup, 'menuCompany'))}>
-                <span aria-hidden="true">{openGroup === 'menuCompany' ? '▾' : '▸'}</span> {t('menuCompany')}
-              </button>
-            </h3>
-            {openGroup === 'menuCompany' && <div id="menu-menuCompany" className="menu-botones">
+      {/* v0.63.0 · Las áreas arriba y la cinta con las pantallas del área abierta (sustituye al menú lateral) */}
+      <AreaNav company={company} areas={areas} area={area} groups={groups} section={section} param={params[0] ?? null}
+               label={label} hint={sub} onArea={pickArea}
+               advanced={(it) => isAdvanced(it, navOpts)} onAuditor={() => setMode('auditor')}
+               extra={area === 'config' && companyActions ? (
+                 <div className="cinta-grupo">
+                   <div className="cinta-botones cinta-acciones">
         {canPublish && (
           <div className="menu-grupo">
             <button type="button" className="secundario"
@@ -294,16 +212,15 @@ export default function CompanyView({ company: base, readOnly, canPublish, isOwn
           <div className="menu-grupo">
             <button type="button" className="secundario peligro" disabled={company.is_demo}
                     title={company.is_demo ? t('deleteCompanyDemoHint') : undefined}
-                    onClick={() => { setDeleting(true); setMenuOpen(false); window.scrollTo?.({ top: 0 }) }}>
+                    onClick={() => { setDeleting(true); window.scrollTo?.({ top: 0 }) }}>
               {t('deleteCompanyMenu')}
             </button>
             {company.is_demo && <small className="ayuda">{t('deleteCompanyDemoHint')}</small>}
           </div>
         )}
-            </div>}
-          </div>
-        )}
-      </aside>
+                   </div>
+                   <span className="cinta-titulo">{t('areaGroup.companyActions')}</span>
+                 </div>) : null} />
 
       <section className="empresa-contenido" ref={contentRef}>
         {readOnly && <p className="solo-lectura">👁 {t('readOnly')}</p>}
@@ -333,8 +250,8 @@ export default function CompanyView({ company: base, readOnly, canPublish, isOwn
         )}
         {section !== 'home' && (
           <p className="ruta">
-            {group && <>{t(group)} › </>}
-            {SECTION_TERM[section] ? <Term id={SECTION_TERM[section]}>{label(section)}</Term> : label(section)}
+            {area !== 'home' && <>{t(`area.${area}`)} › </>}
+            {SECTION_TERM[section] ? <Term id={SECTION_TERM[section]}>{crumb}</Term> : crumb}
           </p>
         )}
         {advanced && (
@@ -361,7 +278,7 @@ export default function CompanyView({ company: base, readOnly, canPublish, isOwn
         {section === 'case' && <CaseStudy company={company} />}
         {section === 'invoices' && <Invoices company={company} readOnly={readOnly} />}
         {section === 'payments' && <Payments company={company} readOnly={readOnly} />}
-        {section === 'treasury' && <Treasury company={company} readOnly={readOnly} />}
+        {section === 'treasury' && <Treasury company={company} readOnly={readOnly} tab={params[0]} />}
         {section === 'assets' && <Assets company={company} readOnly={readOnly} />}
         {section === 'adjustments' && <Adjustments company={company} readOnly={readOnly} />}
         {section === 'payroll' && <Payroll company={company} readOnly={readOnly} />}

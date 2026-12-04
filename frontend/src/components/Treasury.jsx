@@ -14,23 +14,12 @@ import Empty from './Empty'
 // v0.62.0 · TESORERÍA I (ADR 0069): la ficha de cada caja, cuenta corriente o póliza de crédito (con su saldo y lo
 // disponible) y los traspasos entre ellas. Los anticipos van en Facturas («Es un anticipo» y «Descontar anticipo»);
 // el historial de cobros y pagos anulados, en Cobros y pagos.
-export default function Treasury({ company, readOnly }) {
-  const { t } = useI18n()
-  const [tab, setTab] = useState('accounts')   // v0.62.1: cuentas y traspasos · previsión a 13 semanas · v0.62.2: conciliación
-  return (
-    <>
-      <div className="pestanas">
-        {['accounts', 'forecast', 'reconcile'].map((x) => (
-          <button key={x} type="button" className={tab === x ? 'activa' : ''} onClick={() => setTab(x)}>
-            {t(`tre.tab.${x}`)}<small>{t(`tre.tab.${x}Sub`)}</small>
-          </button>
-        ))}
-      </div>
-      {tab === 'accounts' && <TreasuryAccounts company={company} readOnly={readOnly} />}
-      {tab === 'forecast' && <TreasuryForecast company={company} readOnly={readOnly} />}
-      {tab === 'reconcile' && <TreasuryReconciliation company={company} readOnly={readOnly} />}
-    </>
-  )
+// v0.63.0: la pestaña va en la dirección (#/empresa/<id>/treasury/forecast) y se elige en la cinta de Tesorería
+// (Cuentas y traspasos · Previsión a 13 semanas · Conciliación bancaria), sin una segunda fila de pestañas
+export default function Treasury({ company, readOnly, tab }) {
+  if (tab === 'forecast') return <TreasuryForecast company={company} readOnly={readOnly} />
+  if (tab === 'reconcile') return <TreasuryReconciliation company={company} readOnly={readOnly} />
+  return <TreasuryAccounts company={company} readOnly={readOnly} />
 }
 
 function TreasuryAccounts({ company, readOnly }) {

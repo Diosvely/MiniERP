@@ -22,7 +22,8 @@ ratios **solo al cierre** y nada de los saldos al revés.
    siguen a un clic. Al lado, el bloque «¿Me puedo fiar?» de la v0.61.0, con la alarma de la prueba ácida.
 2. **«Reglas que sigue este informe»** (F2), plegadas al pie del Balance (R1 a R7), de la PyG (R2, R3, R5 y R7) y de
    Ratios (R1 y R8). Cada regla, en una frase y con su fuente cuando la hay (Marco Conceptual del PGC, RD 1514/2007 y
-   1515/2007, NIC 34). Son las reglas que el ERP ya cumplía; ahora se pueden leer.
+   1515/2007; la NIC 34, párrafo 20, solo como criterio del ERP para la comparación de la PyG, porque el PGC regula la
+   comparación en las cuentas anuales, NECA 8.ª). Son las reglas que el ERP ya cumplía; ahora se pueden leer.
 3. **Dos vistas de control para Power BI** (F4: solo empresas demo y solo lectura para `powerbi_reader`, como todo `bi`):
    - `bi.control_tablero`: las cifras y los ratios del «Resumen de dirección» a cada fin de mes
      (`erp.dash_metric_values`);

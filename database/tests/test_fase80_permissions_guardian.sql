@@ -73,6 +73,10 @@ do $$ declare r record; c uuid; fy uuid; a uuid; begin
     'from_account_no', '57200001', 'to_account_no', '57000001', 'amount', 10));
   -- v0.62.1: una partida manual de la previsión (erp.delete_forecast_item no debe borrársela a otro)
   perform erp.save_forecast_item(jsonb_build_object('company_id', c, 'item_date', '2026-12-31', 'amount', -10, 'description', 'Alquiler'));
+  -- v0.62.2: un extracto de práctica con una línea emparejada (nadie debe conciliárselo, emparejarlo ni borrárselo a otro)
+  insert into public.ctx values ('EXTRACTO', erp.generate_practice_statement(c, '57200001', '2026-12-01', '2026-12-31', 1));
+  perform erp.post_bank_line((select l.id from erp.bank_statement_lines l
+                               where l.statement_id = (select e from public.ctx where k = 'EXTRACTO') and l.concept like 'Comisión%'), '62300001');
   -- una importación empezada (la víctima es miembro: la importa en permanente)
   select * into r from erp.import_start('Importada', 8, 'mainland', 'services', 'sage', 'diario.csv');
   insert into public.ctx values ('I', r.company_id), ('LOTE', r.batch_id);
@@ -123,7 +127,9 @@ insert into public.mapa (param, tabla) values
   ('p_count', 'inventory_counts'), ('p_settlement', 'tax_settlements'), ('p_payment', 'payments'),
   ('p_operation', 'equity_operations'), ('p_grant', 'grants'), ('p_run', 'payroll_runs'), ('p_user', 'auth.users'),
   ('p_adjustment', 'corporate_tax_adjustments'), ('p_call', 'ai_calls'), ('p_transfer', 'cash_transfers'),   -- v0.62.0
-  ('p_item', 'cash_forecast_items');   -- v0.62.1
+  ('p_item', 'cash_forecast_items'),   -- v0.62.1
+  ('p_statement', 'bank_statements'), ('p_line', 'bank_statement_lines'), ('p_lines', 'bank_statement_lines'),
+  ('p_journal_lines', 'journal_lines'), ('p_match', 'bank_matches');   -- v0.62.2
 -- v0.60.6 (H-079): un justificante de IA de la víctima (erp.ai_refund no debe devolvérselo a otro)
 insert into erp.ai_calls (user_id, used_on) values ('00000000-0000-0000-0000-0000000000b1', current_date);
 update public.mapa m set real = case

@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.post_invoice · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0011_invoices 0018_withholding_exempt 0019_reverse_charge_surcharge 0020_pro_rata 0103_treasury_accounts_transfers_advances   →   la vigente es la de 0103_treasury_accounts_transfers_advances
+-- Definida en: 0011_invoices 0018_withholding_exempt 0019_reverse_charge_surcharge 0020_pro_rata 0103_treasury_accounts_transfers_advances 0105_bank_reconciliation   →   la vigente es la de 0105_bank_reconciliation
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.post_invoice(p jsonb)
@@ -143,7 +143,8 @@ begin
   insert into erp.invoice_lines (invoice_id, company_id, line_no, gl_account_id, description, amount, tax_code, sign,
                                  advance_invoice_id)
   select v_inv, v_company, e.src_line, e.gl_account_id, e.description, e.amount, e.tax_code, e.sign,
-         nullif(p->'lines'->(e.src_line - 1)->>'advance_invoice_id', '')::uuid   -- 0103: la línea que descuenta un anticipo
+         case when erp.invoice_is_advance(p) then null   -- 0105 · SEG-34: la factura de anticipo no descuenta nada
+              else nullif(p->'lines'->(e.src_line - 1)->>'advance_invoice_id', '')::uuid end   -- 0103: la línea que descuenta un anticipo
   from jsonb_to_recordset(v_lines) as e(src_line int, gl_account_id uuid, description text, amount numeric,
                                         tax_code text, sign int, line_role text)
   where e.line_role = 'base';

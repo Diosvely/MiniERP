@@ -7,6 +7,7 @@ import { useNotice } from '../notice'
 import { accountState, available, cashWarning, ibanBlocks, kindsFor } from '../treasury'
 import DateField from './DateField'
 import TreasuryForecast from './TreasuryForecast'
+import TreasuryReconciliation from './TreasuryReconciliation'
 import ErrorBox from './ErrorBox'
 import Empty from './Empty'
 
@@ -15,17 +16,19 @@ import Empty from './Empty'
 // el historial de cobros y pagos anulados, en Cobros y pagos.
 export default function Treasury({ company, readOnly }) {
   const { t } = useI18n()
-  const [tab, setTab] = useState('accounts')   // v0.62.1: cuentas y traspasos · previsión a 13 semanas
+  const [tab, setTab] = useState('accounts')   // v0.62.1: cuentas y traspasos · previsión a 13 semanas · v0.62.2: conciliación
   return (
     <>
       <div className="pestanas">
-        {['accounts', 'forecast'].map((x) => (
+        {['accounts', 'forecast', 'reconcile'].map((x) => (
           <button key={x} type="button" className={tab === x ? 'activa' : ''} onClick={() => setTab(x)}>
             {t(`tre.tab.${x}`)}<small>{t(`tre.tab.${x}Sub`)}</small>
           </button>
         ))}
       </div>
-      {tab === 'accounts' ? <TreasuryAccounts company={company} readOnly={readOnly} /> : <TreasuryForecast company={company} readOnly={readOnly} />}
+      {tab === 'accounts' && <TreasuryAccounts company={company} readOnly={readOnly} />}
+      {tab === 'forecast' && <TreasuryForecast company={company} readOnly={readOnly} />}
+      {tab === 'reconcile' && <TreasuryReconciliation company={company} readOnly={readOnly} />}
     </>
   )
 }
@@ -45,13 +48,15 @@ function TreasuryAccounts({ company, readOnly }) {
   const [busy, setBusy] = useState(false)
 
   async function load() {
-    const [a, g, x] = await Promise.all([
+    const [a, g, x, rc] = await Promise.all([
       supabase.from('cash_accounts').select('id, kind, bank_name, iban, limit_amount, active, gl_account_id, gl_accounts(account_no, name)')
         .eq('company_id', company.id),
       supabase.from('gl_accounts').select('id, account_no, name').eq('company_id', company.id).eq('account_type', 'posting')
         .like('account_no', '5201%'),
       supabase.from('cash_transfers').select('id, transfer_date, amount, description, cancel_entry_id, from_account_id, to_account_id')
         .eq('company_id', company.id).order('transfer_date', { ascending: false }).limit(100),
+      // v0.62.2: la última conciliación cerrada de cada banco
+      supabase.from('bank_statements').select('gl_account_id, period_to').eq('company_id', company.id).eq('status', 'closed'),
     ])
     const failed = a.error || g.error || x.error
     if (failed) return setError(failed.message)
@@ -59,7 +64,10 @@ function TreasuryAccounts({ company, readOnly }) {
       .sort((p, q) => p.account_no.localeCompare(q.account_no))
     // el saldo de cada una a la fecha de trabajo (el del ejercicio, con la apertura)
     const balances = await Promise.all(rows.map((r) => supabase.rpc('cash_balance', { p_account: r.gl_account_id, p_date: today })))
-    rows.forEach((r, i) => { r.balance = Number(balances[i].data ?? 0) })
+    rows.forEach((r, i) => {
+      r.balance = Number(balances[i].data ?? 0)
+      r.reconciled = (rc.data ?? []).filter((s) => s.gl_account_id === r.gl_account_id).map((s) => s.period_to).sort().at(-1) ?? null
+    })
     setAccounts(rows)
     setGlCandidates((g.data ?? []).filter((c) => !rows.some((r) => r.account_no === c.account_no)))
     setTransfers(x.data ?? [])
@@ -127,7 +135,7 @@ function TreasuryAccounts({ company, readOnly }) {
               <tr>
                 <th>{t('tre.account')}</th><th>{t('tre.kind')}</th><th>{t('tre.bank')}</th><th>IBAN</th>
                 <th className="num">{t('tre.balance').replace('{d}', shortDate(today))}</th>
-                <th className="num">{t('tre.limit')}</th><th className="num">{t('tre.available')}</th><th />
+                <th className="num">{t('tre.limit')}</th><th className="num">{t('tre.available')}</th><th>{t('tre.reconciled')}</th><th />
               </tr>
             </thead>
             <tbody>
@@ -145,6 +153,7 @@ function TreasuryAccounts({ company, readOnly }) {
                     </td>
                     <td className="num">{a.kind === 'cash' ? '—' : m(a.limit_amount)}</td>
                     <td className="num">{m(available(a.kind, a.balance, a.limit_amount))}</td>
+                    <td>{a.kind === 'bank' ? (a.reconciled ? shortDate(a.reconciled) : '—') : ''}</td>
                     <td>{!readOnly && <button type="button" className="enlace" onClick={() => setEditing({ ...a })}>{t('tre.edit')}</button>}</td>
                   </tr>
                 )

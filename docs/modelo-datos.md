@@ -72,6 +72,7 @@ Todo lo demás (inmovilizado, nóminas, préstamos, liquidaciones, cierre…) ge
 | `payments` / `payment_applications` | Cobros y pagos aplicados a las facturas | Payment Journal · Apply Entries | F-28 / F-53 | 0035 |
 | `cash_accounts` / `cash_transfers` | Ficha de cada caja, banco o póliza y traspasos entre ellas (v0.62.0) | Bank Account Card · Transfer Journal | FI-BL (casas bancarias) | 0103 |
 | `cash_forecast_items` | Partidas manuales de la previsión de tesorería a 13 semanas (v0.62.1) | Cash Flow Forecast (manual lines) | — | 0104 |
+| `bank_statements` / `bank_statement_lines` / `bank_matches` / `bank_match_ledger` | Extractos de práctica, sus movimientos y lo emparejado con la 572 (v0.62.2) | Bank Acc. Reconciliation | FF67 (conciliación manual) | 0105 |
 
 ### Fin de ejercicio y módulos
 | Tabla | Qué guarda | Business Central | SAP | Migración |

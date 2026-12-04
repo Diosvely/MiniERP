@@ -89,8 +89,10 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
     setPreview(null)
   }
   // v0.62.0 (ADR 0069): una factura de anticipo va a la 438 (de clientes) o la 407 (a proveedores), no a ventas o compras
+  // v0.62.2 (AF-51): el anticipo de una compra de inmovilizado, a la 239 (material) o la 209 (intangible)
   const advancePrefix = purchase ? '407' : '438'
-  const accounts = allAccounts.filter((a) => (header.is_advance ? a.account_no.startsWith(advancePrefix) : a.normal))
+  const advanceRe = purchase ? /^(407|239|209)/ : /^438/
+  const accounts = allAccounts.filter((a) => (header.is_advance ? advanceRe.test(a.account_no) : a.normal))
   const byNo = (no) => allAccounts.find((a) => a.account_no === no.trim())
   const rate = (code) => Number(taxes.find((x) => x.tax_code === code)?.rate_pct ?? 0)
   const credit = header.document_kind === 'credit_memo'

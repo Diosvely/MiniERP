@@ -1530,3 +1530,18 @@ tr.inactiva td { opacity: 0.6; }
 .grafico-prevision .punto-negativo { fill: var(--tablero-rojo); }
 .vencido-aparte { margin: 8px 0 16px; }
 .vencido-aparte summary { cursor: pointer; font-weight: 600; }
+
+/* v0.62.2 · Tesorería III (ADR 0071): la conciliación bancaria */
+.conciliacion { display: grid; grid-template-columns: 1fr; gap: 8px; }   /* uno debajo del otro: el concepto necesita ancho */
+.conciliacion table { width: 100%; }
+.conciliacion th.col-estado { width: 2em; }
+.conciliacion th.col-fecha { width: 7.5em; }
+.conciliacion .informe td:first-child { min-width: 0; text-align: center; color: var(--suave); }
+.conciliacion tr.emparejada td { color: var(--suave); }
+.conciliacion tr.emparejada td:first-child { color: var(--tablero-verde); }
+.conciliacion tr.transito td { background: color-mix(in srgb, var(--tablero-ambar) 10%, transparent); }
+.acciones-linea { font-size: .85rem; margin-top: 2px; }
+.estado-conciliacion { max-width: 640px; }
+.estado-conciliacion th[scope="row"] { text-align: left; font-weight: 500; }
+.tre-ficha .ancho-completo { flex-basis: 100%; }
+.tre-ficha textarea { width: 100%; font-family: ui-monospace, monospace; font-size: .85rem; }

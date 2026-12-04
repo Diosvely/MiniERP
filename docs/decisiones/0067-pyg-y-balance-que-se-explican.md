@@ -41,7 +41,7 @@ resultado es objetivo, no una opinión.
 ## Consecuencias
 
 - Ninguna cifra cambia. La PyG y el Balance siguen saliendo de las mismas funciones; lo nuevo son cálculos sobre sus
-  filas (`frontend/src/statementStory.js`), probados con las cifras de La Brújula.
+  filas (`frontend/src/statementStory.js`), probados con las cifras de La Brújula (empresa ficticia).
 - El Excel de la PyG gana las dos columnas de % sobre ventas.
 - La cascada del cambio usa el mismo dibujo que la del estado de flujos y la del Resumen (`Waterfall.jsx`).
 - Pruebas: `frontend/tests/statementStory.test.js` (el % sobre ventas, el efecto de cada variación, la desviación justo

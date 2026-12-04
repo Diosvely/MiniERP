@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.run_audit_checks · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0037_audit_checks 0039_review_fixes 0042_assets_integration 0044_adjustments_integration 0046_asset_impairment 0048_closing_integration 0050_payroll_integration 0053_forms_integration 0061_equity_integration 0063_financing_integration 0065_grants_integration 0077_large_companies 0078_company_isolation 0079_checks_relevant_lines 0095_equity_and_company_rules 0103_treasury_accounts_transfers_advances   →   la vigente es la de 0103_treasury_accounts_transfers_advances
+-- Definida en: 0037_audit_checks 0039_review_fixes 0042_assets_integration 0044_adjustments_integration 0046_asset_impairment 0048_closing_integration 0050_payroll_integration 0053_forms_integration 0061_equity_integration 0063_financing_integration 0065_grants_integration 0077_large_companies 0078_company_isolation 0079_checks_relevant_lines 0095_equity_and_company_rules 0103_treasury_accounts_transfers_advances 0105_bank_reconciliation   →   la vigente es la de 0105_bank_reconciliation
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.run_audit_checks(p_company uuid, p_year integer, p_to_date date DEFAULT NULL::date)
@@ -401,7 +401,7 @@ begin
                           when 'payroll_ledger' then g.account_no ~ '^(465|476)'   -- v0.38.0
                           when 'financing_ledger' then g.account_no ~ '^(170|171|174|520|521|524|527|528)'   -- v0.43.0
                           when 'grants_ledger' then g.account_no ~ '^(13[0-2]|172|522|4708|8|9)'   -- v0.44.0
-                          when 'advances_ledger' then g.account_no ~ '^(407|438)'   -- v0.62.0
+                          when 'advances_ledger' then g.account_no ~ '^(407|438|239|209)'   -- v0.62.0 · 0105: AF-51
                           else g.account_no ~ '^3[0-6]|^39' end
           -- un movimiento anulado y su contraasiento se compensan: ninguno de los dos cuenta como del módulo
           and not (e.reversal_of is not null or e.reversed_by is not null)
@@ -436,6 +436,26 @@ begin
              coalesce(jsonb_agg(jsonb_build_object('provision_id', n.id, 'code', n.code, 'name', n.description,
                                                    'amount', n.balance, 'last_date', n.last_date) order by n.rn)
                       filter (where n.rn <= 50), '[]')
+      into v_items, v_det
+      from n;
+
+    elsif r.code = 'bank_reconciliation' then
+      -- 0105 · K5: un banco con movimientos en los dos últimos meses y sin conciliación cerrada en ese tiempo
+      with n as (
+        select g.account_no, g.name,
+               (select max(s.period_to) from erp.bank_statements s where s.gl_account_id = g.id and s.status = 'closed') as last_rec,
+               row_number() over (order by g.account_no) as rn
+        from erp.cash_accounts ca join erp.gl_accounts g on g.id = ca.gl_account_id
+        where ca.company_id = p_company and ca.kind = 'bank' and ca.active
+          and exists (select 1 from erp.journal_lines jl join erp.journal_entries e on e.id = jl.entry_id
+                      where jl.gl_account_id = g.id and e.status = 'posted' and e.posting_date between v_to - 60 and v_to
+                        and e.entry_type not in ('closing', 'closing_pl'))
+          and coalesce((select max(s.period_to) from erp.bank_statements s where s.gl_account_id = g.id and s.status = 'closed'),
+                       '-infinity'::date) < v_to - 60
+      )
+      select count(*)::int,
+             coalesce(jsonb_agg(jsonb_build_object('account_no', n.account_no, 'account_name', n.name, 'last_date', n.last_rec)
+                                order by n.rn) filter (where n.rn <= 50), '[]')
       into v_items, v_det
       from n;
 

@@ -23,17 +23,20 @@ export default function TreasuryForecast({ company, readOnly }) {
   const [mode, setMode] = useState('delay')                 // H2: con el retraso real (por defecto) o al vencimiento
   const [rows, setRows] = useState(null)
   const [items, setItems] = useState([])
+  const [risk, setRisk] = useState([])                       // v0.64.1 · D8: lo descontado y lo cedido con recurso
   const [error, setError] = useState('')
   const [editing, setEditing] = useState(null)
   const [busy, setBusy] = useState(false)
 
   async function load() {
-    const [f, i] = await Promise.all([
+    const [f, i, k] = await Promise.all([
       supabase.rpc('cash_forecast', { p_company: company.id, p_date: date, p_mode: mode }),
       supabase.from('cash_forecast_items').select('id, item_date, amount, description, repeat, repeat_until')
         .eq('company_id', company.id).order('item_date'),
+      supabase.rpc('bills_risk', { p_company: company.id }),
     ])
     if (f.error || i.error) return setError((f.error || i.error).message)
+    setRisk(k.data ?? [])
     setRows(f.data ?? [])
     setItems(i.data ?? [])
   }
@@ -85,6 +88,10 @@ export default function TreasuryForecast({ company, readOnly }) {
         <ReportActions onExcel={exportExcel} info={`${company.name} · ${t('fc.from')} ${shortDate(date)}`} />
       </div>
       <p className="ayuda">{t('fc.intro')}</p>
+      {risk.length > 0 && (
+        <p className="aviso">⚠ {risk.map((x) => t(`fc.risk.${x.kind}`).replace('{a}', `${money(x.amount, language)} €`).replace('{n}', x.bills)
+          .replace('{d}', shortDate(x.next_due))).join(' · ')} {t('fc.risk.help')}</p>
+      )}
       <ErrorBox error={error} company={company} />
       <div className="pestanas-modelo" role="radiogroup" aria-label={t('fc.modeLabel')}>
         {['delay', 'due'].map((x) => (

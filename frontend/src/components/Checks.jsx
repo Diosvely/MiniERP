@@ -110,6 +110,10 @@ export default function Checks({ company, readOnly, onChanged }) {
     } else if (r.code === 'sources_review') {
       head = [t('chk.col.srcName'), t('chk.col.issuer'), t('chk.col.checked')]
       body = d.map((x) => [x.name, x.issuer, shortDate(x.checked)])
+    } else if (r.code === 'bills_overdue') {   // v0.64.1
+      head = [t('chk.col.bill'), t('chk.col.partner'), t('chk.col.due'), t('chk.col.status'), t('chk.col.amount')]
+      body = d.map((x) => [`${t(`bil.instrument.${x.instrument}`)} ${x.bill_no}`, x.partner_name, shortDate(x.due_date),
+        t(`bil.status.${x.status}`), m(x.amount)])
     } else if (r.code === 'assets_pending') {
       head = [t('chk.col.asset'), t('chk.col.pendingDepr'), t('chk.col.lastDepr')]
       body = d.map((x) => [`${x.code} · ${x.name}`, m(x.amount), x.last_period ? shortDate(x.last_period) : '—'])

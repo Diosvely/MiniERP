@@ -51,7 +51,7 @@ española y el funcionamiento real de un ERP. Los ERP comerciales son caros y di
 propia, así que decidí **construir uno**. Diseñar la tabla de asientos obliga a entender *por qué* un ERP impone
 cada regla. Además, todo el código está en inglés para practicar el vocabulario técnico de BC y SAP.
 
-## ¿Qué hace hoy? (v0.64.0)
+## ¿Qué hace hoy? (v0.64.1)
 
 **Primeros pasos y navegación**
 - **Pantalla de Inicio** en cada empresa:
@@ -64,7 +64,8 @@ cada regla. Además, todo el código está en inglés para practicar el vocabula
     al completarla).
 - **Áreas arriba y cinta (v0.63.0):** las áreas en pestañas (Contabilidad, Facturación, Tesorería, Impuestos, Gestión
   empresarial, Informes, Aprender, Configuración) y, debajo, la cinta con las pantallas del área abierta en grupos.
-- **Modo Básico / Auditor:** en cada área, solo lo del día a día para quien empieza, o todo para revisar.
+- **Modo Básico / Auditor:** en Básico se ven todas las áreas; las pantallas del modo Auditor salen atenuadas, con su
+  etiqueta, y al pulsarlas se cambia de modo (ADR 0072).
 - **Pantalla ancha en el PC:** hasta 1.600 px, con las tarjetas pequeñas de dos en dos; en el móvil, una columna.
 - **Cada pantalla tiene su enlace** (`#/empresa/<id>/balance`): se puede recargar, volver atrás y compartir.
 - **Fecha de trabajo de cada empresa** (la *Work Date* de BC): hoy si la empresa está al día, o la de su último
@@ -127,7 +128,8 @@ cada regla. Además, todo el código está en inglés para practicar el vocabula
   no llega. **Conciliación bancaria** (v0.62.2) con extractos de práctica: emparejar, registrar comisiones e
   intereses, el estado de conciliación y cerrarla cuando cuadra. **Cartera de efectos** (v0.64.0): letras y pagarés a
   cobrar y a pagar desde las facturas pendientes, remesas al cobro de práctica, cobro con comisión, impagados (con la
-  devolución repercutida o no) y su cobro.
+  devolución repercutida o no) y su cobro. **Descuento y factoring** (v0.64.1): remesas al descuento con su liquidación
+  (4311, 5208, intereses a la 6653), factoring con y sin recurso (432, 5209, 6657) y el riesgo vivo en la previsión.
 - **Cuentas controladas** con un interruptor por empresa: **estricto** como SAP o Business Central (un asiento
   manual sobre la 410, la 430 o la 472 no se contabiliza: se registra desde su pantalla) o **guiado** como los ERP
   españoles (avisa antes y lo lista después). **Comprobaciones del auditor** a una fecha: IVA/IGIC frente al libro
@@ -595,11 +597,11 @@ cuadrados. El ERP también lee directamente los diarios en Excel y los de Busine
 - [x] **v0.61.2**: auditoría a la vista: «Saldos al revés» en tabla, las reglas que sigue cada informe (R1 a R8), dos vistas de control para cuadrar Power BI a cualquier fin de mes y la liquidación de IVA/IGIC que compara cada lado con el libro registro
 - [x] **v0.62.0**: Tesorería I: la ficha de cada caja, banco o póliza con su saldo y lo disponible, traspasos entre cuentas propias, anticipos con su factura que se descuentan en la final y el historial de los pagos anulados
 - [x] **v0.62.1**: Tesorería II: la previsión a 13 semanas (partidas abiertas con el retraso real de cada cliente, préstamos, impuestos, nóminas y partidas manuales) y la caja en negativo que en modo guiado avisa en vez de bloquear
-- [x] **v0.63.0**: interfaz por áreas: las áreas en pestañas arriba y una cinta con las pantallas de cada área en grupos (sustituye al menú lateral)
-- [ ] **v0.64.1**: Cartera de efectos II: descuento comercial, factoring con y sin recurso y riesgo vivo en la previsión
-- [x] **v0.64.0**: Cartera de efectos I: letras y pagarés desde las facturas pendientes, remesas al cobro de práctica, cobro con comisión, impagados y su cobro
-- [ ] **v0.63.1**: Inicio nuevo, buscador «Ir a…» y botón «Nuevo»
 - [x] **v0.62.2**: Tesorería III: la conciliación bancaria con extractos de práctica (emparejamiento automático y a mano, comisiones e intereses desde la conciliación, estado de conciliación, cierre y reapertura) y los anticipos de inmovilizado (239/209)
+- [x] **v0.63.0**: interfaz por áreas: las áreas en pestañas arriba y una cinta con las pantallas de cada área en grupos (sustituye al menú lateral)
+- [x] **v0.64.0**: Cartera de efectos I: letras y pagarés desde las facturas pendientes, remesas al cobro de práctica, cobro con comisión, impagados y su cobro
+- [x] **v0.64.1**: Cartera de efectos II: remesas al descuento (intereses y comisión), vencimiento atendido o impagado, factoring con y sin recurso, riesgo vivo y aviso del auditor
+- [ ] **v0.63.1**: Inicio nuevo, buscador «Ir a…» y botón «Nuevo»
 - [ ] Más botones en la barra superior
 - [ ] Ontología contable y chat con la IA (consulta, nunca calcula)
 - [ ] Más informes en Power BI e incrustarlos en el ERP con RLS por empresa

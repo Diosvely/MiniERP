@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.run_audit_checks · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0037_audit_checks 0039_review_fixes 0042_assets_integration 0044_adjustments_integration 0046_asset_impairment 0048_closing_integration 0050_payroll_integration 0053_forms_integration 0061_equity_integration 0063_financing_integration 0065_grants_integration 0077_large_companies 0078_company_isolation 0079_checks_relevant_lines 0095_equity_and_company_rules 0103_treasury_accounts_transfers_advances 0105_bank_reconciliation   →   la vigente es la de 0105_bank_reconciliation
+-- Definida en: 0037_audit_checks 0039_review_fixes 0042_assets_integration 0044_adjustments_integration 0046_asset_impairment 0048_closing_integration 0050_payroll_integration 0053_forms_integration 0061_equity_integration 0063_financing_integration 0065_grants_integration 0077_large_companies 0078_company_isolation 0079_checks_relevant_lines 0095_equity_and_company_rules 0103_treasury_accounts_transfers_advances 0105_bank_reconciliation 0107_bills_discount_factoring   →   la vigente es la de 0107_bills_discount_factoring
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.run_audit_checks(p_company uuid, p_year integer, p_to_date date DEFAULT NULL::date)
@@ -455,6 +455,22 @@ begin
       )
       select count(*)::int,
              coalesce(jsonb_agg(jsonb_build_object('account_no', n.account_no, 'account_name', n.name, 'last_date', n.last_rec)
+                                order by n.rn) filter (where n.rn <= 50), '[]')
+      into v_items, v_det
+      from n;
+
+    elsif r.code = 'bills_overdue' then
+      -- 0107 · efectos vencidos (a la fecha) que siguen en cartera, en el banco, descontados o cedidos
+      with n as (
+        select b.bill_no, b.instrument, b.status, b.due_date, b.amount, bp.name as partner_name,
+               row_number() over (order by b.due_date, b.bill_no) as rn
+        from erp.bills b join erp.business_partners bp on bp.id = b.partner_id
+        where b.company_id = p_company and b.status in ('portfolio', 'collection', 'discounted', 'factored')
+          and b.due_date < v_to and b.issue_date <= v_to
+      )
+      select count(*)::int,
+             coalesce(jsonb_agg(jsonb_build_object('bill_no', n.bill_no, 'instrument', n.instrument, 'status', n.status,
+                                                   'due_date', n.due_date, 'partner_name', n.partner_name, 'amount', n.amount)
                                 order by n.rn) filter (where n.rn <= 50), '[]')
       into v_items, v_det
       from n;

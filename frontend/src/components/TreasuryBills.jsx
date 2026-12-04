@@ -6,7 +6,7 @@ import { workDate } from '../workDate'
 import { useNotice } from '../notice'
 import { fetchAll } from '../paging'
 import { buildApplications, partnersWithPending } from '../payments'
-import { acceptPreview, billActions, billTotals, isOverdue, remitSelection, remittable } from '../bills'
+import { acceptPreview, billActions, billTotals, discountInterest, isOverdue, remitSelection, remittable } from '../bills'
 import DateField from './DateField'
 import ErrorBox from './ErrorBox'
 import Empty from './Empty'
@@ -15,7 +15,20 @@ import Empty from './Empty'
 // factura queda cobrada «con efecto» y la deuda pasa a la 4310 o a la 401); los efectos a cobrar se remesan al banco
 // para que los cobre (4312), se cobran con su comisión (626) o salen impagados (4315). Remesas de PRÁCTICA: ningún
 // fichero de un banco real (ADR 0010). Datos ficticios.
+// v0.64.1 (ADR 0074): remesas al descuento (4311, 5208, intereses a la 6653) y factoring con y sin recurso (432, 5209,
+// intereses a la 6657), con su riesgo vivo.
 const later = (a, b) => (a > b ? a : b)
+// «Letra L-1», «Pagaré P-1», «Factoring FC-1»
+const billName = (t, b) => `${t(`bil.instrument.${b.instrument}`)} ${b.bill_no}`
+// La etiqueta de una acción según el estado del efecto (cobrar un descontado es «vencido y atendido»)
+function actionKey(b, k) {
+  if (k === 'undo' && b.instrument === 'factoring' && ['paid', 'factored'].includes(b.status) && !b.settled) return 'cancelFactoring'
+  if (k === 'undo' && b.status === 'portfolio') return 'cancel'
+  if (k === 'collect' && b.status === 'discounted') return 'honoured'
+  if (k === 'collect' && b.status === 'factored') return 'factorCollected'
+  if (k === 'unpaid' && b.status === 'factored') return 'factorReturned'
+  return k
+}
 const num = (v) => Number(String(v ?? '').replace(',', '.')) || 0
 
 function useBillsData(company) {
@@ -26,7 +39,7 @@ function useBillsData(company) {
       supabase.from('bills').select('id, direction, instrument, bill_no, partner_id, issue_date, due_date, amount, status, expenses, remittance_id, business_partners(name)')
         .eq('company_id', company.id).order('due_date').order('bill_no'),
       supabase.from('bill_events').select('bill_id, seq, event, event_date, from_status, to_status, fee, charged, undone_on, entry_id').eq('company_id', company.id).order('seq'),
-      supabase.from('bill_remittances').select('id, remit_date, cancelled_on, description, entry_id, gl_accounts(account_no, name)')
+      supabase.from('bill_remittances').select('id, kind, remit_date, cancelled_on, description, entry_id, interest, fee, with_recourse, gl_accounts(account_no, name)')
         .eq('company_id', company.id).order('remit_date', { ascending: false }),
       supabase.rpc('open_items', { p_company: company.id }),
       fetchAll(() => supabase.from('gl_accounts').select('account_no, name, blocked, cash_accounts(active)')
@@ -70,9 +83,10 @@ function Portfolio({ company, readOnly }) {
   const preview = partner ? acceptPreview(direction, partner.account_no, total) : []
   const cashNo = cash.find((a) => a.account_no.startsWith('572'))?.account_no ?? cash[0]?.account_no ?? ''
 
-  function newBill() {
+  function newBill(kind) {
     const due = new Date(`${today}T00:00:00Z`); due.setUTCDate(due.getUTCDate() + 60)
-    setForm({ instrument: 'bill', bill_no: '', partner: '', issue: today, due: due.toISOString().slice(0, 10), selected: {} })
+    setForm({ kind, instrument: 'bill', bill_no: '', partner: '', issue: today, due: due.toISOString().slice(0, 10), selected: {},
+              recourse: true, bank: cash.find((a) => a.account_no.startsWith('572'))?.account_no ?? '', interest: '', fee: '' })
   }
   const toggle = (i) => setForm((f) => {
     const s = { ...f.selected }
@@ -83,13 +97,19 @@ function Portfolio({ company, readOnly }) {
 
   async function create() {
     setBusy(true)
-    const { data, error: e } = await supabase.rpc('create_bill', { p: {
-      company_id: company.id, direction, instrument: form.instrument, bill_no: form.bill_no, partner_id: form.partner,
-      issue_date: form.issue, due_date: form.due, applications: apps } }).single()
+    const factoring = form.kind === 'factoring'
+    const { data, error: e } = factoring
+      ? await supabase.rpc('factor_invoices', { p: {
+          company_id: company.id, bill_no: form.bill_no, partner_id: form.partner, recourse: form.recourse, bank_account_no: form.bank,
+          op_date: form.issue, due_date: form.due, interest: num(form.interest), fee: num(form.fee), applications: apps } }).single()
+      : await supabase.rpc('create_bill', { p: {
+          company_id: company.id, direction, instrument: form.instrument, bill_no: form.bill_no, partner_id: form.partner,
+          issue_date: form.issue, due_date: form.due, applications: apps } }).single()
     setBusy(false)
     if (e) return notice.error(e, { company })
-    notice.success({ title: t('bil.created').replace('{b}', `${t(`bil.instrument.${form.instrument}`)} ${form.bill_no}`).replace('{a}', m(total)),
-                     lines: [t('tre.entryNo').replace('{n}', data.entry_no), t(`bil.createdHelp.${direction}`)] })
+    notice.success({ title: t('bil.created').replace('{b}', factoring ? `${t('bil.instrument.factoring')} ${form.bill_no}` : `${t(`bil.instrument.${form.instrument}`)} ${form.bill_no}`).replace('{a}', m(total)),
+                     lines: [t('tre.entryNo').replace('{n}', data.entry_no),
+                             factoring ? t(`bil.factoringHelp.${form.recourse ? 'with' : 'without'}`) : t(`bil.createdHelp.${direction}`)] })
     setForm(null)
     load()
   }
@@ -112,14 +132,15 @@ function Portfolio({ company, readOnly }) {
     const { data, error: e } = await supabase.rpc(fn, args)
     setBusy(false)
     if (e) return notice.error(e, { company })
-    notice.success({ title: t(`bil.done.${act.kind}`).replace('{b}', `${t(`bil.instrument.${b.instrument}`)} ${b.bill_no}`),
+    notice.success({ title: t(`bil.done.${act.kind}`).replace('{b}', billName(t, b)),
                      lines: [t('tre.entryNo').replace('{n}', data)] })
     setAct(null)
     load()
   }
 
   const needsCash = act && (act.kind === 'recover' || ((act.kind === 'collect' || act.kind === 'pay') && act.bill.status === 'portfolio'))
-  const feeAllowed = act && (act.kind === 'pay' || (act.kind === 'collect' && act.bill.status === 'collection') || (act.kind === 'unpaid' && act.bill.status === 'collection'))
+  const feeAllowed = act && (act.kind === 'pay' || (act.kind === 'collect' && act.bill.status === 'collection')
+    || (act.kind === 'unpaid' && ['collection', 'discounted', 'factored'].includes(act.bill.status)))
 
   return (
     <section className="tarjeta">
@@ -128,7 +149,7 @@ function Portfolio({ company, readOnly }) {
       <ErrorBox error={error} company={company} />
 
       <ul className="cifras-efectos">
-        {['portfolio', 'collection', 'unpaid', 'payable'].map((k) => (
+        {['portfolio', 'collection', 'discounted', 'factored', 'unpaid', 'payable'].map((k) => (
           <li key={k}><span>{t(`bil.total.${k}`)}</span><strong>{m(totals[k])}</strong></li>
         ))}
       </ul>
@@ -140,17 +161,35 @@ function Portfolio({ company, readOnly }) {
                     onClick={() => { setDirection(d); setForm(null); setAct(null) }}>{t(`bil.direction.${d}`)}</button>
           ))}
         </div>
-        {!readOnly && !form && <button type="button" onClick={newBill}>+ {t('bil.new')}</button>}
+        {!readOnly && !form && <button type="button" onClick={() => newBill('bill')}>+ {t('bil.new')}</button>}
+        {!readOnly && !form && direction === 'receivable' && <button type="button" className="secundario" onClick={() => newBill('factoring')}>+ {t('bil.newFactoring')}</button>}
       </div>
 
       {form && (
         <div className="formulario tre-ficha">
-          <h4>{t(`bil.newOf.${direction}`)}</h4>
-          <label>{t('bil.instrument.label')}
-            <select value={form.instrument} onChange={(e) => setForm({ ...form, instrument: e.target.value })}>
-              {['bill', 'promissory'].map((i) => <option key={i} value={i}>{t(`bil.instrument.${i}`)}</option>)}
-            </select>
-          </label>
+          <h4>{form.kind === 'factoring' ? t('bil.newFactoring') : t(`bil.newOf.${direction}`)}</h4>
+          {form.kind === 'factoring' ? (
+            <>
+              <p className="ayuda ancho-completo">{t('bil.factoringIntro')}</p>
+              <div className="ancho-completo"><div className="selector-segmentos" role="group" aria-label={t('bil.recourse.label')}>
+                {[true, false].map((v) => (
+                  <button key={String(v)} type="button" className={form.recourse === v ? 'activo' : ''} aria-pressed={form.recourse === v}
+                          onClick={() => setForm({ ...form, recourse: v })}>{t(`bil.recourse.${v ? 'with' : 'without'}`)}</button>
+                ))}
+              </div></div>
+              <label>{t('rec.bank')}
+                <select value={form.bank} onChange={(e) => setForm({ ...form, bank: e.target.value })}>
+                  {cash.filter((a) => a.account_no.startsWith('572')).map((a) => <option key={a.account_no} value={a.account_no}>{a.account_no} · {a.name}</option>)}
+                </select>
+              </label>
+            </>
+          ) : (
+            <label>{t('bil.instrument.label')}
+              <select value={form.instrument} onChange={(e) => setForm({ ...form, instrument: e.target.value })}>
+                {['bill', 'promissory'].map((i) => <option key={i} value={i}>{t(`bil.instrument.${i}`)}</option>)}
+              </select>
+            </label>
+          )}
           <label>{t('bil.number')}<input value={form.bill_no} onChange={(e) => setForm({ ...form, bill_no: e.target.value })} placeholder="L-1" /></label>
           <label>{t(`bil.partner.${direction}`)}
             <select value={form.partner} onChange={(e) => setForm({ ...form, partner: e.target.value, selected: {} })}>
@@ -158,8 +197,12 @@ function Portfolio({ company, readOnly }) {
               {partners.map((p) => <option key={p.partner_id} value={p.partner_id}>{p.name} · {m(p.pending)}</option>)}
             </select>
           </label>
-          <label>{t('bil.issue')}<DateField value={form.issue} company={company} id="efecto-emision" onChange={(d) => setForm({ ...form, issue: d })} /></label>
+          <label>{form.kind === 'factoring' ? t('bil.opDate') : t('bil.issue')}<DateField value={form.issue} company={company} id="efecto-emision" onChange={(d) => setForm({ ...form, issue: d })} /></label>
           <label>{t('bil.due')}<DateField value={form.due} company={company} id="efecto-vto" onChange={(d) => setForm({ ...form, due: d })} /></label>
+          {form.kind === 'factoring' && <>
+            <label>{t('bil.interest')}<input inputMode="decimal" value={form.interest} placeholder="0" onChange={(e) => setForm({ ...form, interest: e.target.value })} /></label>
+            <label>{t('bil.fee')}<input inputMode="decimal" value={form.fee} placeholder="0" onChange={(e) => setForm({ ...form, fee: e.target.value })} /></label>
+          </>}
           {partners.length === 0 && <p className="aviso ancho-completo">{t(`bil.noPending.${direction}`)}</p>}
           {partnerItems.length > 0 && (
             <div className="ancho-completo tabla-ancha" tabIndex={0} role="region" aria-label={t('bil.invoices')}>
@@ -182,7 +225,15 @@ function Portfolio({ company, readOnly }) {
             </div>
           )}
           {errors.length > 0 && <p className="aviso ancho-completo">{t('bil.badAmounts')}</p>}
-          {preview.length > 0 && total > 0 && (
+          {form.kind === 'factoring' && total > 0 && (
+            <p className="ayuda ancho-completo">
+              <strong>{t('bil.entry')}</strong>{' '}
+              {form.recourse ? `432 D ${m(total)} / ${partner?.account_no} H ${m(total)} · ` : ''}
+              572 D {m(total - num(form.interest) - num(form.fee))} + 6657 D {m(num(form.interest))} + 626 D {m(num(form.fee))} / {form.recourse ? '5209' : partner?.account_no} H {m(total)}
+              {' · '}{t(`bil.factoringEntry.${form.recourse ? 'with' : 'without'}`)}
+            </p>
+          )}
+          {form.kind !== 'factoring' && preview.length > 0 && total > 0 && (
             <p className="ayuda ancho-completo">
               <strong>{t('bil.entry')}</strong>{' '}
               {preview.map((l) => `${l.account_no}${l.account_no.length < 8 ? '…' : ''} ${l.debit ? `D ${m(l.debit)}` : `H ${m(l.credit)}`}`).join(' / ')}
@@ -190,8 +241,8 @@ function Portfolio({ company, readOnly }) {
             </p>
           )}
           <div className="botones">
-            <button type="button" disabled={busy || !form.bill_no.trim() || !form.partner || apps.length === 0 || errors.length > 0} onClick={create}>
-              {t('bil.accept')} {total > 0 && `(${m(total)})`}
+            <button type="button" disabled={busy || !form.bill_no.trim() || !form.partner || apps.length === 0 || errors.length > 0 || (form.kind === 'factoring' && !form.bank)} onClick={create}>
+              {form.kind === 'factoring' ? t('bil.factor') : t('bil.accept')} {total > 0 && `(${m(total)})`}
             </button>
             <button type="button" className="secundario" onClick={() => setForm(null)}>{t('cancel')}</button>
           </div>
@@ -211,8 +262,9 @@ function Portfolio({ company, readOnly }) {
                   <tr className={b.status === 'cancelled' ? 'anulada' : ''}>
                     <td>
                       <button type="button" className="enlace" aria-expanded={open === b.id} onClick={() => setOpen(open === b.id ? null : b.id)}>
-                        {t(`bil.instrument.${b.instrument}`)} {b.bill_no}
+                        {billName(t, b)}
                       </button>
+                      {b.instrument === 'factoring' && <small> · {t(`bil.recourse.${b.status === 'factored' || events.some((e) => e.bill_id === b.id && e.to_status === 'factored') ? 'with' : 'without'}`)}</small>}
                     </td>
                     <td>{b.business_partners?.name}</td>
                     <td>{shortDate(b.issue_date)}</td>
@@ -222,10 +274,10 @@ function Portfolio({ company, readOnly }) {
                     <td><div className="acciones-linea">
                       {!readOnly && billActions(b).map((k, i) => (
                         <Fragment key={k}>{i > 0 && ' · '}
-                          <button type="button" className="enlace" onClick={() => start(b, k)}>{t(`bil.action.${k === 'undo' && b.status === 'portfolio' ? 'cancel' : k}`)}</button>
+                          <button type="button" className="enlace" onClick={() => start(b, k)}>{t(`bil.action.${actionKey({ ...b, settled: events.some((e) => e.bill_id === b.id && !e.undone_on && ['collect', 'unpaid'].includes(e.event)) }, k)}`)}</button>
                         </Fragment>
                       ))}
-                      {b.status === 'collection' && <small> · {t('bil.inRemittance')}</small>}
+                      {['collection', 'discounted'].includes(b.status) && <small> · {t('bil.inRemittance')}</small>}
                     </div></td>
                   </tr>
                   {open === b.id && (
@@ -244,7 +296,7 @@ function Portfolio({ company, readOnly }) {
                   {act?.bill.id === b.id && (
                     <tr className="detalle"><td colSpan={7}>
                       <div className="formulario tre-ficha">
-                        <h4>{t(`bil.action.${act.kind === 'undo' && b.status === 'portfolio' ? 'cancel' : act.kind}`)} · {t(`bil.instrument.${b.instrument}`)} {b.bill_no}</h4>
+                        <h4>{t(`bil.action.${actionKey({ ...b, settled: events.some((e) => e.bill_id === b.id && !e.undone_on && ['collect', 'unpaid'].includes(e.event)) }, act.kind)}`)} · {billName(t, b)}</h4>
                         <label>{t('date')}<DateField value={act.date} company={company} id="efecto-fecha" onChange={(d) => setAct({ ...act, date: d })} /></label>
                         {needsCash && (
                           <label>{t('bil.cash')}
@@ -258,7 +310,7 @@ function Portfolio({ company, readOnly }) {
                           <label className="casilla"><input type="checkbox" checked={act.charge} onChange={(e) => setAct({ ...act, charge: e.target.checked })} /> {t('bil.charge')}</label>
                         )}
                         {act.kind === 'undo' && <label>{t('bil.reason')}<input value={act.reason} onChange={(e) => setAct({ ...act, reason: e.target.value })} /></label>}
-                        <p className="ayuda ancho-completo">{t(`bil.help.${act.kind}`)}{act.kind === 'unpaid' && ` ${t('bil.help.unpaidNext')}`}</p>
+                        <p className="ayuda ancho-completo">{t(`bil.help.${['discounted', 'factored'].includes(b.status) && act.kind !== 'undo' ? `${act.kind}_${b.status}` : act.kind}`)}{act.kind === 'unpaid' && ` ${t('bil.help.unpaidNext')}`}</p>
                         <div className="botones">
                           <button type="button" disabled={busy || !act.date || (needsCash && !act.cash)} onClick={run}>{t('bil.confirm')}</button>
                           <button type="button" className="secundario" onClick={() => setAct(null)}>{t('cancel')}</button>
@@ -283,18 +335,26 @@ function Remittances({ company, readOnly }) {
   const today = workDate(company)
   const { bills, events, remittances, cash, error, load } = useBillsData(company)
   const banks = cash.filter((a) => a.account_no.startsWith('572'))
-  const [form, setForm] = useState(null)        // { bank, date, ids }
+  const [form, setForm] = useState(null)        // { kind, bank, date, ids, rate, interest, fee }
   const [busy, setBusy] = useState(false)
   const candidates = remittable(bills)
   const sel = remitSelection(bills, form?.ids ?? [])
+  const discount = form?.kind === 'discount'
+  const proposed = discount ? discountInterest(candidates.filter((b) => form.ids.includes(b.id)), form.rate, form.date) : 0
+  const interest = discount ? (form.interest === '' ? proposed : num(form.interest)) : 0
+  const fee = discount ? num(form.fee) : 0
 
   async function remit() {
     setBusy(true)
-    const { data, error: e } = await supabase.rpc('remit_bills', { p_company: company.id, p_bank_account_no: form.bank, p_date: form.date, p_bills: form.ids }).single()
+    const { data, error: e } = discount
+      ? await supabase.rpc('discount_bills', { p_company: company.id, p_bank_account_no: form.bank, p_date: form.date, p_bills: form.ids,
+                                               p_interest: interest, p_fee: fee }).single()
+      : await supabase.rpc('remit_bills', { p_company: company.id, p_bank_account_no: form.bank, p_date: form.date, p_bills: form.ids }).single()
     setBusy(false)
     if (e) return notice.error(e, { company })
-    notice.success({ title: t('bil.remitted').replace('{n}', sel.n).replace('{a}', m(sel.total)),
-                     lines: [t('tre.entryNo').replace('{n}', data.entry_no), t('bil.remittedHelp')] })
+    notice.success({ title: t(discount ? 'bil.discounted' : 'bil.remitted').replace('{n}', sel.n).replace('{a}', m(sel.total)),
+                     lines: [t('tre.entryNo').replace('{n}', data.entry_no), t(discount ? 'bil.discountedHelp' : 'bil.remittedHelp')
+                       .replace('{l}', m(sel.total - interest - fee))] })
     setForm(null)
     load()
   }
@@ -307,7 +367,7 @@ function Remittances({ company, readOnly }) {
     load()
   }
   // Los efectos de cada remesa: los que la remesaron (aunque luego se deshiciera)
-  const billsOf = (r) => events.filter((e) => e.event === 'remit' && e.entry_id === r.entry_id).map((e) => bills.find((b) => b.id === e.bill_id)).filter(Boolean)
+  const billsOf = (r) => events.filter((e) => ['remit', 'discount', 'factor'].includes(e.event) && e.entry_id === r.entry_id).map((e) => bills.find((b) => b.id === e.bill_id)).filter(Boolean)
 
   return (
     <section className="tarjeta">
@@ -317,7 +377,7 @@ function Remittances({ company, readOnly }) {
       {!readOnly && !form && (
         <div className="fila-formulario">
           <button type="button" disabled={candidates.length === 0 || banks.length === 0}
-                  onClick={() => setForm({ bank: banks[0]?.account_no ?? '', date: today, ids: [] })}>+ {t('bil.newRemittance')}</button>
+                  onClick={() => setForm({ kind: 'collection', bank: banks[0]?.account_no ?? '', date: today, ids: [], rate: '', interest: '', fee: '' })}>+ {t('bil.newRemittance')}</button>
           {candidates.length === 0 && <span className="ayuda">{t('bil.noCandidates')}</span>}
           {banks.length === 0 && <span className="aviso">⚠ {t('rec.noBanks')}</span>}
         </div>
@@ -325,6 +385,12 @@ function Remittances({ company, readOnly }) {
       {form && (
         <div className="formulario tre-ficha">
           <h4>{t('bil.newRemittance')}</h4>
+          <div className="ancho-completo"><div className="selector-segmentos" role="group" aria-label={t('bil.remKind.label')}>
+            {['collection', 'discount'].map((k) => (
+              <button key={k} type="button" className={form.kind === k ? 'activo' : ''} aria-pressed={form.kind === k}
+                      onClick={() => setForm({ ...form, kind: k })}>{t(`bil.remKind.${k}`)}</button>
+            ))}
+          </div></div>
           <label>{t('rec.bank')}
             <select value={form.bank} onChange={(e) => setForm({ ...form, bank: e.target.value })}>
               {banks.map((b) => <option key={b.account_no} value={b.account_no}>{b.account_no} · {b.name}</option>)}
@@ -348,7 +414,18 @@ function Remittances({ company, readOnly }) {
               </tbody>
             </table>
           </div>
-          <p className="ayuda ancho-completo"><strong>{t('bil.entry')}</strong> 4312… D {m(sel.total)} / 4310… H {m(sel.total)} · {t('bil.remEntryHelp')}</p>
+          {discount && <>
+            <label>{t('bil.rate')}<input inputMode="decimal" value={form.rate} placeholder="6" onChange={(e) => setForm({ ...form, rate: e.target.value, interest: '' })} /></label>
+            <label>{t('bil.interest')}<input inputMode="decimal" value={form.interest === '' ? String(proposed).replace('.', language === 'en' ? '.' : ',') : form.interest}
+                                             onChange={(e) => setForm({ ...form, interest: e.target.value })} /></label>
+            <label>{t('bil.fee')}<input inputMode="decimal" value={form.fee} placeholder="0" onChange={(e) => setForm({ ...form, fee: e.target.value })} /></label>
+            <p className="ayuda ancho-completo">{t('bil.rateHelp')}</p>
+          </>}
+          <p className="ayuda ancho-completo"><strong>{t('bil.entry')}</strong>{' '}
+            {discount
+              ? `4311… D ${m(sel.total)} / 4310… H ${m(sel.total)} · 572 D ${m(sel.total - interest - fee)} + 6653 D ${m(interest)} + 626 D ${m(fee)} / 5208 H ${m(sel.total)} · ${t('bil.discEntryHelp')}`
+              : `4312… D ${m(sel.total)} / 4310… H ${m(sel.total)} · ${t('bil.remEntryHelp')}`}
+          </p>
           <div className="botones">
             <button type="button" disabled={busy || sel.n === 0 || !form.bank} onClick={remit}>{t('bil.remit')} {sel.n > 0 && `(${sel.n} · ${m(sel.total)})`}</button>
             <button type="button" className="secundario" onClick={() => setForm(null)}>{t('cancel')}</button>
@@ -358,15 +435,17 @@ function Remittances({ company, readOnly }) {
       {remittances.length === 0 ? <Empty text={t('bil.noRemittances')} /> : (
         <div className="tabla-ancha" tabIndex={0} role="region" aria-label={t('bil.remTitle')}>
           <table className="informe">
-            <thead><tr><th className="col-fecha">{t('date')}</th><th>{t('rec.bank')}</th><th>{t('bil.bills')}</th><th className="num">{t('pay.amount')}</th><th>{t('bil.status.label')}</th><th /></tr></thead>
+            <thead><tr><th className="col-fecha">{t('date')}</th><th>{t('bil.remKind.label')}</th><th>{t('rec.bank')}</th><th>{t('bil.bills')}</th><th className="num">{t('pay.amount')}</th><th>{t('bil.status.label')}</th><th /></tr></thead>
             <tbody>
               {remittances.map((r) => {
                 const list = billsOf(r)
                 const live = !r.cancelled_on
-                const canUndo = live && list.every((b) => b.status === 'collection')
+                const canUndo = live && r.kind !== 'factoring' && list.every((b) => b.status === (r.kind === 'discount' ? 'discounted' : 'collection'))
                 return (
                   <tr key={r.id} className={live ? '' : 'anulada'}>
                     <td>{shortDate(r.remit_date)}</td>
+                    <td>{r.kind === 'factoring' ? t(`bil.recourse.${r.with_recourse ? 'with' : 'without'}`) : t(`bil.remKind.${r.kind}`)}
+                      {Number(r.interest) + Number(r.fee) > 0 && <small> · {t('bil.costs')} {m(Number(r.interest) + Number(r.fee))}</small>}</td>
                     <td>{r.gl_accounts?.account_no} · {r.gl_accounts?.name}</td>
                     <td>{list.map((b) => b.bill_no).join(', ')}</td>
                     <td className="num">{m(list.reduce((s, b) => s + Number(b.amount), 0))}</td>

@@ -77,6 +77,13 @@ do $$ declare r record; c uuid; fy uuid; a uuid; begin
   insert into public.ctx values ('EXTRACTO', erp.generate_practice_statement(c, '57200001', '2026-12-01', '2026-12-31', 1));
   perform erp.post_bank_line((select l.id from erp.bank_statement_lines l
                                where l.statement_id = (select e from public.ctx where k = 'EXTRACTO') and l.concept like 'Comisión%'), '62300001');
+  -- v0.64.0: una letra remesada al cobro (nadie debe cobrársela, deshacérsela ni remesársela a otro)
+  perform erp.remit_bills(c, '57200001', '2026-12-31', array[(select b.bill_id from erp.create_bill(jsonb_build_object(
+    'company_id', c, 'direction', 'receivable', 'instrument', 'bill', 'bill_no', 'G-1', 'partner_id', o.partner_id,
+    'issue_date', '2026-12-31', 'due_date', '2027-01-31',
+    'applications', jsonb_build_array(jsonb_build_object('invoice_id', o.invoice_id, 'amount', o.pending)))) b)])
+  from erp.open_items(c, '2026-12-31') o join erp.business_partners bp on bp.id = o.partner_id
+  where o.invoice_type = 'sale' and o.pending > 0 and bp.partner_type = 'customer' order by o.invoice_no limit 1;
   -- una importación empezada (la víctima es miembro: la importa en permanente)
   select * into r from erp.import_start('Importada', 8, 'mainland', 'services', 'sage', 'diario.csv');
   insert into public.ctx values ('I', r.company_id), ('LOTE', r.batch_id);
@@ -129,7 +136,8 @@ insert into public.mapa (param, tabla) values
   ('p_adjustment', 'corporate_tax_adjustments'), ('p_call', 'ai_calls'), ('p_transfer', 'cash_transfers'),   -- v0.62.0
   ('p_item', 'cash_forecast_items'),   -- v0.62.1
   ('p_statement', 'bank_statements'), ('p_line', 'bank_statement_lines'), ('p_lines', 'bank_statement_lines'),
-  ('p_journal_lines', 'journal_lines'), ('p_match', 'bank_matches');   -- v0.62.2
+  ('p_journal_lines', 'journal_lines'), ('p_match', 'bank_matches'),   -- v0.62.2
+  ('p_bill', 'bills'), ('p_bills', 'bills'), ('p_remittance', 'bill_remittances');   -- v0.64.0
 -- v0.60.6 (H-079): un justificante de IA de la víctima (erp.ai_refund no debe devolvérselo a otro)
 insert into erp.ai_calls (user_id, used_on) values ('00000000-0000-0000-0000-0000000000b1', current_date);
 update public.mapa m set real = case

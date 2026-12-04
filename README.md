@@ -51,7 +51,7 @@ española y el funcionamiento real de un ERP. Los ERP comerciales son caros y di
 propia, así que decidí **construir uno**. Diseñar la tabla de asientos obliga a entender *por qué* un ERP impone
 cada regla. Además, todo el código está en inglés para practicar el vocabulario técnico de BC y SAP.
 
-## ¿Qué hace hoy? (v0.63.0)
+## ¿Qué hace hoy? (v0.64.0)
 
 **Primeros pasos y navegación**
 - **Pantalla de Inicio** en cada empresa:
@@ -125,7 +125,9 @@ cada regla. Además, todo el código está en inglés para practicar el vocabula
   IVA/IGIC) que se descuentan en la factura final. Un pago anulado conserva su fecha y su motivo. **Previsión a 13
   semanas** (v0.62.1): lo que ya está en el ERP, en la semana en la que se cobrará o pagará, con la primera semana que
   no llega. **Conciliación bancaria** (v0.62.2) con extractos de práctica: emparejar, registrar comisiones e
-  intereses, el estado de conciliación y cerrarla cuando cuadra.
+  intereses, el estado de conciliación y cerrarla cuando cuadra. **Cartera de efectos** (v0.64.0): letras y pagarés a
+  cobrar y a pagar desde las facturas pendientes, remesas al cobro de práctica, cobro con comisión, impagados (con la
+  devolución repercutida o no) y su cobro.
 - **Cuentas controladas** con un interruptor por empresa: **estricto** como SAP o Business Central (un asiento
   manual sobre la 410, la 430 o la 472 no se contabiliza: se registra desde su pantalla) o **guiado** como los ERP
   españoles (avisa antes y lo lista después). **Comprobaciones del auditor** a una fecha: IVA/IGIC frente al libro
@@ -594,6 +596,8 @@ cuadrados. El ERP también lee directamente los diarios en Excel y los de Busine
 - [x] **v0.62.0**: Tesorería I: la ficha de cada caja, banco o póliza con su saldo y lo disponible, traspasos entre cuentas propias, anticipos con su factura que se descuentan en la final y el historial de los pagos anulados
 - [x] **v0.62.1**: Tesorería II: la previsión a 13 semanas (partidas abiertas con el retraso real de cada cliente, préstamos, impuestos, nóminas y partidas manuales) y la caja en negativo que en modo guiado avisa en vez de bloquear
 - [x] **v0.63.0**: interfaz por áreas: las áreas en pestañas arriba y una cinta con las pantallas de cada área en grupos (sustituye al menú lateral)
+- [ ] **v0.64.1**: Cartera de efectos II: descuento comercial, factoring con y sin recurso y riesgo vivo en la previsión
+- [x] **v0.64.0**: Cartera de efectos I: letras y pagarés desde las facturas pendientes, remesas al cobro de práctica, cobro con comisión, impagados y su cobro
 - [ ] **v0.63.1**: Inicio nuevo, buscador «Ir a…» y botón «Nuevo»
 - [x] **v0.62.2**: Tesorería III: la conciliación bancaria con extractos de práctica (emparejamiento automático y a mano, comisiones e intereses desde la conciliación, estado de conciliación, cierre y reapertura) y los anticipos de inmovilizado (239/209)
 - [ ] Más botones en la barra superior

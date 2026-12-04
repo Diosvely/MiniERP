@@ -8,6 +8,7 @@ import { accountState, available, cashWarning, ibanBlocks, kindsFor } from '../t
 import DateField from './DateField'
 import TreasuryForecast from './TreasuryForecast'
 import TreasuryReconciliation from './TreasuryReconciliation'
+import TreasuryBills from './TreasuryBills'
 import ErrorBox from './ErrorBox'
 import Empty from './Empty'
 
@@ -19,6 +20,8 @@ import Empty from './Empty'
 export default function Treasury({ company, readOnly, tab }) {
   if (tab === 'forecast') return <TreasuryForecast company={company} readOnly={readOnly} />
   if (tab === 'reconcile') return <TreasuryReconciliation company={company} readOnly={readOnly} />
+  // v0.64.0 · la cartera de efectos y sus remesas (ADR 0073)
+  if (tab === 'bills' || tab === 'remittances') return <TreasuryBills company={company} readOnly={readOnly} view={tab} />
   return <TreasuryAccounts company={company} readOnly={readOnly} />
 }
 

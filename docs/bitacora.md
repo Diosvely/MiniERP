@@ -2186,3 +2186,14 @@ portada; el glosario, el README y once ADR.
   auditorías y las pestañas de Tesorería, en la cinta. Solo web.
 - **Lo aprendido:** antes de cambiar la interfaz, un boceto con dos opciones lado a lado decide mejor que una
   descripción. Y una regla de tamaño con su prueba (4 grupos, 5 botones) evita que el menú se vuelva a desbordar.
+
+## 2026-12-04 · v0.64.0 · Cartera de efectos I: letras y pagarés
+- **Por qué:** primer paso de la ruta del temario de Administración de Empresas (temas 46 y 51). Un cliente puede pagar
+  con una letra o un pagaré, y el ERP no sabía guardarlos, mandarlos al banco ni tratar un impagado.
+- **Qué se hizo:** un efecto nace de facturas pendientes (la aceptación es un cobro sin dinero: 4310 D / 430 H), se
+  remesa al banco (4312), se cobra con la comisión (626) o sale impagado (4315), y cada paso se deshace con su
+  contraasiento. También los efectos a pagar (401). Remesas solo de práctica.
+- **Lo aprendido:** reutilizar el cobro para la aceptación hace que la factura, el retraso del cliente y la previsión
+  cuadren sin tocar sus pantallas. Y en una misma transacción `now()` no cambia: el orden de los pasos necesita su propia
+  secuencia.
+

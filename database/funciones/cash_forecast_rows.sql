@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.cash_forecast_rows · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0104_treasury_forecast   →   la vigente es la de 0104_treasury_forecast
+-- Definida en: 0104_treasury_forecast 0106_bills_portfolio   →   la vigente es la de 0106_bills_portfolio
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.cash_forecast_rows(p_company uuid, p_date date, p_mode text)
@@ -45,6 +45,17 @@ begin
          false, o.invoice_id, coalesce(o.external_document_no, o.invoice_no), o.partner_name
   from erp.open_items(p_company, v_date) o
   where abs(o.pending) > 0.005;
+
+  -- 0106 · los efectos vivos (D8): a cobrar, en su vencimiento (los impagados, como cobros vencidos, con los gastos
+  -- repercutidos); a pagar, en su vencimiento. El banco cobra la remesa al vencimiento: no cambia la fecha.
+  return query
+  select case when b.direction = 'receivable' and (b.status = 'unpaid' or b.due_date < v_date) then 'overdue_collections'
+              when b.direction = 'receivable' then 'collections' else 'payments' end,
+         case when b.direction = 'payable' then greatest(b.due_date, v_date) else b.due_date end,
+         (case when b.direction = 'receivable' then b.amount + b.expenses else -b.amount end)::numeric,
+         false, b.id, erp.bill_label(b.instrument, b.bill_no), bp.name
+  from erp.bills b join erp.business_partners bp on bp.id = b.partner_id
+  where b.company_id = p_company and b.status in ('portfolio', 'collection', 'unpaid') and b.issue_date <= v_date;
 
   -- Cuotas de préstamos y leasing
   return query

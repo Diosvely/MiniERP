@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.cancel_payment · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0035_payments 0103_treasury_accounts_transfers_advances   →   la vigente es la de 0103_treasury_accounts_transfers_advances
+-- Definida en: 0035_payments 0103_treasury_accounts_transfers_advances 0106_bills_portfolio   →   la vigente es la de 0106_bills_portfolio
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.cancel_payment(p_payment uuid, p_date date DEFAULT NULL::date, p_reason text DEFAULT NULL::text)
@@ -17,6 +17,10 @@ begin
   select * into v_p from erp.payments where id = p_payment;
   if not found or not erp.can_write(v_p.company_id) then raise exception 'Payment not found (or no permission)'; end if;
   if v_p.cancel_entry_id is not null or v_p.cancelled_on is not null then raise exception 'This payment is already cancelled'; end if;
+  -- 0106 · la aceptación de un efecto se deshace en la Cartera de efectos (si no, el efecto seguiría vivo)
+  if coalesce(current_setting('erp.bill_engine', true), '') <> 'on' and exists (select 1 from erp.bills b where b.payment_id = v_p.id) then
+    raise exception 'This payment is a bill: undo it from the bill portfolio';
+  end if;
 
   if v_p.linked then
     -- 0103 · H-011: antes se borraba (y con él, qué facturas pagaba). Ahora se marca: el asiento manual se queda como

@@ -153,7 +153,7 @@ export default function CompanyView({ company: base, readOnly, canPublish, isOwn
   const areas = visibleAreas(navOpts, { companyActions })
   const groups = visibleGroups(area, navOpts)
   // La ruta Área › Pantalla (en Tesorería, la pestaña abierta)
-  const crumb = section === 'treasury' ? t(`areaItem.treasury_${['forecast', 'reconcile'].includes(params[0]) ? params[0] : 'accounts'}`) : label(section)
+  const crumb = section === 'treasury' ? t(`areaItem.treasury_${['forecast', 'reconcile', 'bills', 'remittances'].includes(params[0]) ? params[0] : 'accounts'}`) : label(section)
   function pickArea(a) {
     const first = a === 'home' ? 'home' : firstScreen(a, navOpts)
     if (first && a !== area) { setPicked(null); go(first) } else setPicked({ area: a, at: section })

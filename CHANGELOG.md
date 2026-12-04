@@ -2,6 +2,21 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [0.64.0] - 2026-12-04
+### Añadido
+- **Cartera de efectos** (Tesorería › Efectos, ADR 0073, migración 0106): letras de cambio y pagarés, a cobrar y a
+  pagar, que nacen de facturas pendientes (la factura queda cobrada o pagada «con efecto»: 4310 D / 430 H o
+  400 D / 401 H). Remesas al cobro de práctica (4312), cobro al vencimiento con la comisión del banco (626), impagado
+  (4315) con la comisión de devolución a la 626 o repercutida al cliente, cobro del impagado, historia de cada efecto y
+  deshacer el último paso. Sin ficheros bancarios reales.
+- Los efectos vivos en la previsión de tesorería; el retraso medio del cliente no cuenta la aceptación como un cobro.
+- 431, 441, 401 y 411, cuentas controladas por la Cartera de efectos en modo estricto.
+### Arreglado
+- El título de la versión 0.62.2 en este CHANGELOG.
+### Pruebas
+- Fase 90 (nueva): aceptación, remesa, cobro con comisión, impagado, gastos repercutidos, cobro del impagado, deshacer,
+  candados, efectos a pagar, previsión, modo estricto y permisos. Fases 23 y 80 al día. `frontend/src/bills.test.js`.
+
 ## [0.63.0] - 2026-12-04
 ### Cambiado
 - **Interfaz por áreas** (ADR 0072): las áreas en pestañas arriba (Inicio, Contabilidad, Facturación, Tesorería,
@@ -15,7 +30,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 - `frontend/src/areas.test.js`: cada pantalla en una sola área, máximo de grupos y botones, modo Básico, permisos y
   textos en los dos idiomas.
 
- - 2026-12-04
+## [0.62.2] - 2026-12-04
 ### Añadido
 - **Conciliación bancaria** (Tesorería → «Conciliación», ADR 0071, migración 0105): extractos de práctica generados
   con semilla (con un pago en tránsito, un error de importe, una comisión, intereses y un cobro sin registrar) o

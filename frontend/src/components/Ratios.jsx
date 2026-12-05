@@ -10,6 +10,7 @@ import ErrorBox from './ErrorBox'
 import RatioTrend from './RatioTrend'
 import Link from './Link'
 import ReportRules from './ReportRules'
+import CashCycle from './CashCycle'
 import { dashPath, euros } from '../dashboards'
 import { inventoriesOf, ratioAlarm, ratioParts, ratioReading, worsens } from '../ratioCards'
 
@@ -203,6 +204,7 @@ export default function Ratios({ company }) {
         )
       })}
 
+      {rows.length > 0 && <CashCycle company={company} year={year} />}
       {rows.length > 0 && <p className="ayuda">{t('ratiosNote')}</p>}
       {rows.length > 0 && <section className="tarjeta"><ReportRules which="ratios" /></section>}
       {rows.length > 0 && <AskAnalyst />}

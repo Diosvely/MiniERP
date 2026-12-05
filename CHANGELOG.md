@@ -2,6 +2,19 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [0.65.0] - 2026-12-05
+### Añadido
+- **Análisis horizontal y vertical** (Informes › Análisis, ADR 0076, migración 0109): el Balance o la PyG de hasta 5
+  ejercicios con números índice, variación del último año y % vertical; a Excel.
+- **El ciclo del dinero** en Ratios: periodo medio de maduración económico y financiero (almacén, fabricación, venta,
+  cobro y pago, con saldos medios) en una línea de tiempo, y las NOF frente al fondo de maniobra.
+### Cambiado
+- P-14: el Balance se compara por defecto con la **misma fecha del año anterior**; el cierre anterior, la apertura y el
+  compensado siguen como opciones, y la cabecera dice siempre la fecha comparada.
+### Pruebas
+- Fase 93 (nueva): varios ejercicios, periodo medio de maduración comercial e industrial, NOF y fondo de maniobra, y
+  permisos. `src/horizontal.test.js` y `tests/compare.test.js` (P-14).
+
 ## [0.64.2] - 2026-12-05
 ### Añadido
 - **Balance de apertura** (Informes › Balance › Comparar con «Apertura», ADR 0075, migración 0108): hoy · apertura ·

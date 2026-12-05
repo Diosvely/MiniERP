@@ -1,6 +1,6 @@
 # Funciones del esquema erp (versión vigente)
 
-Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0108`.
+Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0109`.
 No se edita a mano: el código fuente son las migraciones. Esto es para **estudiar** cada función en su forma
 actual sin rastrear sus redefiniciones.
 
@@ -9,7 +9,7 @@ actual sin rastrear sus redefiniciones.
 - **Tipo:** *invoker* (se ejecuta con los permisos de quien llama: manda la RLS), *security definer* (con los del
   dueño: comprueba ella misma los permisos) o *trigger*.
 
-436 funciones.
+439 funciones.
 
 | Función | Versiones | Vigente en | Tipo |
 |---|---|---|---|
@@ -88,6 +88,7 @@ actual sin rastrear sus redefiniciones.
 | [`case_progress`](case_progress.sql) | 1 | 0067_case_screen | invoker |
 | [`cash_balance`](cash_balance.sql) | 1 | 0103_treasury_accounts_transfers_advances | security definer |
 | [`cash_check`](cash_check.sql) | 2 | 0104_treasury_forecast | security definer |
+| [`cash_cycle`](cash_cycle.sql) | 1 | 0109_horizontal_cycle_nof | security definer |
 | [`cash_flow_check`](cash_flow_check.sql) | 3 | 0074_report_simulation | security definer |
 | [`cash_flow_statement`](cash_flow_statement.sql) | 2 | 0074_report_simulation | security definer |
 | [`cash_forecast`](cash_forecast.sql) | 1 | 0104_treasury_forecast | security definer |
@@ -144,6 +145,7 @@ actual sin rastrear sus redefiniciones.
 | [`create_posting_account`](create_posting_account.sql) | 1 | 0002_chart_of_accounts | invoker |
 | [`create_provision`](create_provision.sql) | 1 | 0045_provisions | security definer |
 | [`create_synthetic_company`](create_synthetic_company.sql) | 2 | 0087_synthetic_batches | invoker |
+| [`cycle_accounts`](cycle_accounts.sql) | 1 | 0109_horizontal_cycle_nof | security definer |
 | [`dash_metric_values`](dash_metric_values.sql) | 4 | 0082_tax_dashboard | invoker |
 | [`dash_month_ends`](dash_month_ends.sql) | 1 | 0075_dashboards | invoker |
 | [`dash_quarters`](dash_quarters.sql) | 1 | 0082_tax_dashboard | invoker |
@@ -211,6 +213,7 @@ actual sin rastrear sus redefiniciones.
 | [`fs_model_amounts`](fs_model_amounts.sql) | 1 | 0089_balance_models | invoker |
 | [`fs_model_classified_at`](fs_model_classified_at.sql) | 1 | 0089_balance_models | invoker |
 | [`fs_model_line_set`](fs_model_line_set.sql) | 1 | 0089_balance_models | invoker |
+| [`fs_multi_year`](fs_multi_year.sql) | 1 | 0109_horizontal_cycle_nof | invoker |
 | [`fs_opening`](fs_opening.sql) | 1 | 0108_opening_balance | invoker |
 | [`general_ledger`](general_ledger.sql) | 3 | 0077_large_companies | security definer |
 | [`generate_practice_statement`](generate_practice_statement.sql) | 1 | 0105_bank_reconciliation | security definer |

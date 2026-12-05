@@ -39,7 +39,7 @@ export const AREAS = [
   ] },
   { id: 'reports', groups: [
     { id: 'statements', items: ['balance', 'pyg', 'cashflow', 'ecpn'] },
-    { id: 'analysis', items: ['ratios', { dash: 'tablero' }] },
+    { id: 'analysis', items: ['ratios', 'horizontal', { dash: 'tablero' }] },
     { id: 'audit', items: ['checks', { dash: 'auditoria' }] },
   ] },
   { id: 'learn', groups: [

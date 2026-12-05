@@ -2,6 +2,18 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [0.65.1] - 2026-12-05
+### Añadido
+- **La memoria de las cuentas anuales** (Informes › Estados financieros › Memoria, ADR 0077, migración 0110): 14 notas
+  del modelo PYMES con lo que rellena el ERP (aplicación del resultado, inmovilizado y amortización, activos y pasivos
+  financieros, fondos propios, situación fiscal, ingresos y gastos, subvenciones, plantilla media y periodo medio de pago
+  a proveedores) y un texto por nota que escribe el alumno; se imprime o se guarda en PDF.
+### Cambiado
+- En la cinta de Informes, «Cambios en el patrimonio neto» se abrevia como «Patrimonio neto».
+### Pruebas
+- Fase 94 (nueva): cifras de la memoria, plantilla media, periodo medio de pago, notas del alumno y permisos.
+  `src/annualReport.test.js`.
+
 ## [0.65.0] - 2026-12-05
 ### Añadido
 - **Análisis horizontal y vertical** (Informes › Análisis, ADR 0076, migración 0109): el Balance o la PyG de hasta 5

@@ -38,6 +38,7 @@ import ProRata from './ProRata'
 import CashFlow from './CashFlow'
 import Ratios from './Ratios'
 import HorizontalAnalysis from './HorizontalAnalysis'
+import AnnualReport from './AnnualReport'
 import AiPanel from './AiPanel'
 import { AiProvider } from './AiContext'
 import CompanyAccess from './CompanyAccess'
@@ -293,6 +294,7 @@ export default function CompanyView({ company: base, readOnly, canPublish, isOwn
         {section === 'cashflow' && <CashFlow company={company} />}
         {section === 'ratios' && <Ratios company={company} />}
         {section === 'horizontal' && <HorizontalAnalysis company={company} />}
+        {section === 'memory' && <AnnualReport company={company} readOnly={readOnly} />}
         {section === 'reports' && <Reports company={company} params={params} />}
         {section === 'checks' && <Checks company={company} readOnly={readOnly} onChanged={onChanged} />}
         {section === 'asiento' && <EntryDetail key={params.join('/')} company={company} year={params[0]} entryNo={params[1]} />}

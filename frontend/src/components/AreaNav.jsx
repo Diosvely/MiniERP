@@ -18,6 +18,8 @@ export default function AreaNav({ company, areas, area, groups, section, param, 
   const itemLabel = (it) => {
     if (typeof it !== 'string') return it.to ? `${label(it.to)} ↗` : t(`areaItem.${it.key}`)
     const [s, p] = it.split('/')
+    // v0.65.1 · nombres cortos en la cinta donde el largo no cabe (el completo sale al pasar el ratón)
+    if (!p && s === 'ecpn') return t('areaItem.ecpn')
     return p ? t(`areaItem.${s}_${p}`) : (s === 'treasury' ? t('areaItem.treasury_accounts') : label(s))
   }
   const go = (it) => {

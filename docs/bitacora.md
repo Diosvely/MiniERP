@@ -2223,3 +2223,11 @@ portada; el glosario, el README y once ADR.
 - **Lo aprendido:** con apertura, los saldos medios salen solos ((apertura + hoy) / 2): el Balance de apertura de la
   v0.64.2 era la pieza que faltaba. Y FM − NOF es, en el fondo, la tesorería menos la deuda financiera a corto.
 
+## 2026-12-05 · v0.65.1 · La memoria de las cuentas anuales
+- **Por qué:** cierra el tema 4 de la ruta del temario: las cuentas anuales son cuatro documentos y faltaba la memoria.
+- **Qué se hizo:** una pantalla con las 14 notas del modelo PYMES: el ERP rellena las cifras (inmovilizado, fondos
+  propios, pasivos, situación fiscal, plantilla media, periodo medio de pago a proveedores…) y el alumno escribe el
+  resto; se imprime en PDF.
+- **Lo aprendido:** con la apertura de la v0.64.2, los movimientos de cada masa (inicial, entradas, salidas, final) salen
+  de una sola consulta por prefijos de cuenta.
+

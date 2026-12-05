@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.purge_company_step · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0072_temporary_companies 0103_treasury_accounts_transfers_advances 0105_bank_reconciliation 0106_bills_portfolio   →   la vigente es la de 0106_bills_portfolio
+-- Definida en: 0072_temporary_companies 0103_treasury_accounts_transfers_advances 0105_bank_reconciliation 0106_bills_portfolio 0110_annual_report_notes   →   la vigente es la de 0110_annual_report_notes
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.purge_company_step(p_company uuid, p_batch integer DEFAULT 5000)
@@ -33,6 +33,7 @@ begin
   delete from erp.fixed_assets    where company_id = p_company;
   delete from erp.bank_statements where company_id = p_company;   -- 0105 (sus líneas y parejas, en cascada; apuntan a apuntes)
   delete from erp.cash_transfers  where company_id = p_company;   -- v0.62.0 (apuntan a asientos)
+  delete from erp.memory_notes    where company_id = p_company;   -- 0110
   delete from erp.bills           where company_id = p_company;   -- 0106 (sus pasos, en cascada; antes que los pagos)
   delete from erp.bill_remittances where company_id = p_company;  -- 0106
   delete from erp.payments        where company_id = p_company;   -- sus aplicaciones, en cascada

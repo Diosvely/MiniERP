@@ -1,6 +1,6 @@
 # Funciones del esquema erp (versión vigente)
 
-Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0109`.
+Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0110`.
 No se edita a mano: el código fuente son las migraciones. Esto es para **estudiar** cada función en su forma
 actual sin rastrear sus redefiniciones.
 
@@ -9,7 +9,7 @@ actual sin rastrear sus redefiniciones.
 - **Tipo:** *invoker* (se ejecuta con los permisos de quien llama: manda la RLS), *security definer* (con los del
   dueño: comprueba ella misma los permisos) o *trigger*.
 
-439 funciones.
+442 funciones.
 
 | Función | Versiones | Vigente en | Tipo |
 |---|---|---|---|
@@ -282,6 +282,8 @@ actual sin rastrear sus redefiniciones.
 | [`loan_year_end`](loan_year_end.sql) | 1 | 0062_loans | security definer |
 | [`loan_year_end_preview`](loan_year_end_preview.sql) | 1 | 0062_loans | security definer |
 | [`match_lines`](match_lines.sql) | 1 | 0105_bank_reconciliation | security definer |
+| [`memory_data`](memory_data.sql) | 1 | 0110_annual_report_notes | security definer |
+| [`memory_moves`](memory_moves.sql) | 1 | 0110_annual_report_notes | security definer |
 | [`month_close_preview`](month_close_preview.sql) | 1 | 0069_monthly_accounting | security definer |
 | [`my_profile`](my_profile.sql) | 3 | 0072_temporary_companies | security definer |
 | [`my_role`](my_role.sql) | 1 | 0006_security_rls | security definer |
@@ -319,7 +321,7 @@ actual sin rastrear sus redefiniciones.
 | [`provision_balance`](provision_balance.sql) | 1 | 0045_provisions | invoker |
 | [`provision_post`](provision_post.sql) | 1 | 0045_provisions | security definer |
 | [`provision_prefix`](provision_prefix.sql) | 1 | 0045_provisions | invoker |
-| [`purge_company_step`](purge_company_step.sql) | 4 | 0106_bills_portfolio | security definer |
+| [`purge_company_step`](purge_company_step.sql) | 5 | 0110_annual_report_notes | security definer |
 | [`quality_card`](quality_card.sql) | 1 | 0084_quality_dashboard | invoker |
 | [`quality_checks`](quality_checks.sql) | 1 | 0084_quality_dashboard | invoker |
 | [`quarter_end`](quarter_end.sql) | 1 | 0012_tax_settlement | invoker |
@@ -349,6 +351,7 @@ actual sin rastrear sus redefiniciones.
 | [`save_draft`](save_draft.sql) | 1 | 0070_entries_screen | security definer |
 | [`save_employee`](save_employee.sql) | 1 | 0049_payroll | security definer |
 | [`save_forecast_item`](save_forecast_item.sql) | 1 | 0104_treasury_forecast | security definer |
+| [`save_memory_note`](save_memory_note.sql) | 1 | 0110_annual_report_notes | security definer |
 | [`save_statement`](save_statement.sql) | 1 | 0105_bank_reconciliation | security definer |
 | [`set_company_demo`](set_company_demo.sql) | 3 | 0086_synthetic_companies | security definer |
 | [`set_control_mode`](set_control_mode.sql) | 1 | 0036_controlled_accounts | security definer |

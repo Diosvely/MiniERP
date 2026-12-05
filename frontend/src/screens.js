@@ -34,7 +34,8 @@ export const SCREENS = [
   { id: 'cashflow', group: 'menuReports' },
   { id: 'ecpn', group: 'menuReports' },   // v0.44.0 · estado de cambios en el patrimonio neto
   { id: 'ratios', group: 'menuReports' },
-  { id: 'horizontal', group: 'menuReports' },   // v0.65.0 · análisis horizontal y vertical (ADR 0076)
+  { id: 'horizontal', group: 'menuReports' },
+  { id: 'memory', group: 'menuReports' },   // v0.65.1 · la memoria de las cuentas anuales (ADR 0077)   // v0.65.0 · análisis horizontal y vertical (ADR 0076)
   { id: 'reports', group: 'menuReports' },
   { id: 'checks', group: 'menuReports' },
   { id: 'accounts', group: 'menuMasterData' },

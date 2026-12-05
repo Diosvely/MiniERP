@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.fs_classified_at · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0075_dashboards 0077_large_companies 0078_company_isolation   →   la vigente es la de 0078_company_isolation
+-- Definida en: 0075_dashboards 0077_large_companies 0078_company_isolation 0108_opening_balance   →   la vigente es la de 0108_opening_balance
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.fs_classified_at(p_company uuid, p_year integer, p_statement text, p_dates date[])
@@ -17,6 +17,7 @@ AS $function$
     where e.fiscal_year_id = (select fy.id from erp.fiscal_years fy where fy.company_id = p_company and fy.year = p_year)
       and e.company_id = p_company and erp.counts_in_reports(e.status, e.id)
       and e.entry_type not in ('closing_pl', 'closing') and erp.can_report(p_company)
+      and (not erp.opening_only() or e.entry_type = 'opening')   -- 0108 · el Balance de apertura
     offset 0
   ), mov as (
     select g.account_no, g.name, g.name_en, e.posting_date, sum(l.debit - l.credit) as amt

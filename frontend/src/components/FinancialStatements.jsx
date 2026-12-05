@@ -3,7 +3,7 @@ import { supabase } from '../supabase'
 import { useI18n } from '../i18n'
 import { workDate, workYear } from '../workDate'
 import { money } from '../format'
-import { COMP_RATIOS, COMPARE_WITH, changePct, prevCutoff, timesBigger } from '../compare'
+import { COMP_RATIOS, COMPARE_WITH, changePct, openingMismatches, prevCutoff, timesBigger } from '../compare'
 import ErrorBox from './ErrorBox'
 import ReportActions from './ReportActions'
 import { downloadXlsx, fileName } from '../exportXlsx'
@@ -41,6 +41,8 @@ import { BALANCE_MODELS, modelFor, modelSource, readModel, saveModel } from '../
 // Balance que saldría compensando las subcuentas de un mismo subgrupo (erp.fs_compensated): sin compensar ·
 // compensado · diferencia · %, un aviso con lo que esconde y los ratios de los dos (erp.fs_compensated_ratios). El ERP
 // sigue sin compensar: la columna compensada solo enseña cuánto engañaría.
+// v0.64.2 · BALANCE DE APERTURA (ADR 0075): «Comparar con» la apertura del ejercicio (solo el asiento de apertura,
+// erp.fs_opening): hoy · apertura · variación del año · %, y el cierre del año anterior para ver que la apertura cuadra.
 export default function FinancialStatements({ company, statement }) {
   const { t, language } = useI18n()
   const [years, setYears] = useState([])
@@ -56,6 +58,7 @@ export default function FinancialStatements({ company, statement }) {
   const model = modelFor(statement, chosen)
   const [compare, setCompare] = useState('prev')   // v0.60.7: 'prev' (ejercicio anterior) o 'comp' (compensado)
   const comp = statement === 'balance' && compare === 'comp'
+  const opening = statement === 'balance' && compare === 'opening'   // v0.64.2
   const [ratios, setRatios] = useState([])
   const chooseModel = (code) => { setChosen(code); saveModel(code) }
 
@@ -70,7 +73,11 @@ export default function FinancialStatements({ company, statement }) {
 
   useEffect(() => {
     setOpen({})
-    if (comp) {
+    if (opening) {
+      supabase.rpc('fs_opening', { p_company: company.id, p_year: Number(year), p_to_date: toDate || null, p_drafts: sim, p_model: model })
+        .then(({ data, error }) => (error ? setError(error.message)
+          : (setError(''), setRows((data ?? []).map((r) => ({ ...r, amount_prev: r.amount_opening }))))))
+    } else if (comp) {
       const args = { p_company: company.id, p_year: Number(year), p_to_date: toDate || null, p_drafts: sim, p_model: model }
       // La columna «anterior» pasa a ser la compensada: así sirven la tabla, la variación y el Excel de siempre
       supabase.rpc('fs_compensated', args)
@@ -88,14 +95,17 @@ export default function FinancialStatements({ company, statement }) {
       p_company: company.id, p_year: Number(year), p_to: toDate || null, p_drafts: sim, p_model: model,
     })
       .then(({ data, error }) => setAnomalies(error ? [] : data ?? []))   // el aviso no debe impedir ver el Balance
-  }, [company.id, year, toDate, statement, sim, model, comp])
+  }, [company.id, year, toDate, statement, sim, model, comp, opening])
 
   // Las cuentas anuales muestran los negativos entre paréntesis: (1.234,00)
   const m = (v) => (Number(v) < 0 ? `(${money(-v, language)})` : money(v, language))
   const label = (r) => (language === 'en' ? r.label_en : r.label)
 
   // ¿Hay ejercicio anterior? Si no, no se enseñan sus columnas (estarían a cero y confundirían)
-  const hasPrev = comp || years.includes(Number(year) - 1)
+  const hasPrev = comp || opening || years.includes(Number(year) - 1)
+  const hasClose = opening && years.includes(Number(year) - 1)   // v0.64.2: la columna del cierre anterior
+  const noOpening = opening && rows.length > 0 && !Number(rows[0].opening_entries)
+  const mismatches = opening ? openingMismatches(rows) : []
   // Fecha de corte del ejercicio anterior: Balance → su cierre (null); PyG → la misma fecha un año antes
   const prevDate = prevCutoff(statement, toDate)
   const shortDate = (d) => new Date(`${d}T00:00:00`).toLocaleDateString(language === 'en' ? 'en-GB' : 'es-ES')
@@ -107,11 +117,11 @@ export default function FinancialStatements({ company, statement }) {
     })
     // Compensado: las cuentas, con su saldo sin compensar (compensar es sumar cuentas: no hay importe por cuenta)
     const [now, before] = await Promise.all([ask(Number(year), toDate || null),
-      hasPrev && !comp ? ask(Number(year) - 1, prevDate) : Promise.resolve({ data: [] })])
+      hasPrev && !comp && !opening ? ask(Number(year) - 1, prevDate) : Promise.resolve({ data: [] })])
     if (now.error || before.error) return setError((now.error || before.error).message)
     // Una fila por subcuenta con los dos importes (puede existir solo en uno de los dos ejercicios)
     const byAccount = new Map()
-    for (const a of now.data) byAccount.set(a.account_no, { ...a, amount_prev: comp ? null : 0 })
+    for (const a of now.data) byAccount.set(a.account_no, { ...a, amount_prev: comp || opening ? null : 0 })
     for (const a of before.data) {
       const row = byAccount.get(a.account_no)
       if (row) row.amount_prev = a.amount
@@ -124,12 +134,12 @@ export default function FinancialStatements({ company, statement }) {
   //   compensado: sin compensar − compensado (lo que la compensación esconde) y su % sobre el compensado
   const diff = (r) => (r.amount_prev == null ? 0 : Number(r.amount) - Number(r.amount_prev))
   const pct = (r) => (r.amount_prev == null ? '' : changePct(r.amount, r.amount_prev, language))
-  const colPrev = comp ? t('cmp.comp') : String(Number(year) - 1)
-  const colChange = comp ? t('cmp.diff') : t('fsChange')
+  const colPrev = comp ? t('cmp.comp') : opening ? t('opn.col').replace('{y}', year) : String(Number(year) - 1)
+  const colChange = comp ? t('cmp.diff') : opening ? t('opn.change') : t('fsChange')
 
   // Excel: las partidas visibles con su sangría, los dos ejercicios y la variación (números, no texto)
   const title = simTitle(statement === 'balance' ? t('balanceSheet') : t('incomeStatement'), sim, t('sim.prefix'))
-  const modelName = statement === 'balance' ? ` · ${t('fsModel.label')} ${t(`fsModel.${model}`)}${comp ? ` · ${t('cmp.title')}` : ''}` : ''
+  const modelName = statement === 'balance' ? ` · ${t('fsModel.label')} ${t(`fsModel.${model}`)}${comp ? ` · ${t('cmp.title')}` : ''}${opening ? ` · ${t('opn.title')}` : ''}` : ''
   const filters = `${t('year')} ${year}${toDate ? ` · ${t('fsAt').replace('{d}', shortDate(toDate))}` : ''}${modelName}`
   const exportExcel = () => downloadXlsx({
     title: `${title} · ${company.name ?? ''}`, subtitle: filters, sheet: title,
@@ -140,13 +150,14 @@ export default function FinancialStatements({ company, statement }) {
       ...(pygx ? [{ header: `${t('fsStory.share')} ${year}`, key: 'share', type: 'pct' }] : []),   // v0.61.1
       ...(hasPrev ? [
         { header: colPrev, key: 'amount_prev', type: 'money' },
+        ...(hasClose ? [{ header: t('opn.close').replace('{y}', Number(year) - 1), key: 'amount_close_prev', type: 'money' }] : []),
         ...(pygx ? [{ header: `${t('fsStory.share')} ${colPrev}`, key: 'share_prev', type: 'pct' }] : []),
         { header: colChange, key: 'change', type: 'money' },
         { header: '%', key: 'pct', type: 'pct' },
       ] : []),
     ],
     rows: visible.map((r) => ({
-      label: `${'   '.repeat(r.level)}${label(r)}`, amount: r.amount, amount_prev: r.amount_prev, change: diff(r),
+      label: `${'   '.repeat(r.level)}${label(r)}`, amount: r.amount, amount_prev: r.amount_prev, change: diff(r), amount_close_prev: r.amount_close_prev,
       pct: Math.abs(Number(r.amount_prev)) < 0.005 ? null : diff(r) / Math.abs(Number(r.amount_prev)),
       share: shares[r.code]?.cur ?? null, share_prev: shares[r.code]?.prev ?? null,
     })),
@@ -158,7 +169,8 @@ export default function FinancialStatements({ company, statement }) {
   const marks = anomalyCounts(rows, shown)
   const byAccount = anomalyByAccount(shown)
   const errors = shown.filter((a) => a.severity === 'error').length
-  const visible = rows.filter((r) => !hideZero || r.is_total || Number(r.amount) !== 0 || Number(r.amount_prev) !== 0)
+  const visible = rows.filter((r) => !hideZero || r.is_total || Number(r.amount) !== 0 || Number(r.amount_prev) !== 0
+    || (opening && Number(r.amount_close_prev) !== 0))
   // v0.61.1: la PyG con su % sobre ventas, el efecto de cada variación y las desviaciones grandes
   const pygx = statement === 'pyg' && hasPrev && !comp
   const shares = pygx ? salesShares(rows) : {}
@@ -225,7 +237,15 @@ export default function FinancialStatements({ company, statement }) {
       )}
 
       {comp && rows.length > 0 && <Compensated ratios={ratios} />}
-      {statement === 'balance' && !comp && rows.length > 0 && <BalanceStory company={company} rows={rows} year={year} hasPrev={hasPrev} />}
+      {opening && noOpening && <p className="aviso" role="note">⚠ {t('opn.none')}</p>}
+      {opening && mismatches.length > 0 && (
+        <p className="aviso-reves" role="note">⚠ {t('opn.mismatch').replace('{n}', mismatches.length).replace('{y}', Number(year) - 1)}
+          {' '}{mismatches.slice(0, 3).map((r) => label(r)).join(' · ')}</p>
+      )}
+      {opening && rows.length > 0 && !noOpening && mismatches.length === 0 && hasClose && rows[0].prev_closed && (
+        <p className="cuadre ok">✓ {t('opn.ok').replace('{y}', Number(year) - 1)}</p>
+      )}
+      {statement === 'balance' && !comp && !opening && rows.length > 0 && <BalanceStory company={company} rows={rows} year={year} hasPrev={hasPrev} />}
 
       {shown.length > 0 && (
         <p className="aviso-reves" role="note">
@@ -248,8 +268,9 @@ export default function FinancialStatements({ company, statement }) {
               {pygx && <th className="num">{t('fsStory.share')}</th>}
               {hasPrev && <>
                 <th className="num">{colPrev}
-                  {!comp && <small>{prevDate ? t('fsAt').replace('{d}', shortDate(prevDate)) : toDate ? t('fsClosing') : ''}</small>}
+                  {!comp && !opening && <small>{prevDate ? t('fsAt').replace('{d}', shortDate(prevDate)) : toDate ? t('fsClosing') : ''}</small>}
                 </th>
+                {hasClose && <th className="num">{t('opn.close').replace('{y}', Number(year) - 1)}</th>}
                 {pygx && <th className="num">{t('fsStory.share')}</th>}
                 <th className="num">{colChange}</th>
                 <th className="num">%</th>
@@ -276,6 +297,7 @@ export default function FinancialStatements({ company, statement }) {
                   {pygx && <td className="num anterior">{sharePct(shares[r.code]?.cur)}</td>}
                   {hasPrev && <>
                     <td className="num anterior">{m(r.amount_prev)}</td>
+                    {hasClose && <td className={`num anterior${Math.abs(Number(r.amount_prev) - Number(r.amount_close_prev)) >= 0.005 && r.prev_closed ? ' importe-error' : ''}`}>{m(r.amount_close_prev)}</td>}
                     {pygx && <td className="num anterior">{sharePct(shares[r.code]?.prev)}</td>}
                     <td className="num variacion">{Math.abs(diff(r)) < 0.005 ? '' : m(diff(r))}</td>
                     {pygx
@@ -308,6 +330,7 @@ export default function FinancialStatements({ company, statement }) {
                     {pygx && <td />}
                     {hasPrev && <>
                       <td className="num anterior">{a.amount_prev == null ? '' : m(a.amount_prev)}</td>
+                      {hasClose && <td />}
                       {pygx && <td />}
                       <td className="num variacion">{Math.abs(diff(a)) < 0.005 ? '' : m(diff(a))}</td>
                       <td className="num variacion">{pct(a)}</td>
@@ -316,7 +339,7 @@ export default function FinancialStatements({ company, statement }) {
                   </tr>
                 ))}
                 {open[r.code]?.length === 0 && (
-                  <tr key={`${r.code}-vacio`} className="cuenta-partida"><td colSpan={(hasPrev ? 5 : 2) + (pygx ? 3 : 0)} className="ayuda">{t('noAccountsInLine')}</td></tr>
+                  <tr key={`${r.code}-vacio`} className="cuenta-partida"><td colSpan={(hasPrev ? 5 : 2) + (pygx ? 3 : 0) + (hasClose ? 1 : 0)} className="ayuda">{t('noAccountsInLine')}</td></tr>
                 )}
               </Fragment>
             ))}
@@ -324,11 +347,11 @@ export default function FinancialStatements({ company, statement }) {
         </table>
       </div>
       {pygx && <p className="ayuda">{t('fsStory.legend')}</p>}
-      {hasPrev && <p className="ayuda">{comp ? t('cmp.help') : t(statement === 'balance' ? 'fsCompareBalance' : 'fsComparePyg')}</p>}
+      {hasPrev && <p className="ayuda">{comp ? t('cmp.help') : opening ? t('opn.help') : t(statement === 'balance' ? 'fsCompareBalance' : 'fsComparePyg')}</p>}
       {pygx && rows.length > 0 && <PygStory rows={rows} year={year} />}
       <p className="ayuda">{t('statementsNote')}</p>
       {/* v0.61.2: las reglas con las que se hace el informe (plegadas) */}
-      {!comp && <ReportRules which={statement === 'balance' ? 'balance' : 'pyg'} />}
+      {!comp && !opening && <ReportRules which={statement === 'balance' ? 'balance' : 'pyg'} />}
     </section>
   )
 }

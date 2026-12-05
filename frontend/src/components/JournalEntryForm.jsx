@@ -50,6 +50,7 @@ export default function JournalEntryForm({ company, onPosted, draft, editId }) {
   const { t, language } = useI18n()
   const [accounts, setAccounts] = useState([])
   const [fiscalYears, setFiscalYears] = useState([])
+  const [asOpening, setAsOpening] = useState(false)   // v0.64.2 · B1: asiento de apertura del primer año (ADR 0075)
   const [header, setHeader] = useState({ posting_date: workDate(company), description: '', document_no: '' })
   const [lines, setLines] = useState([emptyLine(), emptyLine()])
   const [error, setError] = useState('')
@@ -103,12 +104,13 @@ export default function JournalEntryForm({ company, onPosted, draft, editId }) {
     if (!editId) return
     Promise.all([
       loadAccounts(),
-      supabase.from('journal_entries').select('id, posting_date, description, document_no, status').eq('id', editId).single(),
+      supabase.from('journal_entries').select('id, posting_date, description, document_no, status, entry_type').eq('id', editId).single(),
       supabase.from('journal_lines').select('gl_account_id, debit, credit, description, line_no').eq('entry_id', editId).order('line_no'),
     ]).then(([list, e, l]) => {
       if (e.error || e.data?.status !== 'draft') { setEditing(null); return setError(e.error?.message ?? t('draftNotFound')) }
       const no = (id) => list.find((a) => a.id === id)?.account_no ?? ''
       setHeader({ posting_date: e.data.posting_date, description: e.data.description === 'Borrador' ? '' : e.data.description ?? '', document_no: e.data.document_no ?? '' })
+      setAsOpening(e.data.entry_type === 'opening')
       const ls = (l.data ?? []).map((x) => ({ accountText: no(x.gl_account_id), gl_account_id: x.gl_account_id,
         debit: Number(x.debit) ? String(x.debit) : '', credit: Number(x.credit) ? String(x.credit) : '', description: x.description ?? '' }))
       setLines(ls.length >= 2 ? ls : [...ls, ...Array(2 - ls.length).fill(0).map(emptyLine)])
@@ -319,6 +321,11 @@ export default function JournalEntryForm({ company, onPosted, draft, editId }) {
     else if (act.type === 'next') nextLine(i)
   }
 
+  // v0.64.2 · B1: el primer día del primer ejercicio, un asiento se puede marcar como de apertura (la base lo valida)
+  const entryFy = fiscalYears.find((y) => header.posting_date >= y.starting_date && header.posting_date <= y.ending_date)
+  const canOpen = Boolean(entryFy) && header.posting_date === entryFy.starting_date
+    && !fiscalYears.some((y) => y.starting_date < entryFy.starting_date)
+
   async function save(post) {
     setError('')
     setMessage('')
@@ -349,6 +356,11 @@ export default function JournalEntryForm({ company, onPosted, draft, editId }) {
     }
     if (e1) { setSaving(false); return setError(e1.message) }
     setEditing(id)
+    // v0.64.2 · B1: marcar (o desmarcar) el borrador como asiento de apertura antes de contabilizarlo
+    if (canOpen || asOpening) {
+      const { error: eo } = await supabase.rpc('set_entry_opening', { p_entry: id, p_opening: canOpen && asOpening })
+      if (eo) { setSaving(false); return setError(eo.message) }
+    }
 
     // 2) Contabilizar (la base de datos vuelve a validar el cuadre y el periodo). Si falla, el borrador queda guardado.
     let done = t('savedDraft')
@@ -392,6 +404,12 @@ export default function JournalEntryForm({ company, onPosted, draft, editId }) {
                  onChange={(e) => setHeader({ ...header, description: e.target.value })} />
         </label>
       </div>
+      {canOpen && (
+        <label className="opcion">
+          <input type="checkbox" checked={asOpening} onChange={(e) => setAsOpening(e.target.checked)} /> {t('opn.mark')}
+          <small className="ayuda"> {t('opn.markHelp')}</small>
+        </label>
+      )}
 
       {/* ¿Qué ha pasado? Plantillas de los asientos más frecuentes */}
       <div className="plantillas">

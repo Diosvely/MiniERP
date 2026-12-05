@@ -2214,3 +2214,12 @@ portada; el glosario, el README y once ADR.
 - **Lo aprendido:** la apertura se calcula con el mismo motor del Balance, filtrado por un ajuste de la sesión que se
   apaga al terminar: un solo cálculo, sin dos versiones que puedan descuadrar.
 
+## 2026-12-05 · v0.65.0 · Análisis horizontal, ciclo del dinero y NOF
+- **Por qué:** tema 4 de la ruta del temario (temas 13 y 14) y una petición de Diosvely: el Balance de un mes, frente al
+  mismo mes del año anterior.
+- **Qué se hizo:** una pantalla de análisis horizontal y vertical de hasta 5 ejercicios; en Ratios, el periodo medio de
+  maduración en una línea de tiempo y las NOF frente al fondo de maniobra; el Balance, por defecto, frente a la misma
+  fecha del año anterior.
+- **Lo aprendido:** con apertura, los saldos medios salen solos ((apertura + hoy) / 2): el Balance de apertura de la
+  v0.64.2 era la pieza que faltaba. Y FM − NOF es, en el fondo, la tesorería menos la deuda financiera a corto.
+

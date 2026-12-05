@@ -20,7 +20,14 @@ export function changePct(amount, prev, language = 'es') {
 
 // v0.60.7 · BALANCE COMPENSADO (ADR 0064): «Comparar con» el ejercicio anterior (lo de siempre) o con el Balance que
 // saldría compensando las subcuentas de un mismo subgrupo (erp.fs_compensated).
-export const COMPARE_WITH = ['prev', 'comp', 'opening']   // v0.64.2 · + el Balance de apertura (ADR 0075)
+// v0.65.0 · P-14 (Diosvely, 05-12-2026): por defecto, la MISMA FECHA del año anterior; «prev» es el cierre anterior
+export const COMPARE_WITH = ['same', 'prev', 'opening', 'comp']   // v0.64.2 · + el Balance de apertura (ADR 0075)
+export const DEFAULT_COMPARE = 'same'
+
+// La fecha con la que se compara el Balance: misma fecha del año anterior (null con «Todo»: el cierre) o el cierre
+export function balancePrevDate(compare, toDate) {
+  return compare === 'same' ? prevCutoff('pyg', toDate) : null
+}
 
 // v0.64.2 · Las partidas cuya apertura no cuadra con el cierre del año anterior (solo si ese año está cerrado: si no,
 // todavía no hay apertura que comparar). Filas de erp.fs_opening: amount_opening y amount_close_prev.

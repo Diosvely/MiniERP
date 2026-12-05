@@ -1,5 +1,5 @@
 -- =====================================================================
--- DIAGNÓSTICO DE SUPABASE · migraciones 0001 … 0108 (GENERADO por scripts/generar-diagnostico.sh: no editar)
+-- DIAGNÓSTICO DE SUPABASE · migraciones 0001 … 0109 (GENERADO por scripts/generar-diagnostico.sh: no editar)
 -- ---------------------------------------------------------------------
 -- Pégalo en el SQL Editor de Supabase y pulsa Run. SOLO LEE: no cambia nada.
 -- Devuelve una fila por cada diferencia con el repositorio. Ninguna fila («No rows returned») = todo al día.
@@ -84,6 +84,7 @@ f(sig, hash) as (values
   ('erp.case_progress(uuid)', 'de9020f60e76d9af25ede35fc6349699'),
   ('erp.cash_balance(uuid,date)', '5c3b8687c6ef3e108fbea54c44bae408'),
   ('erp.cash_check(uuid,text,date,numeric)', '187c531bb8ef7c289308bc0ba7b2e103'),
+  ('erp.cash_cycle(uuid,integer,date)', 'd682763d1017703c8959fe866700ab41'),
   ('erp.cash_flow_check(uuid,integer,boolean)', '02e888b54efbfb1ab7d2dd8f51c41402'),
   ('erp.cash_flow_statement(uuid,integer,text,boolean)', '670c6dd40e393706cca0156fcd2c42c2'),
   ('erp.cash_forecast(uuid,date,text)', '2f7e8a2b8fdc22325f9207c5fa3bf0e7'),
@@ -140,6 +141,7 @@ f(sig, hash) as (values
   ('erp.create_posting_account(uuid,text,text,text)', '33e3e8b95715a5f133551e4aff7c404b'),
   ('erp.create_provision(jsonb)', '3fe0f1f04393e9e294b5ffdc6a0a6c07'),
   ('erp.create_synthetic_company(integer,text,integer)', 'b0232ce27a9d2ed7a5c1453990bc3929'),
+  ('erp.cycle_accounts(uuid,integer,date)', 'bcdf12df1fde106c72e07bddbb37c300'),
   ('erp.dash_metric_values(uuid,integer,date[])', 'd8d0f53eec917b6bf2a6d924ff3f7a27'),
   ('erp.dash_month_ends(date,date)', 'fe7e5da493b86b482aee20c89def51e0'),
   ('erp.dash_quarters(date[],jsonb,jsonb,date,text)', '2b819c8c6337de32b22fc3eadf3438cd'),
@@ -207,6 +209,7 @@ f(sig, hash) as (values
   ('erp.fs_model_amounts(uuid,integer,text,date)', 'bb6510bbd7d916c7f4edc4cf217fecd3'),
   ('erp.fs_model_classified_at(uuid,integer,text,date[])', 'c6d3aaa35b5f499cd84d969423e1d251'),
   ('erp.fs_model_line_set(text)', 'd7b9cce00ec2af678553c3d0ca8cf9bc'),
+  ('erp.fs_multi_year(uuid,text,integer,integer,text)', 'bdea4ccbaaf28f7983c6ecbdd9d2c2c0'),
   ('erp.fs_opening(uuid,integer,date,boolean,text)', '4fedebd0677757dc08ee1da0fd472c8f'),
   ('erp.general_ledger(uuid,integer,text,date,boolean)', '6fa03836bd3735b3473be52ed79f5efc'),
   ('erp.generate_practice_statement(uuid,text,date,date,integer)', 'd93659b7d3c8f556891e0d5e35df54cb'),
@@ -876,6 +879,7 @@ fg(sig, rol) as (values
   ('erp.case_progress(uuid)', 'authenticated'),
   ('erp.cash_balance(uuid,date)', 'authenticated'),
   ('erp.cash_check(uuid,text,date,numeric)', 'authenticated'),
+  ('erp.cash_cycle(uuid,integer,date)', 'authenticated'),
   ('erp.cash_flow_check(uuid,integer,boolean)', 'authenticated'),
   ('erp.cash_flow_statement(uuid,integer,text,boolean)', 'authenticated'),
   ('erp.cash_forecast(uuid,date,text)', 'authenticated'),
@@ -978,6 +982,7 @@ fg(sig, rol) as (values
   ('erp.fs_model_amounts(uuid,integer,text,date)', 'authenticated'),
   ('erp.fs_model_classified_at(uuid,integer,text,date[])', 'authenticated'),
   ('erp.fs_model_line_set(text)', 'authenticated'),
+  ('erp.fs_multi_year(uuid,text,integer,integer,text)', 'authenticated'),
   ('erp.fs_opening(uuid,integer,date,boolean,text)', 'authenticated'),
   ('erp.general_ledger(uuid,integer,text,date,boolean)', 'authenticated'),
   ('erp.generate_practice_statement(uuid,text,date,date,integer)', 'authenticated'),

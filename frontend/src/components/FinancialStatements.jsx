@@ -3,7 +3,7 @@ import { supabase } from '../supabase'
 import { useI18n } from '../i18n'
 import { workDate, workYear } from '../workDate'
 import { money } from '../format'
-import { COMP_RATIOS, COMPARE_WITH, changePct, openingMismatches, prevCutoff, timesBigger } from '../compare'
+import { COMP_RATIOS, COMPARE_WITH, DEFAULT_COMPARE, balancePrevDate, changePct, openingMismatches, prevCutoff, timesBigger } from '../compare'
 import ErrorBox from './ErrorBox'
 import ReportActions from './ReportActions'
 import { downloadXlsx, fileName } from '../exportXlsx'
@@ -56,7 +56,7 @@ export default function FinancialStatements({ company, statement }) {
   const [anomalies, setAnomalies] = useState([])  // v0.57.0: cuentas con saldo al revés y su partida
   const [chosen, setChosen] = useState(readModel)  // v0.60.0: modelo del Balance (se recuerda en el navegador)
   const model = modelFor(statement, chosen)
-  const [compare, setCompare] = useState('prev')   // v0.60.7: 'prev' (ejercicio anterior) o 'comp' (compensado)
+  const [compare, setCompare] = useState(DEFAULT_COMPARE)   // v0.65.0 · P-14: 'same' (misma fecha, por defecto), 'prev' (cierre anterior), 'opening' o 'comp'
   const comp = statement === 'balance' && compare === 'comp'
   const opening = statement === 'balance' && compare === 'opening'   // v0.64.2
   const [ratios, setRatios] = useState([])
@@ -85,17 +85,27 @@ export default function FinancialStatements({ company, statement }) {
           : (setError(''), setRows((data ?? []).map((r) => ({ ...r, amount_prev: r.amount_comp }))))))
       supabase.rpc('fs_compensated_ratios', args).then(({ data, error }) => setRatios(error ? [] : data ?? []))
     } else {
-      supabase.rpc('financial_statement', {
-        p_company: company.id, p_year: Number(year), p_statement: statement, p_to_date: toDate || null, p_drafts: sim,
-        p_model: model,
-      }).then(({ data, error }) => (error ? setError(error.message) : (setError(''), setRows(data))))
+      const ask = (y, d) => supabase.rpc('financial_statement', {
+        p_company: company.id, p_year: y, p_statement: statement, p_to_date: d, p_drafts: sim, p_model: model,
+      })
+      const sameDate = statement === 'balance' ? balancePrevDate(compare, toDate) : null
+      if (sameDate) {
+        // v0.65.0 · P-14: el Balance del año anterior a la misma fecha (no a su cierre)
+        Promise.all([ask(Number(year), toDate), ask(Number(year) - 1, sameDate)]).then(([cur, before]) => {
+          if (cur.error) return setError(cur.error.message)
+          const prev = Object.fromEntries((before.data ?? []).map((r) => [r.code, r.amount]))
+          setError(''); setRows(cur.data.map((r) => ({ ...r, amount_prev: prev[r.code] ?? 0 })))
+        })
+      } else {
+        ask(Number(year), toDate || null).then(({ data, error }) => (error ? setError(error.message) : (setError(''), setRows(data))))
+      }
     }
     if (statement !== 'balance') return   // solo el Balance lleva el aviso (abajo, «shown»)
     supabase.rpc('fs_line_anomalies', {
       p_company: company.id, p_year: Number(year), p_to: toDate || null, p_drafts: sim, p_model: model,
     })
       .then(({ data, error }) => setAnomalies(error ? [] : data ?? []))   // el aviso no debe impedir ver el Balance
-  }, [company.id, year, toDate, statement, sim, model, comp, opening])
+  }, [company.id, year, toDate, statement, sim, model, comp, opening, compare])
 
   // Las cuentas anuales muestran los negativos entre paréntesis: (1.234,00)
   const m = (v) => (Number(v) < 0 ? `(${money(-v, language)})` : money(v, language))
@@ -107,7 +117,7 @@ export default function FinancialStatements({ company, statement }) {
   const noOpening = opening && rows.length > 0 && !Number(rows[0].opening_entries)
   const mismatches = opening ? openingMismatches(rows) : []
   // Fecha de corte del ejercicio anterior: Balance → su cierre (null); PyG → la misma fecha un año antes
-  const prevDate = prevCutoff(statement, toDate)
+  const prevDate = statement === 'balance' ? balancePrevDate(compare, toDate) : prevCutoff(statement, toDate)
   const shortDate = (d) => new Date(`${d}T00:00:00`).toLocaleDateString(language === 'en' ? 'en-GB' : 'es-ES')
 
   async function toggle(code) {
@@ -268,7 +278,7 @@ export default function FinancialStatements({ company, statement }) {
               {pygx && <th className="num">{t('fsStory.share')}</th>}
               {hasPrev && <>
                 <th className="num">{colPrev}
-                  {!comp && !opening && <small>{prevDate ? t('fsAt').replace('{d}', shortDate(prevDate)) : toDate ? t('fsClosing') : ''}</small>}
+                  {!comp && !opening && <small>{prevDate ? t('fsAt').replace('{d}', shortDate(prevDate)) : t('fsClosing')}</small>}
                 </th>
                 {hasClose && <th className="num">{t('opn.close').replace('{y}', Number(year) - 1)}</th>}
                 {pygx && <th className="num">{t('fsStory.share')}</th>}

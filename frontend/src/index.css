@@ -1593,3 +1593,15 @@ tr.inactiva td { opacity: 0.6; }
 .historia-efecto { margin: 0; padding-left: 20px; }
 .historia-efecto li { display: list-item; padding: 2px 0; }
 .historia-efecto li.deshecho { color: var(--suave); text-decoration: line-through; }
+
+/* v0.65.0 · El ciclo del dinero y el análisis horizontal (ADR 0076) */
+.linea-ciclo { display: flex; flex-direction: column; gap: 6px; margin: 10px 0 14px; }
+.linea-ciclo .tramos { display: flex; gap: 2px; }
+.linea-ciclo .tramo { min-width: 84px; border-radius: 8px; padding: 6px 10px; display: flex; flex-direction: column; font-size: .8rem;
+  background: color-mix(in srgb, var(--primario) 14%, transparent); color: var(--texto); overflow: hidden; }
+.linea-ciclo .tramo strong { font-variant-numeric: tabular-nums; }
+.linea-ciclo .tramo.production { background: color-mix(in srgb, var(--primario) 24%, transparent); }
+.linea-ciclo .tramo.sale { background: color-mix(in srgb, var(--primario) 34%, transparent); }
+.linea-ciclo .tramo.collection { background: color-mix(in srgb, var(--aviso) 18%, transparent); }
+.linea-ciclo .tramo.payment { background: color-mix(in srgb, var(--exito) 18%, transparent); }
+.sub-celda { display: block; font-size: .72rem; color: var(--suave); font-variant-numeric: tabular-nums; }

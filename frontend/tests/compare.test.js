@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { changePct, prevCutoff, timesBigger, COMPARE_WITH, COMP_RATIOS, openingMismatches } from '../src/compare.js'
+import { changePct, prevCutoff, timesBigger, COMPARE_WITH, COMP_RATIOS, DEFAULT_COMPARE, balancePrevDate, openingMismatches } from '../src/compare.js'
 
 describe('análisis horizontal (Balance y PyG frente al año anterior)', () => {
   it('Balance: se compara con el cierre del año anterior; PyG: con el mismo periodo', () => {
@@ -31,7 +31,13 @@ describe('Balance compensado: cuántas veces exagera', () => {
     expect(timesBigger(2, undefined)).toBeNull()
   })
   it('se compara con el ejercicio anterior (por defecto) o con el compensado; cuatro ratios', () => {
-    expect(COMPARE_WITH).toEqual(['prev', 'comp', 'opening'])
+    expect(COMPARE_WITH).toEqual(['same', 'prev', 'opening', 'comp'])
+    // v0.65.0 · P-14: misma fecha del año anterior por defecto (con «Todo», el cierre)
+    expect(DEFAULT_COMPARE).toBe('same')
+    expect(balancePrevDate('same', '2026-01-31')).toBe('2025-01-31')
+    expect(balancePrevDate('same', '2028-02-29')).toBe('2027-02-28')
+    expect(balancePrevDate('same', '')).toBeNull()
+    expect(balancePrevDate('prev', '2026-01-31')).toBeNull()
     // v0.64.2 · la apertura que no cuadra con el cierre anterior (solo con el año anterior cerrado)
     const r = (code, o, c, closed = true) => ({ code, amount_opening: o, amount_close_prev: c, prev_closed: closed })
     expect(openingMismatches([r('A', 100, 100), r('B', 50, 49.99)]).map((x) => x.code)).toEqual(['B'])

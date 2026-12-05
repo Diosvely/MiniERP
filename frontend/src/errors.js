@@ -215,6 +215,12 @@ const RULES = [
   [/^Some bills of the remittance were already collected or unpaid/, 'bilRemStep', 'treasury/bills'],
   [/^This payment is a bill/, 'bilPayment', 'treasury/bills'],
   [/^This entry belongs to a bill/, 'bilEntry', 'treasury/bills'],
+  // v0.64.2 · asiento de apertura
+  [/^Only a draft can be marked as the opening entry$/, 'opnDraft'],
+  [/^The opening entry is dated on the first day of the fiscal year \((.+)\)$/, 'opnDate'],
+  [/^The opening of this year comes from closing the previous one$/, 'opnPrev', 'closing'],
+  [/^This fiscal year already has an opening entry$/, 'opnTwice'],
+  [/^An opening entry carries balance sheet accounts only/, 'opnPyg'],
   // v0.64.1 · descuento y factoring
   [/^Interest and fees must be less than the nominal amount \((.+)\)$/, 'bilCosts'],
   [/^Interest and fees cannot be negative$/, 'bilCostsNeg'],

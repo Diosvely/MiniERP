@@ -2206,3 +2206,11 @@ portada; el glosario, el README y once ADR.
   crédito, o se quedan el crédito y una deuda. Y una prueba de ética puede confundir el código de una regla interna con un nombre
   comercial: las notas de pendiente se escriben con palabras.
 
+## 2026-12-05 · v0.64.2 · El Balance de apertura
+- **Por qué:** Diosvely quería ver la foto con la que empieza el año, no el Balance a 1 de enero (que ya suma lo de ese
+  día).
+- **Qué se hizo:** una opción más en «Comparar con» del Balance: hoy, apertura, cierre del año anterior y la variación
+  del año, con un aviso si la apertura no cuadra. El primer año, un asiento se puede marcar como de apertura.
+- **Lo aprendido:** la apertura se calcula con el mismo motor del Balance, filtrado por un ajuste de la sesión que se
+  apaga al terminar: un solo cálculo, sin dos versiones que puedan descuadrar.
+

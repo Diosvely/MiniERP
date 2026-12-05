@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { changePct, prevCutoff, timesBigger, COMPARE_WITH, COMP_RATIOS } from '../src/compare.js'
+import { changePct, prevCutoff, timesBigger, COMPARE_WITH, COMP_RATIOS, openingMismatches } from '../src/compare.js'
 
 describe('análisis horizontal (Balance y PyG frente al año anterior)', () => {
   it('Balance: se compara con el cierre del año anterior; PyG: con el mismo periodo', () => {
@@ -31,7 +31,12 @@ describe('Balance compensado: cuántas veces exagera', () => {
     expect(timesBigger(2, undefined)).toBeNull()
   })
   it('se compara con el ejercicio anterior (por defecto) o con el compensado; cuatro ratios', () => {
-    expect(COMPARE_WITH).toEqual(['prev', 'comp'])
+    expect(COMPARE_WITH).toEqual(['prev', 'comp', 'opening'])
+    // v0.64.2 · la apertura que no cuadra con el cierre anterior (solo con el año anterior cerrado)
+    const r = (code, o, c, closed = true) => ({ code, amount_opening: o, amount_close_prev: c, prev_closed: closed })
+    expect(openingMismatches([r('A', 100, 100), r('B', 50, 49.99)]).map((x) => x.code)).toEqual(['B'])
+    expect(openingMismatches([r('A', 100, 90, false)])).toEqual([])
+    expect(openingMismatches([])).toEqual([])
     expect(COMP_RATIOS).toEqual(['LIQ', 'QR', 'CASH', 'DEBT'])
   })
 })

@@ -1,6 +1,6 @@
 # Funciones del esquema erp (versión vigente)
 
-Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0107`.
+Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0108`.
 No se edita a mano: el código fuente son las migraciones. Esto es para **estudiar** cada función en su forma
 actual sin rastrear sus redefiniciones.
 
@@ -9,7 +9,7 @@ actual sin rastrear sus redefiniciones.
 - **Tipo:** *invoker* (se ejecuta con los permisos de quien llama: manda la RLS), *security definer* (con los del
   dueño: comprueba ella misma los permisos) o *trigger*.
 
-433 funciones.
+436 funciones.
 
 | Función | Versiones | Vigente en | Tipo |
 |---|---|---|---|
@@ -203,7 +203,7 @@ actual sin rastrear sus redefiniciones.
 | [`fs_amounts_at`](fs_amounts_at.sql) | 1 | 0075_dashboards | invoker |
 | [`fs_check_model`](fs_check_model.sql) | 1 | 0089_balance_models | invoker |
 | [`fs_classified_accounts`](fs_classified_accounts.sql) | 4 | 0075_dashboards | invoker |
-| [`fs_classified_at`](fs_classified_at.sql) | 3 | 0078_company_isolation | security definer |
+| [`fs_classified_at`](fs_classified_at.sql) | 4 | 0108_opening_balance | security definer |
 | [`fs_compensated`](fs_compensated.sql) | 1 | 0096_compensated_balance_and_audits | invoker |
 | [`fs_compensated_ratios`](fs_compensated_ratios.sql) | 1 | 0096_compensated_balance_and_audits | invoker |
 | [`fs_line_accounts`](fs_line_accounts.sql) | 3 | 0089_balance_models | invoker |
@@ -211,6 +211,7 @@ actual sin rastrear sus redefiniciones.
 | [`fs_model_amounts`](fs_model_amounts.sql) | 1 | 0089_balance_models | invoker |
 | [`fs_model_classified_at`](fs_model_classified_at.sql) | 1 | 0089_balance_models | invoker |
 | [`fs_model_line_set`](fs_model_line_set.sql) | 1 | 0089_balance_models | invoker |
+| [`fs_opening`](fs_opening.sql) | 1 | 0108_opening_balance | invoker |
 | [`general_ledger`](general_ledger.sql) | 3 | 0077_large_companies | security definer |
 | [`generate_practice_statement`](generate_practice_statement.sql) | 1 | 0105_bank_reconciliation | security definer |
 | [`global_impairment_calc`](global_impairment_calc.sql) | 1 | 0043_year_end_adjustments | invoker |
@@ -287,6 +288,7 @@ actual sin rastrear sus redefiniciones.
 | [`open_bill`](open_bill.sql) | 1 | 0106_bills_portfolio | security definer |
 | [`open_items`](open_items.sql) | 2 | 0103_treasury_accounts_transfers_advances | invoker |
 | [`open_statement`](open_statement.sql) | 1 | 0105_bank_reconciliation | security definer |
+| [`opening_only`](opening_only.sql) | 1 | 0108_opening_balance | invoker |
 | [`operation_for_lines`](operation_for_lines.sql) | 1 | 0054_operations_exercises | invoker |
 | [`partner_control_account`](partner_control_account.sql) | 1 | 0009_partners | invoker |
 | [`partner_payment_delay`](partner_payment_delay.sql) | 2 | 0106_bills_portfolio | security definer |
@@ -347,6 +349,7 @@ actual sin rastrear sus redefiniciones.
 | [`save_statement`](save_statement.sql) | 1 | 0105_bank_reconciliation | security definer |
 | [`set_company_demo`](set_company_demo.sql) | 3 | 0086_synthetic_companies | security definer |
 | [`set_control_mode`](set_control_mode.sql) | 1 | 0036_controlled_accounts | security definer |
+| [`set_entry_opening`](set_entry_opening.sql) | 1 | 0108_opening_balance | security definer |
 | [`set_legal_form`](set_legal_form.sql) | 1 | 0060_equity_operations | security definer |
 | [`set_pro_rata`](set_pro_rata.sql) | 1 | 0020_pro_rata | invoker |
 | [`set_vat_regime`](set_vat_regime.sql) | 1 | 0019_reverse_charge_surcharge | invoker |

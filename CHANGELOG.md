@@ -2,6 +2,17 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [0.64.2] - 2026-12-05
+### Añadido
+- **Balance de apertura** (Informes › Balance › Comparar con «Apertura», ADR 0075, migración 0108): hoy · apertura ·
+  cierre del año anterior · variación del año · %, en los tres modelos y en el Excel; aviso si la apertura no cuadra con
+  el cierre anterior o si el ejercicio no tiene asiento de apertura.
+- **Asiento de apertura a mano el primer año:** casilla en el formulario de asientos (el primer día del primer ejercicio,
+  sin grupos 6 y 7, uno por ejercicio).
+### Pruebas
+- Fase 92 (nueva): apertura marcada a mano y sus límites, Balance de apertura del primer año, la apertura de 2026 cuadra
+  con el cierre de 2025 (PYMES y normal), el Balance de siempre no cambia y permisos. `tests/compare.test.js`.
+
 ## [0.64.1] - 2026-12-04
 ### Añadido
 - **Descuento comercial** (Tesorería › Remesas, ADR 0074, migración 0107): remesas al descuento con la liquidación del

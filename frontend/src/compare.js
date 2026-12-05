@@ -20,7 +20,14 @@ export function changePct(amount, prev, language = 'es') {
 
 // v0.60.7 · BALANCE COMPENSADO (ADR 0064): «Comparar con» el ejercicio anterior (lo de siempre) o con el Balance que
 // saldría compensando las subcuentas de un mismo subgrupo (erp.fs_compensated).
-export const COMPARE_WITH = ['prev', 'comp']
+export const COMPARE_WITH = ['prev', 'comp', 'opening']   // v0.64.2 · + el Balance de apertura (ADR 0075)
+
+// v0.64.2 · Las partidas cuya apertura no cuadra con el cierre del año anterior (solo si ese año está cerrado: si no,
+// todavía no hay apertura que comparar). Filas de erp.fs_opening: amount_opening y amount_close_prev.
+export function openingMismatches(rows) {
+  if (!rows?.length || !rows[0].prev_closed) return []
+  return rows.filter((r) => Math.abs(Number(r.amount_opening) - Number(r.amount_close_prev)) >= 0.005)
+}
 // Los ratios de los dos Balances (erp.fs_compensated_ratios), en el orden de las tarjetas, y cuántas veces exagera el
 // compensado (null si no se puede calcular)
 export const COMP_RATIOS = ['LIQ', 'QR', 'CASH', 'DEBT']

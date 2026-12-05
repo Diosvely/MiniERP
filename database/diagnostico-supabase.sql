@@ -1,5 +1,5 @@
 -- =====================================================================
--- DIAGNÓSTICO DE SUPABASE · migraciones 0001 … 0107 (GENERADO por scripts/generar-diagnostico.sh: no editar)
+-- DIAGNÓSTICO DE SUPABASE · migraciones 0001 … 0108 (GENERADO por scripts/generar-diagnostico.sh: no editar)
 -- ---------------------------------------------------------------------
 -- Pégalo en el SQL Editor de Supabase y pulsa Run. SOLO LEE: no cambia nada.
 -- Devuelve una fila por cada diferencia con el repositorio. Ninguna fila («No rows returned») = todo al día.
@@ -199,7 +199,7 @@ f(sig, hash) as (values
   ('erp.fs_amounts_at(uuid,integer,text,date[])', 'cd9a4d0561d14756b304c8c692654505'),
   ('erp.fs_check_model(text,text)', 'ac2706b6afc7d49186f6b6d52d365ce5'),
   ('erp.fs_classified_accounts(uuid,integer,text,date)', 'd08cfe357e9f622576f727542db66b31'),
-  ('erp.fs_classified_at(uuid,integer,text,date[])', '54af0bdbb9dc56f1d36d5d039e3714e7'),
+  ('erp.fs_classified_at(uuid,integer,text,date[])', '50b621192394c798a486a5a268cb3a46'),
   ('erp.fs_compensated(uuid,integer,date,boolean,text)', '33687b3222b1a4dcacb68d47889beae8'),
   ('erp.fs_compensated_ratios(uuid,integer,date,boolean,text)', '18f6251467a8b1ee1b51f24b68afaa1c'),
   ('erp.fs_line_accounts(uuid,integer,text,text,date,boolean,text)', 'e37edb15a6b126533301f93b248e6be5'),
@@ -207,6 +207,7 @@ f(sig, hash) as (values
   ('erp.fs_model_amounts(uuid,integer,text,date)', 'bb6510bbd7d916c7f4edc4cf217fecd3'),
   ('erp.fs_model_classified_at(uuid,integer,text,date[])', 'c6d3aaa35b5f499cd84d969423e1d251'),
   ('erp.fs_model_line_set(text)', 'd7b9cce00ec2af678553c3d0ca8cf9bc'),
+  ('erp.fs_opening(uuid,integer,date,boolean,text)', '4fedebd0677757dc08ee1da0fd472c8f'),
   ('erp.general_ledger(uuid,integer,text,date,boolean)', '6fa03836bd3735b3473be52ed79f5efc'),
   ('erp.generate_practice_statement(uuid,text,date,date,integer)', 'd93659b7d3c8f556891e0d5e35df54cb'),
   ('erp.global_impairment_calc(uuid,date,jsonb)', '2fa87eae267df392cf91b50381208f49'),
@@ -283,6 +284,7 @@ f(sig, hash) as (values
   ('erp.open_bill(uuid,date)', 'a0692f838a4e3c260f7d3b3f3ec0b74f'),
   ('erp.open_items(uuid,date)', 'e9db1011153447da2315d85a8c34368f'),
   ('erp.open_statement(uuid)', 'b27231e4e6196ab255e33d8363c4225a'),
+  ('erp.opening_only()', '7a5df439447a4c3a8ba97d8a52ee9482'),
   ('erp.operation_for_lines(jsonb)', 'c6b41ee33e36f175f9b73ce467082c11'),
   ('erp.partner_control_account(text)', 'a5c9df22bd6e8e6507d1c2f6e0cb1243'),
   ('erp.partner_payment_delay(uuid)', '56847c5a883e8d33afcf7c6d72a4cb96'),
@@ -343,6 +345,7 @@ f(sig, hash) as (values
   ('erp.save_statement(jsonb)', '9a24571a10a9c1cbf3ead217a8e9e12c'),
   ('erp.set_company_demo(uuid,boolean,text)', '80cbfa2149ffe0d8b12f9b2927d56ece'),
   ('erp.set_control_mode(uuid,text)', '04dea6e83445d4240ddc133d83ffa14c'),
+  ('erp.set_entry_opening(uuid,boolean)', '1723ba79e22600cbf3377863c207f0e1'),
   ('erp.set_legal_form(uuid,text)', '24eaa8aea7644491c6da13dd310e449f'),
   ('erp.set_pro_rata(uuid,text,integer,numeric)', '5b10e74cc3c456a64e64344fc29281d1'),
   ('erp.set_vat_regime(uuid,text)', 'ae43232caef587df50f3c133fee88637'),
@@ -975,6 +978,7 @@ fg(sig, rol) as (values
   ('erp.fs_model_amounts(uuid,integer,text,date)', 'authenticated'),
   ('erp.fs_model_classified_at(uuid,integer,text,date[])', 'authenticated'),
   ('erp.fs_model_line_set(text)', 'authenticated'),
+  ('erp.fs_opening(uuid,integer,date,boolean,text)', 'authenticated'),
   ('erp.general_ledger(uuid,integer,text,date,boolean)', 'authenticated'),
   ('erp.generate_practice_statement(uuid,text,date,date,integer)', 'authenticated'),
   ('erp.global_impairment_calc(uuid,date,jsonb)', 'authenticated'),
@@ -1040,6 +1044,7 @@ fg(sig, rol) as (values
   ('erp.next_subaccount_no(uuid,text)', 'authenticated'),
   ('erp.normalize_tax_id(text)', 'authenticated'),
   ('erp.open_items(uuid,date)', 'authenticated'),
+  ('erp.opening_only()', 'authenticated'),
   ('erp.operation_for_lines(jsonb)', 'authenticated'),
   ('erp.partner_control_account(text)', 'authenticated'),
   ('erp.partner_payment_delay(uuid)', 'authenticated'),
@@ -1094,6 +1099,7 @@ fg(sig, rol) as (values
   ('erp.save_statement(jsonb)', 'authenticated'),
   ('erp.set_company_demo(uuid,boolean,text)', 'authenticated'),
   ('erp.set_control_mode(uuid,text)', 'authenticated'),
+  ('erp.set_entry_opening(uuid,boolean)', 'authenticated'),
   ('erp.set_legal_form(uuid,text)', 'authenticated'),
   ('erp.set_pro_rata(uuid,text,integer,numeric)', 'authenticated'),
   ('erp.set_vat_regime(uuid,text)', 'authenticated'),

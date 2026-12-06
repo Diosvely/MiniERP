@@ -5,17 +5,20 @@ import { useNotice } from '../notice'
 import ErrorBox from './ErrorBox'
 import Turnstile, { CAPTCHA_KEY } from './Turnstile'
 import {
-  ArrowDown, BarChart3, Bot, BriefcaseBusiness, Calculator, CircleCheck, CirclePlay, Code2, Eye, LayoutDashboard,
+  BarChart3, Bot, BriefcaseBusiness, Calculator, CirclePlay, Code2, Eye, LayoutDashboard,
   MailCheck, SearchCheck, Upload,
 } from 'lucide-react'
 import { ICON } from '../icons'
-import { FEATURES, LINKEDIN, REPO, WHY, YOUTUBE, scrollToSection } from '../landing'
+import { FEATURES, LINKEDIN, REPO, WHY, YOUTUBE } from '../landing'
+import LandingCharts from './LandingCharts'
 
 const MIN_PASSWORD = 8   // el mismo mínimo que "Cambiar contraseña"
 const FEATURE_ICONS = { accounting: Calculator, reports: BarChart3, dashboards: LayoutDashboard, ai: Bot,
   trace: SearchCheck, import: Upload }
 
-// PANTALLA DE ENTRADA (sin sesión). v0.59.3: portada con la demo arriba y una captura de la aplicación (empresa sintética, datos
+// PANTALLA DE ENTRADA (sin sesión). v0.66.0: el acceso (entrar, crear cuenta, invitado y CAPTCHA) va arriba, junto al título,
+// como en las aplicaciones; debajo, las áreas, «Lo que vas a ver» (4 gráficos de muestra), cómo se aprende, la banda y el pie.
+// v0.59.3: portada con la demo arriba y una captura de la aplicación (empresa sintética, datos
 // ficticios), las 6 funciones, «Cómo se aprende aquí» junto al acceso (v0.60.9, H-19), una banda final y el pie con los enlaces del autor.
 // La lógica de entrar, crear cuenta, invitado y CAPTCHA es la de v0.26.0 / v0.28.0; solo cambia que el alta y el error
 // del invitado se confirman en el cuadro de diálogo (v0.59.1).
@@ -70,70 +73,33 @@ export default function Landing() {
   }
 
   const long = password.length >= MIN_PASSWORD
-  const demoButton = (autoFocus) => (
+  const demoButton = (autoFocus, label = 'viewDemo') => (
     <button type="button" className={fromLink ? 'boton-demo resaltado' : 'boton-demo'} autoFocus={autoFocus && fromLink}
-            disabled={busy || waiting} onClick={guest}><Eye {...ICON} /> {t('viewDemo')}</button>
+            disabled={busy || waiting} onClick={guest}><Eye {...ICON} /> {t(label)}</button>
   )
+
+  const title = t('landingTitle'), accent = t('landingTitleAccent')
+  const cut = title.indexOf(accent)
 
   return (
     <div className="entrada">
-      {/* ---------- Portada ---------- */}
+      {/* ---------- Portada (v0.66.0): el acceso arriba, como en las aplicaciones; lo demás, debajo ---------- */}
       <section className="portada-hero" aria-labelledby="portada-titulo">
         <div className="portada-texto">
-          <h2 id="portada-titulo">{t('landingTitle')}</h2>
+          <p className="portada-kicker">{t('landingKicker')}</p>
+          <h2 id="portada-titulo">
+            {cut < 0 ? title : <>{title.slice(0, cut)}<span className="acento">{accent}</span>{title.slice(cut + accent.length)}</>}
+          </h2>
           <p className="entrada-sub">{t('landingSubtitle')}</p>
           <div className="portada-botones">
-            {demoButton(true)}
-            <button type="button" className="secundario" onClick={() => scrollToSection('funciones')}>
-              <ArrowDown {...ICON} /> {t('landingMore')}
-            </button>
+            {demoButton(true, 'landingExplore')}
+            <a className="boton-video" href={YOUTUBE} target="_blank" rel="noopener noreferrer"><CirclePlay {...ICON} /> {t('landingVideo')}</a>
           </div>
-          <Turnstile onToken={setToken} resetKey={round} language={language} />
-          {waiting && <p className="ayuda captcha-espera" role="status">{t('captchaWaiting')}</p>}
-          <ul className="portada-confianza" aria-label={t('landingTrustLabel')}>
-            {t('landingTrust').map((x) => <li key={x}><CircleCheck {...ICON} /> {x}</li>)}
-          </ul>
-        </div>
-        <figure className="portada-captura">
-          <picture>
-            <source srcSet="/portada-tablero-dark.webp" media="(prefers-color-scheme: dark)" />
-            <img src="/portada-tablero-light.webp" width="1626" height="729" alt={t('landingShotAlt')} />
-          </picture>
-          <figcaption>{t('landingShotCaption')}</figcaption>
-        </figure>
-      </section>
-
-      {/* ---------- Funciones ---------- */}
-      <section id="funciones" className="portada-seccion" aria-labelledby="funciones-titulo">
-        <h2 id="funciones-titulo">{t('landingFeaturesTitle')}</h2>
-        <ul className="portada-funciones">
-          {FEATURES.map((k) => {
-            const Icon = FEATURE_ICONS[k]
-            return (
-              <li key={k} className="tarjeta">
-                <span className="portada-icono"><Icon size={22} strokeWidth={1.75} aria-hidden="true" /></span>
-                <strong>{t(`landingFeature.${k}.title`)}</strong>
-                <span>{t(`landingFeature.${k}.text`)}</span>
-              </li>
-            )
-          })}
-        </ul>
-      </section>
-
-      {/* ---------- Por qué MiniERP + acceso ---------- */}
-      <section className="portada-seccion portada-por-que">
-        <div>
-          <h2 id="por-que-titulo">{t('landingWhyTitle')}</h2>
-          <ul className="portada-lista" aria-labelledby="por-que-titulo">
-            {WHY.map((k) => (
-              <li key={k}><CircleCheck size={20} strokeWidth={1.75} aria-hidden="true" className="entrada-icono" />
-                <div><strong>{t(`landingWhy.${k}.title`)}</strong><span>{t(`landingWhy.${k}.text`)}</span></div>
-              </li>
-            ))}
-          </ul>
         </div>
 
-        <section id="acceso" className="tarjeta entrada-acceso" aria-label={t('landingAccess')}>
+        <section id="acceso" className="tarjeta entrada-acceso" aria-labelledby="acceso-titulo">
+          <h2 id="acceso-titulo">{t('landingAccessTitle')}</h2>
+          <p className="ayuda">{t('landingAccessHelp')}</p>
           <div className="pestanas-acceso" role="tablist" aria-label={t('login')}>
             {['signin', 'signup'].map((k) => (
               <button key={k} type="button" role="tab" id={`tab-${k}`} aria-selected={tab === k} aria-controls="panel-acceso"
@@ -177,7 +143,58 @@ export default function Landing() {
               <ErrorBox error={error} />
             </form>
           )}
+          {/* CAPTCHA de Cloudflare: un solo widget para entrar, crear cuenta y el invitado */}
+          <Turnstile onToken={setToken} resetKey={round} language={language} />
+          {waiting && <p className="ayuda captcha-espera" role="status">{t('captchaWaiting')}</p>}
+          <p className="acceso-o"><span>{t('landingOr')}</span></p>
+          {demoButton(false, 'landingExplore')}
+          <p className="ayuda acceso-invitado">{t('landingGuestShort')}</p>
         </section>
+        <figure className="portada-captura">
+          <picture>
+            <source srcSet="/portada-tablero-dark.webp" media="(prefers-color-scheme: dark)" />
+            <img src="/portada-tablero-light.webp" width="1626" height="729" alt={t('landingShotAlt')} />
+          </picture>
+          <figcaption>{t('landingShotCaption')}</figcaption>
+        </figure>
+      </section>
+
+      {/* ---------- Funciones ---------- */}
+      <section id="funciones" className="portada-seccion" aria-labelledby="funciones-titulo">
+        <h2 id="funciones-titulo">{t('landingFeaturesTitle')}</h2>
+        <ul className="portada-funciones">
+          {FEATURES.map((k) => {
+            const Icon = FEATURE_ICONS[k]
+            return (
+              <li key={k} className="tarjeta">
+                <span className="portada-icono"><Icon size={22} strokeWidth={1.75} aria-hidden="true" /></span>
+                <strong>{t(`landingFeature.${k}.title`)}</strong>
+                <span>{t(`landingFeature.${k}.text`)}</span>
+              </li>
+            )
+          })}
+        </ul>
+      </section>
+
+      {/* ---------- Lo que vas a ver (v0.66.0) ---------- */}
+      <section id="graficos" className="portada-seccion" aria-labelledby="graficos-titulo">
+        <h2 id="graficos-titulo">{t('landingSeeTitle')}</h2>
+        <p className="entrada-sub">{t('landingSeeSub')}</p>
+        <LandingCharts />
+      </section>
+
+      {/* ---------- Cómo se aprende aquí ---------- */}
+      <section className="portada-seccion" aria-labelledby="por-que-titulo">
+        <h2 id="por-que-titulo">{t('landingWhyTitle')}</h2>
+        <ol className="portada-pasos">
+          {WHY.map((k, i) => (
+            <li key={k}>
+              <span className="paso-n" aria-hidden="true">{i + 1}</span>
+              <strong>{t(`landingWhy.${k}.title`)}</strong>
+              <span>{t(`landingWhy.${k}.text`)}</span>
+            </li>
+          ))}
+        </ol>
       </section>
 
       {/* ---------- Banda final ---------- */}

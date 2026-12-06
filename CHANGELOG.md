@@ -2,6 +2,18 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [0.66.0] - 2026-12-06
+### Cambiado
+- **Portada nueva**: el acceso (entrar, crear cuenta, invitado y el CAPTCHA de Cloudflare) va arriba, junto al título, como
+  en las aplicaciones; el resto de la portada queda debajo. Fondo azul en los dos modos, captura en perspectiva, menú a
+  las secciones, las 6 funciones, **«Lo que vas a ver»** (Balance por masas, cascada del resultado, previsión de tesorería
+  y «¿Me puedo fiar?», dibujados en SVG con datos ficticios y animados una vez; sin animación si el sistema la reduce),
+  los pasos de «Cómo se aprende aquí», la banda final y el pie.
+- **Primera empresa**: quien entra con su cuenta y aún no tiene empresas ve una bienvenida con el alta de empresa arriba.
+### Pruebas
+- `tests/landing.test.js`: los datos de muestra cuadran (balance al 100 %, resultado de la cascada, semanas bajo el
+  mínimo) y los textos de la portada no usan lenguaje de producto comercial.
+
 ## [0.65.1] - 2026-12-05
 ### Añadido
 - **La memoria de las cuentas anuales** (Informes › Estados financieros › Memoria, ADR 0077, migración 0110): 14 notas

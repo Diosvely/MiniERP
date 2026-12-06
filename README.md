@@ -51,7 +51,7 @@ española y el funcionamiento real de un ERP. Los ERP comerciales son caros y di
 propia, así que decidí **construir uno**. Diseñar la tabla de asientos obliga a entender *por qué* un ERP impone
 cada regla. Además, todo el código está en inglés para practicar el vocabulario técnico de BC y SAP.
 
-## ¿Qué hace hoy? (v0.65.1)
+## ¿Qué hace hoy? (v0.66.0)
 
 **Primeros pasos y navegación**
 - **Pantalla de Inicio** en cada empresa:
@@ -604,6 +604,7 @@ cuadrados. El ERP también lee directamente los diarios en Excel y los de Busine
 - [x] **v0.64.2**: el Balance de apertura: hoy, apertura y cierre del año anterior con la variación del año, y el asiento de apertura a mano el primer año
 - [x] **v0.65.0**: análisis horizontal y vertical de varios ejercicios, el ciclo del dinero (periodo medio de maduración y NOF) y el Balance comparado con la misma fecha del año anterior
 - [x] **v0.65.1**: la memoria de las cuentas anuales (modelo PYMES): las cifras que rellena el ERP y los textos del alumno
+- [x] **v0.66.0**: portada nueva con el acceso arriba, cuatro gráficos de muestra con datos ficticios y, tras registrarse, el alta de la primera empresa
 - [ ] **v0.63.1**: Inicio nuevo, buscador «Ir a…» y botón «Nuevo»
 - [ ] Más botones en la barra superior
 - [ ] Ontología contable y chat con la IA (consulta, nunca calcula)

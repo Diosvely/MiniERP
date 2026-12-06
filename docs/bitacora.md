@@ -2231,3 +2231,11 @@ portada; el glosario, el README y once ADR.
 - **Lo aprendido:** con la apertura de la v0.64.2, los movimientos de cada masa (inicial, entradas, salidas, final) salen
   de una sola consulta por prefijos de cuenta.
 
+## 2026-12-06 · v0.66.0 · Portada nueva: el acceso arriba
+- **Por qué:** la portada tenía que impactar más en los vídeos y el acceso quedaba abajo; Diosvely pidió el acceso arriba,
+  como en las aplicaciones, y que tras registrarse se pase a crear empresa.
+- **Qué se hizo:** se partió de un boceto externo y se quitó todo lo que era de producto comercial (precios, «prueba
+  gratis», cifras de usuarios, testimonios, una puntuación de salud financiera sin base normativa). Se mantuvo el título y el
+  lema elegidos. Los 4 gráficos son de muestra, en SVG, con «datos ficticios» en cada tarjeta.
+- **Lo aprendido:** un fondo a todo el ancho dentro de un `main` estrecho se hace con un `::before` de `100vw` y
+  `overflow-x: clip` en el `body`, sin tocar la maqueta del resto de pantallas.

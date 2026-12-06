@@ -12,7 +12,7 @@ import TempKeeper from './components/TempKeeper'
 import Link from './components/Link'
 import { useHashRoute } from './router'
 import { BookMarked, BookOpen, GraduationCap, LogIn } from 'lucide-react'
-import { scrollToSection } from './landing'
+import { REPO, YOUTUBE, scrollToSection } from './landing'
 import { ICON } from './icons'
 
 export default function App() {
@@ -49,12 +49,19 @@ function Layout({ session }) {
         {/* v0.60.4 · en la portada, el logo (con el lema dentro); el nombre sigue en el h1 para los lectores de pantalla */}
         {!session && route[0] !== 'glosario'
           ? <h1 className="cabecera-logo">
-              <picture>
-                <source srcSet="/logo-oscuro.svg" media="(prefers-color-scheme: dark)" />
-                <img src="/logo-claro.svg" width="1091" height="300" alt={`${t('appTitle')} · ${t('landingTagline')}`} />
-              </picture>
+              {/* v0.66.0 · la portada va sobre fondo azul oscuro en los dos modos: siempre el logo claro de letras */}
+              <img src="/logo-oscuro.svg" width="1091" height="300" alt={`${t('appTitle')} · ${t('landingTagline')}`} />
             </h1>
           : <h1>{t('appTitle')}</h1>}
+        {/* v0.66.0 · menú de la portada: lleva a sus secciones sin tocar la ruta */}
+        {!session && route[0] !== 'glosario' && (
+          <nav className="portada-menu" aria-label={t('landingLinks')}>
+            <button type="button" onClick={() => scrollToSection('funciones')}>{t('landingNav.learn')}</button>
+            <button type="button" onClick={() => scrollToSection('graficos')}>{t('landingNav.see')}</button>
+            <a href={YOUTUBE} target="_blank" rel="noopener noreferrer">{t('landingNav.videos')}</a>
+            <a href={REPO} target="_blank" rel="noopener noreferrer">GitHub</a>
+          </nav>
+        )}
         <div className="cabecera-acciones">
           {session && <Link to="/practicar" className="enlace-glosario" aria-label={t('practice')}><GraduationCap {...ICON} /> <span>{t('practice')}</span></Link>}
           {session && <Link to="/pgc" className="enlace-glosario" aria-label={t('pgc.title')}><BookMarked {...ICON} /> <span>{t('pgc.button')}</span></Link>}

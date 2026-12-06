@@ -181,6 +181,45 @@ export default function Companies({ session }) {
     </li>
   )
 
+  // v0.66.0 · Recién registrado (aún sin empresas propias): al entrar se pasa a crear la primera empresa
+  const firstTime = loaded && !isGuest && mine.length === 0 && Boolean(canCreate)
+  const createForm = (
+        <form id="alta-empresa" onSubmit={create} className="tarjeta">
+          <h2>{t('newCompany')}</h2>
+          <label htmlFor="alta-nombre">{t('companyName')}</label>
+          <input id="alta-nombre" value={form.name} onChange={change('name')} required />
+          <label htmlFor="alta-nif">{t('vatNo')}</label>
+          <input id="alta-nif" placeholder={t('vatNoExample')} value={form.vat_registration_no} onChange={change('vat_registration_no')} />
+          <label htmlFor="alta-sector">{t('fieldIndustry')}</label>
+          <select id="alta-sector" value={form.industry} onChange={change('industry')}>
+            {['services', 'retail', 'manufacturing', 'ecommerce'].map((i) => (
+              <option key={i} value={i}>{t(`industry.${i}`)}</option>
+            ))}
+          </select>
+          <label htmlFor="alta-territorio">{t('fieldTerritory')}</label>
+          <select id="alta-territorio" value={form.tax_territory} onChange={change('tax_territory')}>
+            {['canary_islands', 'mainland'].map((tt) => (
+              <option key={tt} value={tt}>{t(`territory.${tt}`)}</option>
+            ))}
+          </select>
+          {/* Cuentas controladas (v0.33.0): estricto (control antes) o guiado (control después). Se cambia en Comprobaciones. */}
+          <label htmlFor="alta-control">{t('controlModeLabel')}</label>
+          <select id="alta-control" value={form.control_mode} onChange={change('control_mode')} aria-describedby="alta-control-ayuda">
+            {['strict', 'guided'].map((cm) => <option key={cm} value={cm}>{t(`controlMode.${cm}.label`)}</option>)}
+          </select>
+          <p id="alta-control-ayuda" className="ayuda">{t(`controlMode.${form.control_mode}.help`)}</p>
+          {/* v0.47.0 · Fecha de inicio y contabilidad mes a mes */}
+          <label htmlFor="alta-inicio">{t('mm.startDate')}</label>
+          <DateField id="alta-inicio" value={form.start_date} company={null} required onChange={(d) => setForm((f) => ({ ...f, start_date: d }))} />
+          <label className="opcion">
+            <input type="checkbox" checked={form.monthly} aria-describedby="alta-mensual-ayuda"
+                   onChange={(e) => setForm((f) => ({ ...f, monthly: e.target.checked }))} /> {t('mm.monthly')}
+          </label>
+          <p id="alta-mensual-ayuda" className="ayuda">{t(form.monthly ? 'mm.monthlyHelp' : 'mm.freeHelp')}</p>
+          <button type="submit">{t('createCompany')}</button>
+        </form>
+  )
+
   return (
     <>
       <p className="usuario">
@@ -198,7 +237,15 @@ export default function Companies({ session }) {
 
       {isGuest && <p className="solo-lectura">{t('guestBanner')}</p>}
 
-      {!isGuest && (
+      {firstTime && (
+        <section className="bienvenida" aria-labelledby="bienvenida-titulo">
+          <h2 id="bienvenida-titulo">{t('welcomeFirst.title')}</h2>
+          <p>{t('welcomeFirst.text')}</p>
+          {createForm}
+        </section>
+      )}
+
+      {!isGuest && !firstTime && (
         <section className="tarjeta">
           <h2>{t('myCompanies')}</h2>
           {mine.length === 0 && <Empty icon="🏢" text={t('noCompanies')} help={t('emptyCompaniesHelp')} />}
@@ -270,44 +317,10 @@ export default function Companies({ session }) {
 
       {!isGuest && <SyntheticCompany card={imp} temp={temp} onCreated={synthesized} onFailed={synthesisFailed} />}
 
-      {isGuest ? null : canCreate ? (
-        <form onSubmit={create} className="tarjeta">
-          <h2>{t('newCompany')}</h2>
-          <label htmlFor="alta-nombre">{t('companyName')}</label>
-          <input id="alta-nombre" value={form.name} onChange={change('name')} required />
-          <label htmlFor="alta-nif">{t('vatNo')}</label>
-          <input id="alta-nif" placeholder={t('vatNoExample')} value={form.vat_registration_no} onChange={change('vat_registration_no')} />
-          <label htmlFor="alta-sector">{t('fieldIndustry')}</label>
-          <select id="alta-sector" value={form.industry} onChange={change('industry')}>
-            {['services', 'retail', 'manufacturing', 'ecommerce'].map((i) => (
-              <option key={i} value={i}>{t(`industry.${i}`)}</option>
-            ))}
-          </select>
-          <label htmlFor="alta-territorio">{t('fieldTerritory')}</label>
-          <select id="alta-territorio" value={form.tax_territory} onChange={change('tax_territory')}>
-            {['canary_islands', 'mainland'].map((tt) => (
-              <option key={tt} value={tt}>{t(`territory.${tt}`)}</option>
-            ))}
-          </select>
-          {/* Cuentas controladas (v0.33.0): estricto (control antes) o guiado (control después). Se cambia en Comprobaciones. */}
-          <label htmlFor="alta-control">{t('controlModeLabel')}</label>
-          <select id="alta-control" value={form.control_mode} onChange={change('control_mode')} aria-describedby="alta-control-ayuda">
-            {['strict', 'guided'].map((cm) => <option key={cm} value={cm}>{t(`controlMode.${cm}.label`)}</option>)}
-          </select>
-          <p id="alta-control-ayuda" className="ayuda">{t(`controlMode.${form.control_mode}.help`)}</p>
-          {/* v0.47.0 · Fecha de inicio y contabilidad mes a mes */}
-          <label htmlFor="alta-inicio">{t('mm.startDate')}</label>
-          <DateField id="alta-inicio" value={form.start_date} company={null} required onChange={(d) => setForm((f) => ({ ...f, start_date: d }))} />
-          <label className="opcion">
-            <input type="checkbox" checked={form.monthly} aria-describedby="alta-mensual-ayuda"
-                   onChange={(e) => setForm((f) => ({ ...f, monthly: e.target.checked }))} /> {t('mm.monthly')}
-          </label>
-          <p id="alta-mensual-ayuda" className="ayuda">{t(form.monthly ? 'mm.monthlyHelp' : 'mm.freeHelp')}</p>
-          <button type="submit">{t('createCompany')}</button>
-        </form>
-      ) : (
+      {/* v0.66.0 · sin empresas propias, el alta va arriba (con la bienvenida) y no aquí */}
+      {!firstTime && (isGuest ? null : canCreate ? createForm : (
         profile && <p className="ayuda">{t('companyLimit').replace('{n}', profile.max_companies)}</p>
-      )}
+      ))}
 
       <ErrorBox error={error} />
     </>

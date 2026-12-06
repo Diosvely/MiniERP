@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import es from '../src/i18n/es.js'
 import en from '../src/i18n/en.js'
-import { FEATURES, LINKEDIN, REPO, WHY, YOUTUBE, scrollToSection } from '../src/landing.js'
+import { CHARTS, FEATURES, LINKEDIN, REPO, SAMPLE, WHY, YOUTUBE, scrollToSection, waterfallResult, weeksBelow } from '../src/landing.js'
 
 // v0.59.3 · Portada
 describe('portada: enlaces del autor', () => {
@@ -26,14 +26,15 @@ describe('portada: textos', () => {
       for (const k of WHY) expect(d.landingWhy[k].title && d.landingWhy[k].text).toBeTruthy()
     }
   })
-  it('la línea de confianza tiene los mismos puntos en español y en inglés', () => {
-    expect(Array.isArray(es.landingTrust)).toBe(true)
-    expect(en.landingTrust).toHaveLength(es.landingTrust.length)
+  it('v0.66.0 · la línea de arriba dice «datos ficticios» y el acento del título está dentro del título', () => {
+    expect(es.landingKicker).toMatch(/datos ficticios/i)
+    expect(en.landingKicker).toMatch(/fictitious data/i)
+    for (const d of [es, en]) expect(d.landingTitle).toContain(d.landingTitleAccent)
   })
   it('la captura se presenta como datos ficticios, y la portada no habla de datos reales', () => {
     expect(es.landingShotCaption).toMatch(/datos ficticios/)
     expect(en.landingShotCaption).toMatch(/fictitious data/)
-    const all = JSON.stringify([es.landingTitle, es.landingSubtitle, es.landingFeature, es.landingWhy, es.landingTrust])
+    const all = JSON.stringify([es.landingTitle, es.landingSubtitle, es.landingFeature, es.landingWhy, es.landingKicker, es.landingChart, es.welcomeFirst])
     expect(all).not.toMatch(/datos reales/i)
   })
   it('no nombra ningún programa comercial (regla de contenido público)', () => {
@@ -57,5 +58,35 @@ describe('portada: scrollToSection', () => {
   })
   it('si la sección no está (por ejemplo, en el glosario), no hace nada', () => {
     expect(scrollToSection('acceso', { getElementById: () => null })).toBe(false)
+  })
+})
+
+// v0.66.0 · Portada nueva: gráficos de muestra y sin lenguaje de producto comercial
+describe('portada: gráficos de muestra (datos ficticios)', () => {
+  it('el balance suma el 100 % por cada lado', () => {
+    const sum = (xs) => xs.reduce((s, [, v]) => s + v, 0)
+    expect(sum(SAMPLE.balance.assets)).toBe(100)
+    expect(sum(SAMPLE.balance.funding)).toBe(100)
+  })
+  it('la cascada parte de las ventas y su resultado es ventas menos gastos', () => {
+    expect(SAMPLE.waterfall[0][0]).toBe('sales')
+    expect(waterfallResult()).toBe(12)
+    expect(SAMPLE.waterfall.slice(1).every(([, v]) => v < 0)).toBe(true)
+  })
+  it('la previsión tiene 13 semanas y cuenta bien las que bajan del mínimo', () => {
+    expect(SAMPLE.forecast.weeks).toHaveLength(13)
+    expect(weeksBelow()).toBe(1)
+    expect(weeksBelow({ weeks: [5, 10, 11], minimum: 10 })).toBe(1)
+  })
+  it('las comprobaciones cuadran con el aviso que se enseña', () => {
+    expect(SAMPLE.checks.ok).toBeLessThanOrEqual(SAMPLE.checks.total)
+    expect(es.landingChart.checks.items.reverse).toMatch(String(SAMPLE.checks.total - SAMPLE.checks.ok))
+  })
+  it('cada gráfico tiene título y texto en los dos idiomas', () => {
+    for (const d of [es, en]) for (const k of CHARTS) expect(d.landingChart[k].title && d.landingChart[k].text).toBeTruthy()
+  })
+  it('sin lenguaje de producto comercial ni cifras de usuarios (ADR 0010, R-08)', () => {
+    const all = JSON.stringify(Object.fromEntries(Object.entries(es).filter(([k]) => k.startsWith('landing') || k === 'welcomeFirst')))
+    expect(all).not.toMatch(/precio|gratis|prueba gratuita|usuarios ya|soporte|el más completo|vanguardia|gestiona tu empresa/i)
   })
 })

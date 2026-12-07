@@ -2,6 +2,25 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [0.66.1] - 2026-12-07
+### Cambiado
+- **Portada clara, como el boceto**: blanco y azul muy claro, el acento del título en color sólido (sin degradados ni
+  brillos) y el título como único h1. A la derecha, **la vista de la app hecha con código** (cinta de áreas, tres
+  indicadores y los ingresos y gastos de cada mes, con datos ficticios) en lugar de una captura; debajo del título, el acceso.
+- **Franja de las 6 funciones** compacta (icono, título y una línea) y **«Lo que vas a ver»** con la lista de lo que hace
+  el ERP y los 4 gráficos en 2 × 2, más grandes:
+  - Balance: Activo frente a PN y pasivo con importes en euros; la leyenda destaca una masa.
+  - Cascada con los subtotales: ventas, gastos, **EBITDA**, amortización y **resultado de explotación**.
+  - Tesorería mensual: lo real hasta **hoy** en línea continua, lo previsto en discontinua, el saldo de hoy y el mínimo.
+  - El dato exacto sale al pasar el ratón **o con el tabulador**, y cada marca tiene texto para lectores de pantalla.
+- Menú desplegable en pantallas estrechas; descripción y Open Graph para buscadores y para compartir el enlace.
+### Añadido
+- **Botón de tema claro / oscuro** en la cabecera (luna / sol), con sesión y sin ella. Sin elegir, la web sigue al
+  sistema como hasta ahora; la elección se guarda en el navegador y se aplica antes de pintar (sin parpadeo).
+### Pruebas
+- `tests/landing.test.js`: el activo es igual al PN más el pasivo, la cascada cuadra con sus subtotales, los meses
+  previstos bajo el mínimo y el formato en euros. `tests/theme.test.js` (nuevo): la elección manda sobre el sistema.
+
 ## [0.66.0] - 2026-12-06
 ### Cambiado
 - **Portada nueva**: el acceso (entrar, crear cuenta, invitado y el CAPTCHA de Cloudflare) va arriba, junto al título, como

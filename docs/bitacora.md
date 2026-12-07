@@ -2239,3 +2239,12 @@ portada; el glosario, el README y once ADR.
   lema elegidos. Los 4 gráficos son de muestra, en SVG, con «datos ficticios» en cada tarjeta.
 - **Lo aprendido:** un fondo a todo el ancho dentro de un `main` estrecho se hace con un `::before` de `100vw` y
   `overflow-x: clip` en el `body`, sin tocar la maqueta del resto de pantallas.
+
+## 2026-12-07 · v0.66.1 · Portada clara y gráficos más serios
+- **Por qué:** la v0.66.0 todavía se notaba «hecha por IA»: fondo oscuro con brillos, título con degradado y gráficos
+  pequeños sin unidades. Una especificación externa del boceto recordaba que el boceto era luminoso.
+- **Qué se hizo:** portada clara, vista de la app con código, gráficos en 2 × 2 con euros, EBITDA y real frente a
+  previsto, globos con el dato también con el teclado, menú en el móvil y metadatos. De la especificación se descartó
+  añadir una librería de gráficos (ECharts) y todo el texto comercial.
+- **Lo aprendido:** un SVG con viewBox se encoge entero en el móvil, letra incluida; los importes que importan tienen que
+  estar también fuera del dibujo (leyenda, saldo de hoy), no solo dentro.

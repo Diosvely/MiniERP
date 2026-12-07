@@ -2,25 +2,6 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
-## [0.66.2] - 2026-12-07
-### Cambiado
-- **Portada sin las señales de «hecho por IA»:** fuera la etiqueta sobre el título, la ventana de navegador dibujada,
-  el anillo de progreso, los pasos numerados y las rejillas de tarjetas iguales. El título, una frase corta y
-  «Explorar sin registrarte» se ven sin bajar; a la derecha, la **captura real** del panel de dirección (empresa
-  sintética), que sigue al tema elegido.
-- **La firma de la portada: «El recorrido de una factura».** Una venta de 1.000 € más IVA pasa por la factura, el
-  asiento (430 / 700 / 477), el mayor de la 430 y las cuentas anuales. Al pasar el ratón por un importe, o con el
-  tabulador, se resalta en todos los pasos. Es el único movimiento de la página.
-- **Un solo acento** en los gráficos: el activo en tonos del acento y la financiación en tinta; los gastos de la cascada
-  en gris; el rojo, solo para el saldo bajo mínimo. «¿Me puedo fiar?» es una cifra grande en lugar de un anillo.
-- **Letra IBM Plex Sans** (licencia OFL, servida desde `/fonts`) en la portada; importes con punto de miles también
-  con 4 cifras; selección, cursor y barra de desplazamiento con los colores del tema; `overflow-x: clip` en `html` y `body`.
-### Añadido
-- `docs/DESIGN.md`: la guía de diseño para rediseñar las demás pantallas una a una.
-### Pruebas
-- `tests/landing.test.js`: el recorrido cuadra (total = base + IVA, debe = haber y cada cifra de las cuentas anuales
-  sale de su línea del asiento) y el formato de importes con dos decimales.
-
 ## [0.66.1] - 2026-12-07
 ### Cambiado
 - **Portada clara, como el boceto**: blanco y azul muy claro, el acento del título en color sólido (sin degradados ni

@@ -3,8 +3,9 @@ export const REPO = 'https://github.com/Diosvely/MiniERP'
 export const LINKEDIN = 'https://www.linkedin.com/in/diosvelyperezarteaga/'
 export const YOUTUBE = 'https://www.youtube.com/@DiosvelyPerez'
 
-// Las 6 funciones (texto en i18n: landingFeature.<clave> y landingFeatureShort.<clave>)
+// Las 6 funciones (texto en i18n: landingFeature.<clave>) y los puntos de «¿Por qué MiniERP?» (landingWhy.<clave>)
 export const FEATURES = ['accounting', 'reports', 'dashboards', 'ai', 'trace', 'import']
+export const WHY = ['doing', 'practice', 'auditor', 'norm', 'open']
 
 // v0.66.1 · «Lo que vas a ver»: 4 gráficos de MUESTRA con datos ficticios (no salen de ninguna empresa), en euros.
 // Cada dato cuadra: los tests lo comprueban (el activo es igual al PN más el pasivo, la cascada llega al resultado…).
@@ -40,25 +41,15 @@ export const total = (parts) => parts.reduce((s, [, v]) => s + v, 0)
 
 // Importe en euros, sin decimales, con el formato del idioma (es-ES: 100.000 €)
 export const euros = (v, language = 'es') =>
-  new Intl.NumberFormat(language === 'en' ? 'en-GB' : 'es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0, useGrouping: 'always' })
+  new Intl.NumberFormat(language === 'en' ? 'en-GB' : 'es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 })
     .format(v)
 
-// v0.66.2 · La firma de la portada: el recorrido de una factura de venta (datos ficticios).
-// Cada importe lleva una «pista» (total, base, iva) para resaltarlo en todos los pasos a la vez.
-export const TRIP = (() => {
-  const base = 1000, vatRate = 21
-  const vat = (base * vatRate) / 100, total = base + vat
-  return {
-    base, vat, total, vatRate,
-    entry: [['a430', total, 0, 'total'], ['a700', 0, base, 'base'], ['a477', 0, vat, 'vat']],
-    statements: [['receivables', total, 'total'], ['tax', vat, 'vat'], ['revenue', base, 'base']],
-  }
-})()
-
-// Importe con dos decimales, como en un asiento (es-ES: 1.210,00 €)
-export const euros2 = (v, language = 'es') =>
-  new Intl.NumberFormat(language === 'en' ? 'en-GB' : 'es-ES', { style: 'currency', currency: 'EUR', minimumFractionDigits: 2, useGrouping: 'always' })
-    .format(v)
+// Vista de la app en la portada (v0.66.1): hecha con código, no una captura. Datos ficticios.
+export const PREVIEW = {
+  kpis: [['revenue', 292298, 8.4], ['result', 96900, 5.1], ['cash', 147859, -2.3]],
+  income: [21, 24, 19, 18, 20, 14, 17, 16, 25, 19, 20, 22],
+  expense: [15, 13, 16, 14, 15, 16, 12, 14, 17, 15, 12, 16],
+}
 
 // Ir a una sección de la portada SIN tocar el hash: la web enruta con #/… (router.js), y un href="#acceso" cambiaría
 // de ruta. Lleva el foco al primer campo (o, si no hay, al primer botón) de la sección, para quien navega con teclado.

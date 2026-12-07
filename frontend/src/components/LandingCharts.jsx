@@ -190,24 +190,32 @@ function ForecastChart({ t, money, language }) {
   )
 }
 
-// No es un gráfico: una cifra grande con su frase y las comprobaciones con icono y texto (el color nunca va solo).
-// v0.66.2 · sin anillo de progreso: la cifra se lee sola.
+// No es un gráfico: el anillo con las superadas y las comprobaciones con icono y texto (el color nunca va solo).
 function ChecksTile({ t }) {
   const { total: n, ok, items } = SAMPLE.checks
+  const r = 52, c = 2 * Math.PI * r
+  const passed = t('landingChart.checks.passed').replace('{ok}', ok).replace('{n}', n)
   return (
     <div className="mini-checks">
-      <p className="cifra-grande"><strong>{ok}</strong> <span>{t('landingChecksBig').replace('{n}', n)}</span></p>
-      <ul>
-        {items.map((k, i) => {
-          const warn = i === items.length - 1
-          return (
-            <li key={k} className={warn ? 'aviso-mini' : 'ok-mini'}>
-              {warn ? <CircleAlert size={16} aria-hidden="true" /> : <CircleCheck size={16} aria-hidden="true" />}
-              <span>{t(`landingChart.checks.items.${k}`)}</span>
-            </li>
-          )
-        })}
-      </ul>
+      <svg viewBox="0 0 130 130" role="img" aria-label={passed}>
+        <circle className="anillo-fondo" cx="65" cy="65" r={r} />
+        <circle className="anillo" cx="65" cy="65" r={r} strokeDasharray={`${(ok / n) * c} ${c}`} transform="rotate(-90 65 65)" />
+        <text x="65" y="72" textAnchor="middle" className="anillo-cifra">{ok}/{n}</text>
+      </svg>
+      <div>
+        <p className="grafico-total">{passed}</p>
+        <ul>
+          {items.map((k, i) => {
+            const warn = i === items.length - 1
+            return (
+              <li key={k} className={warn ? 'aviso-mini' : 'ok-mini'}>
+                {warn ? <CircleAlert size={16} aria-hidden="true" /> : <CircleCheck size={16} aria-hidden="true" />}
+                <span>{t(`landingChart.checks.items.${k}`)}</span>
+              </li>
+            )
+          })}
+        </ul>
+      </div>
     </div>
   )
 }

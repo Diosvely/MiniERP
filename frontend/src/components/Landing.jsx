@@ -9,15 +9,18 @@ import {
   MailCheck, SearchCheck, Upload,
 } from 'lucide-react'
 import { ICON } from '../icons'
-import { FEATURES, LINKEDIN, REPO, WHY, YOUTUBE } from '../landing'
+import { FEATURES, LINKEDIN, REPO, YOUTUBE } from '../landing'
 import LandingCharts from './LandingCharts'
-import ProductPreview from './ProductPreview'
+import InvoiceTrip from './InvoiceTrip'
+import { useTheme } from '../useTheme'
 
 const MIN_PASSWORD = 8   // el mismo mínimo que "Cambiar contraseña"
 const FEATURE_ICONS = { accounting: Calculator, reports: BarChart3, dashboards: LayoutDashboard, ai: Bot,
   trace: SearchCheck, import: Upload }
 
-// PANTALLA DE ENTRADA (sin sesión). v0.66.1: portada clara como el boceto; el título es el h1; a la derecha, la vista de
+// PANTALLA DE ENTRADA (sin sesión). v0.66.2: sin etiqueta sobre el título, una frase corta y la acción principal en la
+// primera pantalla; la captura real de la app (sin ventana dibujada); la firma «El recorrido de una factura»; un solo acento.
+// v0.66.1: portada clara como el boceto; el título es el h1; a la derecha, la vista de
 // la app hecha con código (ProductPreview) y, debajo del título, el acceso. v0.66.0: el acceso (entrar, crear cuenta, invitado y CAPTCHA) va arriba, junto al título,
 // como en las aplicaciones; debajo, las áreas, «Lo que vas a ver» (4 gráficos de muestra), cómo se aprende, la banda y el pie.
 // v0.59.3: portada con la demo arriba y una captura de la aplicación (empresa sintética, datos
@@ -80,6 +83,7 @@ export default function Landing() {
             disabled={busy || waiting} onClick={guest}><Eye {...ICON} /> {t(label)}</button>
   )
 
+  const theme = useTheme()   // v0.66.2 · la captura sigue al tema elegido con el botón
   const title = t('landingTitle'), accent = t('landingTitleAccent')
   const cut = title.indexOf(accent)
 
@@ -88,12 +92,14 @@ export default function Landing() {
       {/* ---------- Portada (v0.66.0): el acceso arriba, como en las aplicaciones; lo demás, debajo ---------- */}
       <section className="portada-hero" aria-labelledby="portada-titulo">
         <div className="portada-texto">
-          <p className="portada-kicker">{t('landingKicker')}</p>
           <h1 id="portada-titulo">
             {cut < 0 ? title : <>{title.slice(0, cut)}<span className="acento">{accent}</span>{title.slice(cut + accent.length)}</>}
           </h1>
-          <p className="entrada-sub">{t('landingSubtitle')}</p>
-          <a className="enlace-video" href={YOUTUBE} target="_blank" rel="noopener noreferrer"><CirclePlay {...ICON} /> {t('landingVideo')}</a>
+          <p className="entrada-sub">{t('landingLead')} <span className="portada-hechos">{t('landingFacts')}</span></p>
+          <div className="portada-acciones">
+            {demoButton(true, 'landingExplore')}
+            <a className="enlace-video" href={YOUTUBE} target="_blank" rel="noopener noreferrer"><CirclePlay {...ICON} /> {t('landingVideo')}</a>
+          </div>
         </div>
 
         <section id="acceso" className="tarjeta entrada-acceso" aria-labelledby="acceso-titulo">
@@ -145,11 +151,20 @@ export default function Landing() {
           {/* CAPTCHA de Cloudflare: un solo widget para entrar, crear cuenta y el invitado */}
           <Turnstile onToken={setToken} resetKey={round} language={language} />
           {waiting && <p className="ayuda captcha-espera" role="status">{t('captchaWaiting')}</p>}
-          <p className="acceso-o"><span>{t('landingOr')}</span></p>
-          {demoButton(false, 'landingExplore')}
-          <p className="ayuda acceso-invitado">{t('landingGuestShort')}</p>
         </section>
-        <div className="portada-vista"><ProductPreview /></div>
+        {/* v0.66.2 · el producto real: captura de la app (empresa sintética), sin marco de navegador dibujado */}
+        <figure className="portada-captura">
+          <img src={theme === 'dark' ? '/portada-tablero-dark.webp' : '/portada-tablero-light.webp'} width="1626" height="729"
+               alt={t('landingShotAlt')} fetchPriority="high" />
+          <figcaption>{t('landingShotCaption')}</figcaption>
+        </figure>
+      </section>
+
+      {/* ---------- La firma (v0.66.2): el recorrido de una factura ---------- */}
+      <section id="recorrido" className="portada-seccion" aria-labelledby="recorrido-titulo">
+        <h2 id="recorrido-titulo">{t('landingTrip.title')}</h2>
+        <p className="entrada-sub">{t('landingTrip.text')}</p>
+        <InvoiceTrip />
       </section>
 
       {/* ---------- Funciones ---------- */}
@@ -160,9 +175,8 @@ export default function Landing() {
             const Icon = FEATURE_ICONS[k]
             return (
               <li key={k}>
-                <span className="portada-icono"><Icon size={22} strokeWidth={1.75} aria-hidden="true" /></span>
-                <strong>{t(`landingFeature.${k}.title`)}</strong>
-                <span title={t(`landingFeature.${k}.text`)}>{t(`landingFeatureShort.${k}`)}</span>
+                <strong><Icon size={18} strokeWidth={1.75} aria-hidden="true" /> {t(`landingFeature.${k}.title`)}</strong>
+                <span>{t(`landingFeatureShort.${k}`)}</span>
               </li>
             )
           })}
@@ -180,24 +194,9 @@ export default function Landing() {
             <ul className="portada-lista">
               {(t('landingSeeList') || []).map((x) => <li key={x}><CircleCheck size={18} aria-hidden="true" /> {x}</li>)}
             </ul>
-            {demoButton(false, 'landingExplore')}
           </div>
         </div>
         <LandingCharts />
-      </section>
-
-      {/* ---------- Cómo se aprende aquí ---------- */}
-      <section className="portada-seccion" aria-labelledby="por-que-titulo">
-        <h2 id="por-que-titulo">{t('landingWhyTitle')}</h2>
-        <ol className="portada-pasos">
-          {WHY.map((k, i) => (
-            <li key={k}>
-              <span className="paso-n" aria-hidden="true">{i + 1}</span>
-              <strong>{t(`landingWhy.${k}.title`)}</strong>
-              <span>{t(`landingWhy.${k}.text`)}</span>
-            </li>
-          ))}
-        </ol>
       </section>
 
       {/* ---------- Banda final ---------- */}

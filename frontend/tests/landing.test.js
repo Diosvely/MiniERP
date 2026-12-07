@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import es from '../src/i18n/es.js'
 import en from '../src/i18n/en.js'
-import { CHARTS, FEATURES, LINKEDIN, REPO, SAMPLE, TRIP, YOUTUBE, euros, euros2, monthsBelow, scrollToSection, total, waterfallBars } from '../src/landing.js'
+import { CHARTS, FEATURES, LINKEDIN, REPO, PREVIEW, SAMPLE, WHY, YOUTUBE, euros, monthsBelow, scrollToSection, total, waterfallBars } from '../src/landing.js'
 
 // v0.59.3 · Portada
 describe('portada: enlaces del autor', () => {
@@ -23,21 +23,22 @@ describe('portada: textos', () => {
     expect(FEATURES).toHaveLength(6)
     for (const d of [es, en]) {
       for (const k of FEATURES) expect(d.landingFeature[k].title && d.landingFeature[k].text).toBeTruthy()
+      for (const k of WHY) expect(d.landingWhy[k].title && d.landingWhy[k].text).toBeTruthy()
     }
   })
-  it('v0.66.2 · la frase de los hechos dice «datos ficticios» y el acento del título está dentro del título', () => {
-    expect(es.landingFacts).toMatch(/datos ficticios/i)
-    expect(en.landingFacts).toMatch(/fictitious data/i)
+  it('v0.66.0 · la línea de arriba dice «datos ficticios» y el acento del título está dentro del título', () => {
+    expect(es.landingKicker).toMatch(/datos ficticios/i)
+    expect(en.landingKicker).toMatch(/fictitious data/i)
     for (const d of [es, en]) expect(d.landingTitle).toContain(d.landingTitleAccent)
   })
   it('la captura se presenta como datos ficticios, y la portada no habla de datos reales', () => {
     expect(es.landingShotCaption).toMatch(/datos ficticios/)
     expect(en.landingShotCaption).toMatch(/fictitious data/)
-    const all = JSON.stringify([es.landingTitle, es.landingSubtitle, es.landingFeature, es.landingFacts, es.landingLead, es.landingTrip, es.landingChart, es.welcomeFirst])
+    const all = JSON.stringify([es.landingTitle, es.landingSubtitle, es.landingFeature, es.landingWhy, es.landingKicker, es.landingChart, es.welcomeFirst])
     expect(all).not.toMatch(/datos reales/i)
   })
   it('no nombra ningún programa comercial (regla de contenido público)', () => {
-    const all = JSON.stringify([es.landingFeature, en.landingFeature])
+    const all = JSON.stringify([es.landingFeature, en.landingFeature, es.landingWhy, en.landingWhy])
     expect(all).not.toMatch(/contasol|sage|a3\b|holded|sap\b/i)
   })
 })
@@ -95,36 +96,14 @@ describe('portada: gráficos de muestra (datos ficticios)', () => {
       for (const k of CHARTS) expect(d.landingChart[k].title && d.landingChart[k].text).toBeTruthy()
       for (const [k] of SAMPLE.waterfall) expect(d.landingChart.waterfall.steps[k]).toBeTruthy()
       for (const k of FEATURES) expect(d.landingFeatureShort[k]).toBeTruthy()
-      for (const k of ['invoice', 'entry', 'ledger', 'statements']) expect(d.landingTrip.steps[k].title).toBeTruthy()
+      for (const [k] of PREVIEW.kpis) expect(d.landingPreview.kpis[k]).toBeTruthy()
       expect(d.landingSeeList).toHaveLength(4)
     }
+    expect(PREVIEW.income).toHaveLength(12)
+    expect(PREVIEW.expense).toHaveLength(12)
   })
   it('sin lenguaje de producto comercial ni cifras de usuarios (ADR 0010, R-08)', () => {
     const all = JSON.stringify(Object.fromEntries(Object.entries(es).filter(([k]) => k.startsWith('landing') || k === 'welcomeFirst')))
     expect(all).not.toMatch(/precio|gratis|prueba gratuita|usuarios ya|soporte|el más completo|vanguardia|gestiona tu empresa|en tiempo real|100 ?% en la nube/i)
-  })
-})
-
-// v0.66.2 · La firma: el recorrido de una factura cuadra en cada paso
-describe('portada: el recorrido de una factura', () => {
-  it('total = base + IVA, y el IVA es el 21 % de la base', () => {
-    expect(TRIP.total).toBe(TRIP.base + TRIP.vat)
-    expect(TRIP.vat).toBe((TRIP.base * TRIP.vatRate) / 100)
-  })
-  it('el asiento cuadra: debe = haber = total de la factura', () => {
-    const debe = TRIP.entry.reduce((s, [, d]) => s + d, 0)
-    const haber = TRIP.entry.reduce((s, [, , c]) => s + c, 0)
-    expect(debe).toBe(haber)
-    expect(debe).toBe(TRIP.total)
-  })
-  it('cada importe de las cuentas anuales viene de una línea del asiento con su misma pista', () => {
-    for (const [, v, track] of TRIP.statements) {
-      expect(TRIP.entry.some(([, d, c, tr]) => tr === track && (d === v || c === v))).toBe(true)
-    }
-  })
-  it('importes con dos decimales, como en un asiento', () => {
-    // como en contabilidad: punto de miles también con 4 cifras (es-ES, por defecto, no lo pone)
-    expect(euros2(1210).replace(/\s/g, ' ')).toBe('1.210,00 €')
-    expect(euros2(12100).replace(/\s/g, ' ')).toBe('12.100,00 €')
   })
 })

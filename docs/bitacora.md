@@ -2248,12 +2248,3 @@ portada; el glosario, el README y once ADR.
   añadir una librería de gráficos (ECharts) y todo el texto comercial.
 - **Lo aprendido:** un SVG con viewBox se encoge entero en el móvil, letra incluida; los importes que importan tienen que
   estar también fuera del dibujo (leyenda, saldo de hoy), no solo dentro.
-
-## 2026-12-07 · v0.66.2 · La portada deja de parecer generada
-- **Por qué:** la portada seguía pareciendo hecha por IA. Revisamos tres guías abiertas de diseño para asistentes y
-  coincidían en las mismas señales: etiqueta sobre el título, ventana dibujada, anillos, tarjetas iguales, muchos colores
-  y la letra del sistema.
-- **Qué se hizo:** quitar esas señales, enseñar el producto real y crear una pieza que solo este proyecto puede tener:
-  el recorrido de una factura hasta las cuentas anuales. Las reglas quedan en `docs/DESIGN.md` para las demás pantallas.
-- **Lo aprendido:** `Intl.NumberFormat('es-ES')` no pone punto de miles en números de 4 cifras (1210,00 €); en
-  contabilidad se espera 1.210,00 €, así que se usa `useGrouping: 'always'`.

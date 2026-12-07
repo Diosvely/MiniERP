@@ -7,21 +7,49 @@ export const YOUTUBE = 'https://www.youtube.com/@DiosvelyPerez'
 export const FEATURES = ['accounting', 'reports', 'dashboards', 'ai', 'trace', 'import']
 export const WHY = ['doing', 'practice', 'auditor', 'norm', 'open']
 
-// v0.66.0 · «Lo que vas a ver»: 4 gráficos de MUESTRA con datos ficticios (no salen de ninguna empresa).
-// Importes en miles de euros; el balance, en % del total. Cada dato cuadra: los tests lo comprueban.
+// v0.66.1 · «Lo que vas a ver»: 4 gráficos de MUESTRA con datos ficticios (no salen de ninguna empresa), en euros.
+// Cada dato cuadra: los tests lo comprueban (el activo es igual al PN más el pasivo, la cascada llega al resultado…).
 export const SAMPLE = {
-  balance: { assets: [['anc', 62], ['ac', 38]], funding: [['pn', 48], ['pnc', 30], ['pc', 22]] },
-  waterfall: [['sales', 100], ['supplies', -45], ['staff', -25], ['other', -12], ['amort', -6]],
-  forecast: { weeks: [18, 21, 17, 14, 16, 12, 9, 11, 15, 13, 10, 14, 19], minimum: 10 },
-  checks: { total: 25, ok: 23, items: ['balance', 'vat', 'reverse'] },
+  balance: { assets: [['anc', 310000], ['ac', 190000]], funding: [['pn', 240000], ['pnc', 150000], ['pc', 110000]] },
+  // null = subtotal que se calcula (EBITDA y resultado de explotación)
+  waterfall: [['sales', 100000], ['supplies', -45000], ['staff', -25000], ['other', -12000], ['ebitda', null],
+    ['amort', -6000], ['result', null]],
+  // 12 meses desde julio: los 6 primeros son reales (hasta «hoy») y los 6 siguientes, previstos
+  forecast: { firstMonth: 6, today: 5, balances: [42000, 38000, 45000, 51000, 47000, 40000, 36000, 29000, 24000, 31000, 38000, 44000],
+    minimum: 30000 },
+  checks: { total: 25, ok: 23, items: ['balance', 'vat', 'close', 'reverse'] },
 }
 export const CHARTS = ['balance', 'waterfall', 'forecast', 'checks']
 
-// Resultado de la cascada (ventas menos gastos)
-export const waterfallResult = (steps = SAMPLE.waterfall) => steps.reduce((s, [, v]) => s + v, 0)
+// Barras de la cascada: cada paso parte de donde acabó el anterior; los subtotales arrancan en cero
+export function waterfallBars(steps = SAMPLE.waterfall) {
+  let acc = 0
+  return steps.map(([k, v]) => {
+    if (v === null) return { k, from: 0, to: acc, kind: 'subtotal' }
+    const bar = { k, from: acc, to: acc + v, kind: v >= 0 && acc === 0 ? 'start' : v >= 0 ? 'up' : 'down' }
+    acc += v
+    return bar
+  })
+}
 
-// Semanas de la previsión por debajo del saldo mínimo
-export const weeksBelow = ({ weeks, minimum } = SAMPLE.forecast) => weeks.filter((w) => w < minimum).length
+// Meses previstos (después de «hoy») por debajo del saldo mínimo
+export const monthsBelow = ({ balances, minimum, today } = SAMPLE.forecast) =>
+  balances.filter((v, i) => i > today && v < minimum).length
+
+// Suma de una masa del balance
+export const total = (parts) => parts.reduce((s, [, v]) => s + v, 0)
+
+// Importe en euros, sin decimales, con el formato del idioma (es-ES: 100.000 €)
+export const euros = (v, language = 'es') =>
+  new Intl.NumberFormat(language === 'en' ? 'en-GB' : 'es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 })
+    .format(v)
+
+// Vista de la app en la portada (v0.66.1): hecha con código, no una captura. Datos ficticios.
+export const PREVIEW = {
+  kpis: [['revenue', 292298, 8.4], ['result', 96900, 5.1], ['cash', 147859, -2.3]],
+  income: [21, 24, 19, 18, 20, 14, 17, 16, 25, 19, 20, 22],
+  expense: [15, 13, 16, 14, 15, 16, 12, 14, 17, 15, 12, 16],
+}
 
 // Ir a una sección de la portada SIN tocar el hash: la web enruta con #/… (router.js), y un href="#acceso" cambiaría
 // de ruta. Lleva el foco al primer campo (o, si no hay, al primer botón) de la sección, para quien navega con teclado.

@@ -5,18 +5,20 @@ import { useNotice } from '../notice'
 import ErrorBox from './ErrorBox'
 import Turnstile, { CAPTCHA_KEY } from './Turnstile'
 import {
-  BarChart3, Bot, BriefcaseBusiness, Calculator, CirclePlay, Code2, Eye, LayoutDashboard,
+  BarChart3, Bot, BriefcaseBusiness, Calculator, CircleCheck, CirclePlay, Code2, Eye, LayoutDashboard,
   MailCheck, SearchCheck, Upload,
 } from 'lucide-react'
 import { ICON } from '../icons'
 import { FEATURES, LINKEDIN, REPO, WHY, YOUTUBE } from '../landing'
 import LandingCharts from './LandingCharts'
+import ProductPreview from './ProductPreview'
 
 const MIN_PASSWORD = 8   // el mismo mínimo que "Cambiar contraseña"
 const FEATURE_ICONS = { accounting: Calculator, reports: BarChart3, dashboards: LayoutDashboard, ai: Bot,
   trace: SearchCheck, import: Upload }
 
-// PANTALLA DE ENTRADA (sin sesión). v0.66.0: el acceso (entrar, crear cuenta, invitado y CAPTCHA) va arriba, junto al título,
+// PANTALLA DE ENTRADA (sin sesión). v0.66.1: portada clara como el boceto; el título es el h1; a la derecha, la vista de
+// la app hecha con código (ProductPreview) y, debajo del título, el acceso. v0.66.0: el acceso (entrar, crear cuenta, invitado y CAPTCHA) va arriba, junto al título,
 // como en las aplicaciones; debajo, las áreas, «Lo que vas a ver» (4 gráficos de muestra), cómo se aprende, la banda y el pie.
 // v0.59.3: portada con la demo arriba y una captura de la aplicación (empresa sintética, datos
 // ficticios), las 6 funciones, «Cómo se aprende aquí» junto al acceso (v0.60.9, H-19), una banda final y el pie con los enlaces del autor.
@@ -87,14 +89,11 @@ export default function Landing() {
       <section className="portada-hero" aria-labelledby="portada-titulo">
         <div className="portada-texto">
           <p className="portada-kicker">{t('landingKicker')}</p>
-          <h2 id="portada-titulo">
+          <h1 id="portada-titulo">
             {cut < 0 ? title : <>{title.slice(0, cut)}<span className="acento">{accent}</span>{title.slice(cut + accent.length)}</>}
-          </h2>
+          </h1>
           <p className="entrada-sub">{t('landingSubtitle')}</p>
-          <div className="portada-botones">
-            {demoButton(true, 'landingExplore')}
-            <a className="boton-video" href={YOUTUBE} target="_blank" rel="noopener noreferrer"><CirclePlay {...ICON} /> {t('landingVideo')}</a>
-          </div>
+          <a className="enlace-video" href={YOUTUBE} target="_blank" rel="noopener noreferrer"><CirclePlay {...ICON} /> {t('landingVideo')}</a>
         </div>
 
         <section id="acceso" className="tarjeta entrada-acceso" aria-labelledby="acceso-titulo">
@@ -150,13 +149,7 @@ export default function Landing() {
           {demoButton(false, 'landingExplore')}
           <p className="ayuda acceso-invitado">{t('landingGuestShort')}</p>
         </section>
-        <figure className="portada-captura">
-          <picture>
-            <source srcSet="/portada-tablero-dark.webp" media="(prefers-color-scheme: dark)" />
-            <img src="/portada-tablero-light.webp" width="1626" height="729" alt={t('landingShotAlt')} />
-          </picture>
-          <figcaption>{t('landingShotCaption')}</figcaption>
-        </figure>
+        <div className="portada-vista"><ProductPreview /></div>
       </section>
 
       {/* ---------- Funciones ---------- */}
@@ -166,10 +159,10 @@ export default function Landing() {
           {FEATURES.map((k) => {
             const Icon = FEATURE_ICONS[k]
             return (
-              <li key={k} className="tarjeta">
+              <li key={k}>
                 <span className="portada-icono"><Icon size={22} strokeWidth={1.75} aria-hidden="true" /></span>
                 <strong>{t(`landingFeature.${k}.title`)}</strong>
-                <span>{t(`landingFeature.${k}.text`)}</span>
+                <span title={t(`landingFeature.${k}.text`)}>{t(`landingFeatureShort.${k}`)}</span>
               </li>
             )
           })}
@@ -178,8 +171,18 @@ export default function Landing() {
 
       {/* ---------- Lo que vas a ver (v0.66.0) ---------- */}
       <section id="graficos" className="portada-seccion" aria-labelledby="graficos-titulo">
-        <h2 id="graficos-titulo">{t('landingSeeTitle')}</h2>
-        <p className="entrada-sub">{t('landingSeeSub')}</p>
+        <div className="portada-intro">
+          <div>
+            <h2 id="graficos-titulo">{t('landingSeeTitle')}</h2>
+            <p className="entrada-sub">{t('landingSeeSub')}</p>
+          </div>
+          <div>
+            <ul className="portada-lista">
+              {(t('landingSeeList') || []).map((x) => <li key={x}><CircleCheck size={18} aria-hidden="true" /> {x}</li>)}
+            </ul>
+            {demoButton(false, 'landingExplore')}
+          </div>
+        </div>
         <LandingCharts />
       </section>
 

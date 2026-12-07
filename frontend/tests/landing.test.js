@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import es from '../src/i18n/es.js'
 import en from '../src/i18n/en.js'
-import { CHARTS, FEATURES, LINKEDIN, REPO, SAMPLE, WHY, YOUTUBE, scrollToSection, waterfallResult, weeksBelow } from '../src/landing.js'
+import { CHARTS, FEATURES, LINKEDIN, REPO, PREVIEW, SAMPLE, WHY, YOUTUBE, euros, monthsBelow, scrollToSection, total, waterfallBars } from '../src/landing.js'
 
 // v0.59.3 · Portada
 describe('portada: enlaces del autor', () => {
@@ -61,32 +61,49 @@ describe('portada: scrollToSection', () => {
   })
 })
 
-// v0.66.0 · Portada nueva: gráficos de muestra y sin lenguaje de producto comercial
+// v0.66.0 / v0.66.1 · Portada: gráficos de muestra (en euros) y sin lenguaje de producto comercial
 describe('portada: gráficos de muestra (datos ficticios)', () => {
-  it('el balance suma el 100 % por cada lado', () => {
-    const sum = (xs) => xs.reduce((s, [, v]) => s + v, 0)
-    expect(sum(SAMPLE.balance.assets)).toBe(100)
-    expect(sum(SAMPLE.balance.funding)).toBe(100)
+  it('el activo es igual al patrimonio neto más el pasivo', () => {
+    expect(total(SAMPLE.balance.assets)).toBe(total(SAMPLE.balance.funding))
   })
-  it('la cascada parte de las ventas y su resultado es ventas menos gastos', () => {
-    expect(SAMPLE.waterfall[0][0]).toBe('sales')
-    expect(waterfallResult()).toBe(12)
-    expect(SAMPLE.waterfall.slice(1).every(([, v]) => v < 0)).toBe(true)
+  it('la cascada parte de las ventas, el EBITDA y el resultado de explotación son subtotales que cuadran', () => {
+    const bars = waterfallBars()
+    const by = Object.fromEntries(bars.map((b) => [b.k, b]))
+    expect(by.sales).toMatchObject({ from: 0, to: 100000, kind: 'start' })
+    expect(by.ebitda).toMatchObject({ from: 0, to: 18000, kind: 'subtotal' })
+    expect(by.amort).toMatchObject({ from: 18000, to: 12000, kind: 'down' })
+    expect(by.result).toMatchObject({ from: 0, to: 12000, kind: 'subtotal' })
+    // cada gasto arranca donde acabó el paso anterior
+    bars.forEach((b, i) => { if (i && b.kind !== 'subtotal') expect(b.from).toBe(bars[i - 1].to) })
   })
-  it('la previsión tiene 13 semanas y cuenta bien las que bajan del mínimo', () => {
-    expect(SAMPLE.forecast.weeks).toHaveLength(13)
-    expect(weeksBelow()).toBe(1)
-    expect(weeksBelow({ weeks: [5, 10, 11], minimum: 10 })).toBe(1)
+  it('la previsión: 12 meses, «hoy» dentro y los meses previstos bajo el mínimo bien contados', () => {
+    expect(SAMPLE.forecast.balances).toHaveLength(12)
+    expect(SAMPLE.forecast.today).toBeLessThan(11)
+    expect(monthsBelow()).toBe(2)
+    // un mes real por debajo del mínimo no cuenta como previsto
+    expect(monthsBelow({ balances: [5, 50, 5], minimum: 10, today: 0 })).toBe(1)
+  })
+  it('los importes salen en euros con el formato del idioma', () => {
+    expect(euros(100000).replace(/\s/g, ' ')).toBe('100.000 €')
+    expect(euros(100000, 'en')).toBe('€100,000')
   })
   it('las comprobaciones cuadran con el aviso que se enseña', () => {
     expect(SAMPLE.checks.ok).toBeLessThanOrEqual(SAMPLE.checks.total)
     expect(es.landingChart.checks.items.reverse).toMatch(String(SAMPLE.checks.total - SAMPLE.checks.ok))
   })
-  it('cada gráfico tiene título y texto en los dos idiomas', () => {
-    for (const d of [es, en]) for (const k of CHARTS) expect(d.landingChart[k].title && d.landingChart[k].text).toBeTruthy()
+  it('cada gráfico, paso y área de la vista tiene texto en los dos idiomas', () => {
+    for (const d of [es, en]) {
+      for (const k of CHARTS) expect(d.landingChart[k].title && d.landingChart[k].text).toBeTruthy()
+      for (const [k] of SAMPLE.waterfall) expect(d.landingChart.waterfall.steps[k]).toBeTruthy()
+      for (const k of FEATURES) expect(d.landingFeatureShort[k]).toBeTruthy()
+      for (const [k] of PREVIEW.kpis) expect(d.landingPreview.kpis[k]).toBeTruthy()
+      expect(d.landingSeeList).toHaveLength(4)
+    }
+    expect(PREVIEW.income).toHaveLength(12)
+    expect(PREVIEW.expense).toHaveLength(12)
   })
   it('sin lenguaje de producto comercial ni cifras de usuarios (ADR 0010, R-08)', () => {
     const all = JSON.stringify(Object.fromEntries(Object.entries(es).filter(([k]) => k.startsWith('landing') || k === 'welcomeFirst')))
-    expect(all).not.toMatch(/precio|gratis|prueba gratuita|usuarios ya|soporte|el más completo|vanguardia|gestiona tu empresa/i)
+    expect(all).not.toMatch(/precio|gratis|prueba gratuita|usuarios ya|soporte|el más completo|vanguardia|gestiona tu empresa|en tiempo real|100 ?% en la nube/i)
   })
 })

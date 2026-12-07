@@ -10,8 +10,10 @@ import Practice from './components/Practice'
 import Pgc from './components/Pgc'
 import TempKeeper from './components/TempKeeper'
 import Link from './components/Link'
+import ThemeSwitch from './components/ThemeSwitch'
+import { useTheme } from './useTheme'
 import { useHashRoute } from './router'
-import { BookMarked, BookOpen, GraduationCap, LogIn } from 'lucide-react'
+import { BookMarked, BookOpen, GraduationCap, LogIn, Menu, X } from 'lucide-react'
 import { REPO, YOUTUBE, scrollToSection } from './landing'
 import { ICON } from './icons'
 
@@ -38,6 +40,9 @@ export default function App() {
 
 function Layout({ session }) {
   const { t } = useI18n()
+  const theme = useTheme()   // v0.66.1 · el logo de la portada sigue al tema elegido
+  const [menu, setMenu] = useState(false)   // v0.66.1 · menú de la portada en pantallas estrechas
+  const go = (id) => { setMenu(false); scrollToSection(id) }
   const route = useHashRoute()   // #/glosario se abre con sesión o sin ella; #/practicar (v0.40.0) necesita sesión: guarda tu progreso; #/pgc (v0.48.0) también: los datos los lee quien ha entrado
   return (
     <main>
@@ -48,18 +53,26 @@ function Layout({ session }) {
       <header className="cabecera">
         {/* v0.60.4 · en la portada, el logo (con el lema dentro); el nombre sigue en el h1 para los lectores de pantalla */}
         {!session && route[0] !== 'glosario'
-          ? <h1 className="cabecera-logo">
-              {/* v0.66.0 · la portada va sobre fondo azul oscuro en los dos modos: siempre el logo claro de letras */}
-              <img src="/logo-oscuro.svg" width="1091" height="300" alt={`${t('appTitle')} · ${t('landingTagline')}`} />
-            </h1>
+          ? <p className="cabecera-logo">
+              {/* v0.66.1 · portada clara: el logo según el tema; el h1 es el título de la portada (un solo h1) */}
+              <img src={theme === 'dark' ? '/logo-oscuro.svg' : '/logo-claro.svg'} width="1091" height="300"
+                   alt={`${t('appTitle')} · ${t('landingTagline')}`} />
+            </p>
           : <h1>{t('appTitle')}</h1>}
         {/* v0.66.0 · menú de la portada: lleva a sus secciones sin tocar la ruta */}
         {!session && route[0] !== 'glosario' && (
-          <nav className="portada-menu" aria-label={t('landingLinks')}>
-            <button type="button" onClick={() => scrollToSection('funciones')}>{t('landingNav.learn')}</button>
-            <button type="button" onClick={() => scrollToSection('graficos')}>{t('landingNav.see')}</button>
-            <a href={YOUTUBE} target="_blank" rel="noopener noreferrer">{t('landingNav.videos')}</a>
-            <a href={REPO} target="_blank" rel="noopener noreferrer">GitHub</a>
+          <nav className={menu ? 'portada-menu abierto' : 'portada-menu'} aria-label={t('landingLinks')}>
+            {/* v0.66.1 · en pantallas estrechas el menú se despliega con este botón (también con el teclado) */}
+            <button type="button" className="menu-boton" aria-expanded={menu} aria-controls="portada-menu-lista"
+                    onClick={() => setMenu(!menu)}>
+              {menu ? <X {...ICON} /> : <Menu {...ICON} />} <span>{t('landingMenu')}</span>
+            </button>
+            <div id="portada-menu-lista" className="menu-lista">
+              <button type="button" onClick={() => go('funciones')}>{t('landingNav.learn')}</button>
+              <button type="button" onClick={() => go('graficos')}>{t('landingNav.see')}</button>
+              <a href={YOUTUBE} target="_blank" rel="noopener noreferrer">{t('landingNav.videos')}</a>
+              <a href={REPO} target="_blank" rel="noopener noreferrer">GitHub</a>
+            </div>
           </nav>
         )}
         <div className="cabecera-acciones">
@@ -67,6 +80,8 @@ function Layout({ session }) {
           {session && <Link to="/pgc" className="enlace-glosario" aria-label={t('pgc.title')}><BookMarked {...ICON} /> <span>{t('pgc.button')}</span></Link>}
           <Link to="/glosario" className="enlace-glosario" aria-label={t('glossary')}><BookOpen {...ICON} /> <span>{t('glossary')}</span></Link>
           <LanguageSwitch />
+          {/* v0.66.1 · claro / oscuro (con sesión y sin ella) */}
+          <ThemeSwitch />
           {/* v0.59.3 · sin sesión, en la portada: lleva al formulario de acceso (sin tocar el hash, que es la ruta) */}
           {!session && route[0] !== 'glosario' && (
             <button type="button" className="boton-cabecera" aria-label={t('landingSignIn')} onClick={() => scrollToSection('acceso')}>

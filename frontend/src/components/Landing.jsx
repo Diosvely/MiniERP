@@ -4,12 +4,13 @@ import { useI18n } from '../i18n'
 import { useNotice } from '../notice'
 import ErrorBox from './ErrorBox'
 import Turnstile, { CAPTCHA_KEY } from './Turnstile'
-import { ArrowRight, BriefcaseBusiness, Calculator, ChartColumnIncreasing, CircleCheck, CirclePlay, Code2, Eye, FileText, Globe,
+import { ArrowRight, Calculator, ChartColumnIncreasing, CircleCheck, CirclePlay, Eye, FileText, Globe,
   LayoutGrid, ListChecks, MailCheck, Percent, Play, Rocket, ShieldCheck, Trophy, X, Zap } from 'lucide-react'
 import { ICON } from '../icons'
 import { ACCESS_EVENT, LINKEDIN, REPO, YOUTUBE } from '../landing'
 import BocetoDashboard from './BocetoDashboard'
 import BocetoCharts from './BocetoCharts'
+import { GitHubIcon, LinkedInIcon, YouTubeIcon } from './BrandIcons'
 
 const MIN_PASSWORD = 8   // el mismo mínimo que "Cambiar contraseña"
 const STRIP_ICONS = [Calculator, FileText, Percent, ChartColumnIncreasing, ShieldCheck, Globe]
@@ -97,8 +98,6 @@ export default function Landing() {
 
   const B = (k) => t(`landingB.${k}`)
   const list = (k) => (Array.isArray(B(k)) ? B(k) : [])
-  // Textos provisionales: sustituyen frases del boceto que R-08 o el ADR 0010 no permiten (se ven con borde de puntos)
-  const prov = (text) => <span className="provisional" title={t('landingB.provisional')}>{text}</span>
 
   return (
     <div className="entrada boceto">
@@ -106,7 +105,7 @@ export default function Landing() {
       <section className="bo-hero" aria-labelledby="portada-titulo">
         <div className="bo-texto">
           <h1 id="portada-titulo">{B('titleTop')} <span className="bo-degradado">{B('titleAccent')}</span></h1>
-          <p className="bo-sub">{prov(B('subtitle'))}</p>
+          <p className="bo-sub">{B('subtitle')}</p>
           <ul className="bo-checks">{list('checks').map((x) => <li key={x}><CircleCheck size={18} /> {x}</li>)}</ul>
           <div className="bo-botones">
             <button type="button" className="bo-principal" onClick={() => openDialog('signup')}><Rocket {...ICON} /> {B('start')} <ArrowRight size={16} /></button>
@@ -183,7 +182,7 @@ export default function Landing() {
           const Icon = STRIP_ICONS[i]
           return (
             <li key={title}><Icon size={30} strokeWidth={1.6} className={`bo-ico c${i}`} aria-hidden="true" />
-              <strong>{i === 5 ? prov(title) : title}</strong><span>{i === 1 ? prov(text) : text}</span></li>
+              <strong>{title}</strong><span>{text}</span></li>
           )
         })}
       </ul>
@@ -194,7 +193,7 @@ export default function Landing() {
           <p className="bo-insignia">{B('badge')}</p>
           <h2 id="integral-titulo">{B('integralTitle')}</h2>
           <p>{B('integralText')}</p>
-          <ul className="bo-lista">{list('integralList').map((x, i) => <li key={x}><CircleCheck size={17} /> {i === 1 ? prov(x) : x}</li>)}</ul>
+          <ul className="bo-lista">{list('integralList').map((x) => <li key={x}><CircleCheck size={17} /> {x}</li>)}</ul>
           <a className="bo-contorno" href={REPO} target="_blank" rel="noopener noreferrer">{B('discover')} <ArrowRight size={16} /></a>
         </div>
         <BocetoCharts />
@@ -206,10 +205,10 @@ export default function Landing() {
         <ul>
           {list('why').map(([title, text], i) => {
             const Icon = WHY_ICONS[i]
-            return <li key={title}><Icon size={26} strokeWidth={1.7} className={`bo-ico w${i}`} aria-hidden="true" /><strong>{i === 3 ? prov(title) : title}</strong><span>{i === 3 ? prov(text) : text}</span></li>
+            return <li key={title}><Icon size={26} strokeWidth={1.7} className={`bo-ico w${i}`} aria-hidden="true" /><strong>{title}</strong><span>{text}</span></li>
           })}
         </ul>
-        <div className="bo-trofeo"><Trophy size={40} strokeWidth={1.5} aria-hidden="true" /><div><strong>{prov(B('trophyTitle'))}</strong><span>{prov(B('trophyText'))}</span></div></div>
+        <div className="bo-trofeo"><Trophy size={40} strokeWidth={1.5} aria-hidden="true" /><div><strong>{B('trophyTitle')}</strong><span>{B('trophyText')}</span></div></div>
       </section>
 
       {/* ---------- Banda final azul con el portátil ---------- */}
@@ -217,13 +216,13 @@ export default function Landing() {
         <div className="bo-portatil" aria-hidden="true"><div className="bo-pantalla"><BocetoDashboard compact /></div><div className="bo-teclado" /></div>
         <div className="bo-banda-texto">
           <h2 id="banda-titulo">{B('bandTitle')}</h2>
-          <p>{prov(B('bandText'))}</p>
+          <p>{B('bandText')}</p>
           <div className="bo-banda-botones">
-            <button type="button" className="bo-verde" disabled={busy || waiting} onClick={guest}><Rocket {...ICON} /> {prov(B('bandButton'))} <ArrowRight size={16} /></button>
+            <button type="button" className="bo-verde" disabled={busy || waiting} onClick={guest}><Rocket {...ICON} /> {B('bandButton')} <ArrowRight size={16} /></button>
             <a href={REPO} target="_blank" rel="noopener noreferrer">{B('bandMore')} <ArrowRight size={14} /></a>
           </div>
         </div>
-        <ul className="bo-banda-checks">{list('bandChecks').map((x, i) => <li key={x}><CircleCheck size={18} /> {i === 2 ? prov(x) : x}</li>)}</ul>
+        <ul className="bo-banda-checks">{list('bandChecks').map((x) => <li key={x}><CircleCheck size={18} /> {x}</li>)}</ul>
         <svg className="bo-subida" viewBox="0 0 220 150" aria-hidden="true">
           {[30, 48, 66, 88, 112, 138].map((h, i) => <rect key={i} x={20 + i * 32} y={150 - h} width="22" height={h} rx="2" />)}
           <path d="M10 120 C70 110 110 80 150 50 S200 18 214 8" /><path d="M200 6 L216 6 L212 22" />
@@ -233,15 +232,10 @@ export default function Landing() {
       {/* ---------- Pie ---------- */}
       <footer className="bo-pie">
         <img src="/logo-claro.svg" width="1091" height="300" alt={`${t('appTitle')} · ${t('landingTagline')}`} className="bo-pie-logo" />
-        <nav aria-label={t('landingLinks')}>
-          <a href="#/">{B('nav.home')}</a><span aria-hidden="true">|</span>
-          <a href={REPO} target="_blank" rel="noopener noreferrer">{B('nav.docs')}</a><span aria-hidden="true">|</span>
-          <a href={YOUTUBE} target="_blank" rel="noopener noreferrer">{B('nav.videos')}</a>
-        </nav>
         <p className="bo-redes">
-          <a href={YOUTUBE} target="_blank" rel="noopener noreferrer" aria-label="YouTube"><CirclePlay {...ICON} /></a>
-          <a href={LINKEDIN} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><BriefcaseBusiness {...ICON} /></a>
-          <a href={REPO} target="_blank" rel="noopener noreferrer" aria-label="GitHub"><Code2 {...ICON} /></a>
+          <a href={YOUTUBE} target="_blank" rel="noopener noreferrer" aria-label="YouTube"><YouTubeIcon /></a>
+          <a href={LINKEDIN} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><LinkedInIcon /></a>
+          <a href={REPO} target="_blank" rel="noopener noreferrer" aria-label="GitHub"><GitHubIcon /></a>
         </p>
         <p className="bo-copy">{B('copyright')}</p>
       </footer>

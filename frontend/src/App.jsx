@@ -14,7 +14,7 @@ import ThemeSwitch from './components/ThemeSwitch'
 import { useTheme } from './useTheme'
 import { useHashRoute } from './router'
 import { BookMarked, BookOpen, GraduationCap, LogIn, Menu, X } from 'lucide-react'
-import { REPO, YOUTUBE, openAccess, scrollToSection } from './landing'
+import { openAccess, scrollToSection } from './landing'
 import { ICON } from './icons'
 
 export default function App() {
@@ -68,12 +68,10 @@ function Layout({ session }) {
               {menu ? <X {...ICON} /> : <Menu {...ICON} />} <span>{t('landingMenu')}</span>
             </button>
             <div id="portada-menu-lista" className="menu-lista">
-              {/* v0.68.0-boceto · el menú del boceto: Inicio, Características, Beneficios, Documentación y Vídeos */}
+              {/* v0.68.0-boceto · el menú del boceto: Inicio, Características y Beneficios (v0.68.1: sin «Documentación» ni «Vídeos», que solo llevaban a GitHub y YouTube) */}
               <button type="button" className="activa" onClick={() => { setMenu(false); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>{t('landingB.nav.home')}</button>
               <button type="button" onClick={() => go('funciones')}>{t('landingB.nav.features')}</button>
               <button type="button" onClick={() => go('por-que')}>{t('landingB.nav.benefits')}</button>
-              <a href={REPO} target="_blank" rel="noopener noreferrer">{t('landingB.nav.docs')}</a>
-              <a href={YOUTUBE} target="_blank" rel="noopener noreferrer">{t('landingB.nav.videos')}</a>
             </div>
           </nav>
         )}

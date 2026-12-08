@@ -179,3 +179,10 @@ describe('portada del boceto: datos ficticios que cuadran', () => {
     expect(JSON.stringify(es.landingB)).not.toMatch(/\d[\d.]* usuarios/)
   })
 })
+
+// v0.68.1 · El menú no lleva «Documentación» ni «Vídeos»: solo llevaban a GitHub y YouTube, que ya están en el pie
+describe('portada: menú', () => {
+  it('Inicio, Características y Beneficios, sin «Documentación» ni «Vídeos»', () => {
+    for (const d of [es, en]) expect(Object.keys(d.landingB.nav)).toEqual(['home', 'features', 'benefits'])
+  })
+})

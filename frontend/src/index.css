@@ -1840,7 +1840,7 @@ tr.inactiva td { opacity: 0.6; }
 /* =====================================================================================================================
    v0.68.0-boceto · Portada copiada del boceto de Diosvely (borrador para revisar). Todo cuelga de .boceto, así que no
    toca el resto de la aplicación. Azul de la marca con un degradado a turquesa, tarjetas blancas con sombra suave y
-   fondo claro con manchas azules, como en el boceto. Los textos .provisional llevan un borde de puntos para revisarlos.
+   fondo claro con manchas azules, como en el boceto.
    ===================================================================================================================== */
 .boceto { --bo-azul: #1a56f0; --bo-turquesa: #0f9d8a; --bo-verde: #22c55e; --bo-marino: #0b1f4d;
           --bo-tinta: light-dark(#0f172a, #eef2ff); --bo-suave: light-dark(#475569, #a5b0c8);
@@ -1850,8 +1850,6 @@ tr.inactiva td { opacity: 0.6; }
 body:has(.boceto) { background: light-dark(#f7f9fd, #0e1320); }
 html:has(.boceto) { overflow-x: clip; }
 .boceto h1, .boceto h2, .boceto h3 { font-family: inherit; letter-spacing: -.02em; }
-.boceto .provisional { outline: 1.5px dashed light-dark(#f59e0b, #fbbf24); outline-offset: 2px; border-radius: 3px; }
-.boceto li .provisional { color: inherit; font-size: inherit; }
 main:has(.boceto) { max-width: 1240px; }
 /* la cabecera, como el boceto: menú centrado con «Inicio» subrayado y el botón en píldora */
 body:has(.boceto) .portada-menu { margin: 0 auto; }
@@ -2032,11 +2030,9 @@ body:has(.boceto) .boton-cabecera { border-radius: 999px; padding: 9px 18px; bac
 .bo-subida path { fill: none; stroke: #60a5fa; stroke-width: 4; stroke-linecap: round; }
 
 /* Pie */
-.bo-pie { display: grid; grid-template-columns: auto 1fr auto auto; gap: 24px; align-items: center; padding: 8px 0 24px; color: var(--bo-suave); font-size: .9rem; }
+.bo-pie { display: grid; grid-template-columns: auto 1fr auto; gap: 24px; align-items: center; padding: 8px 0 24px; color: var(--bo-suave); font-size: .9rem; }
 .bo-pie-logo { height: 46px; width: auto; }
-.bo-pie nav { display: flex; justify-content: center; gap: 14px; }
-.bo-pie nav a { color: var(--bo-tinta); text-decoration: none; }
-.bo-redes { display: flex; gap: 12px; margin: 0; } .bo-redes a { color: var(--bo-tinta); }
+.bo-redes { display: flex; align-items: center; gap: 16px; margin: 0 0 0 auto; } .bo-redes a { display: inline-flex; } .bo-redes a { color: var(--bo-tinta); }
 .bo-copy { margin: 0; font-size: .8rem; }
 
 @media (max-width: 1100px) {

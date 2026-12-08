@@ -2497,7 +2497,7 @@ export default {
   // v0.68.0-boceto · Landing copied from Diosvely's mock-up (draft for review). PROVISIONAL texts replace mock-up phrases
   // that rule R-08 or ADR 0010 do not allow.
   landingB: {
-    nav: { home: 'Home', features: 'Features', benefits: 'Benefits', docs: 'Docs', videos: 'Videos' },
+    nav: { home: 'Home', features: 'Features', benefits: 'Benefits' },
     titleTop: 'Your accounting and financial ERP',
     titleAccent: 'more complete and visual',
     subtitle: 'Practise with fictitious companies, analyse their results and make decisions with MiniERP, the lab for accounting, management and business analysis.',
@@ -2548,7 +2548,6 @@ export default {
     bandMore: 'More information',
     bandChecks: ['No installation', 'Instant access', 'Fictitious data'],
     copyright: '© 2026 MiniERP. Open source under the MIT licence.',
-    provisional: 'Provisional text: replaces a mock-up phrase that clashes with the content rules',
   },
   landingEntry: { number: 'Entry no. {n}', concept: 'Purchase of goods with VAT', company: 'Papelería La Práctica, S. L. (fictitious)', account: 'Account', debit: 'Debit', credit: 'Credit', total: 'Totals', balanced: 'Balanced: debits equal credits', accounts: { 600: 'Purchases of goods', 472: 'Input VAT', 400: 'Suppliers' } },
   landingChartUnits: 'Figures in thousand euros; the exact amount shows on hover or with the Tab key.',

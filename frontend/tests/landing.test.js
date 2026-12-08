@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import es from '../src/i18n/es.js'
 import en from '../src/i18n/en.js'
-import { CHARTS, ENTRY, FEATURES, LINKEDIN, REPO, PREVIEW, SAMPLE, YOUTUBE, euros, monthsBelow, scrollToSection, total, waterfallBars, entryTotals, amount, ACCESS_EVENT, openAccess } from '../src/landing.js'
+import { CHARTS, ENTRY, FEATURES, LINKEDIN, REPO, PREVIEW, SAMPLE, YOUTUBE, euros, monthsBelow, scrollToSection, total, waterfallBars, entryTotals, amount, ACCESS_EVENT, openAccess, BOCETO, bocetoKpis, bocetoSteps } from '../src/landing.js'
 
 // v0.59.3 · Portada
 describe('portada: enlaces del autor', () => {
@@ -141,5 +141,42 @@ describe('portada: openAccess', () => {
   })
   it('sin ventana no hace nada', () => {
     expect(openAccess(null)).toBe(false)
+  })
+})
+
+// v0.68.0-boceto · Portada copiada del boceto: las cifras de arriba salen de los datos ficticios y cuadran
+describe('portada del boceto: datos ficticios que cuadran', () => {
+  const k = bocetoKpis()
+  it('los ingresos del año son la suma de los meses y el resultado, ingresos menos gastos', () => {
+    expect(BOCETO.income).toHaveLength(12)
+    expect(BOCETO.expense).toHaveLength(12)
+    expect(k.income).toBe(486240)
+    expect(k.result).toBe(42860)
+  })
+  it('la cascada llega al mismo resultado y cada paso parte de donde acabó el anterior', () => {
+    const s = bocetoSteps()
+    expect(k.waterfallResult).toBe(k.result)
+    expect(s.at(-1)).toEqual({ from: 0, to: k.result })
+    s.slice(1, -1).forEach((x, i) => expect(x.from).toBe(s[i].to))
+  })
+  it('liquidez, tesorería, salud y balance salen de sus datos', () => {
+    expect(k.liquidity).toBe(1.42)
+    expect(k.cash).toBe(BOCETO.forecast[4])
+    expect(k.health).toBe(72)
+    expect(k.equityPct).toBe(58.2)
+    expect(BOCETO.products.reduce((a, b) => a + b, 0)).toBe(100)
+  })
+  it('cada texto tiene su versión en inglés y los datos se marcan como ficticios', () => {
+    for (const d of [es, en]) {
+      expect(d.landingB.strip).toHaveLength(6)
+      expect(d.landingB.why).toHaveLength(4)
+      expect(d.landingB.charts.products).toHaveLength(BOCETO.products.length)
+    }
+    expect(es.landingB.dash.fictitious).toMatch(/datos ficticios/i)
+    expect(en.landingB.dash.fictitious).toMatch(/fictitious data/i)
+  })
+  it('no inventa usuarios: el hueco de la prueba social queda señalado como pendiente', () => {
+    expect(es.landingB.social).toMatch(/pendiente/)
+    expect(JSON.stringify(es.landingB)).not.toMatch(/\d[\d.]* usuarios/)
   })
 })

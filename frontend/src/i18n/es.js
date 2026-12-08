@@ -2493,6 +2493,63 @@ export default {
   landingPreview: { window: 'Empresa de práctica · datos ficticios', areas: ['Inicio', 'Contabilidad', 'Facturación', 'Tesorería', 'Impuestos', 'Informes'], kpis: { revenue: 'Cifra de negocios', result: 'Resultado del ejercicio', cash: 'Tesorería' }, vsPrev: 'vs. año anterior', chart: 'Ingresos y gastos de cada mes (miles de €)', income: 'Ingresos', expense: 'Gastos', alt: 'Vista del Mini ERP con datos ficticios: tres indicadores y los ingresos y gastos de cada mes.' },
   landingAccessButton: 'Entrar o crear cuenta',
   landingCloseText: 'Aprendes haciendo, con empresas de práctica y la norma a mano. Entra como invitado y consulta las empresas de ejemplo: no hace falta correo.',
+  // v0.68.0-boceto · Portada copiada del boceto de Diosvely (borrador para revisar, no definitiva).
+  // Los textos marcados PROVISIONAL sustituyen frases del boceto que la regla R-08 o el ADR 0010 no permiten.
+  landingB: {
+    nav: { home: 'Inicio', features: 'Características', benefits: 'Beneficios', docs: 'Documentación', videos: 'Vídeos' },
+    titleTop: 'Tu ERP contable y financiero',
+    titleAccent: 'más completo y visual',
+    subtitle: 'Practica con empresas ficticias, analiza sus resultados y toma decisiones con MiniERP, el laboratorio de contabilidad, gestión y análisis empresarial.',   // PROVISIONAL
+    checks: ['Contabilidad española (PGC 2007)', 'IVA e IGIC', 'Informes avanzados'],
+    start: 'Comenzar ahora',
+    demo: 'Ver demo',
+    social: 'Hueco reservado del boceto (fotos y cifra de usuarios): pendiente de decidir',
+    dash: {
+      year: '2026', search: 'Buscar…', title: 'Visión general', sub: 'Control financiero de la empresa (ficticia)',
+      menu: ['Inicio', 'Contabilidad', 'Facturación', 'Impuestos', 'Tesorería', 'Análisis', 'Configuración'],
+      kpis: { income: 'Ingresos', result: 'Resultado neto', liquidity: 'Liquidez', cash: 'Tesorería' }, healthy: 'Saludable',
+      chart: 'Evolución del negocio', income: 'Ingresos', expense: 'Gastos', result: 'Resultado',
+      tip: 'Nov 2026', tipLabel: 'Resultado', health: 'Salud financiera', excellent: 'Excelente', fictitious: 'Datos ficticios',
+      alt: 'Panel de MiniERP con datos ficticios: ingresos, resultado, liquidez, tesorería, la evolución del año y la salud financiera.',
+    },
+    strip: [
+      ['Contabilidad inteligente', 'Cumple con la normativa española'],
+      ['Facturación profesional', 'Clientes y proveedores de práctica'],   // PROVISIONAL (el boceto: «Gestiona clientes y proveedores»)
+      ['Gestión de impuestos', 'IVA e IGIC, sin complicaciones'],
+      ['Análisis avanzado', 'Convierte tus datos en decisiones'],
+      ['Seguro y confiable', 'Tus datos siempre protegidos'],
+      ['En el navegador', 'Accede desde cualquier dispositivo'],   // PROVISIONAL (el boceto: «100 % en la nube»)
+    ],
+    badge: 'Todo lo que necesitas en un solo lugar',
+    integralTitle: 'Una solución integral para tu negocio',
+    integralText: 'MiniERP combina la potencia de un ERP profesional con una experiencia visual moderna y sencilla.',
+    integralList: ['Paneles interactivos y gráficos avanzados', 'Informes financieros del PGC al día', 'Automatización de procesos', 'Asistente de IA para resolver tus dudas'],   // el 2.º, PROVISIONAL
+    discover: 'Descubre todas las funcionalidades',
+    charts: {
+      balance: 'Balance interactivo', funding: 'Patrimonio neto', debt: 'Pasivo',
+      waterfall: 'Formación del resultado', steps: ['Ventas', 'Costes', 'Gastos', 'Resultado'],
+      forecast: 'Previsión de tesorería', balanceLabel: 'Saldo',
+      profit: 'Análisis de rentabilidad', products: ['Producto A', 'Producto B', 'Producto C'],
+      months: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun'],
+    },
+    whyTitle: '¿Por qué elegir MiniERP?',
+    whySub: 'Más que un ERP, una herramienta para crecer',
+    why: [
+      ['Fácil de usar', 'Interfaz intuitiva y moderna'],
+      ['Análisis avanzado', 'Visualiza, explora y decide'],
+      ['Flexible y escalable', 'Crece con tu negocio'],
+      ['Explicado paso a paso', 'Cada aviso te dice el porqué'],   // PROVISIONAL (el boceto: «Soporte cercano»)
+    ],
+    trophyTitle: 'Código abierto',   // PROVISIONAL (el boceto: «Tecnología de vanguardia»)
+    trophyText: 'Construido a la vista de todos en GitHub, con licencia MIT.',   // PROVISIONAL
+    bandTitle: '¿Listo para llevar tu gestión al siguiente nivel?',
+    bandText: 'Entra hoy mismo en MiniERP y practica con las empresas de ejemplo.',   // PROVISIONAL
+    bandButton: 'Probar MiniERP',   // PROVISIONAL (el boceto: «Probar MiniERP Gratis»)
+    bandMore: 'Más información',
+    bandChecks: ['Sin instalación', 'Acceso inmediato', 'Datos ficticios'],   // el 3.º, PROVISIONAL (el boceto: «Soporte incluido»)
+    copyright: '© 2026 MiniERP. Código abierto con licencia MIT.',
+    provisional: 'Texto provisional: sustituye una frase del boceto que choca con las reglas de contenido',
+  },
   landingEntry: { number: 'Asiento n.º {n}', concept: 'Compra de mercaderías con IVA', company: 'Papelería La Práctica, S. L. (ficticia)', account: 'Cuenta', debit: 'Debe', credit: 'Haber', total: 'Sumas', balanced: 'Cuadra: el debe es igual al haber', accounts: { 600: 'Compras de mercaderías', 472: 'H. P., IVA soportado', 400: 'Proveedores' } },
   landingChartUnits: 'Cifras en miles de euros; el importe exacto sale al pasar el ratón o con el tabulador.',
   themeDark: 'Modo oscuro',

@@ -68,10 +68,12 @@ function Layout({ session }) {
               {menu ? <X {...ICON} /> : <Menu {...ICON} />} <span>{t('landingMenu')}</span>
             </button>
             <div id="portada-menu-lista" className="menu-lista">
-              <button type="button" onClick={() => go('funciones')}>{t('landingNav.learn')}</button>
-              <button type="button" onClick={() => go('graficos')}>{t('landingNav.see')}</button>
-              <a href={YOUTUBE} target="_blank" rel="noopener noreferrer">{t('landingNav.videos')}</a>
-              <a href={REPO} target="_blank" rel="noopener noreferrer">GitHub</a>
+              {/* v0.68.0-boceto · el menú del boceto: Inicio, Características, Beneficios, Documentación y Vídeos */}
+              <button type="button" className="activa" onClick={() => { setMenu(false); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>{t('landingB.nav.home')}</button>
+              <button type="button" onClick={() => go('funciones')}>{t('landingB.nav.features')}</button>
+              <button type="button" onClick={() => go('por-que')}>{t('landingB.nav.benefits')}</button>
+              <a href={REPO} target="_blank" rel="noopener noreferrer">{t('landingB.nav.docs')}</a>
+              <a href={YOUTUBE} target="_blank" rel="noopener noreferrer">{t('landingB.nav.videos')}</a>
             </div>
           </nav>
         )}

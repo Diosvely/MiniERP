@@ -14,7 +14,7 @@ import ThemeSwitch from './components/ThemeSwitch'
 import { useTheme } from './useTheme'
 import { useHashRoute } from './router'
 import { BookMarked, BookOpen, GraduationCap, LogIn, Menu, X } from 'lucide-react'
-import { REPO, YOUTUBE, scrollToSection } from './landing'
+import { REPO, YOUTUBE, openAccess, scrollToSection } from './landing'
 import { ICON } from './icons'
 
 export default function App() {
@@ -68,10 +68,12 @@ function Layout({ session }) {
               {menu ? <X {...ICON} /> : <Menu {...ICON} />} <span>{t('landingMenu')}</span>
             </button>
             <div id="portada-menu-lista" className="menu-lista">
-              <button type="button" onClick={() => go('funciones')}>{t('landingNav.learn')}</button>
-              <button type="button" onClick={() => go('graficos')}>{t('landingNav.see')}</button>
-              <a href={YOUTUBE} target="_blank" rel="noopener noreferrer">{t('landingNav.videos')}</a>
-              <a href={REPO} target="_blank" rel="noopener noreferrer">GitHub</a>
+              {/* v0.68.0-boceto · el menú del boceto: Inicio, Características, Beneficios, Documentación y Vídeos */}
+              <button type="button" className="activa" onClick={() => { setMenu(false); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>{t('landingB.nav.home')}</button>
+              <button type="button" onClick={() => go('funciones')}>{t('landingB.nav.features')}</button>
+              <button type="button" onClick={() => go('por-que')}>{t('landingB.nav.benefits')}</button>
+              <a href={REPO} target="_blank" rel="noopener noreferrer">{t('landingB.nav.docs')}</a>
+              <a href={YOUTUBE} target="_blank" rel="noopener noreferrer">{t('landingB.nav.videos')}</a>
             </div>
           </nav>
         )}
@@ -82,9 +84,9 @@ function Layout({ session }) {
           <LanguageSwitch />
           {/* v0.66.1 · claro / oscuro (con sesión y sin ella) */}
           <ThemeSwitch />
-          {/* v0.59.3 · sin sesión, en la portada: lleva al formulario de acceso (sin tocar el hash, que es la ruta) */}
+          {/* v0.59.3 · sin sesión, en la portada: abre el acceso (v0.67.0: cuadro de diálogo; sin tocar el hash, que es la ruta) */}
           {!session && route[0] !== 'glosario' && (
-            <button type="button" className="boton-cabecera" aria-label={t('landingSignIn')} onClick={() => scrollToSection('acceso')}>
+            <button type="button" className="boton-cabecera" aria-label={t('landingSignIn')} onClick={() => openAccess()}>
               <LogIn {...ICON} /> <span>{t('landingSignIn')}</span>
             </button>
           )}

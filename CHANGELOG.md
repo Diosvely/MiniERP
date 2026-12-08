@@ -2,6 +2,48 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [0.68.0] - 2026-12-08
+### Cambiado
+- **Portada nueva, copiada del boceto de Diosvely** (sustituye a la versión ligera de la v0.67.0; se queda su acceso en
+  cuadro de diálogo):
+  - Hero con el título en dos líneas (la segunda con degradado azul a turquesa), una frase, 3 marcas, «Comenzar ahora»
+    (abre el alta) y «Ver demo» (entra como invitado), el aviso de la demo y el enlace al vídeo. A la derecha, **un panel
+    inclinado hecho con código**: menú lateral, 4 indicadores (ingresos, resultado, liquidez y tesorería), la evolución
+    del año y la salud financiera.
+  - Franja de 6 funciones, «Una solución integral para aprender contabilidad española» con 4 gráficos en SVG (balance,
+    formación del resultado, previsión de tesorería y rentabilidad), «¿Por qué elegir MiniERP?», banda azul con el
+    portátil y pie con la licencia MIT.
+  - Menú de la cabecera: Inicio, Características, Beneficios, Documentación y Vídeos.
+  - Todo con **datos ficticios** marcados; las cifras de arriba salen de las de los meses, así que cuadran.
+  - Textos revisados con Diosvely: sin cifras de usuarios ni fotos, sin «gratis», «soporte» ni «vanguardia» (R-08), y
+    la frase de arriba habla de practicar con empresas ficticias (ADR 0010). El lema sigue siendo «Aprende · Analiza ·
+    Aporta».
+  - Se retiran los componentes de la v0.67.0 que ya no se usan (el asiento, los gráficos en pestañas y la vista de la app).
+### Pruebas
+- `tests/landing.test.js`: los ingresos del año son la suma de los meses, el resultado cuadra con la cascada, la liquidez,
+  la tesorería, la salud y el balance salen de sus datos, los textos están en los dos idiomas y no hay cifras de usuarios.
+
+## [0.67.0] - 2026-12-08
+### Cambiado
+- **Portada «Cuaderno contable», versión ligera**: la primera pantalla dice una sola cosa. Parte de la v0.66.1 y se
+  quedan la vista de la app hecha con código, los 4 gráficos y el tema claro y oscuro.
+  - Arriba, solo el título, una frase y dos botones: «Explorar sin registrarte» y «Entrar o crear cuenta».
+  - **El acceso (entrar y crear cuenta) pasa a un cuadro de diálogo** que se abre desde ese botón o desde «Iniciar
+    sesión» en la cabecera. Cambia la decisión de la v0.66.0 (acceso fijo arriba), a petición de Diosvely. El CAPTCHA se
+    pinta donde se puede usar: en la portada con el diálogo cerrado y dentro del diálogo cuando se abre.
+  - Debajo, la vista de la app a todo el ancho y, encima, **un asiento dibujado con código** (compra de mercaderías con
+    IVA: 600 y 472 al debe, 400 al haber) con sus sumas y la doble raya, que termina en «Cuadra». Datos ficticios.
+  - «Lo que vas a ver»: **un gráfico cada vez, con pestañas** (con flechas del teclado), en lugar de los 4 a la vez y la
+    lista de 4 puntos.
+  - Se quitan los 5 pasos de «Cómo se aprende aquí»; la idea queda en una frase del cierre.
+  - Títulos con una serif del sistema (sin descargar fuentes ni librerías) y cifras tabulares; fondo de papel con una
+    pauta muy suave; rayas finas en lugar de tarjetas con sombra; las funciones, como el índice de un libro.
+  - De 5 secciones a 3 y de unas 760 palabras a unas 480.
+### Pruebas
+- `tests/landing.test.js`: el asiento de la portada cuadra, el IVA es el 21 % de la base, las cuentas tienen nombre en
+  los dos idiomas, la empresa se marca como ficticia, los importes salen con dos decimales y separador de miles, y
+  `openAccess` lanza el evento que abre el acceso sin cambiar la ruta.
+
 ## [0.66.1] - 2026-12-07
 ### Cambiado
 - **Portada clara, como el boceto**: blanco y azul muy claro, el acento del título en color sólido (sin degradados ni

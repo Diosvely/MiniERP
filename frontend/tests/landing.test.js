@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import es from '../src/i18n/es.js'
 import en from '../src/i18n/en.js'
-import { CHARTS, FEATURES, LINKEDIN, REPO, PREVIEW, SAMPLE, WHY, YOUTUBE, euros, monthsBelow, scrollToSection, total, waterfallBars } from '../src/landing.js'
+import { CHARTS, ENTRY, FEATURES, LINKEDIN, REPO, PREVIEW, SAMPLE, WHY, YOUTUBE, euros, monthsBelow, scrollToSection, total, waterfallBars, entryTotals, amount } from '../src/landing.js'
 
 // v0.59.3 · Portada
 describe('portada: enlaces del autor', () => {
@@ -105,5 +105,29 @@ describe('portada: gráficos de muestra (datos ficticios)', () => {
   it('sin lenguaje de producto comercial ni cifras de usuarios (ADR 0010, R-08)', () => {
     const all = JSON.stringify(Object.fromEntries(Object.entries(es).filter(([k]) => k.startsWith('landing') || k === 'welcomeFirst')))
     expect(all).not.toMatch(/precio|gratis|prueba gratuita|usuarios ya|soporte|el más completo|vanguardia|gestiona tu empresa|en tiempo real|100 ?% en la nube/i)
+  })
+})
+
+// v0.67.0 · «Cuaderno contable»: el asiento de la portada cuadra y está en los dos idiomas
+describe('portada: el asiento de muestra (datos ficticios)', () => {
+  it('cuadra: la suma del debe es igual a la del haber', () => {
+    const { debit, credit } = entryTotals()
+    expect(debit).toBe(credit)
+    expect(debit).toBeGreaterThan(0)
+    expect(entryTotals([['600', 10, 0], ['400', 0, 9]])).toEqual({ debit: 10, credit: 9 })
+  })
+  it('el IVA soportado es el 21 % de la base y el proveedor recibe base más IVA', () => {
+    const by = Object.fromEntries(ENTRY.lines.map(([acc, d, h]) => [acc, d || h]))
+    expect(by['472']).toBe(by['600'] * 0.21)
+    expect(by['400']).toBe(by['600'] + by['472'])
+  })
+  it('cada cuenta tiene nombre y la empresa se marca como ficticia en los dos idiomas', () => {
+    for (const d of [es, en]) for (const [acc] of ENTRY.lines) expect(d.landingEntry.accounts[acc]).toBeTruthy()
+    expect(es.landingEntry.company).toMatch(/\(ficticia\)/)
+    expect(en.landingEntry.company).toMatch(/\(fictitious\)/)
+  })
+  it('los importes salen con dos decimales y separador de miles, como en el libro', () => {
+    expect(amount(1210)).toBe('1.210,00')
+    expect(amount(1210, 'en')).toBe('1,210.00')
   })
 })

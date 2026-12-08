@@ -61,3 +61,16 @@ export function scrollToSection(id, doc = globalThis.document) {
   target?.focus?.({ preventScroll: true })
   return true
 }
+
+// v0.67.0 · El asiento de la portada («Cuaderno contable»): una compra de mercaderías con IVA al 21 %, datos ficticios.
+// Cada línea: [cuenta, debe, haber]. El test comprueba que cuadra (debe = haber) y que el IVA es el 21 % de la base.
+export const ENTRY = {
+  number: 14, date: '2026-03-12',
+  lines: [['600', 1000, 0], ['472', 210, 0], ['400', 0, 1210]],
+}
+export const entryTotals = (lines = ENTRY.lines) =>
+  lines.reduce((s, [, d, h]) => ({ debit: s.debit + d, credit: s.credit + h }), { debit: 0, credit: 0 })
+
+// Importe con dos decimales (formato de libro: 1.210,00)
+export const amount = (v, language = 'es') =>
+  new Intl.NumberFormat(language === 'en' ? 'en-GB' : 'es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: 'always' }).format(v)

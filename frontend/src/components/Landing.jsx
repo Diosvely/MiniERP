@@ -4,20 +4,19 @@ import { useI18n } from '../i18n'
 import { useNotice } from '../notice'
 import ErrorBox from './ErrorBox'
 import Turnstile, { CAPTCHA_KEY } from './Turnstile'
-import {
-  BarChart3, Bot, BriefcaseBusiness, Calculator, CircleCheck, CirclePlay, Code2, Eye, LayoutDashboard,
-  MailCheck, SearchCheck, Upload,
-} from 'lucide-react'
+import { BriefcaseBusiness, CirclePlay, Code2, Eye, MailCheck } from 'lucide-react'
 import { ICON } from '../icons'
 import { FEATURES, LINKEDIN, REPO, WHY, YOUTUBE } from '../landing'
 import LandingCharts from './LandingCharts'
 import ProductPreview from './ProductPreview'
+import JournalEntry from './JournalEntry'
 
 const MIN_PASSWORD = 8   // el mismo mínimo que "Cambiar contraseña"
-const FEATURE_ICONS = { accounting: Calculator, reports: BarChart3, dashboards: LayoutDashboard, ai: Bot,
-  trace: SearchCheck, import: Upload }
 
-// PANTALLA DE ENTRADA (sin sesión). v0.66.1: portada clara como el boceto; el título es el h1; a la derecha, la vista de
+// PANTALLA DE ENTRADA (sin sesión). v0.67.0 («Cuaderno contable»): el lenguaje visual sale del libro diario. Junto a
+// la vista de la app, un asiento que cuadra (JournalEntry); las funciones como el índice de un libro, sin iconos; los
+// pasos sin círculos y el final como la línea de sumas, con doble raya. Se quitan la píldora, las sombras y la banda azul.
+// v0.66.1: portada clara como el boceto; el título es el h1; a la derecha, la vista de
 // la app hecha con código (ProductPreview) y, debajo del título, el acceso. v0.66.0: el acceso (entrar, crear cuenta, invitado y CAPTCHA) va arriba, junto al título,
 // como en las aplicaciones; debajo, las áreas, «Lo que vas a ver» (4 gráficos de muestra), cómo se aprende, la banda y el pie.
 // v0.59.3: portada con la demo arriba y una captura de la aplicación (empresa sintética, datos
@@ -149,24 +148,21 @@ export default function Landing() {
           {demoButton(false, 'landingExplore')}
           <p className="ayuda acceso-invitado">{t('landingGuestShort')}</p>
         </section>
-        <div className="portada-vista"><ProductPreview /></div>
+        <div className="portada-vista"><ProductPreview /><JournalEntry /></div>
       </section>
 
       {/* ---------- Funciones ---------- */}
       <section id="funciones" className="portada-seccion" aria-labelledby="funciones-titulo">
         <h2 id="funciones-titulo">{t('landingFeaturesTitle')}</h2>
-        <ul className="portada-funciones">
-          {FEATURES.map((k) => {
-            const Icon = FEATURE_ICONS[k]
-            return (
-              <li key={k}>
-                <span className="portada-icono"><Icon size={22} strokeWidth={1.75} aria-hidden="true" /></span>
-                <strong>{t(`landingFeature.${k}.title`)}</strong>
-                <span title={t(`landingFeature.${k}.text`)}>{t(`landingFeatureShort.${k}`)}</span>
-              </li>
-            )
-          })}
-        </ul>
+        <ol className="portada-funciones">
+          {FEATURES.map((k, i) => (
+            <li key={k}>
+              <span className="indice-n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <strong>{t(`landingFeature.${k}.title`)}</strong>
+              <span>{t(`landingFeature.${k}.text`)}</span>
+            </li>
+          ))}
+        </ol>
       </section>
 
       {/* ---------- Lo que vas a ver (v0.66.0) ---------- */}
@@ -178,7 +174,7 @@ export default function Landing() {
           </div>
           <div>
             <ul className="portada-lista">
-              {(t('landingSeeList') || []).map((x) => <li key={x}><CircleCheck size={18} aria-hidden="true" /> {x}</li>)}
+              {(t('landingSeeList') || []).map((x) => <li key={x}>{x}</li>)}
             </ul>
             {demoButton(false, 'landingExplore')}
           </div>
@@ -192,7 +188,7 @@ export default function Landing() {
         <ol className="portada-pasos">
           {WHY.map((k, i) => (
             <li key={k}>
-              <span className="paso-n" aria-hidden="true">{i + 1}</span>
+              <span className="indice-n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
               <strong>{t(`landingWhy.${k}.title`)}</strong>
               <span>{t(`landingWhy.${k}.text`)}</span>
             </li>
@@ -200,8 +196,8 @@ export default function Landing() {
         </ol>
       </section>
 
-      {/* ---------- Banda final ---------- */}
-      <section className="portada-banda" aria-labelledby="banda-titulo">
+      {/* ---------- Cierre (v0.67.0): como la línea de sumas del diario, con doble raya; sin banda de color ---------- */}
+      <section className="portada-cierre" aria-labelledby="banda-titulo">
         <div>
           <h2 id="banda-titulo">{t('landingBandTitle')}</h2>
           <p>{t('landingDemoHelp')}</p>

@@ -2501,6 +2501,7 @@ export default {
   landingSeeList: ['Balance sheet, profit and loss, cash flows and the SME notes', '21 ratios, horizontal and vertical analysis and the cash cycle', 'Cash forecast, remittances and bills of exchange', "25 auditor's checks, each one explained"],
   landingFeatureShort: { accounting: 'From the entry to the year-end close, PGC 2007.', reports: 'Balance sheet, P&L, cash flows and ratios.', dashboards: 'Management, cash, taxes and audit.', ai: 'A tutor that reviews your entries.', trace: 'From each figure to the entry behind it.', import: 'Your practice journal from Excel or CSV.' },
   landingPreview: { window: 'Practice company · fictitious data', areas: ['Home', 'Accounting', 'Invoicing', 'Cash', 'Taxes', 'Reports'], kpis: { revenue: 'Revenue', result: 'Profit for the year', cash: 'Cash' }, vsPrev: 'vs. previous year', chart: 'Income and expenses each month (thousand €)', income: 'Income', expense: 'Expenses', alt: 'Mini ERP view with fictitious data: three indicators and the income and expenses of each month.' },
+  landingEntry: { number: 'Entry no. {n}', concept: 'Purchase of goods with VAT', company: 'Papelería La Práctica, S. L. (fictitious)', account: 'Account', debit: 'Debit', credit: 'Credit', total: 'Totals', balanced: 'Balanced: debits equal credits', accounts: { 600: 'Purchases of goods', 472: 'Input VAT', 400: 'Suppliers' } },
   landingChartUnits: 'Figures in thousand euros; the exact amount shows on hover or with the Tab key.',
   themeDark: 'Dark mode',
   themeLight: 'Light mode',

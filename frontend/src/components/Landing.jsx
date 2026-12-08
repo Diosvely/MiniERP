@@ -16,11 +16,9 @@ const STRIP_ICONS = [Calculator, FileText, Percent, ChartColumnIncreasing, Shiel
 const WHY_ICONS = [Zap, ChartColumnIncreasing, LayoutGrid, ListChecks]
 
 // PANTALLA DE ENTRADA (sin sesión).
-// v0.67.0 («Cuaderno contable», versión ligera): la primera pantalla dice una sola cosa (título, frase y 2 botones) y el
-// acceso (entrar y crear cuenta) se abre en un cuadro de diálogo, desde aquí o desde la cabecera (openAccess). Cambia la
-// decisión de la v0.66.0 (acceso fijo arriba) a petición de Diosvely. Debajo, la vista de la app a todo el ancho con un
-// asiento que cuadra (JournalEntry), las funciones como el índice de un libro, un gráfico cada vez (pestañas) y el cierre
-// como la línea de sumas, con doble raya.
+// v0.68.0 · Portada copiada del boceto de Diosvely: hero con el panel inclinado (BocetoDashboard), la franja de 6
+// funciones, la solución integral con 4 gráficos (BocetoCharts), «¿Por qué elegir MiniERP?», la banda azul y el pie.
+// Datos ficticios (landing.js · BOCETO). El acceso (entrar y crear cuenta) se abre en un cuadro de diálogo (v0.67.0).
 // El CAPTCHA (Turnstile) se pinta en la portada mientras el diálogo está cerrado y dentro del diálogo cuando se abre: un
 // diálogo modal deja inerte lo de detrás, así que el widget tiene que estar donde se puede usar. Cada token vale una vez.
 // La lógica de entrar, crear cuenta e invitado es la de v0.26.0 / v0.28.0; el alta y el error del invitado se confirman

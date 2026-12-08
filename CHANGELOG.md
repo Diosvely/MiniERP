@@ -2,6 +2,27 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [0.68.0] - 2026-12-08
+### Cambiado
+- **Portada nueva, copiada del boceto de Diosvely** (sustituye a la versión ligera de la v0.67.0; se queda su acceso en
+  cuadro de diálogo):
+  - Hero con el título en dos líneas (la segunda con degradado azul a turquesa), una frase, 3 marcas, «Comenzar ahora»
+    (abre el alta) y «Ver demo» (entra como invitado), el aviso de la demo y el enlace al vídeo. A la derecha, **un panel
+    inclinado hecho con código**: menú lateral, 4 indicadores (ingresos, resultado, liquidez y tesorería), la evolución
+    del año y la salud financiera.
+  - Franja de 6 funciones, «Una solución integral para aprender contabilidad española» con 4 gráficos en SVG (balance,
+    formación del resultado, previsión de tesorería y rentabilidad), «¿Por qué elegir MiniERP?», banda azul con el
+    portátil y pie con la licencia MIT.
+  - Menú de la cabecera: Inicio, Características, Beneficios, Documentación y Vídeos.
+  - Todo con **datos ficticios** marcados; las cifras de arriba salen de las de los meses, así que cuadran.
+  - Textos revisados con Diosvely: sin cifras de usuarios ni fotos, sin «gratis», «soporte» ni «vanguardia» (R-08), y
+    la frase de arriba habla de practicar con empresas ficticias (ADR 0010). El lema sigue siendo «Aprende · Analiza ·
+    Aporta».
+  - Se retiran los componentes de la v0.67.0 que ya no se usan (el asiento, los gráficos en pestañas y la vista de la app).
+### Pruebas
+- `tests/landing.test.js`: los ingresos del año son la suma de los meses, el resultado cuadra con la cascada, la liquidez,
+  la tesorería, la salud y el balance salen de sus datos, los textos están en los dos idiomas y no hay cifras de usuarios.
+
 ## [0.67.0] - 2026-12-08
 ### Cambiado
 - **Portada «Cuaderno contable», versión ligera**: la primera pantalla dice una sola cosa. Parte de la v0.66.1 y se

@@ -2496,7 +2496,7 @@ export default {
   // v0.68.0-boceto · Portada copiada del boceto de Diosvely (borrador para revisar, no definitiva).
   // Los textos marcados PROVISIONAL sustituyen frases del boceto que la regla R-08 o el ADR 0010 no permiten.
   landingB: {
-    nav: { home: 'Inicio', features: 'Características', benefits: 'Beneficios', docs: 'Documentación', videos: 'Vídeos' },
+    nav: { home: 'Inicio', features: 'Características', benefits: 'Beneficios' },
     titleTop: 'Tu ERP contable y financiero',
     titleAccent: 'más completo y visual',
     subtitle: 'Practica con empresas ficticias, analiza sus resultados y toma decisiones con MiniERP, el laboratorio de contabilidad, gestión y análisis empresarial.',   // PROVISIONAL
@@ -2547,7 +2547,6 @@ export default {
     bandMore: 'Más información',
     bandChecks: ['Sin instalación', 'Acceso inmediato', 'Datos ficticios'],   // el 3.º, PROVISIONAL (el boceto: «Soporte incluido»)
     copyright: '© 2026 MiniERP. Código abierto con licencia MIT.',
-    provisional: 'Texto provisional: sustituye una frase del boceto que choca con las reglas de contenido',
   },
   landingEntry: { number: 'Asiento n.º {n}', concept: 'Compra de mercaderías con IVA', company: 'Papelería La Práctica, S. L. (ficticia)', account: 'Cuenta', debit: 'Debe', credit: 'Haber', total: 'Sumas', balanced: 'Cuadra: el debe es igual al haber', accounts: { 600: 'Compras de mercaderías', 472: 'H. P., IVA soportado', 400: 'Proveedores' } },
   landingChartUnits: 'Cifras en miles de euros; el importe exacto sale al pasar el ratón o con el tabulador.',

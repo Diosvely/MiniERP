@@ -2,6 +2,17 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [0.68.1] - 2026-12-08
+### Cambiado
+- Portada (ajustes de Diosvely):
+  - Se quitan «Documentación» y «Vídeos» del menú de la cabecera, porque solo llevaban a GitHub y a YouTube. El menú
+    queda en Inicio, Características y Beneficios.
+  - El pie ya no lleva la fila de enlaces de texto: quedan el logo, los iconos oficiales de YouTube, LinkedIn y GitHub
+    (dibujados en SVG, `BrandIcons.jsx`) y la licencia.
+  - Los textos revisados ya no llevan el borde de puntos de la revisión.
+### Pruebas
+- `tests/landing.test.js`: el menú tiene esas 3 entradas en los dos idiomas.
+
 ## [0.68.0] - 2026-12-08
 ### Cambiado
 - **Portada nueva, copiada del boceto de Diosvely** (sustituye a la versión ligera de la v0.67.0; se queda su acceso en

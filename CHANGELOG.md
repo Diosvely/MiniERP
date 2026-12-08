@@ -4,19 +4,24 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## [0.67.0] - 2026-12-08
 ### Cambiado
-- **Portada «Cuaderno contable»**: el lenguaje visual sale del libro diario y no de una plantilla. Parte de la v0.66.1
-  (se mantienen el acceso arriba, la vista de la app hecha con código, los 4 gráficos y el tema claro y oscuro).
-  - Junto a la vista de la app, **un asiento dibujado con código** (compra de mercaderías con IVA: 600 y 472 al debe,
-    400 al haber) con sus sumas y la doble raya, que termina en «Cuadra». Empresa y datos ficticios.
+- **Portada «Cuaderno contable», versión ligera**: la primera pantalla dice una sola cosa. Parte de la v0.66.1 y se
+  quedan la vista de la app hecha con código, los 4 gráficos y el tema claro y oscuro.
+  - Arriba, solo el título, una frase y dos botones: «Explorar sin registrarte» y «Entrar o crear cuenta».
+  - **El acceso (entrar y crear cuenta) pasa a un cuadro de diálogo** que se abre desde ese botón o desde «Iniciar
+    sesión» en la cabecera. Cambia la decisión de la v0.66.0 (acceso fijo arriba), a petición de Diosvely. El CAPTCHA se
+    pinta donde se puede usar: en la portada con el diálogo cerrado y dentro del diálogo cuando se abre.
+  - Debajo, la vista de la app a todo el ancho y, encima, **un asiento dibujado con código** (compra de mercaderías con
+    IVA: 600 y 472 al debe, 400 al haber) con sus sumas y la doble raya, que termina en «Cuadra». Datos ficticios.
+  - «Lo que vas a ver»: **un gráfico cada vez, con pestañas** (con flechas del teclado), en lugar de los 4 a la vez y la
+    lista de 4 puntos.
+  - Se quitan los 5 pasos de «Cómo se aprende aquí»; la idea queda en una frase del cierre.
   - Títulos con una serif del sistema (sin descargar fuentes ni librerías) y cifras tabulares; fondo de papel con una
-    pauta muy suave; rayas finas en lugar de tarjetas con sombra; la vista de la app, plana (sin perspectiva).
-  - Las 6 funciones pasan a un índice a dos columnas, sin iconos en cuadraditos y con su texto completo.
-  - «Cómo se aprende aquí» sin círculos numerados; la línea de arriba del título, sin píldora; el título en un solo
-    color, con la segunda parte en cursiva.
-  - La banda azul del final se cambia por un cierre como la línea de sumas del diario.
+    pauta muy suave; rayas finas en lugar de tarjetas con sombra; las funciones, como el índice de un libro.
+  - De 5 secciones a 3 y de unas 760 palabras a unas 480.
 ### Pruebas
 - `tests/landing.test.js`: el asiento de la portada cuadra, el IVA es el 21 % de la base, las cuentas tienen nombre en
-  los dos idiomas, la empresa se marca como ficticia y los importes salen con dos decimales y separador de miles.
+  los dos idiomas, la empresa se marca como ficticia, los importes salen con dos decimales y separador de miles, y
+  `openAccess` lanza el evento que abre el acceso sin cambiar la ruta.
 
 ## [0.66.1] - 2026-12-07
 ### Cambiado

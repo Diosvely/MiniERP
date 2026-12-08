@@ -3,9 +3,8 @@ export const REPO = 'https://github.com/Diosvely/MiniERP'
 export const LINKEDIN = 'https://www.linkedin.com/in/diosvelyperezarteaga/'
 export const YOUTUBE = 'https://www.youtube.com/@DiosvelyPerez'
 
-// Las 6 funciones (texto en i18n: landingFeature.<clave>) y los puntos de «¿Por qué MiniERP?» (landingWhy.<clave>)
+// Las 6 funciones (texto en i18n: landingFeature.<clave>). v0.67.0: se quitan los 5 pasos de «Cómo se aprende aquí»
 export const FEATURES = ['accounting', 'reports', 'dashboards', 'ai', 'trace', 'import']
-export const WHY = ['doing', 'practice', 'auditor', 'norm', 'open']
 
 // v0.66.1 · «Lo que vas a ver»: 4 gráficos de MUESTRA con datos ficticios (no salen de ninguna empresa), en euros.
 // Cada dato cuadra: los tests lo comprueban (el activo es igual al PN más el pasivo, la cascada llega al resultado…).
@@ -74,3 +73,12 @@ export const entryTotals = (lines = ENTRY.lines) =>
 // Importe con dos decimales (formato de libro: 1.210,00)
 export const amount = (v, language = 'es') =>
   new Intl.NumberFormat(language === 'en' ? 'en-GB' : 'es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: 'always' }).format(v)
+
+// v0.67.0 · El acceso (entrar y crear cuenta) es un cuadro de diálogo de la portada. La cabecera lo abre con este evento,
+// sin tocar el hash de la ruta. Devuelve false si no hay ventana (por ejemplo, en los tests sin DOM).
+export const ACCESS_EVENT = 'minierp:acceso'
+export function openAccess(win = globalThis.window) {
+  if (!win?.dispatchEvent) return false
+  win.dispatchEvent(new Event(ACCESS_EVENT))
+  return true
+}

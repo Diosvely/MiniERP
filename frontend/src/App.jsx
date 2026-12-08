@@ -14,7 +14,7 @@ import ThemeSwitch from './components/ThemeSwitch'
 import { useTheme } from './useTheme'
 import { useHashRoute } from './router'
 import { BookMarked, BookOpen, GraduationCap, LogIn, Menu, X } from 'lucide-react'
-import { REPO, YOUTUBE, scrollToSection } from './landing'
+import { REPO, YOUTUBE, openAccess, scrollToSection } from './landing'
 import { ICON } from './icons'
 
 export default function App() {
@@ -82,9 +82,9 @@ function Layout({ session }) {
           <LanguageSwitch />
           {/* v0.66.1 · claro / oscuro (con sesión y sin ella) */}
           <ThemeSwitch />
-          {/* v0.59.3 · sin sesión, en la portada: lleva al formulario de acceso (sin tocar el hash, que es la ruta) */}
+          {/* v0.59.3 · sin sesión, en la portada: abre el acceso (v0.67.0: cuadro de diálogo; sin tocar el hash, que es la ruta) */}
           {!session && route[0] !== 'glosario' && (
-            <button type="button" className="boton-cabecera" aria-label={t('landingSignIn')} onClick={() => scrollToSection('acceso')}>
+            <button type="button" className="boton-cabecera" aria-label={t('landingSignIn')} onClick={() => openAccess()}>
               <LogIn {...ICON} /> <span>{t('landingSignIn')}</span>
             </button>
           )}

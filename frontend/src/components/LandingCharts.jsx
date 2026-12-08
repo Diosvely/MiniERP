@@ -3,7 +3,7 @@ import { CircleAlert, CircleCheck } from 'lucide-react'
 import { useI18n } from '../i18n'
 import { CHARTS, SAMPLE, euros, monthsBelow, total, waterfallBars } from '../landing'
 
-// v0.66.1 · «Lo que vas a ver»: 4 gráficos de MUESTRA (datos ficticios) en SVG, como el resto de la web.
+// v0.66.1 · «Lo que vas a ver»: 4 gráficos (v0.67.0: uno cada vez, en pestañas) de MUESTRA (datos ficticios) en SVG, como el resto de la web.
 // - Importes en euros con el formato del idioma; el dato exacto sale al pasar el ratón O al llegar con el tabulador,
 //   y cada marca lleva su texto para los lectores de pantalla.
 // - Se animan una vez al entrar en pantalla; sin animación si el sistema pide «reducir movimiento» (lo resuelve el CSS).
@@ -20,22 +20,36 @@ export default function LandingCharts() {
   }, [])
   const DRAW = { balance: BalanceChart, waterfall: WaterfallChart, forecast: ForecastChart, checks: ChecksTile }
   const money = (v) => euros(v, language)
+  // v0.67.0 · Un gráfico cada vez, con pestañas (patrón de pestañas accesible: flechas izquierda y derecha)
+  const [active, setActive] = useState(CHARTS[0])
+  const tabs = useRef({})
+  const move = (e) => {
+    const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
+    if (!step) return
+    const next = CHARTS[(CHARTS.indexOf(active) + step + CHARTS.length) % CHARTS.length]
+    setActive(next); tabs.current[next]?.focus()
+  }
+  const Chart = DRAW[active]
   return (
-    <ul ref={box} className={seen ? 'portada-graficos visto' : 'portada-graficos'}>
-      {CHARTS.map((k) => {
-        const Chart = DRAW[k]
-        return (
-          <li key={k} className="portada-grafico">
-            <header>
-              <h3>{t(`landingChart.${k}.title`)}</h3>
-              <p>{t(`landingChart.${k}.text`)}</p>
-            </header>
-            <Chart t={t} money={money} language={language} />
-            <small>{t('landingSample')}</small>
-          </li>
-        )
-      })}
-    </ul>
+    <div ref={box} className={seen ? 'portada-graficos visto' : 'portada-graficos'}>
+      <div className="graficos-pestanas" role="tablist" aria-label={t('landingSeeTitle')} onKeyDown={move}>
+        {CHARTS.map((k) => (
+          <button key={k} type="button" role="tab" id={`grafico-tab-${k}`} aria-selected={active === k}
+                  aria-controls="grafico-panel" tabIndex={active === k ? 0 : -1} ref={(el) => { tabs.current[k] = el }}
+                  className={active === k ? 'activa' : ''} onClick={() => setActive(k)}>
+            {t(`landingChart.${k}.title`)}
+          </button>
+        ))}
+      </div>
+      <section id="grafico-panel" role="tabpanel" aria-labelledby={`grafico-tab-${active}`} className="portada-grafico" key={active}>
+        <header>
+          <h3>{t(`landingChart.${active}.title`)}</h3>
+          <p>{t(`landingChart.${active}.text`)}</p>
+        </header>
+        <Chart t={t} money={money} language={language} />
+        <small>{t('landingSample')}</small>
+      </section>
+    </div>
   )
 }
 

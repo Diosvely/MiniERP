@@ -4,7 +4,7 @@ import { useI18n } from '../i18n'
 import { useNotice } from '../notice'
 import ErrorBox from './ErrorBox'
 import Turnstile, { CAPTCHA_KEY } from './Turnstile'
-import { ArrowRight, BriefcaseBusiness, Calculator, ChartColumnIncreasing, CircleCheck, CirclePlay, Code2, FileText, Globe,
+import { ArrowRight, BriefcaseBusiness, Calculator, ChartColumnIncreasing, CircleCheck, CirclePlay, Code2, Eye, FileText, Globe,
   LayoutGrid, ListChecks, MailCheck, Percent, Play, Rocket, ShieldCheck, Trophy, X, Zap } from 'lucide-react'
 import { ICON } from '../icons'
 import { ACCESS_EVENT, LINKEDIN, REPO, YOUTUBE } from '../landing'
@@ -115,7 +115,11 @@ export default function Landing() {
             <button type="button" className={fromLink ? 'bo-secundario resaltado' : 'bo-secundario'} autoFocus={fromLink}
                     disabled={busy || waiting} onClick={guest}><Play size={16} fill="currentColor" /> {B('demo')}</button>
           </div>
-          <p className="bo-hueco" role="note">{B('social')}</p>
+          {/* el hueco de la prueba social del boceto se rellena con lo que ya existe: el aviso de la demo y el vídeo */}
+          <p className="bo-nota">
+            <span><Eye size={16} /> {t('landingGuestShort')}</span>
+            <a href={YOUTUBE} target="_blank" rel="noopener noreferrer"><CirclePlay size={16} /> {t('landingVideo')}</a>
+          </p>
           {!open && captchaWidget}
         </div>
         <div className="bo-vista"><BocetoDashboard /></div>

@@ -2503,7 +2503,6 @@ export default {
     checks: ['Contabilidad española (PGC 2007)', 'IVA e IGIC', 'Informes avanzados'],
     start: 'Comenzar ahora',
     demo: 'Ver demo',
-    social: 'Hueco reservado del boceto (fotos y cifra de usuarios): pendiente de decidir',
     dash: {
       year: '2026', search: 'Buscar…', title: 'Visión general', sub: 'Control financiero de la empresa (ficticia)',
       menu: ['Inicio', 'Contabilidad', 'Facturación', 'Impuestos', 'Tesorería', 'Análisis', 'Configuración'],

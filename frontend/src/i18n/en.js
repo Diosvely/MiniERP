@@ -2504,7 +2504,6 @@ export default {
     checks: ['Spanish accounting (PGC 2007)', 'VAT and IGIC', 'Advanced reports'],
     start: 'Get started',
     demo: 'View demo',
-    social: 'Reserved slot from the mock-up (photos and user count): to be decided',
     dash: {
       year: '2026', search: 'Search…', title: 'Overview', sub: 'Financial control of the (fictitious) company',
       menu: ['Home', 'Accounting', 'Invoicing', 'Taxes', 'Cash', 'Analysis', 'Settings'],

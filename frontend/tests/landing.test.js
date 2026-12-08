@@ -175,8 +175,7 @@ describe('portada del boceto: datos ficticios que cuadran', () => {
     expect(es.landingB.dash.fictitious).toMatch(/datos ficticios/i)
     expect(en.landingB.dash.fictitious).toMatch(/fictitious data/i)
   })
-  it('no inventa usuarios: el hueco de la prueba social queda señalado como pendiente', () => {
-    expect(es.landingB.social).toMatch(/pendiente/)
+  it('no inventa usuarios: sin cifras de usuarios en la portada (R-08)', () => {
     expect(JSON.stringify(es.landingB)).not.toMatch(/\d[\d.]* usuarios/)
   })
 })

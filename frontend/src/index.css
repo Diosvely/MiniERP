@@ -1879,8 +1879,10 @@ body:has(.boceto) .boton-cabecera { border-radius: 999px; padding: 9px 18px; bac
 .bo-principal { background: linear-gradient(180deg, #2563eb, #1a4fd6); color: #fff; box-shadow: 0 10px 24px -10px rgba(26, 86, 240, .7); }
 .bo-secundario { background: var(--bo-tarjeta); color: var(--bo-tinta); border: 1.5px solid light-dark(#c7d4f0, #34405e); }
 .bo-secundario svg { color: var(--bo-azul); }
-.bo-hueco { margin: 4px 0 0; padding: 10px 14px; border: 1.5px dashed light-dark(#94a3b8, #475569); border-radius: 10px;
-  color: var(--bo-suave); font-size: .9rem; align-self: flex-start; }
+.bo-nota { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; margin: 2px 0 0; color: var(--bo-suave); font-size: .95rem; }
+.bo-nota span, .bo-nota a { display: inline-flex; align-items: center; gap: 7px; }
+.bo-nota a { color: var(--bo-azul); font-weight: 600; text-decoration: none; }
+.bo-nota a:hover { text-decoration: underline; }
 .bo-vista { perspective: 1800px; }
 
 /* El panel inclinado */

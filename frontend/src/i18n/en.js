@@ -2522,7 +2522,7 @@ export default {
       ['In the browser', 'Access from any device'],
     ],
     badge: 'Everything you need in one place',
-    integralTitle: 'A complete solution for your business',
+    integralTitle: 'A complete solution to learn Spanish accounting',
     integralText: 'MiniERP combines the power of a professional ERP with a modern, simple visual experience.',
     integralList: ['Interactive dashboards and advanced charts', 'PGC financial statements, always up to date', 'Process automation', 'AI assistant to answer your questions'],
     discover: 'Discover all features',

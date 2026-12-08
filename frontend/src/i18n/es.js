@@ -2521,7 +2521,7 @@ export default {
       ['En el navegador', 'Accede desde cualquier dispositivo'],   // PROVISIONAL (el boceto: «100 % en la nube»)
     ],
     badge: 'Todo lo que necesitas en un solo lugar',
-    integralTitle: 'Una solución integral para tu negocio',
+    integralTitle: 'Una solución integral para aprender contabilidad española',
     integralText: 'MiniERP combina la potencia de un ERP profesional con una experiencia visual moderna y sencilla.',
     integralList: ['Paneles interactivos y gráficos avanzados', 'Informes financieros del PGC al día', 'Automatización de procesos', 'Asistente de IA para resolver tus dudas'],   // el 2.º, PROVISIONAL
     discover: 'Descubre todas las funcionalidades',

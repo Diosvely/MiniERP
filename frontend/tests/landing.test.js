@@ -105,6 +105,14 @@ describe('portada: gráficos de muestra (datos ficticios)', () => {
     const all = JSON.stringify(Object.fromEntries(Object.entries(es).filter(([k]) => k.startsWith('landing') || k === 'welcomeFirst')))
     expect(all).not.toMatch(/precio|gratis|prueba gratuita|usuarios ya|soporte|el más completo|vanguardia|gestiona tu empresa|en tiempo real|100 ?% en la nube/i)
   })
+  // Regresión v0.69.1: el título de la portada decía «Tu ERP contable y financiero más completo y visual»
+  it('el título no presume de ser «el más completo» (en ningún idioma)', () => {
+    for (const d of [es, en]) {
+      const title = `${d.landingB.titleTop} ${d.landingB.titleAccent}`
+      expect(title).not.toMatch(/más completo|more complete|most complete|mejor|best/i)
+    }
+    expect(`${es.landingB.titleTop} ${es.landingB.titleAccent}`).toMatch(/laboratorio/)
+  })
 })
 
 // v0.67.0 · «Cuaderno contable»: el asiento de la portada cuadra y está en los dos idiomas

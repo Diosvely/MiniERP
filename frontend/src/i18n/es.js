@@ -2497,8 +2497,8 @@ export default {
   // Los textos marcados PROVISIONAL sustituyen frases del boceto que la regla R-08 o el ADR 0010 no permiten.
   landingB: {
     nav: { home: 'Inicio', features: 'Características', benefits: 'Beneficios' },
-    titleTop: 'Tu ERP contable y financiero',
-    titleAccent: 'más completo y visual',
+    titleTop: 'Tu laboratorio contable',
+    titleAccent: 'claro y visual',
     subtitle: 'Practica con empresas ficticias, analiza sus resultados y toma decisiones con MiniERP, el laboratorio de contabilidad, gestión y análisis empresarial.',   // PROVISIONAL
     checks: ['Contabilidad española (PGC 2007)', 'IVA e IGIC', 'Informes avanzados'],
     start: 'Comenzar ahora',

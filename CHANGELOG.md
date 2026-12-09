@@ -13,8 +13,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
   diálogo), 0079 (trabajo por Pull Request y CLAUDE.md) y 0080 (Inicio con acciones). CLAUDE.md pide dejar la
   documentación al día en cada PR.
 - `frontend/package.json` pasa de 0.60.9 (desfasada) a 0.69.1.
+- **Título de la portada:** «Tu ERP contable y financiero más completo y visual» pasa a «Tu laboratorio contable
+  claro y visual» (en inglés, «Your accounting lab, clear and visual»), porque «el más completo»
+  es lenguaje de captación (CLAUDE.md, ADR 0010). Petición de Diosvely.
 ### Pruebas
 - `tests/version.test.js`: la versión de `package.json` y de `package-lock.json` es la última del CHANGELOG.
+- `tests/landing.test.js`: el título de la portada no dice «más completo» ni «mejor» en ningún idioma.
 
 ## [0.69.0] - 2026-12-09
 ### Cambiado

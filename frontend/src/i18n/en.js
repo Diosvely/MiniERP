@@ -2498,8 +2498,8 @@ export default {
   // that rule R-08 or ADR 0010 do not allow.
   landingB: {
     nav: { home: 'Home', features: 'Features', benefits: 'Benefits' },
-    titleTop: 'Your accounting and financial ERP',
-    titleAccent: 'more complete and visual',
+    titleTop: 'Your accounting lab',
+    titleAccent: 'clear and visual',
     subtitle: 'Practise with fictitious companies, analyse their results and make decisions with MiniERP, the lab for accounting, management and business analysis.',
     checks: ['Spanish accounting (PGC 2007)', 'VAT and IGIC', 'Advanced reports'],
     start: 'Get started',

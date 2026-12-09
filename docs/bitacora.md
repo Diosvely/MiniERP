@@ -2288,5 +2288,6 @@ portada; el glosario, el README y once ADR.
   versión de la web se habían quedado atrás desde la v0.66.
 - **Qué se hizo:** un README corto para quien examina el proyecto (qué es, qué demuestra, 6 capturas, arquitectura y cómo
   probarlo). El detalle pasó a `docs/` (funciones, instalación, calidad, estructura, hoja de ruta y galería de capturas).
-  Bitácora y ADR 0078 a 0080 al día, versión 0.69.1 y una prueba que la compara con el CHANGELOG.
+  Bitácora y ADR 0078 a 0080 al día, versión 0.69.1 y una prueba que la compara con el CHANGELOG. El título de la
+  portada deja de decir «más completo» (lenguaje de captación): ahora es «Tu laboratorio contable claro y visual».
 - **Lo aprendido:** lo que no comprueba una prueba se desfasa; la versión de la web seguía en la 0.60.9.

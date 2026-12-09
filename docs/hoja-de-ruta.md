@@ -1,0 +1,109 @@
+# Hoja de ruta
+
+Todas las versiones, de la primera a la última. El detalle de cada una está en el [CHANGELOG](../CHANGELOG.md) y el porqué, en la [bitácora](bitacora.md). Volver al [README](../README.md).
+
+- [x] **v0.1.0**: base de datos contable (PGC, asientos, informes en SQL, RLS)
+- [x] **v0.2.0**: base de datos en inglés al estilo BC/SAP e interfaz bilingüe
+- [x] **v0.3.0**: plan de cuentas, asientos con cuadre en vivo y libro diario en la web
+- [x] **v0.4.0**: empresas demo de solo lectura y límites por usuario
+- [x] **v0.5.0**: importación de subcuentas desde CSV con vista previa y validación
+- [x] **v0.6.0**: terceros con subcuenta automática y validación de NIF/NIE/CIF
+- [x] **v0.7.0**: configuración de impuestos IVA/IGIC
+- [x] **v0.8.0**: registro de facturas recibidas y emitidas, rectificativas y libro registro
+- [x] **v0.9.0**: liquidación trimestral de IVA/IGIC (modelos 303 / 420)
+- [x] **v0.10.0**: sumas y saldos, libro mayor y saldos anómalos
+- [x] **v0.11.0 – v0.13.1**: menú por áreas, diario con rango de fechas, anulación de asientos, demo sin registro y selector de idioma con bandera
+- [x] **v0.14.0**: balance de situación y PyG (modelo PYMES del PGC)
+- [x] **v0.15.0**: cierre del ejercicio (regularización, cierre, apertura y reapertura)
+- [x] **v0.16.0**: retención IRPF (111/115) y operaciones exentas, exportaciones, intracomunitarias y no sujetas
+- [x] **v0.17.0**: inversión del sujeto pasivo, adquisiciones intracomunitarias y recargo de equivalencia
+- [x] **v0.18.0**: prorrata general (casos especiales de IVA/IGIC completos)
+- [x] **v0.19.0**: Modo auditor (1): importación de diarios en Excel y de Business Central
+- [x] **v0.20.0**: Modo auditor (2): estado de flujos de efectivo por los dos métodos, con cuadre del auditor
+- [x] **v0.21.0**: Modo auditor (3): ratios (liquidez, solvencia, endeudamiento, rentabilidad, PMC / PMP)
+- [x] **v0.22.0**: Analista IA con modelos open source (Cloudflare Workers AI)
+- [x] **v0.23.0**: Tutor de asientos con IA, validado por el ERP
+- [x] **v0.24.0**: accesos y titulares de los datos (rol Miembro), cuota de IA y opiniones sobre la IA
+- [x] **v0.25.0**: Inicio guiado, modo Básico/Auditor, rutas, estados vacíos y de carga, integración continua
+- [x] **v0.26.0**: errores en lenguaje claro, pantalla de entrada y plantillas de asientos
+- [x] **v0.27.0**: glosario en la app, accesibilidad, colores e iconos, capturas en el README
+- [x] **v0.28.0**: seguridad (cabeceras, IA endurecida, CAPTCHA, limpieza de invitados y tests de la web)
+- [x] **v0.29.0**: libro mayor rápido con diarios grandes, borrar empresa, fecha de trabajo y rastro contable
+- [x] **v0.29.1**: seguridad (solo el propietario nombra titulares de los datos), licencia MIT, SECURITY.md y Dependabot
+- [x] **v0.30.0**: Inicio con indicadores, Balance y PyG comparativos, cascada del EFE, evolución de ratios, Excel e imprimir
+- [x] **v0.31.0**: IA guiada por reglas (retenciones calculadas por el ERP desde la ficha del tercero) y panel de uso de la web
+- [x] **v0.32.0**: cobros y pagos contra la factura, vencimientos y antigüedad de saldos
+- [x] **v0.33.0**: cuentas controladas (modo estricto o guiado) y comprobaciones del auditor
+- [x] **v0.33.1**: arreglos de una revisión externa, ADR en UTF-8 y volcado de funciones para estudiarlas
+- [x] **v0.34.0**: fiabilidad contable: invariantes con operaciones al azar y supuestos de referencia calculados desde la norma
+- [x] **v0.35.0**: inmovilizado: fichas, cuadro de amortización, asiento, baja y venta con resultado, y su tabla fiscal
+- [x] **v0.36.0**: ajustes de cierre I: periodificaciones y deterioro de clientes, con su reversión y sus comprobaciones
+- [x] **v0.37.0**: ajustes de cierre II: provisiones, deterioro del inmovilizado, inventario del cierre y asistente de cierre
+- [x] **v0.38.0**: nóminas: cotizaciones del año, recibo, asiento con las pagas extra, pagos y la 4751 cuadrada con el 111
+- [x] **v0.39.0**: modelos 303 / 420 con sus casillas, resúmenes 390 / 425, 347 y 349, y base documental (fuentes oficiales 📘)
+- [x] **v0.40.0**: catálogo de operaciones («dónde se registra»), 14 supuestos autocorregidos (Practicar) y «Evaluar la IA»
+- [x] **v0.40.1**: el corrector solo admite cuentas válidas del PGC (la 4009 no es la 400)
+- [x] **v0.41.0**: Impuesto sobre Sociedades en el cierre: base imponible, cuota, bases negativas e impuesto diferido
+- [x] **v0.41.1 · v0.41.2**: mejoras de uso: pantalla ancha, menú en acordeón, asientos en una línea y panel de IA
+- [x] **v0.42.0**: operaciones societarias: capital, reparto del resultado con reserva legal, dividendos y pérdidas
+- [x] **v0.43.0**: financiación: préstamos a coste amortizado (tipo de interés efectivo) y arrendamiento financiero
+- [x] **v0.44.0**: subvenciones, grupos 8 y 9 y estado de cambios en el patrimonio neto
+- [x] **v0.45.0**: caso completo de principio a fin, y cuatro arreglos del estado de flujos de efectivo
+- [x] **v0.46.0**: pantalla «Casos»: cargar el caso completo o hasta el cierre, y compararlo
+- [x] **v0.47.0**: mejoras de uso: contabilidad mes a mes, fecha rápida y pantalla «Asientos»
+- [x] **v0.48.0**: PGC de estudio: cuentas, fichas, normas de valoración y principios, también desde Nuevo asiento
+- [x] **v0.49.0**: empresas temporales: los registrados importan su diario (con IA) y se borra solo
+- [x] **v0.50.0**: puente a Power BI: esquema `bi` de solo lectura y guía para construir el informe con Claude Code
+- [x] **v0.51.0**: mes rápido y simulación con los asientos en edición en los informes
+- [x] **v0.52.0**: barra superior con tableros: el «Resumen de dirección», desde un catálogo en la base de datos
+- [x] **v0.53.0**: tablero «Rentabilidad y márgenes»
+- [x] **v0.54.0**: tablero «Tesorería y circulante»
+- [x] **v0.55.0**: tablero «Impuestos»
+- [x] **v0.56.0**: tablero «Ventas y gastos»
+- [x] **v0.57.0**: tablero «Calidad de la contabilidad» y aviso de saldos al revés en el Balance
+- [x] **v0.57.1**: documentación al día (modelo de datos, glosario, seguridad, README de la web)
+- [x] **v0.58.0**: permisos «lo tuyo, todo; lo de otro, nada», con la matriz y la prueba guardiana
+- [x] **v0.59.0**: empresas sintéticas con semilla (la misma contabilidad para todos, con su huella)
+- [x] **v0.59.1**: la sintética por tandas (límite de Supabase) y diálogo de confirmación al crear
+- [x] **v0.59.2**: el proveedor con saldo deudor, en Otros deudores (sin compensar y con su aviso)
+- [x] **v0.59.3**: portada nueva (lema, captura de la aplicación con datos ficticios, funciones y enlaces del autor)
+- [x] **v0.60.0**: el Balance en los tres modelos del PGC (PYMES, abreviado y normal)
+- [x] **v0.60.1**: revisión ética de los textos (sin nombres de programas comerciales; control antes o después)
+- [x] **v0.60.2**: correcciones del Impuesto sobre Sociedades (microempresa 2025 y desde 2027; período impositivo de menos de un año) y prueba del borrado completo
+- [x] **v0.60.3**: correctoras del activo en el Balance, escrituras directas por la API cerradas (la guardiana vigila también las tablas) y bitácora sin cifras de diarios de estudio
+- [x] **v0.60.4**: logo nuevo, grupos 8 y 9 en «Ajustes por cambios de valor» y correcciones del vídeo 02
+- [x] **v0.60.5**: nadie toca los asientos por la puerta de atrás (líneas, contabilizar, terceros), avisos de la IA, diagnóstico con la seguridad y textos sin los diarios de estudio
+- [x] **v0.60.6**: operaciones societarias según la LSC (reparto con pérdidas, reducción de capital, art. 326), ajustes de la empresa y meses protegidos, cuota de IA devuelta si falla
+- [x] **v0.60.7**: el Balance «comparado con el compensado» (lo que esconde y sus ratios), el menú «Auditorías» con el tablero «Saldos al revés» y la caja en negativo en el activo, restando en la tesorería
+- [x] **v0.60.8**: correcciones de la etapa: el cierre de los grupos 8 y 9 contra su cuenta del PGC (133, 1340, 1341, 135), el ECPN con las transferencias en su sitio, el plazo de pago de la Ley 3/2004, textos y seguridad
+- [x] **v0.60.9**: cierre de la etapa de correcciones: la cifra de negocios de un año corto se eleva al año para sugerir el régimen del Impuesto sobre Sociedades, el aviso del primer período impositivo, la portada «Un laboratorio para aprender contabilidad española» y textos revisados contra la norma
+- [x] **v0.60.10**: partidas específicas del Balance de la norma 6.ª (diferencia de conversión y deuda con características especiales), cuentas con apuntes protegidas, el diagnóstico avisa de roles que saltan el RLS y la guía de Power BI corregida
+- [x] **v0.60.11**: la sociedad nueva eleva al año su cifra para sugerir el régimen del Impuesto sobre Sociedades, el tercero siempre de su empresa, textos de norma y revisión ética, y modo oscuro también en los controles del navegador
+- [x] **v0.61.0**: tableros que cuentan una historia (fase 2): el «Resumen de dirección» por preguntas, con una frase resumen hecha con reglas fijas, la cascada de las ventas al resultado y los ratios sobre su zona; y los Ratios en tarjetas con la fórmula a la vista
+- [x] **v0.61.1**: la PyG y el Balance que se explican: % sobre ventas, la variación con el color de su efecto, las desviaciones grandes, la cascada del cambio del resultado y los márgenes; el peso de cada masa del Balance, ✕ en los saldos imposibles y los descubiertos junto al efectivo en el Resumen
+- [x] **v0.61.2**: auditoría a la vista: «Saldos al revés» en tabla, las reglas que sigue cada informe (R1 a R8), dos vistas de control para cuadrar Power BI a cualquier fin de mes y la liquidación de IVA/IGIC que compara cada lado con el libro registro
+- [x] **v0.62.0**: Tesorería I: la ficha de cada caja, banco o póliza con su saldo y lo disponible, traspasos entre cuentas propias, anticipos con su factura que se descuentan en la final y el historial de los pagos anulados
+- [x] **v0.62.1**: Tesorería II: la previsión a 13 semanas (partidas abiertas con el retraso real de cada cliente, préstamos, impuestos, nóminas y partidas manuales) y la caja en negativo que en modo guiado avisa en vez de bloquear
+- [x] **v0.62.2**: Tesorería III: la conciliación bancaria con extractos de práctica (emparejamiento automático y a mano, comisiones e intereses desde la conciliación, estado de conciliación, cierre y reapertura) y los anticipos de inmovilizado (239/209)
+- [x] **v0.63.0**: interfaz por áreas: las áreas en pestañas arriba y una cinta con las pantallas de cada área en grupos (sustituye al menú lateral)
+- [x] **v0.64.0**: Cartera de efectos I: letras y pagarés desde las facturas pendientes, remesas al cobro de práctica, cobro con comisión, impagados y su cobro
+- [x] **v0.64.1**: Cartera de efectos II: remesas al descuento (intereses y comisión), vencimiento atendido o impagado, factoring con y sin recurso, riesgo vivo y aviso del auditor
+- [x] **v0.64.2**: el Balance de apertura: hoy, apertura y cierre del año anterior con la variación del año, y el asiento de apertura a mano el primer año
+- [x] **v0.65.0**: análisis horizontal y vertical de varios ejercicios, el ciclo del dinero (periodo medio de maduración y NOF) y el Balance comparado con la misma fecha del año anterior
+- [x] **v0.65.1**: la memoria de las cuentas anuales (modelo PYMES): las cifras que rellena el ERP y los textos del alumno
+- [x] **v0.66.0**: portada nueva con el acceso arriba, cuatro gráficos de muestra con datos ficticios y, tras registrarse, el alta de la primera empresa
+- [x] **v0.66.1**: portada clara, con la vista de la app hecha con código y los gráficos de muestra en euros (EBITDA, real y previsto) y el botón de tema claro / oscuro
+- [x] **v0.67.0**: portada «Cuaderno contable», versión ligera, con el acceso en un cuadro de diálogo
+- [x] **v0.68.0**: la portada del boceto de Diosvely: panel inclinado hecho con código, franja de funciones y 4 gráficos de muestra
+- [x] **v0.68.1**: menú de la portada con Inicio, Características y Beneficios, y pie con los iconos oficiales
+- [x] **v0.69.0**: Inicio tras entrar con acciones en tarjetas que abren su formulario al pulsarlas
+- [x] **v0.69.1**: README corto para quien examina el proyecto y documentación al día en docs/
+- [ ] **v0.63.1**: Inicio nuevo, buscador «Ir a…» y botón «Nuevo»
+- [ ] Más botones en la barra superior
+- [ ] Ontología contable y chat con la IA (consulta, nunca calcula)
+- [ ] Más informes en Power BI e incrustarlos en el ERP con RLS por empresa
+- [ ] Contabilidad analítica y presupuesto frente a real
+- [ ] Después: existencias permanentes, RIC y ZEC (fiscalidad canaria), cartera de efectos
+
+*Proyecto de estudio: los tipos impositivos y las reglas fiscales se contrastan con la AEAT y la ATC; no es
+asesoramiento fiscal. Las respuestas de la IA son orientativas y siempre se revisan antes de contabilizar.*

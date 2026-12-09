@@ -2,6 +2,24 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [0.71.0] - 2026-12-09
+### Cambiado
+- **Pantallas del PC sin huecos** (ADR 0082, versión «mezcla por tipo de pantalla» elegida por Diosvely tras revisar
+  las 40 pantallas a 1366 y 1920 px):
+  - **Inicio de la empresa a todo el ancho:** usaba la misma clase que «Mis empresas» (v0.69.0) y se quedaba en 1.120 px
+    centrados. Ahora: los 5 indicadores en una fila, la ruta y los accesos rápidos (2 × 2) a la izquierda y los últimos
+    movimientos a la derecha.
+  - **Formulario + lista:** el formulario corto va en un panel estrecho (4 de 12 columnas; 3 en un monitor ancho) que
+    se queda fijo al bajar, y la lista ocupa el resto. Antes iban a medias y quedaba un hueco blanco bajo el formulario
+    (Cobros y pagos, Facturas, Clientes y proveedores, Configurar impuestos, Nóminas…).
+  - Dos tarjetas solo van lado a lado si miden parecido; si la segunda es mucho más baja, van una debajo de otra.
+  - **Ratios:** cada grupo a todo el ancho, 2 ratios por fila en el portátil y 4 en un monitor ancho.
+  - **Sin tope de 1.600 px:** en un monitor de 1920 px ya no quedan márgenes vacíos a los lados.
+  - Las tablas de concepto + importe (3 columnas o menos) no pasan de 760 px; en la Memoria, todas a 900 px.
+### Pruebas
+- `tests/wideLayout.test.js`: colocación por alturas (mitad, panel fijo, apiladas), clase propia del Inicio, sin tope
+  de ancho y rejilla de 12 columnas.
+
 ## [0.70.0] - 2026-12-09
 ### Cambiado
 - **Navegación dentro de la empresa: barra lateral plegable** (ADR 0081, elegida por Diosvely). Sustituye a las

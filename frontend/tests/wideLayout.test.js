@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import fs from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { pairHalves } from '../src/wideLayout'
+import { layoutPairs, pairHalves, WIDE_CONTENT } from '../src/wideLayout'
 
 const css = fs.readFileSync(fileURLToPath(new URL('../src/index.css', import.meta.url)), 'utf8')
 
@@ -13,10 +13,29 @@ describe('pantalla ancha (v0.41.1)', () => {
     expect(pairHalves([])).toEqual([])
     expect(pairHalves([true])).toEqual([false])
   })
-  it('en el PC se usa el ancho hasta 1600 px, y las tarjetas emparejadas van en dos columnas desde 1320 px', () => {
-    expect(css).toMatch(/main:has\(\.empresa-layout\) \{ max-width: 1600px; \}/)
-    expect(css).toMatch(/@media \(min-width: 1320px\) \{\s*\.empresa-contenido \{ display: grid; grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/)
-    expect(css).toMatch(/\.empresa-contenido > \.mitad \{ grid-column: auto; \}/)
+  // v0.71.0 (ADR 0082) · Regresión (vista por Diosvely en el portátil): un formulario corto junto a una lista larga dejaba
+  // un hueco blanco debajo (Cobros y pagos, Facturas, Ratios…); en 1920 px quedaban 160 px vacíos a cada lado
+  it('en el PC se usa todo el ancho y una rejilla de 12 columnas desde 1320 px', () => {
+    expect(css).toMatch(/main:has\(\.empresa-layout\) \{ max-width: none; \}/)
+    expect(css).not.toMatch(/main:has\(\.empresa-layout\) \{ max-width: 1600px; \}/)
+    expect(css).toMatch(/@media \(min-width: 1320px\) \{\s*\.empresa-contenido \{ display: grid; grid-template-columns: repeat\(12, minmax\(0, 1fr\)\)/)
+    expect(css).toMatch(/\.empresa-contenido > \.mitad \{ grid-column: span 6; \}/)
+    expect(css).toMatch(/\.empresa-contenido > \.panel \{ grid-column: span 4; position: sticky;/)
+    expect(css).toMatch(/\.empresa-contenido > \.junto-panel \{ grid-column: span 8; \}/)
+  })
+  it('coloca las parejas según su altura: parecidas a medias, formulario + lista con panel fijo, al revés apiladas', () => {
+    expect(layoutPairs([true, true], [300, 400])).toEqual(['mitad', 'mitad'])
+    expect(layoutPairs([true, true], [200, 900])).toEqual(['panel', 'junto-panel'])
+    expect(layoutPairs([true, true], [900, 200])).toEqual([null, null])
+    expect(layoutPairs([false, true, true, true], [0, 100, 100, 500])).toEqual([null, 'mitad', 'mitad', null])
+    expect(layoutPairs([true, false, true], [100, 0, 100])).toEqual([null, null, null])
+  })
+  it('los ratios y el Inicio de la empresa nunca se emparejan; el Inicio tiene su propia clase', () => {
+    expect(WIDE_CONTENT).toContain('.ratio-tarjetas')
+    expect(WIDE_CONTENT).toContain('.inicio-empresa')
+    const home = fs.readFileSync(fileURLToPath(new URL('../src/components/Home.jsx', import.meta.url)), 'utf8')
+    expect(home).toContain('className="inicio-empresa"')
+    expect(home).not.toContain('className="inicio"')
   })
   // Regresión (paso 215, visto por Diosvely en Inmovilizado, modo Auditor): con el menú más alto que el contenido, la
   // rejilla estiraba la fila de la ruta hasta igualarlo y las tarjetas empezaban 360 px más abajo

@@ -35,6 +35,10 @@ empresas reales (docs/decisiones/0010). Todo en español, explicado en sencillo 
   permisos: `scripts/volcar-funciones.sh` y `scripts/generar-diagnostico.sh`, y comprobar con
   `scripts/test-diagnostico.sh`.
 - Pantallas nuevas o cambiadas: capturas con datos ficticios para la revisión.
+- Documentación al día en cada PR: CHANGELOG, `docs/bitacora.md`, la versión de `frontend/package.json` (la prueba
+  `tests/version.test.js` la compara con el CHANGELOG), `docs/funciones.md` si cambia lo que hace la web y un ADR si
+  cambia una decisión. El README es corto: solo se toca si cambia lo esencial o una de sus 6 capturas.
 
 ## Documentación
-CHANGELOG.md, docs/bitacora.md (por qué y lo aprendido), docs/decisiones/ (ADR), README.md («¿Qué hace hoy?»).
+CHANGELOG.md, docs/bitacora.md (por qué y lo aprendido), docs/decisiones/ (ADR), docs/funciones.md (qué hace hoy) y
+README.md (corto, para quien examina el proyecto).

@@ -2249,6 +2249,33 @@ portada; el glosario, el README y once ADR.
 - **Lo aprendido:** un SVG con viewBox se encoge entero en el móvil, letra incluida; los importes que importan tienen que
   estar también fuera del dibujo (leyenda, saldo de hoy), no solo dentro.
 
+## 2026-12-08 · v0.67.0 · Portada «Cuaderno contable» y acceso en diálogo
+- **Por qué:** a Diosvely la portada de la v0.66.1 le seguía pareciendo cargada; la primera pantalla tenía que decir una
+  sola cosa.
+- **Qué se hizo:** se partió de la v0.66.1 (la v0.66.2 se deshizo con un revert). Arriba, título, frase y dos botones; el
+  acceso pasó a un cuadro de diálogo, lo que cambia la decisión de la v0.66.0 (ADR 0078). Se probó un estilo de libro
+  de contabilidad (asiento dibujado, serif, rayas) y una versión ligera con los gráficos en pestañas.
+- **Lo aprendido:** el CAPTCHA se pinta donde se va a usar: en la portada con el diálogo cerrado y dentro del diálogo
+  cuando se abre.
+
+## 2026-12-08 · v0.68.0 · La portada del boceto
+- **Por qué:** Diosvely trajo un boceto propio y pidió montarlo tal cual para ajustarlo después.
+- **Qué se hizo:** hero con panel inclinado hecho con código, franja de funciones, 4 gráficos SVG, banda azul y pie.
+  Los textos se revisaron con él: sin cifras de usuarios ni «gratis», y la frase habla de practicar con empresas
+  ficticias.
+- **Lo aprendido:** si las cifras de muestra salen de los mismos datos (los meses), cuadran solas y se pueden probar.
+
+## 2026-12-08 · v0.68.1 · Menú y pie más limpios
+- **Por qué:** «Documentación» y «Vídeos» solo llevaban fuera de la web.
+- **Qué se hizo:** menú con Inicio, Características y Beneficios; pie con los iconos oficiales en SVG y sin la fila de
+  enlaces de texto.
+- **Lo aprendido:** los iconos de marca se dibujan a mano en SVG; no hace falta una librería de iconos más.
+
+## 2026-12-09 · Trabajo por Pull Request (CLAUDE.md)
+- **Por qué:** los scripts que reescribían archivos enteros permitían volver a aplicar una versión ya deshecha.
+- **Qué se hizo:** cada cambio llega como una PR con vista previa y CI; las reglas del proyecto, en `CLAUDE.md` (ADR 0079).
+- **Lo aprendido:** con PRs, la revisión se hace mirando la web de prueba, no pegando comandos.
+
 ## 2026-12-09 · v0.69.0 · Inicio con acciones en tarjetas
 - **Por qué:** tras entrar, la pantalla enseñaba a la vez todos los formularios (alta, sintética, casos, importar…) y
   abrumaba. Diosvely pidió botones como «Crear tu empresa» que abran su formulario al pulsarlos, con el estilo de la portada.
@@ -2256,3 +2283,11 @@ portada; el glosario, el README y once ADR.
 - **Lo aprendido:** un `<dialog>` con `showModal()` va a la capa superior del navegador y tapa cualquier aviso, aunque
   tenga más `z-index`. Por eso el panel es un `div` con `role="dialog"` por debajo de los avisos de `useNotice`.
 
+## 2026-12-09 · v0.69.1 · README corto y documentación al día
+- **Por qué:** el README tenía unos 55.000 caracteres y nadie lo leía entero; además, la bitácora, los ADR, el README y la
+  versión de la web se habían quedado atrás desde la v0.66.
+- **Qué se hizo:** un README corto para quien examina el proyecto (qué es, qué demuestra, 6 capturas, arquitectura y cómo
+  probarlo). El detalle pasó a `docs/` (funciones, instalación, calidad, estructura, hoja de ruta y galería de capturas).
+  Bitácora y ADR 0078 a 0080 al día, versión 0.69.1 y una prueba que la compara con el CHANGELOG. El título de la
+  portada deja de decir «más completo» (lenguaje de captación): ahora es «Tu laboratorio contable claro y visual».
+- **Lo aprendido:** lo que no comprueba una prueba se desfasa; la versión de la web seguía en la 0.60.9.

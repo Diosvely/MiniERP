@@ -2,6 +2,24 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [0.69.1] - 2026-12-09
+### Cambiado
+- **README corto**, pensado para quien examina el proyecto: qué es, qué demuestra, 6 capturas, arquitectura, cómo
+  probarlo y la documentación. Pasa de unos 55.000 caracteres a unos 7.000.
+- El resto pasa a `docs/`: `funciones.md` (qué hace hoy, al día con la portada y el Inicio), `instalacion.md`,
+  `calidad.md`, `estructura.md`, `hoja-de-ruta.md` (completada hasta la v0.69.1) y la galería `capturas/README.md`.
+- Capturas nuevas: `36-portada.png` y `37-inicio-acciones.png` (datos ficticios).
+- Documentación al día: bitácora de la v0.67.0 a la v0.68.1 y del trabajo por PR; ADR 0078 (portada y acceso en
+  diálogo), 0079 (trabajo por Pull Request y CLAUDE.md) y 0080 (Inicio con acciones). CLAUDE.md pide dejar la
+  documentación al día en cada PR.
+- `frontend/package.json` pasa de 0.60.9 (desfasada) a 0.69.1.
+- **Título de la portada:** «Tu ERP contable y financiero más completo y visual» pasa a «Tu laboratorio contable
+  claro y visual» (en inglés, «Your accounting lab, clear and visual»), porque «el más completo»
+  es lenguaje de captación (CLAUDE.md, ADR 0010). Petición de Diosvely.
+### Pruebas
+- `tests/version.test.js`: la versión de `package.json` y de `package-lock.json` es la última del CHANGELOG.
+- `tests/landing.test.js`: el título de la portada no dice «más completo» ni «mejor» en ningún idioma.
+
 ## [0.69.0] - 2026-12-09
 ### Cambiado
 - **Inicio tras entrar, más limpio** (petición de Diosvely: «tiene muchas cosas»). Antes, 9 bloques abiertos en una

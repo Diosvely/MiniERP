@@ -1,0 +1,259 @@
+# Qué hace MiniERP hoy (v0.69.1)
+
+La lista completa de funciones, por áreas. Antes estaba en el README. Volver al [README](../README.md) · capturas en la
+[galería](capturas/README.md) · cambios de cada versión en el [CHANGELOG](../CHANGELOG.md).
+
+**Portada e Inicio tras entrar**
+- **Portada** (v0.68.0, ADR 0078): título con degradado azul a turquesa, un panel inclinado hecho con código con 4
+  indicadores y la evolución del año, la franja de 6 funciones, 4 gráficos de muestra en SVG y el pie con la licencia.
+  Todo con **datos ficticios** marcados. El acceso (entrar y crear cuenta, con CAPTCHA) se abre en un **cuadro de
+  diálogo** desde «Iniciar sesión» o «Comenzar ahora»; «Ver demo» entra como invitado. Tema claro y oscuro.
+- **Inicio tras entrar** (v0.69.0, ADR 0080): un saludo y **acciones en tarjetas** (crear una empresa, empresa
+  sintética, cargar un caso completo, importar un diario; el propietario ve además compartir la demo y el uso de la
+  web). Cada acción abre su formulario en un panel solo al pulsarla. Debajo, tus empresas y las de demostración en
+  fichas. Quien entra por primera vez ve «Crear una empresa» marcada con «Empieza aquí».
+
+**Primeros pasos y navegación**
+- **Pantalla de Inicio** en cada empresa:
+  - **ruta guiada** "Tu primer trimestre, paso a paso" (impuestos → tercero → factura → diario → liquidación →
+    balance). Los pasos se marcan solos al hacerlos.
+  - en las empresas importadas y las demos, un **recorrido de auditor** por las cuentas.
+  - **indicadores** a la fecha de trabajo: tesorería, resultado (frente al año anterior), IVA/IGIC del trimestre,
+    pendiente de cobro y de pago, y la **tesorería a fin de mes** en un gráfico. Cada cifra lleva a su informe. Salen
+    arriba en las empresas importadas y demos; en una empresa propia, cuando ya tiene lo básico (y la ruta se pliega
+    al completarla).
+- **Áreas arriba y cinta (v0.63.0):** las áreas en pestañas (Contabilidad, Facturación, Tesorería, Impuestos, Gestión
+  empresarial, Informes, Aprender, Configuración) y, debajo, la cinta con las pantallas del área abierta en grupos.
+- **Modo Básico / Auditor:** en Básico se ven todas las áreas; las pantallas del modo Auditor salen atenuadas, con su
+  etiqueta, y al pulsarlas se cambia de modo (ADR 0072).
+- **Pantalla ancha en el PC:** hasta 1.600 px, con las tarjetas pequeñas de dos en dos; en el móvil, una columna.
+- **Cada pantalla tiene su enlace** (`#/empresa/<id>/balance`): se puede recargar, volver atrás y compartir.
+- **Fecha de trabajo de cada empresa** (la *Work Date* de BC): hoy si la empresa está al día, o la de su último
+  asiento si es histórica o importada. De ella salen el año de los informes, el trimestre de las liquidaciones, el
+  "Desde" del diario y la fecha de los asientos y facturas nuevos.
+- Estados vacíos con la **siguiente acción** ("Configurar impuestos", "Hacer un asiento") y aviso de carga.
+- **Confirmación de lo que se crea** (v0.59.1): al crear una empresa, un cuadro de diálogo dice si se hizo y qué se
+  creó, o el error en lenguaje claro. Toda caja de error se desplaza sola a la vista.
+- **Errores en lenguaje claro:** cuando la base de datos rechaza algo, se explica qué ha pasado, qué hacer y se ofrece
+  un botón para ir a la pantalla donde se arregla ("El asiento no cuadra: falta 210,00; pulsa =").
+- **Pantalla de entrada** con la demo destacada, y acceso y registro accesibles.
+- **Glosario dentro de la app:** un ⓘ junto a cada pantalla y a los términos clave explica el concepto, con su nombre
+  en Business Central y SAP. Hay también una página de glosario con buscador.
+- **Accesible:** sin fallos con axe-core (WCAG 2 A/AA) en modo claro y oscuro, todo se usa con el teclado, el idioma
+  de la página sigue al elegido y los colores tienen contraste suficiente.
+
+**Contabilidad**
+- **Plan General de Contabilidad 2007** (grupos 1 a 9) con nombre oficial y traducción al inglés, copiado automáticamente a
+  cada empresa. **Subcuentas** validadas e **importación desde CSV** con vista previa.
+- **Empresas** por sector y territorio fiscal: **Península → IVA** o **Canarias → IGIC**. Ejercicios con 12
+  periodos. **Contabilidad mes a mes** (opcional, desde la fecha de inicio): solo se contabiliza en el mes abierto,
+  «Cerrar mes» avisa de lo que falta (borradores, nómina, liquidación) y diciembre se cierra con el ejercicio.
+- **Pantalla «Asientos»**: una fila por asiento con su origen y su estado (contabilizado, en edición o con error, y
+  por qué), filtros Mes actual · Desde / hasta · Todos, borradores a medias y contabilizar varios a la vez.
+- **Fecha rápida**: el día solo (`2`), día y mes (`1503`), `h` para hoy.
+- **Asientos** en una línea por apunte (Cuenta | Debe | Haber) con cuadre en vivo y manejo con teclado:
+  Enter avanza y crea la línea nueva, lo que falta para cuadrar sale en gris (Enter o "=" lo ponen), Ctrl + Supr
+  borra la línea (con deshacer), atajo del punto `572.1 = 57200001`, y numeración correlativa sin huecos.
+- **Plantillas "¿Qué ha pasado?"** (compra, venta, cobro, pago, nómina) que rellenan las subcuentas, y **buscador de
+  cuentas por nombre** ("caja", "bancos").
+- **Inmutabilidad:** un asiento contabilizado no se edita ni se borra; se **anula con contraasiento** (con fecha y
+  motivo), como *Reverse Transaction* de BC o la FB08 de SAP.
+- **Cierre del ejercicio:** regularización a la 129, cierre, apertura y reapertura, con confirmación en dos pasos.
+
+**Terceros, IVA/IGIC y facturas** (modelo gestoría)
+- **Terceros** (clientes 430, proveedores 400, acreedores 410, deudores 440) con su propia subcuenta y
+  **validación de NIF y NIE**.
+- **Configuración de impuestos** por tipo (472 soportado / 477 repercutido), con asistente para IVA o IGIC.
+- **Registro de facturas** recibidas y emitidas, normales y **rectificativas**, con asiento automático, vista
+  previa y libro registro. La **regla del lado** aplica a devoluciones (608/708), rappels (609/709) y pronto pago
+  (606/706).
+- **Casos especiales:**
+  - retenciones IRPF (modelos 111 / 115 / 190);
+  - operaciones exentas, exportaciones e intracomunitarias;
+  - **inversión del sujeto pasivo**;
+  - **recargo de equivalencia**;
+  - **prorrata general** con regularización anual.
+- **Liquidación trimestral** (modelos **303 IVA / 420 IGIC**):
+  - compensación de cuotas y devolución en el 4T;
+  - cuadre *libro registro ↔ contabilidad*;
+  - bloqueo del trimestre declarado.
+- **Cobros y pagos contra la factura** (como la liquidación de BC o la compensación de partidas abiertas de SAP):
+  se paga o se cobra una o varias facturas, entera o en parte, y el ERP hace el asiento. Los pagos hechos a mano se
+  **vinculan** sin asiento nuevo. **Antigüedad de saldos** a una fecha, con el saldo contable al lado para detectar
+  movimientos sin vincular. Días de pago del tercero, vencimiento y estado de cada factura.
+- **Tesorería** (v0.62.0): la ficha de cada caja, banco o póliza (IBAN siempre inventado, límite, abierta o cerrada),
+  su saldo y lo disponible, **traspasos** entre cuentas propias y **anticipos con su factura** (438 y 407, con su
+  IVA/IGIC) que se descuentan en la factura final. Un pago anulado conserva su fecha y su motivo. **Previsión a 13
+  semanas** (v0.62.1): lo que ya está en el ERP, en la semana en la que se cobrará o pagará, con la primera semana que
+  no llega. **Conciliación bancaria** (v0.62.2) con extractos de práctica: emparejar, registrar comisiones e
+  intereses, el estado de conciliación y cerrarla cuando cuadra. **Cartera de efectos** (v0.64.0): letras y pagarés a
+  cobrar y a pagar desde las facturas pendientes, remesas al cobro de práctica, cobro con comisión, impagados (con la
+  devolución repercutida o no) y su cobro. **Descuento y factoring** (v0.64.1): remesas al descuento con su liquidación
+  (4311, 5208, intereses a la 6653), factoring con y sin recurso (432, 5209, 6657) y el riesgo vivo en la previsión.
+- **Cuentas controladas** con un interruptor por empresa: **estricto** como SAP o Business Central (un asiento
+  manual sobre la 410, la 430 o la 472 no se contabiliza: se registra desde su pantalla) o **guiado** como los ERP
+  españoles (avisa antes y lo lista después). **Comprobaciones del auditor** a una fecha: IVA/IGIC frente al libro
+  registro, retenciones frente al 111/115, terceros frente a sus facturas, saldos anómalos e impuesto del otro
+  territorio, con cada caso enlazado y la pantalla donde se arregla. También señala la cuota de IVA/IGIC que no
+  corresponde a base × tipo.
+- **Invariantes contables** (cada asiento cuadra, Activo = PN + Pasivo, la 129 recibe el resultado, la apertura es el
+  cierre, el libro registro coincide con la 472/477, la tesorería coincide con el EFE…), comprobados con cientos de
+  operaciones al azar y cinco supuestos de referencia calculados desde la norma.
+- **Inmovilizado**: ficha de cada activo (desde la factura recibida), cuadro de amortización lineal, asiento
+  68x/28x hasta la fecha que elijas, baja o venta con su factura y resultado en 671/771, y aviso si se supera el
+  máximo fiscal de la tabla del Impuesto sobre Sociedades (art. 12.1.a LIS). Las rectificativas de compra ajustan la ficha.
+- **Ajustes de cierre**: periodificaciones (480 / 485 / 4009 / 4309) con su reversión, deterioro de clientes
+  (694 / 490 / 794 y 650), provisiones (141 / 142 / 529 / 499 y 795), deterioro del inmovilizado (69x / 29x / 79x, con la
+  amortización recalculada), inventario del cierre (61x / 71x y 39x) y un **asistente de cierre** con los once pasos en
+  orden, con los avisos fiscales del Impuesto sobre Sociedades (arts. 13.1 y 104 LIS).
+- **Nóminas**: empleados ficticios, tipos de cotización del año (2026: Orden PJC/297/2026), recibo de salarios
+  con la base de cotización y la prorrata de las pagas extra (art. 147 LGSS), asiento 640 / 642 contra 476 / 4751 / 465
+  con las pagas devengadas cada mes, pago del líquido y de los seguros sociales, y el IRPF de las nóminas en el
+  modelo 111 (casillas 01 a 03).
+- **Modelos tributarios**: las casillas oficiales del 303 / 420 y de los resúmenes anuales 390 / 425, el 347
+  (operaciones con terceros) y el 349 (operaciones intracomunitarias), desde el libro registro, cuadrados con las
+  liquidaciones; cada modelo enseña sus **fuentes oficiales** (📘: instrucciones de la AEAT y la ATC y leyes del BOE).
+- **Impuesto sobre Sociedades**: del resultado contable a la base imponible y la cuota (modelo 200), con el régimen
+  sugerido por la cifra de negocios, los ajustes propuestos con su artículo de la LIS, las bases negativas (art. 26) y el
+  crédito fiscal opcional (4745); asiento corriente (6300 / 473 / 4752) y diferido (4740 / 6301), antes de la
+  regularización: en modo estricto, sin él no se cierra.
+- **Operaciones societarias** (SA / SL): constitución y ampliación de capital (con prima o con cargo a reservas),
+  dividendos pasivos, reparto del resultado con la reserva legal y la comprobación del art. 273 LSC, dividendo a cuenta
+  con el límite del art. 277, pago con la retención del 19 % (modelo 123) y pérdidas (compensación con reservas o
+  reducción de capital); los gastos de constitución, contra reservas y deducibles en el impuesto.
+- **Financiación**: préstamos a coste amortizado con el tipo de interés efectivo (las comisiones, dentro de los
+  intereses: NRV 9.ª) y arrendamiento financiero (NRV 8.ª) con la ficha del activo en Inmovilizado y cada cuota como
+  factura de la entidad con su IVA / IGIC; deuda a corto y a largo, intereses devengados y reclasificación al cierre.
+- **Subvenciones** (NRV 18.ª): de capital, vinculadas a su activo e imputadas con su amortización (840 / 746) netas
+  del impuesto futuro (8301 / 479), y a la explotación (740); reintegrables como deuda (522 / 172); los grupos 8 y 9 se
+  regularizan contra la 130 al cierre, y la baja del activo imputa lo pendiente.
+- **Estado de cambios en el patrimonio neto**: parte A (ingresos y gastos reconocidos) y parte B (por columnas),
+  comprobado contra el balance, para todas las empresas.
+- **Empresas sintéticas con semilla** (v0.59.0): con un número, un perfil (servicios, comercio, taller o incidencias)
+  y los meses, el ERP genera una contabilidad ficticia completa, y cualquiera obtiene **exactamente la misma**
+  (con su huella). Sirve para practicar y para **informar de un error sin compartir datos reales**: «Copiar datos para
+  informar de un error» copia la semilla, la huella y la pantalla. Se genera por tandas, con su progreso (v0.59.1). Guía y semillas de la comunidad en
+  [`docs/casos-sinteticos.md`](casos-sinteticos.md).
+- **Caso completo** «Taller Atlántico SL»: un ejercicio entero de una SL canaria, de la constitución a las cuentas
+  anuales, que el motor carga con cada módulo y compara al céntimo con el cálculo a mano (97 cifras). Desde la lista de
+  empresas se carga **completo** o **hasta el cierre** (el cierre lo haces tú), y la pantalla «Caso» enseña cada
+  operación con su porqué y la comparación de cada cifra.
+- **Practicar** (🎓 en la cabecera): 22 supuestos prácticos (básico, intermedio y avanzado) que el ERP corrige
+  línea a línea (solo cuentas válidas del PGC, por su grupo, lado e importe) explicando los errores frecuentes, con tu progreso, la
+  solución, la norma (📘) y **dónde se registra** cada operación. El Tutor de asientos también dice dónde se
+  registra, y «Evaluar la IA» le pasa los mismos supuestos para medir cuánto acierta.
+- **PGC de estudio** (📖 PGC en la cabecera): las 712 cuentas del Plan General de Contabilidad con buscador y árbol,
+  70 fichas (para qué sirve, cuándo se carga y se abona, saldo, dónde aparece, norma de valoración, un ejemplo que
+  cuadra y «Ojo»), las 23 normas de valoración y los 6 principios. En Nuevo asiento, el ⓘ de cada línea (o «?») abre
+  la ficha en un panel lateral sin perder el asiento.
+
+**Estados financieros e informes (mirada de auditor)**
+- **Balance de situación** en los tres modelos del PGC (PYMES por defecto, abreviado y normal; RD 1515/2007 y
+  RD 1514/2007) y **cuenta de pérdidas y ganancias** (modelo PYMES), con desglose hasta la
+  subcuenta y **análisis horizontal**: año anterior, variación en importe y en %. A mitad de ejercicio, la PyG se
+  compara con el mismo periodo y el Balance con el cierre anterior, como pide el párrafo 20 de la NIC 34 a la información intermedia
+  (el PGC no regula los estados intermedios).
+  Desde la v0.61.1, la PyG enseña el **% sobre ventas** de cada partida, la variación con el **color de su efecto en el
+  resultado**, las **desviaciones grandes** (●), la **cascada del cambio del resultado** («¿por qué ganamos X € menos?»)
+  y los márgenes; y el Balance, el **peso de cada masa** (a la fecha y al cierre anterior), el fondo de maniobra, el
+  endeudamiento y una ✕ en las partidas con un saldo imposible.
+  Desde la v0.61.2, cada informe enseña, plegadas, **las reglas que sigue** (no compensación, signos, apertura y cierre,
+  orden del PGC, fechas de comparación…).
+- **Estado de flujos de efectivo** por el método **directo** y el **indirecto**, con el cuadre del auditor entre
+  los dos (el pago de una factura se clasifica por lo que compró), y una **cascada** que enseña de dónde viene y a dónde va el dinero del año.
+- **Ratios:**
+  - liquidez, solvencia, endeudamiento y rentabilidad;
+  - periodos medios de cobro y de pago;
+  - zonas de referencia y explicación de cada uno;
+  - **evolución de cada ratio** en todos los ejercicios, con su zona de referencia sombreada.
+  - desde la v0.61.0, **una tarjeta por ratio** con la pregunta que responde y la **fórmula a la vista**: sus dos
+    componentes con los importes de la empresa, la operación y el resultado; y una alarma si la prueba ácida supera a
+    la liquidez (solo pasa con existencias negativas).
+- **Libro diario**, **sumas y saldos**, **libro mayor** y **saldos anómalos** (saldo contrario a su naturaleza y
+  reclasificación al cierre).
+- En los informes, el **«hasta» se escribe como en los asientos** (`0102`) o con los **botones de mes**, y una casilla
+  hace una **simulación con los asientos en edición**: el balance, la PyG, los flujos o los ratios como quedarían al
+  contabilizarlos.
+- **Tableros** en una **barra superior**: el «Resumen de dirección», ordenado por preguntas desde la v0.61.0 (una
+  frase resumen hecha con reglas fijas, cifras clave frente al año anterior, ventas de cada mes frente al año anterior,
+  la cascada de las ventas al resultado, «¿Me puedo fiar de la contabilidad?» y los ratios sobre su zona de
+  referencia) y **«Rentabilidad y márgenes»** (margen bruto,
+  EBITDA y resultado, los márgenes a lo largo del año y la estructura de costes sobre las ventas) y **«Tesorería y
+  circulante»** (tesorería, clientes, proveedores y fondo de maniobra; entradas y salidas de cada mes; liquidez y
+  periodos medios de cobro y de pago) e **«Impuestos»** (IVA / IGIC devengado y deducible, resultado y retenciones de
+  cada trimestre, igual que la liquidación) y **«Ventas y gastos»** (ventas frente al año anterior, los 10 clientes y
+  proveedores con más volumen y los gastos por naturaleza). Al lado, el botón **«Auditorías»** con **«Calidad de la
+  contabilidad»** (una lista de control a una fecha: saldos al revés, borradores, meses sin cerrar, liquidaciones
+  pendientes, vencidos y terceros sin conciliar) y **«Saldos al revés»** (una tarjeta
+  por cada subcuenta con saldo contrario a su naturaleza: imposible o por revisar, dónde la pone el Balance, la
+  pregunta de un auditor y su libro mayor). Las cifras salen de
+  un **catálogo en la base de datos** con las mismas reglas que el Balance y la PyG, así que cuadran al céntimo.
+- **Exportar a Excel** (importes como números y fechas como fechas, listos para una tabla dinámica o Power BI) e
+  **imprimir / guardar en PDF** el Balance, la PyG, el EFE, sumas y saldos, el mayor y el diario.
+- **Puente a Power BI:** un esquema `bi` de solo lectura con el modelo en estrella de las empresas demo (saldos a fin
+  de mes con su línea del balance ya decidida, flujos clasificados y las cifras del ERP para comprobar), al que Power BI
+  entra con su propio usuario. La [guía](powerbi/GUIA.md) explica cómo conectar y construir el informe con Claude
+  Code.
+- En el móvil, el mayor y sumas y saldos se ven como **tarjetas**, y las fechas van en formato dd/mm/aaaa.
+- **Rastro contable:** el nº de asiento del mayor abre la **ficha del asiento**, y cada cuenta de la ficha (y del
+  diario) abre su libro mayor; una anulación lleva a su pareja. Como el FBL3N → FB03 de SAP. "Volver" y el botón
+  atrás deshacen el camino.
+- **Rápido con diarios grandes:** el mayor filtra antes de calcular el saldo (0,2 s con un diario grande) y
+  las listas largas se leen por páginas, sin el corte de 1.000 filas de Supabase.
+
+**Modo auditor: practicar con diarios importados**
+- **Importación de diarios** en **Excel** (el diario que exportan muchos programas contables) y de **Business Central**: vista previa, creación de subcuentas,
+  contabilización mes a mes y cierre de cada ejercicio.
+- Las empresas importadas son privadas. Se publican como demo **solo si su titular lo decide**, con su mención y
+  con datos anonimizados.
+- **Borrar la empresa entera** (solo su admin): resumen de lo que se borra, confirmación escribiendo el nombre y
+  progreso por tandas. Sirve para enseñar una importación y quitarla después. Una demo publicada no se puede borrar.
+
+**Inteligencia artificial** (Cloudflare Workers AI, modelos open source)
+- **Panel de IA** (botón ✨ abajo a la derecha): el Tutor como conversación y el Analista del ejercicio que estés
+  viendo, en un panel lateral que no tapa la pantalla en el PC.
+- **Analista IA:** interpreta el balance, la PyG, el EFE y los ratios ya calculados (fortalezas, alertas y
+  preguntas del auditor). Solo recibe **cifras agregadas**: nunca nombres de empresas, terceros ni conceptos.
+- **Tutor de asientos:** describes una operación ("factura de la abogada de 1.000 € más IGIC") y la IA propone el
+  asiento.
+  - **El ERP lo valida**: impuestos de nuestras tablas, subcuentas reales, normas de valoración y reglas de
+    criterio.
+  - **Retenciones con reglas de la base de datos:** la ficha del tercero (persona física o entidad, retención por
+    defecto) manda, y el ERP calcula la retención y lo que queda a pagar (1.000 + 70 − 150 = 920). La IA clasifica;
+    la base de datos contabiliza.
+  - **Tú decides** si cargarlo en el formulario.
+- La usa **quien administra la empresa** (también su empresa temporal) y el titular de los datos, con **cuota diaria
+  por usuario**, y **opiniones sobre cada respuesta** para mejorar la IA.
+
+**Plataforma**
+- **Roles al estilo Microsoft:**
+  - **Administrador** (el propietario);
+  - **Miembro**: el titular de los datos de una empresa importada, que trabaja en ella, usa la IA con cuota y
+    decide si se publica como demo;
+  - **Colaborador**: se registra y lleva su empresa, con IA (5 consultas al día); además puede **importar su diario en
+    una empresa temporal**, que se borra sola tras 2 h sin uso o a las 48 h (topes en `erp.temp_settings`);
+  - **Visor**: los invitados que ven las demos.
+- **Multiusuario y multiempresa** con roles por empresa (admin, contable, lectura) mediante *Row Level Security*.
+- **Lo tuyo, todo; lo de otro, nada** (v0.58.0): el ERP es para aprender el ciclo completo, así que cada persona es
+  la administradora de sus empresas y lo hace todo en ellas, sin separación de funciones; nadie entra en la empresa de
+  otro usuario, tampoco el propietario de la aplicación. Los roles contable y lectura solo sirven para compartir una
+  empresa, y la pantalla Accesos explica qué puede hacer cada uno. La matriz completa, generada desde la prueba, está
+  en [`docs/permisos.md`](permisos.md).
+- **Empresas DEMO** de solo lectura y **acceso como invitado sin registro**.
+- **Español / inglés** con selector de bandera, en móvil y en ordenador.
+- **Uso de la web** solo para el propietario: visitantes de la demo, registros y activos por día, sin datos personales.
+
+**Seguridad**
+- **Cabeceras HTTP** con una CSP estricta (solo el propio dominio, Supabase y Cloudflare Turnstile), protección contra
+  *clickjacking*, HSTS y `Permissions-Policy`.
+- **CAPTCHA (Cloudflare Turnstile)** en la demo, el registro y el acceso. Los invitados de más de 7 días **se borran
+  solos** cada noche (`pg_cron`).
+- Las funciones de IA validan cada petición (UUID y tamaño) y nunca devuelven errores internos al navegador.
+- La web solo usa la clave **publicable** de Supabase; quién puede ver o hacer cada cosa lo decide PostgreSQL (RLS).
+- **Prueba guardiana** (v0.58.0): un registrado sin acceso, un invitado y el propietario de la aplicación intentan
+  entrar en las empresas de otro usuario con **todas** las funciones de la base de datos; una función nueva entra sola
+  en la prueba. Sin sesión no se ejecuta ninguna función. Desde la v0.60.3 vigila también las **tablas**: todas con
+  RLS, y ninguna escritura directa por la API cambia nada de otro usuario.
+- Solo el propietario nombra **titulares de los datos** (trigger en la base de datos, v0.29.1).
+- **Dependabot** vigila las dependencias, y los fallos de seguridad se avisan en privado ([SECURITY.md](../SECURITY.md)).
+  La lista de ajustes del panel de Supabase está en [`docs/seguridad-supabase.md`](seguridad-supabase.md).

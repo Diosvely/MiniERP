@@ -1,13 +1,12 @@
 -- =====================================================================
 -- erp.load_case · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0066_complete_case 0067_case_screen   →   la vigente es la de 0067_case_screen
+-- Definida en: 0066_complete_case 0067_case_screen 0111_process_costing   →   la vigente es la de 0111_process_costing
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.load_case(p_company uuid, p_case text DEFAULT 'taller_atlantico'::text, p_mode text DEFAULT 'full'::text)
  RETURNS jsonb
  LANGUAGE plpgsql
  SET search_path TO 'erp', 'public'
- SET jit TO 'off'
 AS $function$
 declare
   e uuid := p_company; v_case erp.cases; v_co erp.companies; c text; q int;
@@ -28,6 +27,14 @@ begin
   if v_co.legal_form <> v_case.legal_form then raise exception 'This case needs a limited company (SL)'; end if;
   if exists (select 1 from erp.journal_entries j where j.company_id = e) then
     raise exception 'Load the case into a new company: this one already has entries';
+  end if;
+
+  -- v0.72.0 · el caso de costes (Salsas Laurisilva) tiene su propio cargador
+  if p_case = 'salsas_laurisilva' then
+    update erp.companies set case_key = p_case, case_mode = p_mode, industry = 'manufacturing' where id = e;
+    perform erp.cost_case_salsas(e, p_mode);
+    return jsonb_build_object('company_id', e, 'case', p_case, 'mode', p_mode,
+      'entries', (select count(*) from erp.journal_entries j where j.company_id = e and j.status = 'posted'));
   end if;
 
   -- Preparación: ejercicios, impuestos, retenciones, cuentas y terceros

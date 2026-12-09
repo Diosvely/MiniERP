@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.entry_is_manual · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0036_controlled_accounts 0041_fixed_assets 0043_year_end_adjustments 0045_provisions 0046_asset_impairment 0047_inventory_closing 0049_payroll 0058_corporate_tax_posting 0060_equity_operations 0062_loans 0064_grants 0106_bills_portfolio   →   la vigente es la de 0106_bills_portfolio
+-- Definida en: 0036_controlled_accounts 0041_fixed_assets 0043_year_end_adjustments 0045_provisions 0046_asset_impairment 0047_inventory_closing 0049_payroll 0058_corporate_tax_posting 0060_equity_operations 0062_loans 0064_grants 0106_bills_portfolio 0111_process_costing   →   la vigente es la de 0111_process_costing
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.entry_is_manual(p_entry uuid)
@@ -31,6 +31,7 @@ AS $function$
      and not exists (select 1 from erp.grant_events ge where ge.entry_id = e.id)   -- v0.44.0
      and not exists (select 1 from erp.bill_events be where be.entry_id = e.id)     -- v0.64.0: efectos
      and not exists (select 1 from erp.bill_remittances br where br.entry_id = e.id)
+     and not exists (select 1 from erp.cost_months cm where cm.close_entry_id = e.id)   -- v0.72.0: costes
   from erp.journal_entries e where e.id = p_entry;
 $function$
 ;

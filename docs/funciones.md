@@ -1,4 +1,4 @@
-# Qué hace MiniERP hoy (v0.69.1)
+# Qué hace MiniERP hoy (v0.72.0)
 
 La lista completa de funciones, por áreas. Antes estaba en el README. Volver al [README](../README.md) · capturas en la
 [galería](capturas/README.md) · cambios de cada versión en el [CHANGELOG](../CHANGELOG.md).
@@ -140,6 +140,16 @@ La lista completa de funciones, por áreas. Antes estaba en el README. Volver al
   (con su huella). Sirve para practicar y para **informar de un error sin compartir datos reales**: «Copiar datos para
   informar de un error» copia la semilla, la huella y la pantalla. Se genera por tandas, con su progreso (v0.59.1). Guía y semillas de la comunidad en
   [`docs/casos-sinteticos.md`](casos-sinteticos.md).
+- **Costes por procesos** (v0.72.0, ADR 0083), área «Costes» de la barra lateral: costes por procesos secuenciales
+  con traspaso, con el caso **«Salsas Laurisilva, S. L. (ficticia)»** (tres mojos, enero de 2026). Tres pantallas:
+  - **Centros y productos:** los centros en el orden del flujo (recepción, molienda, envasado, etiquetado, terminado,
+    mermas y administración), con la unidad que sale de cada uno (kg → frascos → cajas) y su base de reparto;
+  - **Parte del mes:** los costes de cada centro con su cuenta del grupo 6, los flujos (entra, sale, merma), las ventas y
+    el **cuadre con la financiera** (verde si todo el grupo 6 del mes es coste de producción o no incorporable).
+    «Cerrar el mes» valora el almacén a precio medio ponderado y contabiliza 350 / 712; «Reabrir» lo anula;
+  - **Escandallo del mes:** por producto, el coste acumulado fase a fase en un gráfico que crece de centro en centro,
+    la tabla, el coste por caja y por frasco, la merma normal y lo no incorporable.
+  La 35 y la 712 son cuentas controladas (inventario del cierre y costes).
 - **Caso completo** «Taller Atlántico SL»: un ejercicio entero de una SL canaria, de la constitución a las cuentas
   anuales, que el motor carga con cada módulo y compara al céntimo con el cálculo a mano (97 cifras). Desde la lista de
   empresas se carga **completo** o **hasta el cierre** (el cierre lo haces tú), y la pantalla «Caso» enseña cada

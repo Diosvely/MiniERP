@@ -37,6 +37,10 @@ export const AREAS = [
     { id: 'funding', items: ['financing', 'grants'] },
     { id: 'company', items: ['equity'] },
   ] },
+  // v0.72.0 · Costes por procesos (ADR 0083): la analítica, entre la gestión de la empresa y los informes
+  { id: 'costs', groups: [
+    { id: 'process', items: ['cost_centers', 'cost_month', 'cost_sheet'] },
+  ] },
   { id: 'reports', groups: [
     { id: 'statements', items: ['balance', 'pyg', 'cashflow', 'ecpn', 'memory'] },
     { id: 'analysis', items: ['ratios', 'horizontal', { dash: 'tablero' }] },

@@ -83,7 +83,11 @@ export default function CompanyView({ company: base, readOnly, canPublish, isOwn
     markHalves(el)
     const obs = new MutationObserver(() => markHalves(el))
     obs.observe(el, { childList: true, subtree: true })
-    return () => obs.disconnect()
+    // v0.71.0 · la colocación depende de la altura de las tarjetas, que cambia con el ancho de la ventana
+    let timer
+    const onResize = () => { clearTimeout(timer); timer = setTimeout(() => markHalves(el), 150) }
+    window.addEventListener('resize', onResize)
+    return () => { obs.disconnect(); window.removeEventListener('resize', onResize); clearTimeout(timer) }
   }, [])
 
   useEffect(() => {

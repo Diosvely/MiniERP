@@ -2300,3 +2300,13 @@ portada; el glosario, el README y once ADR.
 - **Lo aprendido:** el historial dice por qué se cambió algo, no siempre qué fallaba. El acordeón no fallaba por estar
   a la izquierda sino por tener 10 pantallas mezcladas; ordenado por áreas, el lateral vuelve a funcionar.
 
+## 2026-12-09 · v0.71.0 · Pantallas del PC sin huecos
+- **Por qué:** en el portátil el Inicio no ocupaba la pantalla, Ratios tenía un hueco blanco enorme y Cobros y pagos
+  dejaba un formulario corto junto a una lista larga. Diosvely pidió repasar todas las pantallas en el PC.
+- **Qué se hizo:** capturas de las 40 pantallas a 1366 y 1920 px con el caso Taller Atlántico y dos maquetas (todo
+  apilado / panel fijo). Salieron 4 causas, no 40 fallos: el Inicio heredaba los estilos de «Mis empresas», la regla de
+  parejas no miraba alturas, el tope de 1.600 px y las tablas cortas estiradas. Eligió mezclar: panel fijo para
+  formulario + lista y ancho completo para Ratios e informes.
+- **Lo aprendido:** una clase con nombre genérico («inicio») en dos pantallas distintas se pisa sin avisar. Y para
+  decidir la colocación hay que medir a todo el ancho: si se mide con la colocación ya puesta, el resultado cambia de
+  una vez a otra.

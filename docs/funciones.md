@@ -28,7 +28,11 @@ La lista completa de funciones, por áreas. Antes estaba en el README. Volver al
   (Inicio · Diario · + · Informes · Menú) y el menú en un cajón.
 - **Modo Básico / Auditor:** en Básico se ven todas las áreas; las pantallas del modo Auditor salen atenuadas, con su
   etiqueta, y al pulsarlas se cambia de modo (ADR 0072).
-- **Pantalla ancha en el PC:** hasta 1.600 px, con las tarjetas pequeñas de dos en dos; en el móvil, una columna.
+- **Pantalla ancha en el PC (v0.71.0, ADR 0082):** todo el ancho de la ventana. Dos tarjetas pequeñas de altura
+  parecida van lado a lado; un formulario junto a una lista larga va en un **panel estrecho que se queda fijo** al bajar
+  (Cobros y pagos, Facturas, Terceros…); los Ratios, a todo el ancho con 2 por fila (4 en un monitor ancho). El Inicio
+  de la empresa: indicadores en una fila, ruta y accesos rápidos a la izquierda y últimos movimientos a la derecha. En el
+  móvil, una columna.
 - **Cada pantalla tiene su enlace** (`#/empresa/<id>/balance`): se puede recargar, volver atrás y compartir.
 - **Fecha de trabajo de cada empresa** (la *Work Date* de BC): hoy si la empresa está al día, o la de su último
   asiento si es histórica o importada. De ella salen el año de los informes, el trimestre de las liquidaciones, el

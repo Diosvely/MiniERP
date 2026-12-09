@@ -97,7 +97,7 @@ export default function Home({ company, readOnly, mode, onAuditor }) {
   const date = (d) => new Date(`${d}T00:00:00`).toLocaleDateString(language === 'en' ? 'en-GB' : 'es-ES')
 
   return (
-    <div className="inicio">
+    <div className="inicio-empresa">
       <div className="inicio-cabecera">
         <section className="tarjeta saludo">
           <h2>{t('homeHello').replace('{c}', company.name)}</h2>

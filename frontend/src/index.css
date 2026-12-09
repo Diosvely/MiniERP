@@ -147,19 +147,34 @@ tr.anomalia.error td { background: rgba(180,35,24,.12); color: var(--aviso); }
 /* --- K1: menú agrupado por áreas --- */
 /* v0.41.1 · en el PC se usa todo el ancho, con un tope de 1600 px (en un monitor enorme la vista no se separa tanto
    que haya que mover la cabeza). Los párrafos se quedan en ~90 caracteres por línea: más largos se leen peor. */
-main:has(.empresa-layout) { max-width: 1600px; }
+/* v0.71.0 · sin tope: en un monitor de 1920 px el tope de 1600 px dejaba 160 px vacíos a cada lado. Lo que no debe
+   estirarse (párrafos, tablas de concepto + importe) lleva su propio límite. */
+main:has(.empresa-layout) { max-width: none; }
 .empresa-layout .tarjeta p, .empresa-layout p.ayuda { max-width: 90ch; }
 /* En una pantalla ancha (≥ 1320 px) dos tarjetas seguidas sin tabla van una al lado de la otra, en el orden de
    lectura; las demás ocupan todo el ancho. Quién va emparejada lo decide src/wideLayout.js (clase «mitad»). */
 /* align-content: start: si el menú es más alto que el contenido (modo Auditor), las filas NO se estiran para igualarlo
    (eso dejaba un hueco gris enorme bajo la ruta) */
+/* v0.71.0 · rejilla de 12 columnas: «mitad» ocupa 6; «panel» (el formulario junto a una lista larga) 4 —3 en un
+   monitor ancho— y se queda fijo al bajar; «junto-panel» (la lista) el resto. */
 @media (min-width: 1320px) {
-  .empresa-contenido { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; align-items: start; align-content: start; }
+  .empresa-contenido { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0 16px; align-items: start; align-content: start; }
   .empresa-contenido > * { grid-column: 1 / -1; }
-  .empresa-contenido > .mitad { grid-column: auto; }
+  .empresa-contenido > .mitad { grid-column: span 6; }
+  .empresa-contenido > .panel { grid-column: span 4; position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; scrollbar-width: thin; }
+  .empresa-contenido > .junto-panel { grid-column: span 8; }
   /* Cierre del ejercicio: el asistente (los pasos) a la izquierda y el cierre a la derecha */
-  .empresa-contenido > .asistente-cierre:has(+ .cierre), .empresa-contenido > .asistente-cierre + .cierre { grid-column: auto; }
+  .empresa-contenido > .asistente-cierre:has(+ .cierre), .empresa-contenido > .asistente-cierre + .cierre { grid-column: span 6; }
 }
+@media (min-width: 1700px) {
+  .empresa-contenido > .panel { grid-column: span 3; }
+  .empresa-contenido > .junto-panel { grid-column: span 9; }
+}
+/* v0.71.0 · Una tabla de concepto + importe (3 columnas o menos) no se estira: el importe quedaba a más de 1000 px de su
+   concepto */
+.empresa-contenido .tarjeta table:not(:has(tr > :nth-child(4))) { max-width: 760px; }
+/* En la Memoria todas sus tablas van al mismo ancho (con anchos distintos la página quedaba escalonada) */
+.empresa-contenido .memoria table, .empresa-contenido .memoria table:not(:has(tr > :nth-child(4))) { max-width: 900px; }
 .empresa-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 20px; }
 .boton-menu { display: flex; gap: 8px; align-items: center; background: var(--tarjeta); color: var(--texto);
               border: 1px solid var(--borde); margin-bottom: 12px; text-align: left; }
@@ -364,8 +379,21 @@ a.enlace:hover { text-decoration: underline; }
 .vacio p { margin: 0; }
 .vacio-icono { font-size: 1.8rem; }
 .empresa-contenido { container-type: inline-size; }
-.inicio { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 16px; }
-@container (min-width: 760px) { .inicio { grid-template-columns: minmax(0, 1fr) 260px; } }
+/* v0.71.0 · El Inicio de la empresa tiene su propia clase: con «inicio» heredaba los estilos de «Mis empresas» (v0.69.0),
+   que lo dejaban en una columna de 1.120 px centrada. En el PC: los indicadores en una fila; a la izquierda la ruta y
+   los accesos rápidos (2 × 2), a la derecha los últimos movimientos. */
+.inicio-empresa { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 16px; align-items: start; }
+@container (min-width: 760px) {
+  /* la última fila (1fr) absorbe la altura que sobre: así la ruta y los accesos van seguidos aunque la lista sea más alta */
+  .inicio-empresa { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; }
+  .inicio-empresa .inicio-principal { grid-column: 1; grid-row: 2; }
+  .inicio-empresa .inicio-lateral { display: contents; }
+  .inicio-empresa .accesos-rapidos { grid-column: 1; grid-row: 3; }
+  .inicio-empresa .ultimos { grid-column: 2; grid-row: 2 / span 3; }
+  .accesos-rapidos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-content: start; }
+  .accesos-rapidos > h2 { grid-column: 1 / -1; margin: 0; }
+  .accesos-rapidos .acceso { margin: 0; min-height: 56px; }
+}
 .saludo h2 { margin: 0; }
 .ruta-cabecera { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .ruta-cabecera h2 { margin: 0; }
@@ -850,6 +878,11 @@ a.num-asiento { font-variant-numeric: tabular-nums; }
   .kpis { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .kpis > li, .kpis > li:first-child { grid-column: span 2; }
   .kpis > li:nth-child(n+4) { grid-column: span 3; }
+}
+/* v0.71.0 · en una pantalla ancha, los 5 indicadores en una sola fila */
+@container (min-width: 1000px) {
+  .kpis { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .kpis > li, .kpis > li:first-child, .kpis > li:nth-child(n+4) { grid-column: auto; }
 }
 .kpi { height: 100%; background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 12px; padding: 14px 16px;
        display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: inherit; }
@@ -1643,6 +1676,9 @@ button.enlace.pgc-ir { display: inline; align-self: auto; font: inherit; text-de
 /* Las tarjetas de los ratios: la fórmula a la vista */
 .ratio-tarjetas { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
+/* v0.71.0 · cada grupo a todo el ancho: 2 ratios por fila en el portátil y 4 en un monitor ancho (con 3 sobraba uno) */
+@container (min-width: 700px) { .ratio-tarjetas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container (min-width: 1300px) { .ratio-tarjetas { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .ratio-tarjeta { border: 1px solid var(--borde); border-radius: 10px; padding: 12px; background: var(--tarjeta);
   display: flex; flex-direction: column; gap: 8px; }
 .ratio-tarjeta.alarma { border-color: var(--tablero-rojo); box-shadow: 0 0 0 1px var(--tablero-rojo); }

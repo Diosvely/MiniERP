@@ -10,9 +10,11 @@ import { PROFILES, fitMonths, monthName, monthsFor, parseSeed, progressPct, rand
 // como al importar) y la llena con las funciones de cada módulo. card = importCard(temp_status, canCreate)
 // v0.59.1 · Por tandas, con su progreso (Supabase corta cada llamada a los ~8 s). Al terminar, onCreated(resultado);
 // si una tanda falla, onFailed(error, empresa): la empresa queda creada y se continúa desde su cabecera.
-export default function SyntheticCompany({ card, temp, onCreated, onFailed }) {
+// v0.69.0 · profiles (opcional): los perfiles ya leídos por el Inicio, que decide si enseña la acción
+export default function SyntheticCompany({ card, temp, onCreated, onFailed, profiles: given }) {
   const { t, language } = useI18n()
-  const [profiles, setProfiles] = useState(null)   // erp.synthetic_profiles (sin la migración 0086, la tarjeta no sale)
+  const [read, setProfiles] = useState(null)   // erp.synthetic_profiles (sin la migración 0086, la tarjeta no sale)
+  const profiles = given ?? read
   const [seedText, setSeedText] = useState(() => String(randomSeed()))
   const [profile, setProfile] = useState('workshop')
   const [months, setMonths] = useState(12)
@@ -20,10 +22,11 @@ export default function SyntheticCompany({ card, temp, onCreated, onFailed }) {
   const [progress, setProgress] = useState(null)   // la última respuesta de synthetic_step (done, total, date)
 
   useEffect(() => {
+    if (given) return undefined
     let alive = true
     supabase.rpc('synthetic_profiles').then(({ data, error }) => { if (alive) setProfiles(error ? [] : data) })
     return () => { alive = false }
-  }, [])
+  }, [given])
   if (!profiles?.length || !card.show) return null
 
   const seed = parseSeed(seedText)

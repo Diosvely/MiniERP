@@ -2057,3 +2057,104 @@ body:has(.boceto) .boton-cabecera { border-radius: 999px; padding: 9px 18px; bac
   .bo-principal, .bo-secundario { width: 100%; justify-content: center; }
 }
 @media (prefers-reduced-motion: reduce) { .bd-marco { transform: none; } }
+
+/* =====================================================================================================================
+   v0.69.0 · Inicio tras entrar: el lenguaje de la portada (azul y turquesa, tarjetas blancas con sombra suave, píldoras)
+   con acciones en tarjetas. Cada acción abre su formulario en un panel solo al pulsarla. Todo cuelga de .inicio.
+   ===================================================================================================================== */
+.inicio { --bo-azul: #1a56f0; --bo-turquesa: #0f9d8a;
+          --bo-tinta: light-dark(#0f172a, #eef2ff); --bo-suave: light-dark(#475569, #a5b0c8);
+          --bo-tarjeta: light-dark(#ffffff, #161c2b); --bo-borde: light-dark(#e3e9f3, #263049);
+          --bo-sombra: 0 10px 30px -12px light-dark(rgba(30, 64, 175, .18), rgba(0, 0, 0, .5));
+          display: flex; flex-direction: column; gap: 28px; color: var(--bo-tinta);
+          font-family: Inter, "Segoe UI", system-ui, -apple-system, sans-serif; }
+body:has(.inicio) { background: light-dark(#f7f9fd, #0e1320); }
+html:has(.inicio) { overflow-x: clip; background: light-dark(#f7f9fd, #0e1320); }
+main:has(.inicio) { max-width: 1120px; }
+body:has(.inicio) .cabecera { padding: 6px 0 4px; }
+.inicio h2 { font-family: inherit; letter-spacing: -.02em; }
+
+.in-hero { position: relative; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; padding-top: 18px; }
+.in-hero::before { content: ''; position: absolute; z-index: -1; inset: -220px calc(50% - 50vw) -40px; pointer-events: none;
+  background: radial-gradient(38% 60% at 85% 20%, light-dark(rgba(59, 130, 246, .16), rgba(59, 130, 246, .14)), transparent 70%),
+              radial-gradient(30% 50% at 10% 90%, light-dark(rgba(20, 184, 166, .10), rgba(20, 184, 166, .08)), transparent 70%); }
+.in-saludo { display: flex; flex-direction: column; gap: 8px; max-width: 40em; }
+.in-usuario { margin: 0; align-self: flex-start; padding: 4px 10px; border-radius: 6px; background: light-dark(#dbe7ff, #1e2a4a);
+  color: var(--bo-tinta); font-size: .88rem; font-weight: 500; }
+.in-saludo h2 { margin: 0; font-size: clamp(1.7rem, 2.6vw, 2.3rem); line-height: 1.12; font-weight: 800; }
+.in-saludo .bo-degradado { display: block; font-size: 1.05em; padding-bottom: .06em; background: linear-gradient(90deg, var(--bo-azul), #1468d8 45%, var(--bo-turquesa));
+  -webkit-background-clip: text; background-clip: text; color: transparent; }
+.in-intro { margin: 0; font-size: 1.08rem; line-height: 1.5; color: var(--bo-suave); }
+.in-cuenta { display: flex; flex-wrap: wrap; gap: 10px; }
+.in-pildora { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 999px; font-weight: 600; font-size: .92rem;
+  background: var(--bo-tarjeta); color: var(--bo-tinta); border: 1.5px solid light-dark(#c7d4f0, #34405e); }
+.in-pildora svg { color: var(--bo-azul); }
+.in-pildora:hover { border-color: var(--bo-azul); background: var(--bo-tarjeta); }
+
+/* Las acciones: tarjetas grandes con su icono de color, como la franja de funciones de la portada */
+.in-acciones { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 14px; }
+.in-acciones li { padding: 0; border: 0; }
+.in-accion { position: relative; display: flex; align-items: center; gap: 14px; width: 100%; height: 100%; padding: 18px; text-align: left;
+  border-radius: 16px; background: var(--bo-tarjeta); color: var(--bo-tinta); border: 1px solid var(--bo-borde); box-shadow: var(--bo-sombra);
+  font: inherit; cursor: pointer; transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease; }
+.in-accion:hover { background: var(--bo-tarjeta); border-color: light-dark(#a9c0f5, #3a4c7a); transform: translateY(-2px);
+  box-shadow: 0 16px 34px -14px light-dark(rgba(30, 64, 175, .3), rgba(0, 0, 0, .6)); }
+.in-accion:focus-visible { outline: 3px solid var(--bo-azul); outline-offset: 2px; }
+.in-accion.destacada { border: 2px solid var(--bo-azul); }
+.in-accion-texto { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
+.in-accion-texto strong { font-size: 1.05rem; }
+.in-accion-texto span { color: var(--bo-suave); font-size: .9rem; line-height: 1.35; }
+.in-ico { display: grid; place-items: center; flex: none; width: 46px; height: 46px; border-radius: 12px; }
+.in-ico svg { width: 22px; height: 22px; }
+.in-ico.c0 { background: light-dark(#e0eaff, #1c2b52); color: light-dark(#1a56f0, #8fb0ff); }
+.in-ico.c1 { background: light-dark(#ede4ff, #2a2150); color: light-dark(#7c3aed, #c4a6ff); }
+.in-ico.c2 { background: light-dark(#d1fae5, #12352d); color: light-dark(#0f7a5f, #5fe0b5); }
+.in-ico.c3 { background: light-dark(#ffedd5, #3a2614); color: light-dark(#c2410c, #fdba74); }
+.in-ico.c4 { background: light-dark(#ccfbf1, #0f3532); color: light-dark(#0f766e, #5eead4); }
+.in-ico.c5 { background: light-dark(#e0e7ff, #232a55); color: light-dark(#4338ca, #a5b4fc); }
+.in-flecha { flex: none; color: var(--bo-suave); }
+.in-accion:hover .in-flecha { color: var(--bo-azul); }
+.in-chapa { position: absolute; top: -10px; right: 14px; padding: 2px 9px; border-radius: 999px; background: var(--bo-azul); color: #fff;
+  font-size: .75rem; font-weight: 700; }
+.in-chapa.suave { background: light-dark(#eef2f8, #263049); color: var(--bo-suave); font-weight: 600; }
+
+/* Empresas: fichas con iniciales */
+.in-bloque { display: flex; flex-direction: column; gap: 10px; }
+.in-bloque h2 { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 1.35rem; font-weight: 800; }
+.in-bloque > .ayuda { margin: -4px 0 2px; }
+.in-cuenta-n { display: inline-grid; place-items: center; min-width: 26px; height: 26px; padding: 0 7px; border-radius: 999px;
+  background: light-dark(#dbe7ff, #1e2a4a); color: var(--bo-azul); font-size: .85rem; }
+.in-empresas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 12px; }
+.in-empresas li { padding: 0; border: 0; }
+.in-empresa { display: flex; align-items: center; gap: 12px; height: 100%; padding: 14px 16px; border-radius: 14px; text-decoration: none;
+  background: var(--bo-tarjeta); color: var(--bo-tinta); border: 1px solid var(--bo-borde); transition: border-color .15s ease, box-shadow .15s ease; }
+.in-empresa:hover { border-color: light-dark(#a9c0f5, #3a4c7a); box-shadow: var(--bo-sombra); }
+.in-empresa-texto { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; }
+.in-empresa-texto strong { font-size: 1rem; }
+.in-empresa-texto small { color: var(--bo-suave); font-size: .84rem; }
+.in-insignias { display: flex; flex-wrap: wrap; gap: 6px; } .in-insignias:empty { display: none; }
+.in-iniciales { display: grid; place-items: center; flex: none; width: 42px; height: 42px; border-radius: 12px; font-weight: 800; color: #fff;
+  background: linear-gradient(135deg, var(--bo-azul), var(--bo-turquesa)); }
+.in-iniciales.demo { background: linear-gradient(135deg, #f59e0b, #f97316); }
+
+/* El panel donde se abre cada formulario (por debajo de los avisos de useNotice, que van a z-index 1000) */
+.in-fondo { position: fixed; inset: 0; z-index: 900; display: grid; place-items: center; padding: 16px; background: rgba(10, 14, 24, .5); }
+.in-panel { position: relative; width: min(560px, 100%); max-height: calc(100vh - 32px); overflow: auto; border-radius: 18px;
+  background: var(--tarjeta); box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .45); }
+.in-panel:has(.uso-web) { width: min(860px, 100%); }
+.in-panel > .tarjeta, .in-panel > form, .in-panel > section { margin: 0; border: 0; box-shadow: none; padding: 22px; border-radius: 18px; }
+.in-panel h2 { padding-right: 36px; }
+.in-cerrar { position: absolute; top: 14px; right: 14px; z-index: 1; display: grid; place-items: center; width: 34px; height: 34px; padding: 0;
+  border-radius: 50%; background: transparent; color: var(--suave); border: 1px solid var(--borde); }
+.in-cerrar:hover { background: var(--fondo); color: var(--texto); }
+
+@media (max-width: 640px) {
+  .in-hero { align-items: flex-start; }
+  .in-accion { padding: 14px; }
+  .in-ico { width: 40px; height: 40px; }
+}
+@media (prefers-reduced-motion: reduce) { .in-accion { transition: none; } .in-accion:hover { transform: none; } }
+/* dentro de las fichas, «li span» (gris y pequeño) no se aplica al texto principal */
+.in-accion-texto, .in-empresa-texto { color: var(--bo-tinta); font-size: inherit; }
+.in-accion-texto > span { color: var(--bo-suave); font-size: .9rem; }
+.in-insignias .insignia { margin-left: 0; }

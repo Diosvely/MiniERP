@@ -2,6 +2,29 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [0.72.0] - 2026-12-09
+### Añadido
+- **Costes I: el coste de un frasco, fase a fase** (ADR 0083, diseño v0.72.0 aprobado por Diosvely). Costes por
+  procesos secuenciales con traspaso, en un área nueva **«Costes»** de la barra lateral (entre Gestión empresarial e
+  Informes), con tres pantallas:
+  - **Centros y productos:** los centros en el orden del flujo, con la unidad que sale y la base de reparto;
+  - **Parte del mes:** costes por centro y cuenta del grupo 6, flujos, ventas, el **cuadre con la financiera** y los
+    botones «Cerrar el mes» (350 / 712 a precio medio ponderado) y «Reabrir», con diálogo;
+  - **Escandallo del mes:** por producto, el coste acumulado centro a centro en un gráfico SVG, la tabla fase a fase,
+    el coste por caja y por frasco, la merma normal y lo no incorporable.
+- **Caso «Salsas Laurisilva, S. L. (ficticia)»** (enero de 2026, IGIC 7 %): se carga desde la lista de empresas;
+  «hasta el cierre» deja el parte en borrador. Coste por caja 32,175 / 33,85 / 34,75 €; PyG de enero 20.608,25 €.
+- Migración **0111**: tablas `cost_*`, `erp.save_cost_setup`, `erp.save_cost_month`, `erp.cost_month_calc`,
+  `erp.close_cost_month`, `erp.reopen_cost_month` y el cargador del caso.
+### Cambiado
+- La **712** pasa a ser cuenta controlada y la **35** la mueven el inventario del cierre y el cierre de costes.
+- El origen de un asiento puede ser «Costes»; el borrado de una empresa incluye las tablas de costes.
+### Pruebas
+- **Fase 95** (nueva): las cifras del caso al céntimo, el cuadre, el cierre y la PyG, reabrir, los rechazos (descuadre,
+  dos veces, inventario contabilizado, asiento manual a la 350 o la 712), RLS y el borrado.
+- Fase 80 (la guardiana): el mes de costes en el mapa de parámetros. Fase 23: índices de las claves foráneas nuevas.
+- `tests/costs.test.js`: el acumulado por fase, la escala del gráfico, el cuadre y los formatos.
+
 ## [0.71.0] - 2026-12-09
 ### Cambiado
 - **Pantallas del PC sin huecos** (ADR 0082, versión «mezcla por tipo de pantalla» elegida por Diosvely tras revisar

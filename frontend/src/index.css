@@ -2278,3 +2278,75 @@ body:has(.inicio) .cabecera { padding: 6px 0 4px; }
 .in-accion-texto, .in-empresa-texto { color: var(--bo-tinta); font-size: inherit; }
 .in-accion-texto > span { color: var(--bo-suave); font-size: .9rem; }
 .in-insignias .insignia { margin-left: 0; }
+
+/* =====================================================================================================================
+   v0.72.0 · COSTES POR PROCESOS (ADR 0083): centros y productos, parte del mes y escandallo
+   ===================================================================================================================== */
+.escandallo-cabecera { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 8px 16px; }
+.escandallo-cabecera h2 { margin-bottom: 2px; }
+.escandallo-cabecera .fila { align-items: flex-end; flex-wrap: wrap; }
+.insignia.estado-mes { background: color-mix(in srgb, var(--alerta-fondo) 28%, var(--tarjeta)); color: var(--texto); padding: 4px 10px; }
+.insignia.estado-mes.closed { background: color-mix(in srgb, var(--exito) 18%, var(--tarjeta)); }
+.tabla-costes td, .tabla-costes th { padding: 6px 8px; vertical-align: top; }
+.tabla-costes .codigo { margin-right: 4px; }
+.tabla-costes .insignia { margin-left: 4px; }
+.insignia.tipo-finished { background: color-mix(in srgb, var(--tablero-verde) 20%, var(--tarjeta)); color: var(--texto); }
+.insignia.tipo-scrap, .insignia.tipo-outside { background: color-mix(in srgb, var(--suave) 18%, var(--tarjeta)); color: var(--texto); }
+.nota-celda { color: var(--suave); font-weight: 400; }
+.parte-costes .centro-cabecera th { text-align: left; background: var(--fondo); border-top: 2px solid var(--borde); }
+.parte-costes .centro-cabecera th.num { text-align: right; }
+.parte-costes .centro-cabecera small { color: var(--suave); font-weight: 400; }
+.tabla-costes tr.primera-centro td { border-top: 2px solid var(--borde); }
+.tabla-costes tr.fila-descuadre td { background: color-mix(in srgb, var(--aviso) 8%, var(--tarjeta)); }
+.totales-costes { margin-top: 12px; }
+.totales-costes dt { color: var(--suave); font-size: .82rem; }
+.totales-costes dd { margin: 0; font-weight: 600; }
+.totales-costes .destacado dd { font-size: 1.15rem; color: var(--primario); }
+
+/* El selector de producto y las cifras del producto */
+.selector-producto { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 12px; }
+.selector-producto button { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 150px;
+  background: var(--tarjeta); color: var(--texto); border: 1px solid var(--borde); border-radius: 10px; padding: 8px 12px; text-align: left; }
+.selector-producto button small { color: var(--suave); font-variant-numeric: tabular-nums; }
+.selector-producto button.activo { border-color: var(--primario); box-shadow: inset 0 0 0 1px var(--primario);
+  background: color-mix(in srgb, var(--primario) 7%, var(--tarjeta)); }
+.selector-producto button .codigo { margin-right: 0; }
+.cifras-coste { list-style: none; padding: 0; margin: 0 0 8px; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+.cifras-coste li { display: flex; flex-direction: column; gap: 2px; }
+.cifras-coste > li { padding: 10px 12px; border: 1px solid var(--borde); border-radius: 10px; }
+.cifras-coste li span { color: var(--suave); font-size: .85rem; }
+.cifras-coste li strong { font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+.cifras-coste li small { color: var(--suave); font-variant-numeric: tabular-nums; }
+.cifras-coste li.principal { border-color: var(--primario); }
+.cifras-coste li.principal strong { color: var(--primario); font-size: 1.6rem; }
+
+/* El gráfico: la barra crece de centro en centro */
+.escandallo-grafico { width: 100%; }
+.escandallo-grafico svg { display: block; max-width: 100%; height: auto; overflow: visible; }
+.escandallo-grafico .marca text { fill: var(--suave); font-size: 11px; font-variant-numeric: tabular-nums; }
+.escandallo-grafico .pauta { stroke: var(--borde); stroke-width: 1; }
+.escandallo-grafico .cero { stroke: var(--suave); stroke-width: 1; }
+.escandallo-grafico .recibido, .leyenda-costes .muestra.recibido { fill: color-mix(in srgb, var(--suave) 30%, var(--tarjeta));
+  background: color-mix(in srgb, var(--suave) 30%, var(--tarjeta)); }
+.escandallo-grafico .materiales, .leyenda-costes .muestra.materiales { fill: var(--tablero-azul); background: var(--tablero-azul); }
+.escandallo-grafico .conversion, .leyenda-costes .muestra.conversion { fill: var(--tablero-ambar); background: var(--tablero-ambar); }
+.escandallo-grafico .generales, .leyenda-costes .muestra.generales { fill: var(--tablero-verde); background: var(--tablero-verde); }
+.escandallo-grafico .traspaso { stroke: var(--suave); stroke-dasharray: 3 3; }
+.escandallo-grafico .valor { fill: var(--texto); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.escandallo-grafico .anadido { fill: var(--sobre-color); font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums;
+  paint-order: stroke; stroke: color-mix(in srgb, #000 25%, transparent); stroke-width: 0; }
+.escandallo-grafico .etiqueta { fill: var(--texto); font-size: 11.5px; }
+.escandallo-grafico .unidad { fill: var(--suave); font-size: 11px; }
+.leyenda-costes { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 0; margin: 6px 0 0; font-size: .85rem; color: var(--suave); }
+.leyenda-costes li { border: 0; padding: 0; margin: 0; }
+.leyenda-costes li { display: flex; flex-direction: row; align-items: center; gap: 6px; color: var(--suave); }
+.leyenda-costes .muestra { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }
+.linea-coste { margin: 10px 0 0; }
+.linea-coste.no-incorporable { padding: 8px 12px; border-left: 4px solid var(--suave); background: var(--fondo); border-radius: 6px; }
+@media (max-width: 640px) {
+  .selector-producto { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .selector-producto button { min-width: 0; padding: 6px 8px; font-size: .9rem; }
+  .cifras-coste { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cifras-coste > li.principal { grid-column: 1 / -1; }
+  .cifras-coste li strong { font-size: 1.15rem; }
+}

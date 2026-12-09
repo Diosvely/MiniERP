@@ -41,6 +41,10 @@ export const SCREENS = [
   { id: 'accounts', group: 'menuMasterData' },
   { id: 'partners', group: 'menuMasterData', basic: true },
   { id: 'access', group: 'menuMasterData', owner: true },
+  // v0.72.0 · Costes por procesos (ADR 0083): en modo Básico se ve todo
+  { id: 'cost_centers', group: 'menuCosts', basic: true },
+  { id: 'cost_month', group: 'menuCosts', basic: true },
+  { id: 'cost_sheet', group: 'menuCosts', basic: true },
   // Ficha de un asiento: no sale en ningún menú, se llega desde el libro mayor (#/…/asiento/<año>/<nº>)
   { id: 'asiento', group: 'menuAccounting', basic: 'hidden', menu: false },
 ]

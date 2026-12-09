@@ -2310,3 +2310,14 @@ portada; el glosario, el README y once ADR.
 - **Lo aprendido:** una clase con nombre genérico («inicio») en dos pantallas distintas se pisa sin avisar. Y para
   decidir la colocación hay que medir a todo el ancho: si se mide con la colocación ya puesta, el resultado cambia de
   una vez a otra.
+
+## 2026-12-09 · v0.72.0 · Costes I: el coste de un frasco, fase a fase
+- **Por qué:** el Mini ERP tenía la financiera entera pero no la pregunta de una fábrica: cuánto cuesta un producto en
+  cada fase. Diosvely trabajó 15 años con costes por procesos y quería enseñarlo en un vídeo con datos que cuadran.
+- **Qué se hizo:** un caso ficticio (Salsas Laurisilva, tres mojos) diseñado a mano antes de programar, con todas las
+  cifras cuadradas; la migración 0111 con la analítica en tablas propias, el cuadre con el grupo 6 y el asiento 350 / 712;
+  la fase 95 comprueba cada cifra del diseño; y tres pantallas, con el escandallo que crece de centro en centro.
+- **Lo aprendido:** el diseño decía que la 712 ya estaba controlada y no lo estaba (solo 30-39): conviene comprobar en
+  el código cada «ya existe» del diseño. Y la amortización del caso tenía que salir del módulo de inmovilizado, porque
+  la 281 es controlada: un caso de práctica respeta las mismas reglas que quien estudia.
+

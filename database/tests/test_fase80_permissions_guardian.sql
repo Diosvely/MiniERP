@@ -29,7 +29,7 @@ insert into auth.users (id, email) values
 insert into auth.users (id, email, is_anonymous) values ('00000000-0000-0000-0000-0000000000a8', null, true);
 insert into erp.app_profiles (user_id, app_role, max_companies) values
   ('00000000-0000-0000-0000-0000000000a1', 'owner', null),
-  ('00000000-0000-0000-0000-0000000000b1', 'member', 3),
+  ('00000000-0000-0000-0000-0000000000b1', 'member', 4),
   ('00000000-0000-0000-0000-0000000000a6', 'member', 3)
 on conflict (user_id) do update set app_role = excluded.app_role;
 
@@ -84,6 +84,8 @@ do $$ declare r record; c uuid; fy uuid; a uuid; begin
     'applications', jsonb_build_array(jsonb_build_object('invoice_id', o.invoice_id, 'amount', o.pending)))) b)])
   from erp.open_items(c, '2026-12-31') o join erp.business_partners bp on bp.id = o.partner_id
   where o.invoice_type = 'sale' and o.pending > 0 and bp.partner_type = 'customer' order by o.invoice_no limit 1;
+  -- v0.72.0: el caso de costes, con su mes cerrado (nadie debe calculárselo, cerrárselo ni reabrírselo a otro)
+  insert into public.ctx values ('S', (erp.create_case_company('salsas_laurisilva', 'full')->>'company_id')::uuid);
   -- una importación empezada (la víctima es miembro: la importa en permanente)
   select * into r from erp.import_start('Importada', 8, 'mainland', 'services', 'sage', 'diario.csv');
   insert into public.ctx values ('I', r.company_id), ('LOTE', r.batch_id);
@@ -102,10 +104,10 @@ create table public.ids (id uuid primary key, tabla text);
 do $$ declare r record; begin
   for r in select t from public.tablas
            where exists (select 1 from pg_attribute where attrelid = t and attname = 'id' and not attisdropped) loop
-    execute format('insert into public.ids select id, %L from %s where company_id in (select e from public.ctx where k in (''Z'', ''Z2'', ''I'')) on conflict do nothing',
+    execute format('insert into public.ids select id, %L from %s where company_id in (select e from public.ctx where k in (''Z'', ''Z2'', ''I'', ''S'')) on conflict do nothing',
                    r.t::text, r.t);
   end loop;
-  insert into public.ids select e, 'companies' from public.ctx where k in ('Z', 'Z2', 'I') on conflict do nothing;
+  insert into public.ids select e, 'companies' from public.ctx where k in ('Z', 'Z2', 'I', 'S') on conflict do nothing;
   insert into public.ids values ('00000000-0000-0000-0000-0000000000b1', 'auth.users') on conflict do nothing;
 end $$;
 
@@ -114,10 +116,10 @@ create or replace function public.huella() returns text language plpgsql as $$
 declare r record; h text := ''; x text;
 begin
   for r in select t from public.tablas order by t::text loop
-    execute format('select md5(coalesce(string_agg(x::text, ''|'' order by x::text), '''')) from %s x where company_id in (select e from public.ctx where k in (''Z'', ''Z2'', ''I''))', r.t) into x;
+    execute format('select md5(coalesce(string_agg(x::text, ''|'' order by x::text), '''')) from %s x where company_id in (select e from public.ctx where k in (''Z'', ''Z2'', ''I'', ''S''))', r.t) into x;
     h := h || x;
   end loop;
-  select h || md5(coalesce(string_agg(c::text, '|' order by c.id), '')) into h from erp.companies c where id in (select e from public.ctx where k in ('Z', 'Z2', 'I'));
+  select h || md5(coalesce(string_agg(c::text, '|' order by c.id), '')) into h from erp.companies c where id in (select e from public.ctx where k in ('Z', 'Z2', 'I', 'S'));
   return md5(h);
 end $$;
 
@@ -137,7 +139,8 @@ insert into public.mapa (param, tabla) values
   ('p_item', 'cash_forecast_items'),   -- v0.62.1
   ('p_statement', 'bank_statements'), ('p_line', 'bank_statement_lines'), ('p_lines', 'bank_statement_lines'),
   ('p_journal_lines', 'journal_lines'), ('p_match', 'bank_matches'),   -- v0.62.2
-  ('p_bill', 'bills'), ('p_bills', 'bills'), ('p_remittance', 'bill_remittances');   -- v0.64.0
+  ('p_bill', 'bills'), ('p_bills', 'bills'), ('p_remittance', 'bill_remittances'),   -- v0.64.0
+  ('p_month', 'cost_months');   -- v0.72.0
 -- v0.60.6 (H-079): un justificante de IA de la víctima (erp.ai_refund no debe devolvérselo a otro)
 insert into erp.ai_calls (user_id, used_on) values ('00000000-0000-0000-0000-0000000000b1', current_date);
 update public.mapa m set real = case
@@ -379,7 +382,7 @@ end $$;
 -- SEG-12 · Cada tabla con permiso de escritura para una sesión: los tres atacantes intentan insertar, cambiar y borrar
 -- filas de las empresas de la víctima. Tiene que dar error o cero filas. Control: la víctima sí cambia lo suyo.
 do $$
-declare a record; t record; v text := '(select e from public.ctx where k in (''Z'', ''Z2'', ''I''))'; fila jsonb;
+declare a record; t record; v text := '(select e from public.ctx where k in (''Z'', ''Z2'', ''I'', ''S''))'; fila jsonb;
 begin
   for a in select * from (values
       ('registrado sin acceso', '00000000-0000-0000-0000-0000000000a6', false),

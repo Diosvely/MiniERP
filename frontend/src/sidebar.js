@@ -1,5 +1,5 @@
-import { BookOpenCheck, Building2, ChartColumn, GraduationCap, House, Landmark, ReceiptText, Settings, ShoppingCart } from 'lucide-react'
+import { BookOpenCheck, Building2, ChartColumn, Factory, GraduationCap, House, Landmark, ReceiptText, Settings, ShoppingCart } from 'lucide-react'
 
 // v0.70.0 · Lo que comparten la barra lateral y la barra de abajo del móvil (ADR 0081)
 export const AREA_ICONS = { home: House, accounting: BookOpenCheck, billing: ShoppingCart, treasury: Landmark, taxes: ReceiptText,
-                            business: Building2, reports: ChartColumn, learn: GraduationCap, config: Settings }
+                            business: Building2, costs: Factory, reports: ChartColumn, learn: GraduationCap, config: Settings }

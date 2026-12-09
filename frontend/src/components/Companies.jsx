@@ -18,6 +18,7 @@ import SyntheticCompany from './SyntheticCompany'
 import { useNotice } from '../notice'
 import { ArrowRight, Building2, ChartColumn, ChevronRight, Dices, FileUp, KeyRound, ListChecks, LogOut, Share2, X } from 'lucide-react'
 import { ICON } from '../icons'
+import { companyInitials, homeActions } from '../inicio'
 
 const emptyForm = () => ({ name: '', vat_registration_no: '', industry: 'services', tax_territory: 'canary_islands', control_mode: 'strict',
   start_date: defaultStart(todayIso()), monthly: true })   // v0.47.0 · fecha de inicio y mes a mes
@@ -177,7 +178,7 @@ export default function Companies({ session }) {
   const item = (c) => (
     <li key={c.id}>
       <Link to={companyPath(c.id)} className="in-empresa">
-        <span className={`in-iniciales${c.is_demo ? ' demo' : ''}`} aria-hidden="true">{initials(c.name)}</span>
+        <span className={`in-iniciales${c.is_demo ? ' demo' : ''}`} aria-hidden="true">{companyInitials(c.name)}</span>
         <span className="in-empresa-texto">
           <strong>{c.name}</strong>
           <span className="in-insignias">
@@ -236,14 +237,9 @@ export default function Companies({ session }) {
   )
 
   // v0.69.0 · Las acciones del Inicio: cada una abre su formulario en un panel solo al pulsarla
-  const actions = isGuest ? [] : [
-    { key: 'create', Icon: Building2, color: 'c0', show: true, off: !canCreate && profile ? t('escritorio.limit') : null },
-    { key: 'synthetic', Icon: Dices, color: 'c1', show: imp.show && synProfiles?.length > 0 },
-    { key: 'case', Icon: ListChecks, color: 'c2', show: Boolean(canCreate) && cases.length > 0 },
-    { key: 'import', Icon: FileUp, color: 'c3', show: imp.show },
-    { key: 'share', Icon: Share2, color: 'c4', show: isOwner, owner: true },
-    { key: 'usage', Icon: ChartColumn, color: 'c5', show: isOwner, owner: true },
-  ].filter((a) => a.show)
+  const ICONS = { create: Building2, synthetic: Dices, case: ListChecks, import: FileUp, share: Share2, usage: ChartColumn }
+  const actions = homeActions({ isGuest, isOwner, canCreate, hasProfile: Boolean(profile), importShow: imp.show,
+    synthetic: synProfiles?.length > 0, cases: cases.length > 0 }).map((a) => ({ ...a, Icon: ICONS[a.key], off: a.limit ? t('escritorio.limit') : null }))
 
   const panelBody = {
     create: canCreate ? createForm : profile && <p className="ayuda">{t('companyLimit').replace('{n}', profile.max_companies)}</p>,
@@ -362,12 +358,6 @@ export default function Companies({ session }) {
       <ErrorBox error={error} />
     </div>
   )
-}
-
-// Iniciales de la empresa para su ficha («Taller Atlántico SL» → «TA»)
-function initials(name) {
-  return (name ?? '').replace(/\(.*?\)/g, '').split(/\s+/).filter((w) => w && !/^(S\.?L\.?U?|S\.?A\.?|de|del|y)$/i.test(w))
-    .slice(0, 2).map((w) => w[0].toUpperCase()).join('')
 }
 
 // v0.69.0 · Panel modal propio (no <dialog>): así los avisos de useNotice, que van por encima, siguen viéndose.

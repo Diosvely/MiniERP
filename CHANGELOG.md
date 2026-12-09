@@ -2,6 +2,21 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [0.69.0] - 2026-12-09
+### Cambiado
+- **Inicio tras entrar, más limpio** (petición de Diosvely: «tiene muchas cosas»). Antes, 9 bloques abiertos en una
+  columna; ahora, con el lenguaje de la portada (azul y turquesa, tarjetas blancas con sombra suave, píldoras):
+  - Saludo «Hola de nuevo / ¿Qué practicamos hoy?» con el degradado de la portada, y el logo en la cabecera.
+  - **Acciones en tarjetas**: Crear una empresa, Empresa sintética, Cargar un caso completo e Importar un diario (y, solo
+    el propietario, Compartir la demo y Uso de la web). Cada una abre su formulario en un panel **solo al pulsarla**;
+    se cierra con la X, con Esc o pinchando fuera. Los avisos de `useNotice` siguen saliendo por encima del panel.
+  - «Mis empresas» y «Empresas de demostración» como fichas con las iniciales de la empresa.
+  - Quien entra por primera vez ve «Crear una empresa» marcada con «Empieza aquí».
+  - Sin cambios en la base de datos.
+### Pruebas
+- `tests/inicio.test.js`: iniciales de la empresa y qué acciones ve cada perfil (registrado, propietario, invitado, sin
+  hueco para más empresas, sin perfiles sintéticos), con textos en los dos idiomas.
+
 ## [0.68.1] - 2026-12-08
 ### Cambiado
 - Portada (ajustes de Diosvely):

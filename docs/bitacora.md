@@ -2248,3 +2248,11 @@ portada; el glosario, el README y once ADR.
   añadir una librería de gráficos (ECharts) y todo el texto comercial.
 - **Lo aprendido:** un SVG con viewBox se encoge entero en el móvil, letra incluida; los importes que importan tienen que
   estar también fuera del dibujo (leyenda, saldo de hoy), no solo dentro.
+
+## 2026-12-09 · v0.69.0 · Inicio con acciones en tarjetas
+- **Por qué:** tras entrar, la pantalla enseñaba a la vez todos los formularios (alta, sintética, casos, importar…) y
+  abrumaba. Diosvely pidió botones como «Crear tu empresa» que abran su formulario al pulsarlos, con el estilo de la portada.
+- **Qué se hizo:** las acciones pasan a tarjetas y cada formulario se abre en un panel. Las empresas, como fichas.
+- **Lo aprendido:** un `<dialog>` con `showModal()` va a la capa superior del navegador y tapa cualquier aviso, aunque
+  tenga más `z-index`. Por eso el panel es un `div` con `role="dialog"` por debajo de los avisos de `useNotice`.
+

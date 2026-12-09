@@ -167,6 +167,12 @@ export default {
     home: 'Inicio', accounting: 'Contabilidad', billing: 'Facturación', treasury: 'Tesorería', taxes: 'Impuestos',
     business: 'Gestión empresarial', reports: 'Informes', learn: 'Aprender', config: 'Configuración',
   },
+  side: {
+    change: 'Cambiar de empresa', search: 'Ir a una pantalla…', searchPlaceholder: 'Escribe: diario, IVA, balance…', searchNone: 'No hay ninguna pantalla con ese nombre.',
+    new: 'Nuevo', newItem: { entry: 'Asiento', invoice: 'Factura', partner: 'Cliente o proveedor', payment: 'Cobro o pago' },
+    collapse: 'Plegar menú', expand: 'Desplegar menú', menu: 'Menú', bar: 'Accesos rápidos',
+    bar_home: 'Inicio', bar_journal: 'Diario', bar_reports: 'Informes',
+  },
   areaGroup: {
     record: 'Registrar', consult: 'Consultar', close: 'Cierre', documents: 'Documentos', partners: 'Terceros',
     collect: 'Cobros y pagos', cash: 'Cuentas y bancos', vat: 'IVA / IGIC', withholding: 'Retenciones',

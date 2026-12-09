@@ -1767,32 +1767,119 @@ tr.inactiva td { opacity: 0.6; }
 .tre-ficha .ancho-completo { flex-basis: 100%; }
 .tre-ficha textarea { width: 100%; font-family: ui-monospace, monospace; font-size: .85rem; }
 
-/* v0.63.0 · Interfaz por áreas (ADR 0072): las áreas arriba y la cinta con las pantallas del área abierta */
-.areas { grid-column: 1 / -1; margin: 0 0 14px; border: 1px solid var(--borde); border-radius: 12px; background: var(--tarjeta); }
-.areas-pestanas { display: flex; overflow-x: auto; scrollbar-width: thin; background: light-dark(#0f1b33, #0b1220); border-radius: 11px 11px 0 0; padding: 0 8px; }
-.areas-pestanas button { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; background: transparent; color: #cbd5e1;
-  padding: 12px 14px; border-radius: 0; border-bottom: 3px solid transparent; font-size: .92rem; min-height: 44px; }
-.areas-pestanas button:hover { color: #fff; background: rgba(255,255,255,.06); }
-.areas-pestanas button.activa { color: #fff; font-weight: 600; border-bottom-color: #60a5fa; }
-.areas-pestanas button:focus-visible { outline: 2px solid #93c5fd; outline-offset: -2px; }
-.areas:not(:has(.cinta)) .areas-pestanas { border-radius: 11px; }
-.cinta { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: flex-start; padding: 10px 14px; }
-.cinta-grupo { display: flex; flex-direction: column; gap: 4px; }
-.cinta-grupo + .cinta-grupo { border-left: 1px solid var(--borde); padding-left: 18px; }
-.cinta-botones { display: flex; flex-wrap: wrap; gap: 2px; }
-.cinta-boton, .cinta .barra-item > button { background: transparent; color: var(--texto); padding: 7px 10px; border-radius: 8px;
-  font-size: .9rem; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; min-height: 36px; }
-.cinta-boton:hover, .cinta .barra-item > button:hover { background: color-mix(in srgb, var(--primario) 10%, var(--tarjeta)); }
-.cinta-boton.activa, .cinta .barra-item > button.activa { background: color-mix(in srgb, var(--primario) 16%, var(--tarjeta)); color: var(--primario); font-weight: 600; }
-.cinta-boton.atajo { color: var(--suave); }
-.cinta-boton.avanzado { color: var(--suave); }
+/* v0.70.0 · Barra lateral (ADR 0081; sustituye a las pestañas y la cinta de la v0.63.0). Una lista de áreas a la
+   izquierda, con una sola desplegada; se pliega a una columna de iconos. En el móvil (< 900 px) es un cajón, con una
+   línea arriba (menú, empresa, buscar) y una barra abajo (Inicio · Diario · + · Informes · Menú). */
+.empresa-layout { grid-template-columns: 248px minmax(0, 1fr); align-items: start; }
+.empresa-layout.menu-plegado { grid-template-columns: 68px minmax(0, 1fr); }
+.empresa-principal { min-width: 0; }
+.lateral { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; scrollbar-width: thin;
+  display: flex; flex-direction: column; gap: 8px; padding: 10px; background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 14px; }
+.lateral button { font: inherit; }
+.lateral-empresa { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; background: transparent; color: var(--texto);
+  border: 1px solid var(--borde); border-radius: 12px; padding: 8px 10px; min-height: 52px; }
+.lateral-empresa:hover { border-color: var(--primario); }
+.lateral-empresa .lateral-texto { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.lateral-empresa strong { font-size: .88rem; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.lateral-empresa small { color: var(--suave); font-size: .76rem; }
+.lateral-empresa .lateral-flecha { color: var(--suave); flex: none; }
+.lateral-avatar { flex: none; width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; font-size: .75rem; font-weight: 700;
+  color: #fff; background: linear-gradient(135deg, #1a56f0, #0f9d8a); }
+.lateral-buscar { display: flex; align-items: center; gap: 8px; width: 100%; background: var(--fondo); color: var(--suave); border-radius: 10px;
+  padding: 8px 10px; font-size: .86rem; text-align: left; min-height: 38px; }
+.lateral-buscar:hover { color: var(--texto); }
+.lateral-buscar kbd, .ir-a kbd { margin-left: auto; font: .7rem ui-monospace, Consolas, monospace; border: 1px solid var(--borde); border-radius: 5px;
+  padding: 1px 5px; background: var(--tarjeta); color: var(--suave); }
+.lateral-nuevo { position: relative; }
+.lateral-nuevo > button { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; font-weight: 600; min-height: 40px; border-radius: 10px; }
+.lateral-nuevo-lista { position: absolute; z-index: 40; top: calc(100% + 6px); left: 0; right: 0; min-width: 200px; margin: 0; padding: 6px; list-style: none;
+  background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.14); }
+.lateral-nuevo-lista li { padding: 0; border: 0; display: block; }
+.lateral-nuevo-lista button { width: 100%; text-align: left; background: transparent; color: var(--texto); padding: 9px 10px; border-radius: 8px; }
+.lateral-nuevo-lista button:hover, .lateral-nuevo-lista button:focus-visible { background: color-mix(in srgb, var(--primario) 10%, var(--tarjeta)); }
+.lateral-areas { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.lateral-areas > li { padding: 0; border: 0; display: block; }
+.lateral-area { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; background: transparent; color: var(--texto);
+  padding: 7px 10px; border-radius: 9px; min-height: 38px; }
+.lateral-area:hover { background: color-mix(in srgb, var(--primario) 8%, var(--tarjeta)); }
+.lateral-area.aqui { font-weight: 650; }
+.lateral-area.activa { background: color-mix(in srgb, var(--primario) 14%, var(--tarjeta)); color: var(--primario); font-weight: 600; }
+.lateral-area .lateral-texto { flex: 1; }
+.lateral-flecha { color: var(--suave); display: inline-flex; }
+.lateral-sub { margin: 2px 0 6px 19px; padding-left: 10px; border-left: 1px solid var(--borde); display: flex; flex-direction: column; gap: 1px; }
+.lateral-grupo { display: flex; flex-direction: column; gap: 1px; }
+.lateral-titulo { font-size: .66rem; text-transform: uppercase; letter-spacing: .06em; color: var(--suave); margin: 8px 0 2px 8px; }
+.lateral-boton, .lateral .barra-item > button { display: flex; align-items: center; gap: 6px; width: 100%; text-align: left; background: transparent; color: var(--texto);
+  padding: 6px 8px; border-radius: 8px; font-size: .9rem; text-decoration: none; min-height: 34px; }
+.lateral-boton:hover, .lateral .barra-item > button:hover { background: color-mix(in srgb, var(--primario) 8%, var(--tarjeta)); }
+.lateral-boton.activa, .lateral .barra-item > button.activa { background: color-mix(in srgb, var(--primario) 14%, var(--tarjeta)); color: var(--primario); font-weight: 600; }
+.lateral-boton.avanzado { color: var(--suave); }
+.lateral-boton.peligro { color: var(--aviso); background: transparent; }
+.lateral li .lateral-area span, .movil-barra span { color: inherit; font-size: inherit; }
+.lateral li .lateral-titulo { color: var(--suave); font-size: .66rem; }
+.lateral li .etiqueta-modo { color: var(--suave); font-size: .62rem; }
+.lateral-boton:disabled { opacity: .55; }
+.lateral .barra-lista { position: static; min-width: 0; box-shadow: none; border: 0; padding: 2px 0 2px 8px; }
+.lateral-pie { margin-top: auto; border-top: 1px solid var(--borde); padding-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+.lateral .modo { display: flex; border: 1px solid var(--borde); border-radius: 999px; padding: 3px; gap: 2px; }
+.lateral .modo button { flex: 1; background: transparent; color: var(--suave); padding: 5px 8px; border-radius: 999px; font-size: .84rem; }
+.lateral .modo button.activo { background: var(--primario); color: var(--sobre-color); }
+.lateral-plegar { display: flex; align-items: center; gap: 8px; background: transparent; color: var(--suave); padding: 6px 10px; border-radius: 8px; font-size: .84rem; }
+.lateral-plegar:hover { color: var(--texto); }
 .etiqueta-modo { margin-left: 6px; font-size: .62rem; text-transform: uppercase; letter-spacing: .04em; padding: 1px 5px;
   border: 1px solid var(--borde); border-radius: 6px; color: var(--suave); vertical-align: 1px; }
-.cinta-titulo { font-size: .7rem; text-transform: uppercase; letter-spacing: .05em; color: var(--suave); padding-left: 10px; }
-.cinta-acciones .menu-grupo { display: inline-flex; flex-direction: column; gap: 4px; }
-@media (max-width: 640px) {
-  .cinta-grupo + .cinta-grupo { border-left: 0; padding-left: 0; }
-  .cinta { gap: 8px; }
+/* Plegada: solo iconos */
+.lateral.plegada { align-items: center; padding: 10px 6px; }
+.lateral.plegada .lateral-texto, .lateral.plegada .lateral-flecha { display: none; }
+.lateral.plegada .lateral-empresa { width: auto; border: 0; padding: 4px; justify-content: center; }
+.lateral.plegada .lateral-buscar, .lateral.plegada .lateral-nuevo > button { width: 44px; justify-content: center; padding: 8px 0; }
+.lateral.plegada .lateral-area { justify-content: center; width: 44px; }
+.lateral.plegada .lateral-area.aqui { background: color-mix(in srgb, var(--primario) 14%, var(--tarjeta)); color: var(--primario); }
+.lateral.plegada .lateral-pie { width: 100%; align-items: center; }
+.lateral.plegada .modo { flex-direction: column; border-radius: 12px; }
+.lateral.plegada .modo button { padding: 4px 8px; }
+.lateral.plegada .lateral-nuevo-lista { left: 0; right: auto; }
+/* «Ir a…» */
+.ir-a { border: 0; padding: 0; background: transparent; width: min(560px, calc(100vw - 24px)); margin: 12vh auto auto; }
+.ir-a::backdrop { background: rgba(15, 23, 42, .45); }
+.ir-a-caja { background: var(--tarjeta); color: var(--texto); border: 1px solid var(--borde); border-radius: 14px; box-shadow: 0 20px 50px rgba(0,0,0,.25); overflow: hidden; }
+.ir-a-campo { display: flex; flex-direction: row; align-items: center; margin: 0; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--borde); color: var(--suave); }
+.ir-a-campo input { flex: 1; min-width: 0; width: auto; border: 0; box-shadow: none; outline: 0; background: transparent; color: var(--texto); font: inherit; font-size: 1rem; padding: 4px 0; }
+.ir-a-lista { list-style: none; margin: 0; padding: 6px; max-height: min(50vh, 420px); overflow-y: auto; }
+.ir-a-lista li { padding: 0; border: 0; display: block; }
+.ir-a-lista li.ayuda { padding: 10px; }
+.ir-a-lista button { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; width: 100%; text-align: left; background: transparent;
+  color: var(--texto); padding: 9px 10px; border-radius: 8px; }
+.ir-a-lista button small { color: var(--suave); font-size: .78rem; }
+.ir-a-lista button.activa { background: color-mix(in srgb, var(--primario) 12%, var(--tarjeta)); color: var(--primario); }
+/* Móvil */
+.movil-cabecera, .movil-barra, .cajon-fondo { display: none; }
+@media (max-width: 899px) {
+  .empresa-layout, .empresa-layout.menu-plegado { grid-template-columns: minmax(0, 1fr); padding-bottom: 76px; }
+  .empresa-layout > .lateral { display: none; }
+  .empresa-layout .ruta { display: none; }
+  .movil-cabecera { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; padding: 8px 10px; background: var(--tarjeta);
+    border: 1px solid var(--borde); border-radius: 12px; }
+  .movil-cabecera .icono { background: transparent; color: var(--texto); padding: 6px; min-width: 40px; min-height: 40px; display: grid; place-items: center; }
+  .movil-titulo { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .movil-titulo strong { font-size: .92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .movil-titulo small { color: var(--suave); font-size: .78rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .movil-barra { display: flex; justify-content: space-around; align-items: center; position: fixed; z-index: 50; left: 0; right: 0; bottom: 0;
+    background: var(--tarjeta); border-top: 1px solid var(--borde); padding: 6px 4px calc(8px + env(safe-area-inset-bottom)); }
+  .movil-barra > button { display: flex; flex-direction: column; align-items: center; gap: 2px; background: transparent; color: var(--suave);
+    font-size: .7rem; padding: 4px 6px; min-width: 60px; min-height: 48px; }
+  .movil-barra > button.activa { color: var(--primario); font-weight: 600; }
+  .movil-nuevo { position: relative; }
+  .movil-nuevo .mas { width: 52px; height: 42px; border-radius: 14px; display: grid; place-items: center; padding: 0; }
+  .movil-nuevo .lateral-nuevo-lista { top: auto; bottom: calc(100% + 10px); left: 50%; right: auto; transform: translateX(-50%); }
+  .cajon-fondo { display: block; position: fixed; inset: 0; z-index: 70; background: rgba(15, 23, 42, .45); }
+  .lateral.cajon { position: absolute; top: 0; left: 0; bottom: 0; width: min(320px, 86vw); max-height: none; height: 100%; border-radius: 0 14px 14px 0;
+    box-shadow: 8px 0 30px rgba(0,0,0,.2); }
+  .boton-ia { bottom: 84px; }
+}
+@media print {
+  .lateral, .movil-cabecera, .movil-barra, .nota-editar { display: none !important; }
+  .empresa-layout, .empresa-layout.menu-plegado { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* v0.64.0 · Cartera de efectos (ADR 0073) */
@@ -1832,10 +1919,7 @@ tr.inactiva td { opacity: 0.6; }
 .nota-memoria h3 { margin: 0 0 8px; font-size: 1rem; }
 .nota-memoria .texto-nota { white-space: pre-wrap; margin: 8px 0; }
 .nota-editar textarea { width: 100%; font: inherit; padding: 8px; border: 1px solid var(--borde); border-radius: 8px; background: var(--tarjeta); color: var(--texto); }
-@media print {
-  .areas-pestanas, .cinta, .nota-editar { display: none !important; }
-  .nota-memoria { break-inside: avoid; }
-}
+@media print { .nota-memoria { break-inside: avoid; } }
 
 /* =====================================================================================================================
    v0.68.0-boceto · Portada copiada del boceto de Diosvely (borrador para revisar). Todo cuelga de .boceto, así que no
@@ -2134,7 +2218,7 @@ body:has(.inicio) .cabecera { padding: 6px 0 4px; }
 .in-empresa-texto small { color: var(--bo-suave); font-size: .84rem; }
 .in-insignias { display: flex; flex-wrap: wrap; gap: 6px; } .in-insignias:empty { display: none; }
 .in-iniciales { display: grid; place-items: center; flex: none; width: 42px; height: 42px; border-radius: 12px; font-weight: 800; color: #fff;
-  background: linear-gradient(135deg, var(--bo-azul), var(--bo-turquesa)); }
+  background: linear-gradient(135deg, #1a56f0, #0f9d8a); }
 .in-iniciales.demo { background: linear-gradient(135deg, #f59e0b, #f97316); }
 
 /* El panel donde se abre cada formulario (por debajo de los avisos de useNotice, que van a z-index 1000) */

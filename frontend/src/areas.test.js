@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { AREAS, areaOf, firstScreen, isActive, isAdvanced, screenOf, visibleAreas, visibleGroups } from './areas'
+import { AREAS, BOTTOM_AREAS, MOBILE_BAR, areaOf, filterEntries, firstScreen, isActive, isAdvanced, newActions, screenOf, searchEntries,
+         showGroupTitle, visibleAreas, visibleGroups } from './areas'
 import { SCREENS } from './screens'
 import es from './i18n/es'
 import en from './i18n/en'
@@ -65,6 +66,46 @@ describe('Interfaz por áreas (v0.63.0)', () => {
       for (const a of AREAS) for (const g of a.groups) expect(d.areaGroup[g.id], g.id).toBeTruthy()
       for (const k of ['practice', 'pgc', 'treasury_accounts', 'treasury_forecast', 'treasury_reconcile']) expect(d.areaItem[k]).toBeTruthy()
       expect(d.areaGroup.companyActions).toBeTruthy()
+    }
+  })
+})
+
+describe('Barra lateral (v0.70.0, ADR 0081)', () => {
+  it('sin accesos directos ↗: cada pantalla sale una sola vez en el menú', () => {
+    for (const a of AREAS) for (const g of a.groups) for (const it of g.items) expect(it.to, `${a.id}.${g.id}`).toBeUndefined()
+  })
+  it('Aprender y Configuración van abajo y existen como áreas', () => {
+    for (const id of BOTTOM_AREAS) expect(AREAS.some((a) => a.id === id)).toBe(true)
+  })
+  it('el título del grupo solo sale si tiene más de un botón (regresión: «Cobros y pagos › Cobros y pagos»)', () => {
+    const t = visibleGroups('treasury', all())
+    expect(showGroupTitle(t.find((g) => g.id === 'collect'))).toBe(false)
+    expect(showGroupTitle(t.find((g) => g.id === 'cash'))).toBe(true)
+  })
+  it('«Ir a…» encuentra las pantallas sin tildes ni mayúsculas, también por el área', () => {
+    const entries = searchEntries(visibleAreas(all()), all())
+    expect(entries[0]).toEqual({ area: 'home', group: null, item: 'home' })
+    expect(entries.some((e) => e.item?.dash)).toBe(false)
+    const names = { journal: 'Libro diario', settlement: 'Liquidar IVA', balance: 'Balance', closing: 'Cierre del ejercicio' }
+    const text = (e) => `${names[e.item] ?? ''} ${e.area === 'reports' ? 'Informes' : ''}`
+    expect(filterEntries(entries, 'DIARIO', text).map((e) => e.item)).toEqual(['journal'])
+    expect(filterEntries(entries, 'iva', text).map((e) => e.item)).toEqual(['settlement'])
+    expect(filterEntries(entries, 'informes balance', text).map((e) => e.item)).toEqual(['balance'])
+    expect(filterEntries(entries, '  ', text)).toHaveLength(entries.length)
+  })
+  it('«+ Nuevo» solo ofrece lo que se puede abrir (una demo ajena no puede crear asientos)', () => {
+    expect(newActions(all().allowed).map((a) => a.id)).toEqual(['entry', 'invoice', 'partner', 'payment'])
+    const o = all(); o.allowed.delete('entry')
+    expect(newActions(o.allowed).map((a) => a.id)).not.toContain('entry')
+  })
+  it('la barra del móvil lleva a pantallas que existen', () => {
+    for (const b of MOBILE_BAR) expect(b.screen === 'home' || SCREENS.some((s) => s.id === b.screen), b.id).toBe(true)
+  })
+  it('los textos de la barra lateral en los dos idiomas', () => {
+    for (const d of [es, en]) {
+      for (const k of ['change', 'search', 'searchPlaceholder', 'searchNone', 'new', 'collapse', 'expand', 'menu', 'bar']) expect(d.side[k], k).toBeTruthy()
+      for (const a of newActions(all().allowed)) expect(d.side.newItem[a.id], a.id).toBeTruthy()
+      for (const b of MOBILE_BAR) expect(d.side[`bar_${b.id}`], b.id).toBeTruthy()
     }
   })
 })

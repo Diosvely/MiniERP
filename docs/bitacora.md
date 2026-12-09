@@ -2291,3 +2291,12 @@ portada; el glosario, el README y once ADR.
   Bitácora y ADR 0078 a 0080 al día, versión 0.69.1 y una prueba que la compara con el CHANGELOG. El título de la
   portada deja de decir «más completo» (lenguaje de captación): ahora es «Tu laboratorio contable claro y visual».
 - **Lo aprendido:** lo que no comprueba una prueba se desfasa; la versión de la web seguía en la 0.60.9.
+
+## 2026-12-09 · v0.70.0 · Barra lateral plegable
+- **Por qué:** con las pestañas de la v0.63 había dos filas de menú, las 9 áreas no cabían y en el móvil la cinta
+  llenaba la pantalla. Diosvely dudaba entre volver a la izquierda o seguir arriba.
+- **Qué se hizo:** antes de tocar nada, capturas del acordeón antiguo y de las pestañas, y dos maquetas. Eligió la
+  barra lateral plegable con una sola área abierta, «Ir a…» (Ctrl K), «+ Nuevo» y, en el móvil, barra abajo y cajón.
+- **Lo aprendido:** el historial dice por qué se cambió algo, no siempre qué fallaba. El acordeón no fallaba por estar
+  a la izquierda sino por tener 10 pantallas mezcladas; ordenado por áreas, el lateral vuelve a funcionar.
+

@@ -2,7 +2,7 @@
 
 - **Fecha:** 2026-12-04
 - **Versión:** v0.63.0
-- **Estado:** aceptada (Diosvely, 04-12-2026: opción B del boceto, «áreas arriba con cinta»; L1 y L8). Solo web, sin
+- **Estado:** sustituida en la navegación por el ADR 0081 (v0.70.0, barra lateral); siguen vigentes las áreas, la regla de tamaño y el modo Básico. Antes: aceptada (Diosvely, 04-12-2026: opción B del boceto, «áreas arriba con cinta»; L1 y L8). Solo web, sin
   migración. Primera parte del rediseño; la v0.63.1 traerá el Inicio nuevo, el buscador «Ir a…» y el botón «Nuevo».
 
 ## Contexto

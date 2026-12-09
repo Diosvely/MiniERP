@@ -1,4 +1,4 @@
-// v0.63.0 · INTERFAZ POR ÁREAS (ADR 0072): las pestañas de arriba (una por área) y la cinta de debajo, con las
+// v0.63.0 · INTERFAZ POR ÁREAS (ADR 0072; desde la v0.70.0 en la barra lateral, ADR 0081): antes pestañas arriba y cinta, con las
 // pantallas del área abierta en grupos con nombre. Sustituye al menú lateral en acordeón, que crecía hacia abajo con
 // cada módulo nuevo. Regla para que no se descontrole: como mucho 4 grupos por área y unos 5 botones por grupo.
 //
@@ -14,7 +14,7 @@ export const AREAS = [
   { id: 'accounting', groups: [
     { id: 'record', items: ['entries'] },
     { id: 'consult', items: ['journal', 'reports', 'accounts'] },
-    { id: 'close', items: ['adjustments', 'closing', { to: 'balance' }, { to: 'pyg' }] },
+    { id: 'close', items: ['adjustments', 'closing'] },   // v0.70.0 · sin accesos ↗: el Balance y la PyG viven en Informes
   ] },
   { id: 'billing', groups: [
     { id: 'documents', items: ['invoices'] },
@@ -105,3 +105,39 @@ export function isActive(item, section, param) {
   if (p === undefined) return section !== 'treasury' || !param || param === 'accounts'
   return param === p
 }
+
+// =====================================================================================================================
+// v0.70.0 · BARRA LATERAL (ADR 0081): las mismas áreas, ahora en una lista a la izquierda con una sola abierta.
+// Aprender y Configuración van abajo, separadas de las áreas de trabajo.
+export const BOTTOM_AREAS = ['learn', 'config']
+
+// El título de un grupo solo se enseña si el grupo tiene más de un botón (así no sale «Cobros y pagos › Cobros y pagos»)
+export const showGroupTitle = (g) => g.items.length > 1
+
+// Todo lo que se puede abrir, para el buscador «Ir a…»: área, grupo y botón (sin las listas de tableros)
+export function searchEntries(areas, opts) {
+  const out = []
+  for (const a of areas) {
+    if (a.id === 'home') { out.push({ area: 'home', group: null, item: 'home' }); continue }
+    for (const g of visibleGroups(a.id, opts)) for (const it of g.items) if (!it.dash) out.push({ area: a.id, group: showGroupTitle(g) ? g.id : null, item: it })
+  }
+  return out
+}
+
+// Busca sin mayúsculas ni tildes, en el nombre de la pantalla y en el del área («iva» encuentra Liquidar IVA)
+export const fold = (s) => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+export function filterEntries(entries, query, text) {
+  const words = fold(query).split(/\s+/).filter(Boolean)
+  if (!words.length) return entries
+  return entries.filter((e) => { const hay = fold(text(e)); return words.every((w) => hay.includes(w)) })
+}
+
+// El botón «+ Nuevo»: lo que se crea más a menudo, cada cosa en su pantalla (solo si se puede escribir)
+export const NEW_ACTIONS = [
+  { id: 'entry', screen: 'entry' }, { id: 'invoice', screen: 'invoices' },
+  { id: 'partner', screen: 'partners' }, { id: 'payment', screen: 'payments' },
+]
+export const newActions = (allowed) => NEW_ACTIONS.filter((a) => allowed.has(a.screen))
+
+// La barra de abajo del móvil: lo de cada día (el «+» y el «Menú» los pone la barra)
+export const MOBILE_BAR = [{ id: 'home', screen: 'home' }, { id: 'journal', screen: 'journal' }, { id: 'reports', screen: 'balance' }]

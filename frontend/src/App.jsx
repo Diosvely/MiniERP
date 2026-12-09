@@ -58,8 +58,8 @@ function Layout({ session }) {
               <img src={theme === 'dark' ? '/logo-oscuro.svg' : '/logo-claro.svg'} width="1091" height="300"
                    alt={`${t('appTitle')} · ${t('landingTagline')}`} />
             </p>
-          : session && route.length === 0
-            // v0.69.0 · en el Inicio tras entrar, el mismo logo que la portada (dentro del h1, con el nombre en el alt)
+          : session && (route.length === 0 || route[0] === 'empresa')
+            // v0.69.0 · en el Inicio tras entrar, el mismo logo que la portada (dentro del h1, con el nombre en el alt); v0.70.0: también dentro de una empresa
             ? <h1 className="cabecera-logo">
                 <img src={theme === 'dark' ? '/logo-oscuro.svg' : '/logo-claro.svg'} width="1091" height="300"
                      alt={`${t('appTitle')} · ${t('landingTagline')}`} />

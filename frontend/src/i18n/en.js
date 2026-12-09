@@ -168,6 +168,12 @@ export default {
     home: 'Home', accounting: 'Accounting', billing: 'Invoicing', treasury: 'Treasury', taxes: 'Taxes',
     business: 'Business management', reports: 'Reports', learn: 'Learn', config: 'Settings',
   },
+  side: {
+    change: 'Change company', search: 'Go to a screen…', searchPlaceholder: 'Type: journal, VAT, balance…', searchNone: 'No screen has that name.',
+    new: 'New', newItem: { entry: 'Journal entry', invoice: 'Invoice', partner: 'Customer or vendor', payment: 'Collection or payment' },
+    collapse: 'Collapse menu', expand: 'Expand menu', menu: 'Menu', bar: 'Quick access',
+    bar_home: 'Home', bar_journal: 'Journal', bar_reports: 'Reports',
+  },
   areaGroup: {
     record: 'Record', consult: 'Look up', close: 'Closing', documents: 'Documents', partners: 'Partners',
     collect: 'Payments', cash: 'Accounts and banks', vat: 'VAT / IGIC', withholding: 'Withholdings',

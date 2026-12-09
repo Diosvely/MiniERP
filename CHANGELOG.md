@@ -2,6 +2,22 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [0.70.0] - 2026-12-09
+### Cambiado
+- **Navegación dentro de la empresa: barra lateral plegable** (ADR 0081, elegida por Diosvely). Sustituye a las
+  pestañas de arriba y la cinta de la v0.63.0:
+  - las áreas en una lista a la izquierda; solo se despliega la de la pantalla abierta; Aprender y Configuración abajo;
+  - «Plegar menú» la deja en una columna de iconos (se recuerda en el navegador);
+  - arriba, la empresa (para cambiar de empresa), **«Ir a una pantalla…»** con Ctrl K y **«+ Nuevo»** (asiento, factura,
+    cliente o proveedor, cobro o pago);
+  - sin accesos ↗ (Balance y PyG solo en Informes) y sin título en los grupos de un solo botón;
+  - **móvil:** una línea arriba (menú, empresa y ruta, buscar) y una barra abajo (Inicio · Diario · + · Informes · Menú);
+    «Menú» abre la misma barra en un cajón.
+- Dentro de una empresa, arriba sale el logo (como en el Inicio). Volver, el nombre y Básico/Auditor pasan a la barra.
+### Pruebas
+- `src/areas.test.js`: sin accesos ↗, títulos de grupo solo con más de un botón, «Ir a…» sin tildes ni mayúsculas,
+  «+ Nuevo» según permisos, barra del móvil y textos en los dos idiomas.
+
 ## [0.69.1] - 2026-12-09
 ### Cambiado
 - **README corto**, pensado para quien examina el proyecto: qué es, qué demuestra, 6 capturas, arquitectura, cómo

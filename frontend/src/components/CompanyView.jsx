@@ -26,9 +26,14 @@ import CaseStudy from './CaseStudy'
 import MonthBar from './MonthBar'
 import TempBadge from './TempBadge'
 import SyntheticInfo from './SyntheticInfo'
-import AreaNav from './AreaNav'
+import SideNav from './SideNav'
+import { AREA_ICONS } from '../sidebar'
+import { companyInitials as initials } from '../inicio'
+import GoTo from './GoTo'
+import { LayoutGrid, Menu, Plus, Search } from 'lucide-react'
+import { ICON } from '../icons'
 import { SCREENS } from '../screens'
-import { areaOf, firstScreen, isAdvanced, visibleAreas, visibleGroups } from '../areas'
+import { MOBILE_BAR, areaOf, isAdvanced, newActions, searchEntries, visibleAreas } from '../areas'
 import Dashboard from './Dashboard'
 import Entries from './Entries'
 import Withholdings from './Withholdings'
@@ -55,6 +60,9 @@ import { computeWorkDate } from '../workDate'
 // Modo elegido: se guarda en este navegador (si no deja guardar, siempre empieza en Básico)
 const savedMode = () => { try { return localStorage.getItem('erp-modo') === 'auditor' ? 'auditor' : 'basic' } catch { return 'basic' } }
 const saveMode = (m) => { try { localStorage.setItem('erp-modo', m) } catch { /* sin almacenamiento */ } }
+// v0.70.0 · Barra lateral plegada o no: se recuerda en este navegador
+const savedFold = () => { try { return localStorage.getItem('erp-menu-plegado') === '1' } catch { return false } }
+const saveFold = (v) => { try { localStorage.setItem('erp-menu-plegado', v ? '1' : '0') } catch { /* sin almacenamiento */ } }
 
 //   readOnly   → empresa demo de otro usuario (o rol viewer): solo consultar
 //   canPublish → el propietario de la app o el titular de los datos (Miembro) publican/despublican la demo
@@ -147,19 +155,45 @@ export default function CompanyView({ company: base, readOnly, canPublish, isOwn
   const [deleting, setDeleting] = useState(false)
   const canDelete = company.my_role === 'admin'
 
-  // El área abierta: la de la pantalla actual, o la pestaña que se pulsó si no lleva a ninguna pantalla (Configuración
-  // con solo las acciones de la empresa)
-  const [picked, setPicked] = useState(null)
-  const area = picked?.at === section ? picked.area : areaOf(section)
+  // El área de la pantalla abierta (la barra lateral despliega esa)
+  const area = areaOf(section)
   const companyActions = canPublish || canDelete
   const areas = visibleAreas(navOpts, { companyActions })
-  const groups = visibleGroups(area, navOpts)
   // La ruta Área › Pantalla (en Tesorería, la pestaña abierta)
   const crumb = section === 'treasury' ? t(`areaItem.treasury_${['forecast', 'reconcile', 'bills', 'remittances'].includes(params[0]) ? params[0] : 'accounts'}`) : label(section)
-  function pickArea(a) {
-    const first = a === 'home' ? 'home' : firstScreen(a, navOpts)
-    if (first && a !== area) { setPicked(null); go(first) } else setPicked({ area: a, at: section })
+
+  // v0.70.0 · Barra lateral (ADR 0081): plegada o no, el cajón del móvil, «Ir a…» y «+ Nuevo»
+  const [collapsed, setCollapsedState] = useState(savedFold)
+  const setCollapsed = (v) => { setCollapsedState(v); saveFold(v) }
+  const [drawer, setDrawer] = useState(false)
+  const [search, setSearch] = useState(false)
+  const [newSheet, setNewSheet] = useState(false)
+  const newItems = readOnly ? [] : newActions(new Set(allowed))
+  const entries = searchEntries(areas, navOpts)
+  const entryName = (e) => {
+    const it = e.item
+    if (it === 'home') return t('area.home')
+    if (typeof it !== 'string') return t(`areaItem.${it.key}`)
+    const [s0, p] = it.split('/')
+    if (!p && s0 === 'ecpn') return t('areaItem.ecpn')
+    return p ? t(`areaItem.${s0}_${p}`) : (s0 === 'treasury' ? t('areaItem.treasury_accounts') : label(s0))
   }
+  const entryWhere = (e) => (e.area === 'home' ? '' : [t(`area.${e.area}`), e.group ? t(`areaGroup.${e.group}`) : ''].filter(Boolean).join(' › '))
+  function pickEntry(e) {
+    setSearch(false); setDrawer(false)
+    if (typeof e.item !== 'string') return navigate(e.item.href)
+    if (isAdvanced(e.item, navOpts)) setMode('auditor')
+    go(e.item)
+  }
+  // Ctrl K (⌘ K en Mac) abre «Ir a…» desde cualquier pantalla de la empresa; Escape cierra el cajón del móvil
+  useEffect(() => {
+    function keys(e) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setSearch(true) }
+      if (e.key === 'Escape') { setDrawer(false); setNewSheet(false) }
+    }
+    window.addEventListener('keydown', keys)
+    return () => window.removeEventListener('keydown', keys)
+  }, [])
 
   // v0.41.2 · «Pasar al asiento» desde el Tutor del panel: lleva la propuesta a Nuevo asiento (estés donde estés)
   function draftFromTutor(d) {
@@ -167,62 +201,65 @@ export default function CompanyView({ company: base, readOnly, canPublish, isOwn
     if (section !== 'entry') go('entry')
   }
 
+  const navProps = { company, areas, area, section, param: params[0] ?? null, navOpts, label, hint: sub, mode, onMode: setMode,
+    onBack, onSearch: () => { setDrawer(false); setSearch(true) }, newItems, extra: (canPublish || canDelete) ? (
+    <div className="lateral-grupo">
+      <span className="lateral-titulo">{t('areaGroup.companyActions')}</span>
+      {canPublish && (
+        <button type="button" className="lateral-boton"
+                onClick={() => { setDrawer(false); (company.is_demo ? setDemo(false) : setPublishing({ credit: company.data_credit ?? '', accepted: false })) }}>
+          {company.is_demo ? t('unpublishDemo') : t('publishDemo')}
+        </button>
+      )}
+      {canDelete && (
+        <button type="button" className="lateral-boton peligro" disabled={company.is_demo}
+                title={company.is_demo ? t('deleteCompanyDemoHint') : undefined}
+                onClick={() => { setDrawer(false); setDeleting(true); window.scrollTo?.({ top: 0 }) }}>
+          {t('deleteCompanyMenu')}
+        </button>
+      )}
+    </div>) : null }
+  const BAR_ICONS = { home: AREA_ICONS.home, journal: AREA_ICONS.accounting, reports: AREA_ICONS.reports }
+  function barButton(b) {
+    const Icon = BAR_ICONS[b.id]
+    const on = b.id === 'reports' ? area === 'reports' : section === b.screen
+    return (
+      <button key={b.id} type="button" className={on ? 'activa' : ''} aria-current={on ? 'page' : undefined} onClick={() => go(b.screen)}>
+        <Icon {...ICON} size={20} /><span>{t(`side.bar_${b.id}`)}</span>
+      </button>
+    )
+  }
+
   return (
     <AiProvider company={company}>
-    <div className="empresa-layout">
-      <div className="empresa-cabecera">
-        <button className="secundario" onClick={onBack}>← {t('back')}</button>
-        <div>
-          <strong>
-            {company.name} {company.is_demo && <span className="insignia">{t('demoBadge')}</span>}
-          </strong>
-          <span>{t(`territory.${company.tax_territory}`)}</span>
-          {company.data_credit && <span className="mencion">📊 {company.data_credit}</span>}
+    <div className={`empresa-layout${collapsed ? ' menu-plegado' : ''}`}>
+      {/* v0.70.0 · La barra lateral (ADR 0081): sustituye a las pestañas y la cinta de la v0.63.0 */}
+      <SideNav {...navProps} collapsed={collapsed} onCollapse={setCollapsed} />
+      {/* En el móvil, la misma barra en un cajón que se abre con «Menú» */}
+      {drawer && (
+        <div className="cajon-fondo" onClick={(e) => { if (e.target === e.currentTarget) setDrawer(false) }}>
+          <SideNav {...navProps} drawer onClose={() => setDrawer(false)} />
         </div>
-        {company.monthly && workMonth && (
-          <MonthBar company={company} readOnly={readOnly} onChanged={() => { setWork(null); setMonthKey((k) => k + 1); setRefreshKey((k) => k + 1) }} />)}
-        <div className="modo" role="group" aria-label={t('modeLabel')}>
-          {['basic', 'auditor'].map((m) => (
-            <button key={m} type="button" className={mode === m ? 'activo' : ''} aria-pressed={mode === m}
-                    title={t(`modeHelp.${m}`)} onClick={() => setMode(m)}>
-              {t(`mode.${m}`)}
-            </button>
-          ))}
-        </div>
+      )}
+      <div className="empresa-principal">
+      {/* v0.70.0 · Móvil: una sola línea arriba (menú, empresa y ruta, buscar) */}
+      <div className="movil-cabecera">
+        <button type="button" className="icono" aria-label={t('side.menu')} aria-expanded={drawer} onClick={() => setDrawer(true)}><Menu {...ICON} size={22} /></button>
+        <span className="lateral-avatar" aria-hidden="true">{initials(company.name)}</span>
+        <span className="movil-titulo">
+          <strong>{company.name} {company.is_demo && <span className="insignia">{t('demoBadge')}</span>}</strong>
+          <small>{section === 'home' ? t(`territory.${company.tax_territory}`) : `${area !== 'home' ? `${t(`area.${area}`)} › ` : ''}${crumb}`}</small>
+        </span>
+        <button type="button" className="icono" aria-label={t('side.search')} onClick={() => setSearch(true)}><Search {...ICON} size={20} /></button>
       </div>
+      {company.data_credit && <p className="mencion">📊 {company.data_credit}</p>}
+      {company.monthly && workMonth && (
+        <MonthBar company={company} readOnly={readOnly} onChanged={() => { setWork(null); setMonthKey((k) => k + 1); setRefreshKey((k) => k + 1) }} />)}
       {/* v0.49.0 · Empresa temporal de un registrado: cuándo se borra */}
       {company.temporary && <TempBadge company={company} />}
       {/* v0.59.0 · Empresa sintética: su semilla y «Copiar datos para informar de un error» */}
       {company.synthetic_seed && (
         <SyntheticInfo company={company} onDone={() => { onChanged({ id: company.id, synthetic_left: 0 }); setRefreshKey((k) => k + 1) }} />)}
-      {/* v0.63.0 · Las áreas arriba y la cinta con las pantallas del área abierta (sustituye al menú lateral) */}
-      <AreaNav company={company} areas={areas} area={area} groups={groups} section={section} param={params[0] ?? null}
-               label={label} hint={sub} onArea={pickArea}
-               advanced={(it) => isAdvanced(it, navOpts)} onAuditor={() => setMode('auditor')}
-               extra={area === 'config' && companyActions ? (
-                 <div className="cinta-grupo">
-                   <div className="cinta-botones cinta-acciones">
-        {canPublish && (
-          <div className="menu-grupo">
-            <button type="button" className="secundario"
-                    onClick={() => (company.is_demo ? setDemo(false) : setPublishing({ credit: company.data_credit ?? '', accepted: false }))}>
-              {company.is_demo ? t('unpublishDemo') : t('publishDemo')}
-            </button>
-          </div>
-        )}
-        {canDelete && (
-          <div className="menu-grupo">
-            <button type="button" className="secundario peligro" disabled={company.is_demo}
-                    title={company.is_demo ? t('deleteCompanyDemoHint') : undefined}
-                    onClick={() => { setDeleting(true); window.scrollTo?.({ top: 0 }) }}>
-              {t('deleteCompanyMenu')}
-            </button>
-            {company.is_demo && <small className="ayuda">{t('deleteCompanyDemoHint')}</small>}
-          </div>
-        )}
-                   </div>
-                   <span className="cinta-titulo">{t('areaGroup.companyActions')}</span>
-                 </div>) : null} />
 
       <section className="empresa-contenido" ref={contentRef}>
         {readOnly && <p className="solo-lectura">👁 {t('readOnly')}</p>}
@@ -303,6 +340,24 @@ export default function CompanyView({ company: base, readOnly, canPublish, isOwn
         {section === 'access' && isOwner && <CompanyAccess company={company} />}
         </Fragment>)}
       </section>
+      </div>
+      {/* v0.70.0 · Móvil: la barra de abajo con lo de cada día, «+ Nuevo» en el centro y «Menú» */}
+      <nav className="movil-barra" aria-label={t('side.bar')}>
+        {MOBILE_BAR.filter((b) => b.screen === 'home' || allowed.includes(b.screen)).slice(0, 2).map((b) => barButton(b))}
+        {newItems.length > 0 && (
+          <div className="movil-nuevo">
+            <button type="button" className="mas" aria-label={t('side.new')} aria-expanded={newSheet} onClick={() => setNewSheet(!newSheet)}><Plus {...ICON} size={22} /></button>
+            {newSheet && (
+              <ul className="lateral-nuevo-lista">
+                {newItems.map((n) => <li key={n.id}><button type="button" onClick={() => { setNewSheet(false); go(n.screen) }}>{t(`side.newItem.${n.id}`)}</button></li>)}
+              </ul>
+            )}
+          </div>
+        )}
+        {MOBILE_BAR.filter((b) => allowed.includes(b.screen)).slice(2).map((b) => barButton(b))}
+        <button type="button" className={drawer ? 'activa' : ''} onClick={() => setDrawer(true)}><LayoutGrid {...ICON} size={20} /><span>{t('side.menu')}</span></button>
+      </nav>
+      <GoTo open={search} entries={entries} name={entryName} where={entryWhere} onPick={pickEntry} onClose={() => setSearch(false)} />
       <AiPanel company={company} canWrite={!readOnly} onDraft={draftFromTutor} />
     </div>
     </AiProvider>

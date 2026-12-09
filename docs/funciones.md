@@ -22,8 +22,10 @@ La lista completa de funciones, por áreas. Antes estaba en el README. Volver al
     pendiente de cobro y de pago, y la **tesorería a fin de mes** en un gráfico. Cada cifra lleva a su informe. Salen
     arriba en las empresas importadas y demos; en una empresa propia, cuando ya tiene lo básico (y la ruta se pliega
     al completarla).
-- **Áreas arriba y cinta (v0.63.0):** las áreas en pestañas (Contabilidad, Facturación, Tesorería, Impuestos, Gestión
-  empresarial, Informes, Aprender, Configuración) y, debajo, la cinta con las pantallas del área abierta en grupos.
+- **Barra lateral (v0.70.0, ADR 0081):** las áreas (Contabilidad, Facturación, Tesorería, Impuestos, Gestión
+  empresarial, Informes; abajo Aprender y Configuración) en una lista a la izquierda, con solo la abierta desplegada.
+  Se pliega a iconos. Arriba, la empresa, **«Ir a una pantalla…» (Ctrl K)** y **«+ Nuevo»**. En el móvil, barra abajo
+  (Inicio · Diario · + · Informes · Menú) y el menú en un cajón.
 - **Modo Básico / Auditor:** en Básico se ven todas las áreas; las pantallas del modo Auditor salen atenuadas, con su
   etiqueta, y al pulsarlas se cambia de modo (ADR 0072).
 - **Pantalla ancha en el PC:** hasta 1.600 px, con las tarjetas pequeñas de dos en dos; en el móvil, una columna.

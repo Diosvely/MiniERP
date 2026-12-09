@@ -58,7 +58,13 @@ function Layout({ session }) {
               <img src={theme === 'dark' ? '/logo-oscuro.svg' : '/logo-claro.svg'} width="1091" height="300"
                    alt={`${t('appTitle')} · ${t('landingTagline')}`} />
             </p>
-          : <h1>{t('appTitle')}</h1>}
+          : session && route.length === 0
+            // v0.69.0 · en el Inicio tras entrar, el mismo logo que la portada (dentro del h1, con el nombre en el alt)
+            ? <h1 className="cabecera-logo">
+                <img src={theme === 'dark' ? '/logo-oscuro.svg' : '/logo-claro.svg'} width="1091" height="300"
+                     alt={`${t('appTitle')} · ${t('landingTagline')}`} />
+              </h1>
+            : <h1>{t('appTitle')}</h1>}
         {/* v0.66.0 · menú de la portada: lleva a sus secciones sin tocar la ruta */}
         {!session && route[0] !== 'glosario' && (
           <nav className={menu ? 'portada-menu abierto' : 'portada-menu'} aria-label={t('landingLinks')}>

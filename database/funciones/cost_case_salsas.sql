@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.cost_case_salsas · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0111_process_costing   →   la vigente es la de 0111_process_costing
+-- Definida en: 0111_process_costing 0112_process_costing_wip   →   la vigente es la de 0112_process_costing_wip
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.cost_case_salsas(e uuid, p_mode text)
@@ -11,7 +11,7 @@ CREATE OR REPLACE FUNCTION erp.cost_case_salsas(e uuid, p_mode text)
 AS $function$
 declare
   c text; agri uuid; dist uuid; envs uuid; maq uuid; sumi uuid; gest uuid; cli1 uuid; cli2 uuid;
-  f uuid; v_month uuid;
+  f uuid; v_jan uuid; v_feb uuid;
 begin
   if not erp.is_admin(e) then raise exception 'No permission: only the company admin can load a case'; end if;
   if exists (select 1 from erp.journal_entries j where j.company_id = e) or exists (select 1 from erp.cost_months m where m.company_id = e) then
@@ -23,7 +23,8 @@ begin
   foreach c in array array['57200001:Banco', '60100001:Compras de materias primas', '60200001:Compras de otros aprovisionamientos',
     '62300001:Gestoría', '62500001:Primas de seguros', '62800001:Suministros', '64000001:Sueldos y salarios',
     '64200001:Seguridad Social a cargo de la empresa', '70100001:Ventas de productos terminados', '21300001:Molino',
-    '21300002:Envasadora', '35000001:Productos terminados', '71200001:Variación de existencias de productos terminados'] loop
+    '21300002:Envasadora', '35000001:Productos terminados', '71200001:Variación de existencias de productos terminados',
+    '33000001:Productos en curso', '71000001:Variación de existencias de productos en curso'] loop
     if not exists (select 1 from erp.gl_accounts where company_id = e and account_no = split_part(c, ':', 1)) then
       perform erp.create_posting_account(e, split_part(c, ':', 1), split_part(c, ':', 2));
     end if;
@@ -37,6 +38,7 @@ begin
   select partner_id into cli1 from erp.create_partner(e, 'customer', 'Supermercados Ficticios Isleños SL', 'B38106068');
   select partner_id into cli2 from erp.create_partner(e, 'customer', 'Tienda Gourmet Ficticia SL',        'B38107074');
 
+  -- ============================== ENERO ==============================
   -- 1. Constitución
   perform erp.equity_incorporation(jsonb_build_object('company_id', e, 'date', '2026-01-01', 'capital', 60000, 'bank_account_no', '57200001'));
   perform erp.case_mark(e, 1);
@@ -49,13 +51,13 @@ begin
   perform erp.create_fixed_asset(jsonb_build_object('company_id', e, 'name', 'Envasadora', 'asset_account_no', '21300002', 'cost', 60000,
     'useful_life_months', 120, 'start_date', '2026-01-01', 'acquisition_date', '2026-01-01', 'invoice_id', f));
   perform erp.case_mark(e, 2);
-  -- 3. Compras de materiales (601 y 602)
+  -- 3. Compras de materiales (601 y 602). AF-67: la verdura y el aceite, con IGIC 0 %
   perform erp.case_invoice(e, 'purchase', agri, '2026-01-05', 'AG-1', 'Verdura de enero',
-    '[{"account_no": "60100001", "amount": 1500, "tax_code": "IGIC7", "description": "Pimiento rojo · 500 kg"},
-      {"account_no": "60100001", "amount": 1600, "tax_code": "IGIC7", "description": "Pimiento verde y cilantro · 400 kg"},
-      {"account_no": "60100001", "amount": 1200, "tax_code": "IGIC7", "description": "Pimienta picona · 200 kg"}]');
+    '[{"account_no": "60100001", "amount": 1500, "tax_code": "IGIC0", "description": "Pimiento rojo · 500 kg"},
+      {"account_no": "60100001", "amount": 1600, "tax_code": "IGIC0", "description": "Pimiento verde y cilantro · 400 kg"},
+      {"account_no": "60100001", "amount": 1200, "tax_code": "IGIC0", "description": "Pimienta picona · 200 kg"}]');
   perform erp.case_invoice(e, 'purchase', dist, '2026-01-05', 'DA-1', 'Aceite, vinagre y especias de enero',
-    '[{"account_no": "60100001", "amount": 6225, "tax_code": "IGIC7", "description": "Aceite · 1.245 kg"},
+    '[{"account_no": "60100001", "amount": 6225, "tax_code": "IGIC0", "description": "Aceite · 1.245 kg"},
       {"account_no": "60100001", "amount": 330, "tax_code": "IGIC7", "description": "Vinagre · 330 kg"},
       {"account_no": "60100001", "amount": 1080, "tax_code": "IGIC7", "description": "Sal y especias · 135 kg"}]');
   perform erp.case_invoice(e, 'purchase', envs, '2026-01-07', 'EN-1', 'Envases de enero',
@@ -81,7 +83,7 @@ begin
   -- 7. Amortización de enero
   perform erp.post_depreciation(e, '2026-01-31');
   perform erp.case_mark(e, 7);
-  -- 8. Ventas de enero
+  -- 8. Ventas de enero (AF-68: el tipo de las ventas de mojo, pendiente de validar)
   perform erp.case_invoice(e, 'sale', cli1, '2026-01-20', null, 'Mojos · enero',
     '[{"account_no": "70100001", "amount": 21000, "tax_code": "IGIC7", "description": "Mojo rojo · 350 cajas"},
       {"account_no": "70100001", "amount": 17360, "tax_code": "IGIC7", "description": "Mojo verde · 280 cajas"}]');
@@ -89,13 +91,54 @@ begin
     '[{"account_no": "70100001", "amount": 10500, "tax_code": "IGIC7", "description": "Mojo picón · 150 cajas"}]');
   perform erp.case_mark(e, 8);
 
+  -- ============================= FEBRERO =============================
+  -- 10. Compras de febrero: el pimiento verde, a 4,30 €/kg
+  perform erp.case_invoice(e, 'purchase', agri, '2026-02-05', 'AG-2', 'Verdura de febrero',
+    '[{"account_no": "60100001", "amount": 1500, "tax_code": "IGIC0", "description": "Pimiento rojo · 500 kg"},
+      {"account_no": "60100001", "amount": 1720, "tax_code": "IGIC0", "description": "Pimiento verde y cilantro · 400 kg"},
+      {"account_no": "60100001", "amount": 1200, "tax_code": "IGIC0", "description": "Pimienta picona · 200 kg"}]');
+  perform erp.case_invoice(e, 'purchase', dist, '2026-02-05', 'DA-2', 'Aceite, vinagre y especias de febrero',
+    '[{"account_no": "60100001", "amount": 6125, "tax_code": "IGIC0", "description": "Aceite · 1.225 kg"},
+      {"account_no": "60100001", "amount": 330, "tax_code": "IGIC7", "description": "Vinagre · 330 kg"},
+      {"account_no": "60100001", "amount": 1000, "tax_code": "IGIC7", "description": "Sal y especias · 125 kg"}]');
+  perform erp.case_invoice(e, 'purchase', envs, '2026-02-07', 'EN-2', 'Envases de febrero',
+    '[{"account_no": "60200001", "amount": 3060, "tax_code": "IGIC7", "description": "Frasco y tapa · 10.200 u"},
+      {"account_no": "60200001", "amount": 510, "tax_code": "IGIC7", "description": "Etiqueta · 10.200 u"},
+      {"account_no": "60200001", "amount": 510, "tax_code": "IGIC7", "description": "Caja de cartón · 850 u"}]');
+  perform erp.case_mark(e, 10);
+  -- 11. Suministros y gestoría de febrero
+  perform erp.case_invoice(e, 'purchase', sumi, '2026-02-28', 'SU-2', 'Suministros de febrero',
+    '[{"account_no": "62800001", "amount": 200, "tax_code": "IGIC7", "description": "Agua y limpieza"},
+      {"account_no": "62800001", "amount": 760, "tax_code": "IGIC7", "description": "Energía"},
+      {"account_no": "62800001", "amount": 170, "tax_code": "IGIC7", "description": "Otros suministros"}]');
+  perform erp.case_invoice(e, 'purchase', gest, '2026-02-28', 'GE-2', 'Gestoría de febrero',
+    '[{"account_no": "62300001", "amount": 300, "tax_code": "IGIC7"}]', 'IRPF15');
+  perform erp.case_mark(e, 11);
+  -- 12. Nóminas de febrero
+  perform erp.case_entry(e, '2026-02-28', 'Nóminas de febrero (sueldos y Seguridad Social, simplificado)',
+    '[["64000001", 9675, 0], ["64200001", 3000, 0], ["57200001", 0, 12675]]');
+  perform erp.case_mark(e, 12);
+  -- 13. Seguro de la fábrica de febrero
+  perform erp.case_entry(e, '2026-02-28', 'Seguro de la fábrica · febrero', '[["62500001", 450, 0], ["57200001", 0, 450]]');
+  perform erp.case_mark(e, 13);
+  -- 14. Amortización de febrero
+  perform erp.post_depreciation(e, '2026-02-28');
+  perform erp.case_mark(e, 14);
+  -- 15. Ventas de febrero
+  perform erp.case_invoice(e, 'sale', cli1, '2026-02-20', null, 'Mojos · febrero',
+    '[{"account_no": "70100001", "amount": 22800, "tax_code": "IGIC7", "description": "Mojo rojo · 380 cajas"},
+      {"account_no": "70100001", "amount": 14880, "tax_code": "IGIC7", "description": "Mojo verde · 240 cajas"}]');
+  perform erp.case_invoice(e, 'sale', cli2, '2026-02-25', null, 'Mojo picón · febrero',
+    '[{"account_no": "70100001", "amount": 14700, "tax_code": "IGIC7", "description": "Mojo picón · 210 cajas"}]');
+  perform erp.case_mark(e, 15);
+
   -- La analítica: centros y productos
   perform erp.save_cost_setup(jsonb_build_object('company_id', e,
     'centers', '[
-      {"code": "01", "name": "Recepción y limpieza", "name_en": "Receiving and cleaning", "kind": "production", "sort": 10, "out_unit": "kg", "base": "in",
+      {"code": "01", "name": "Recepción y limpieza", "name_en": "Receiving and cleaning", "kind": "production", "sort": 10, "out_unit": "kg", "base": "in", "normal_scrap_pct": 10,
        "description": "Lava, limpia y pesa la verdura (merma normal del 10 %)", "description_en": "Washes, cleans and weighs the vegetables (10 % normal scrap)"},
       {"code": "02", "name": "Molienda y mezcla", "name_en": "Grinding and mixing", "kind": "production", "sort": 20, "out_unit": "kg", "base": "out",
-       "description": "Muele y mezcla con aceite, vinagre y especias", "description_en": "Grinds and mixes with oil, vinegar and spices"},
+       "description": "Muele y mezcla con aceite, vinagre y especias; el mojo reposa antes de envasarse", "description_en": "Grinds and mixes with oil, vinegar and spices; the mojo rests before filling"},
       {"code": "03", "name": "Envasado", "name_en": "Filling", "kind": "production", "sort": 30, "out_unit": "jar", "base": "out",
        "description": "Llena y tapa los frascos de 250 g", "description_en": "Fills and caps the 250 g jars"},
       {"code": "04", "name": "Etiquetado y embalado", "name_en": "Labelling and packing", "kind": "production", "sort": 40, "out_unit": "box", "base": "out",
@@ -111,8 +154,9 @@ begin
       {"code": "V", "name": "Mojo verde", "name_en": "Green mojo", "jars_per_box": 12, "kg_per_jar": 0.25, "sale_price": 62},
       {"code": "P", "name": "Mojo picón", "name_en": "Hot mojo", "jars_per_box": 12, "kg_per_jar": 0.25, "sale_price": 70}]'::jsonb));
 
+
   -- El parte de enero
-  v_month := erp.save_cost_month(jsonb_build_object('company_id', e, 'year', 2026, 'month', 1,
+  v_jan := erp.save_cost_month(jsonb_build_object('company_id', e, 'year', 2026, 'month', 1,
     'inputs', '[
       {"center": "01", "product": "R", "account": "601", "concept": "material", "description": "Pimiento rojo", "quantity": 500, "unit": "kg", "amount": 1500},
       {"center": "01", "product": "V", "account": "601", "concept": "material", "description": "Pimiento verde y cilantro", "quantity": 400, "unit": "kg", "amount": 1600},
@@ -167,7 +211,67 @@ begin
       {"center": "05", "product": "P", "qty_in": 200, "qty_out": 200}]'::jsonb,
     'sales', '[{"product": "R", "boxes": 350}, {"product": "V", "boxes": 280}, {"product": "P", "boxes": 150}]'::jsonb));
 
-  -- 9. Cerrar el mes (en «hasta el cierre», lo hace quien estudia)
-  if p_mode = 'full' then perform erp.close_cost_month(v_month); end if;
+  -- El parte de febrero (§4 del diseño v0.73.0): 20 kg de merma anormal en el verde (CC 01) y 100 kg de mojo verde en
+  -- reposo al 50 % de la conversión (CC 02)
+  v_feb := erp.save_cost_month(jsonb_build_object('company_id', e, 'year', 2026, 'month', 2,
+    'inputs', '[
+      {"center": "01", "product": "R", "account": "601", "concept": "material", "description": "Pimiento rojo", "quantity": 500, "unit": "kg", "amount": 1500},
+      {"center": "01", "product": "V", "account": "601", "concept": "material", "description": "Pimiento verde y cilantro", "quantity": 400, "unit": "kg", "amount": 1720},
+      {"center": "01", "product": "P", "account": "601", "concept": "material", "description": "Pimienta picona", "quantity": 200, "unit": "kg", "amount": 1200},
+      {"center": "01", "account": "64", "concept": "labour", "description": "Mano de obra", "amount": 2000},
+      {"center": "01", "account": "628", "concept": "other", "description": "Agua y limpieza", "amount": 200},
+      {"center": "02", "product": "R", "account": "601", "concept": "material", "description": "Aceite", "quantity": 540, "unit": "kg", "amount": 2700},
+      {"center": "02", "product": "V", "account": "601", "concept": "material", "description": "Aceite", "quantity": 385, "unit": "kg", "amount": 1925},
+      {"center": "02", "product": "P", "account": "601", "concept": "material", "description": "Aceite", "quantity": 300, "unit": "kg", "amount": 1500},
+      {"center": "02", "product": "R", "account": "601", "concept": "material", "description": "Vinagre", "quantity": 150, "unit": "kg", "amount": 150},
+      {"center": "02", "product": "V", "account": "601", "concept": "material", "description": "Vinagre", "quantity": 90, "unit": "kg", "amount": 90},
+      {"center": "02", "product": "P", "account": "601", "concept": "material", "description": "Vinagre", "quantity": 90, "unit": "kg", "amount": 90},
+      {"center": "02", "product": "R", "account": "601", "concept": "material", "description": "Sal y especias", "quantity": 60, "unit": "kg", "amount": 480},
+      {"center": "02", "product": "V", "account": "601", "concept": "material", "description": "Sal y especias", "quantity": 35, "unit": "kg", "amount": 280},
+      {"center": "02", "product": "P", "account": "601", "concept": "material", "description": "Sal y especias", "quantity": 30, "unit": "kg", "amount": 240},
+      {"center": "02", "account": "64", "concept": "labour", "description": "Mano de obra", "amount": 2900},
+      {"center": "02", "account": "628", "concept": "other", "description": "Energía", "amount": 600},
+      {"center": "02", "account": "681", "concept": "other", "description": "Amortización del molino", "amount": 400},
+      {"center": "03", "product": "R", "account": "602", "concept": "material", "description": "Frasco y tapa", "quantity": 4800, "unit": "unit", "amount": 1440},
+      {"center": "03", "product": "V", "account": "602", "concept": "material", "description": "Frasco y tapa", "quantity": 3000, "unit": "unit", "amount": 900},
+      {"center": "03", "product": "P", "account": "602", "concept": "material", "description": "Frasco y tapa", "quantity": 2400, "unit": "unit", "amount": 720},
+      {"center": "03", "account": "64", "concept": "labour", "description": "Mano de obra", "amount": 2400},
+      {"center": "03", "account": "628", "concept": "other", "description": "Energía", "amount": 160},
+      {"center": "03", "account": "681", "concept": "other", "description": "Amortización de la envasadora", "amount": 500},
+      {"center": "04", "product": "R", "account": "602", "concept": "material", "description": "Etiqueta", "quantity": 4800, "unit": "unit", "amount": 240},
+      {"center": "04", "product": "V", "account": "602", "concept": "material", "description": "Etiqueta", "quantity": 3000, "unit": "unit", "amount": 150},
+      {"center": "04", "product": "P", "account": "602", "concept": "material", "description": "Etiqueta", "quantity": 2400, "unit": "unit", "amount": 120},
+      {"center": "04", "product": "R", "account": "602", "concept": "material", "description": "Caja de cartón", "quantity": 400, "unit": "unit", "amount": 240},
+      {"center": "04", "product": "V", "account": "602", "concept": "material", "description": "Caja de cartón", "quantity": 250, "unit": "unit", "amount": 150},
+      {"center": "04", "product": "P", "account": "602", "concept": "material", "description": "Caja de cartón", "quantity": 200, "unit": "unit", "amount": 120},
+      {"center": "04", "account": "64", "concept": "labour", "description": "Mano de obra", "amount": 1700},
+      {"center": "04", "account": "628", "concept": "other", "description": "Otros suministros", "amount": 170},
+      {"center": "05", "account": "64", "concept": "labour", "description": "Jefe de planta", "amount": 1675},
+      {"center": "05", "account": "625", "concept": "other", "description": "Seguro de la fábrica", "amount": 450},
+      {"center": "90", "account": "64", "concept": "labour", "description": "Administración", "amount": 2000},
+      {"center": "90", "account": "623", "concept": "other", "description": "Gestoría", "amount": 300}]'::jsonb,
+    'flows', '[
+      {"center": "01", "product": "R", "qty_in": 500, "qty_out": 450, "qty_scrap": 50},
+      {"center": "01", "product": "V", "qty_in": 400, "qty_out": 340, "qty_scrap": 60},
+      {"center": "01", "product": "P", "qty_in": 200, "qty_out": 180, "qty_scrap": 20},
+      {"center": "02", "product": "R", "qty_in": 450, "qty_out": 1200},
+      {"center": "02", "product": "V", "qty_in": 340, "qty_out": 750, "wip_qty": 100, "wip_pct": 50},
+      {"center": "02", "product": "P", "qty_in": 180, "qty_out": 600},
+      {"center": "03", "product": "R", "qty_in": 1200, "qty_out": 4800},
+      {"center": "03", "product": "V", "qty_in": 750, "qty_out": 3000},
+      {"center": "03", "product": "P", "qty_in": 600, "qty_out": 2400},
+      {"center": "04", "product": "R", "qty_in": 4800, "qty_out": 400},
+      {"center": "04", "product": "V", "qty_in": 3000, "qty_out": 250},
+      {"center": "04", "product": "P", "qty_in": 2400, "qty_out": 200},
+      {"center": "05", "product": "R", "qty_in": 400, "qty_out": 400},
+      {"center": "05", "product": "V", "qty_in": 250, "qty_out": 250},
+      {"center": "05", "product": "P", "qty_in": 200, "qty_out": 200}]'::jsonb,
+    'sales', '[{"product": "R", "boxes": 380}, {"product": "V", "boxes": 240}, {"product": "P", "boxes": 210}]'::jsonb));
+
+  -- 9 y 16. Cerrar enero y luego febrero (en «hasta el cierre», los dos quedan en borrador: los cierra quien estudia)
+  if p_mode = 'full' then
+    perform erp.close_cost_month(v_jan);
+    perform erp.close_cost_month(v_feb);
+  end if;
 end $function$
 ;

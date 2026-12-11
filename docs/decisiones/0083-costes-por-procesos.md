@@ -3,7 +3,7 @@
 - **Fecha:** 2026-12-09
 - **Versión:** v0.72.0 (migración 0111, pruebas fase 95)
 - **Estado:** aceptada (Diosvely, 09-12-2026: aprueba la empresa y el método del diseño v0.72.0). Primera capa del plan
-  de costes.
+  de costes. La capa 2 (producción en curso, merma anormal y precio medio con existencia inicial) está en el ADR 0084.
 
 ## Contexto
 
@@ -29,8 +29,8 @@ existencias, y antes comprueba que cuadra con ella.
    se queda con el redondeo). Lo general de fábrica que no se puede asignar va al centro **Terminado** y se reparte por
    cajas producidas.
 3. **Lo no incorporable.** La administración general no es coste de producción: se queda en el centro 90 y va a la PyG
-   (NRV 10.ª del PGC; la cita exacta de la Resolución del ICAC de 14-04-2015 sobre el coste de producción queda
-   **pendiente de validar por Diosvely** hasta que Control · norma la compruebe).
+   (NRV 10.ª, en PYMES 12.ª; Resolución del ICAC de 14-04-2015, norma 8.ª.2: la administración general no es coste de
+   producción). *v0.73.0 (AF-65): cita comprobada por Control · norma; ya no queda pendiente.*
 4. **Merma normal** de la primera fase: su coste lo absorben los kilos buenos. Se enseña en el centro 47 Mermas como
    información (kilos × coste por kg que entra en el centro), sin cargo aparte. La anormal llega en la capa 2.
 5. **Valoración del almacén a precio medio ponderado** (NRV 10.ª): (valor inicial + coste del mes) / (cajas iniciales +
@@ -51,6 +51,7 @@ existencias, y antes comprueba que cuadra con ella.
 - Sin existencias de materias primas: lo comprado en el mes se consume en el mes.
 - Un mes.
 - La mano de obra y la Seguridad Social, juntas en el grupo 64 (en el caso, una nómina simplificada pagada en el mes).
+- No se separa la subactividad (norma 4.ª): llega en la capa 3. *(v0.73.0, AF-65)*
 
 ## Consecuencias
 
@@ -79,5 +80,5 @@ que quedan en el almacén.
   mezclarlos confundiría lo que se estudia.
 - **Repartir todo por un solo criterio (por ejemplo, kg):** esconde que cada centro trabaja en su unidad y es justo lo
   que el método quiere enseñar.
-- **Valorar a coste del último mes (FIFO):** la NRV 10.ª admite el precio medio ponderado y es el que se usa en el
-  proceso continuo.
+- **FIFO (lo primero que entra es lo primero que sale):** la NRV 10.ª también lo admite (10.ª.1.3); se usa el precio
+  medio ponderado, que encaja con el proceso continuo. *(v0.73.0, AF-66)*

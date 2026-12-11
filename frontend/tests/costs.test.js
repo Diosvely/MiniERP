@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { balanceState, buildupBars, chartScale, inputsByCenter, maxAccumulated, monthLabel, nameOf, niceCeil, perJar,
+import { balanceState, buildupBars, chartScale, defaultMonth, destinationParts, equivalentUnits, inputsByCenter, maxAccumulated,
+         monthLabel, nameOf, niceCeil, perJar, scrapSplit,
          productSteps, quantity, unitMoney } from '../src/costs'
 
 // Los pasos de R del caso Salsas Laurisilva (§4.4 del diseño v0.72.0), como los devuelve erp.cost_month_calc
@@ -77,5 +78,40 @@ describe('formatos', () => {
     expect(nameOf({ name: 'Envasado', name_en: null }, 'en')).toBe('Envasado')
     expect(monthLabel(2026, 1, 'es')).toBe('enero de 2026')
     expect(monthLabel(2026, 1, 'en')).toBe('January 2026')
+  })
+})
+
+// v0.73.0 · Costes II (ADR 0084): febrero del caso Salsas Laurisilva (§4 del diseño v0.73.0)
+describe('costes II: unidades equivalentes, merma anormal y destino del coste', () => {
+  it('unidades equivalentes: 100 kg a medio hacer cuentan como 50 kg de trabajo', () => {
+    expect(equivalentUnits(750, 100, 50)).toEqual({ material: 850, conversion: 800 })
+    expect(equivalentUnits(1200, 0, 0)).toEqual({ material: 1200, conversion: 1200 })
+  })
+  it('la merma: hasta el 10 % es normal; lo que pasa, anormal', () => {
+    expect(scrapSplit(400, 60, 10)).toEqual({ normal: 40, abnormal: 20 })
+    expect(scrapSplit(500, 50, 10)).toEqual({ normal: 50, abnormal: 0 })
+    expect(scrapSplit(500, 30, 10)).toEqual({ normal: 30, abnormal: 0 })
+    expect(scrapSplit(500, 50, null)).toEqual({ normal: 50, abnormal: 0 })
+  })
+  it('dónde ha ido el coste del mes: 28.345 + 625 + 140 = 29.110, la administración aparte', () => {
+    const d = destinationParts({ destination: { incurred: 29110, finished: 28345, wip: 625, wip_opening: 0, abnormal: 140, outside: 2300, difference: 0 } })
+    expect(d.total).toBe(29110)
+    expect(d.ok).toBe(true)
+    expect(d.outside).toBe(2300)
+    expect(d.parts.map((p) => p.key)).toEqual(['finished', 'wip', 'abnormal'])
+    expect(d.parts.reduce((s, p) => s + p.share, 0)).toBeCloseTo(1, 10)
+    expect(d.parts[2].from).toBeCloseTo((28345 + 625) / 29110, 10)
+    expect(destinationParts({})).toBeNull()
+  })
+  it('la barra del verde en el 01: entra 2.520 y pasan 2.380 (140 a la PyG)', () => {
+    const [b] = buildupBars([{ product: 'V', center: '01', step: 1, kind: 'production', unit: 'kg', qty_out: 340, received: 0,
+      materials: 1720, conversion: 800, accumulated: 2380, abnormal_cost: 140, wip_value: 0 }])
+    expect(b).toMatchObject({ gross: 2520, top: 2380, kept: 140, abnormal: 140 })
+  })
+  it('el mes que se abre: el primero en borrador; si no hay, el último', () => {
+    const months = [{ id: 'f', year: 2026, month: 2, status: 'draft' }, { id: 'e', year: 2026, month: 1, status: 'draft' }]
+    expect(defaultMonth(months).id).toBe('e')
+    expect(defaultMonth([{ ...months[0], status: 'closed' }, { ...months[1], status: 'closed' }]).id).toBe('f')
+    expect(defaultMonth([])).toBeNull()
   })
 })

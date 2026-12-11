@@ -2343,6 +2343,31 @@ body:has(.inicio) .cabecera { padding: 6px 0 4px; }
 .leyenda-costes .muestra { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }
 .linea-coste { margin: 10px 0 0; }
 .linea-coste.no-incorporable { padding: 8px 12px; border-left: 4px solid var(--suave); background: var(--fondo); border-radius: 6px; }
+/* v0.73.0 · Costes II (ADR 0084): lo que se queda en curso o va a la PyG, la merma anormal y «Dónde ha ido el coste» */
+.escandallo-grafico .quedado, .leyenda-costes .muestra.quedado {
+  fill: color-mix(in srgb, var(--tablero-rojo) 22%, var(--tarjeta)); stroke: var(--tablero-rojo); stroke-width: 1; stroke-dasharray: 3 2;
+  background: repeating-linear-gradient(135deg, var(--tablero-rojo) 0 2px, color-mix(in srgb, var(--tablero-rojo) 18%, var(--tarjeta)) 2px 5px); }
+.escandallo-grafico .quedado-valor { fill: var(--tablero-rojo); font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.tabla-costes tr.con-salidas td { border-bottom: 0; }
+.tabla-costes tr.fila-merma-anormal td { color: var(--tablero-rojo); border-bottom: 0; padding-top: 2px; padding-bottom: 2px; }
+.tabla-costes tr.fila-en-curso td { color: var(--tablero-azul); border-bottom: 0; padding-top: 2px; padding-bottom: 2px; }
+.tabla-costes tr.fila-merma-anormal td:first-child, .tabla-costes tr.fila-en-curso td:first-child,
+.tabla-costes tr.fila-pasa td:first-child { padding-left: 22px; }
+.tabla-costes tr.fila-pasa td { background: var(--fondo); }
+.merma-anormal-celda { color: var(--tablero-rojo); font-weight: 600; font-size: .88rem; }
+.en-curso-celda { color: var(--tablero-azul); font-weight: 600; }
+.en-curso-celda small { color: var(--suave); font-weight: 400; }
+.linea-coste.merma-anormal { padding: 8px 12px; border-left: 4px solid var(--tablero-rojo); border-radius: 6px;
+  background: color-mix(in srgb, var(--tablero-rojo) 7%, var(--tarjeta)); }
+.linea-coste.merma-anormal strong { color: var(--tablero-rojo); }
+.destino-coste { width: 100%; }
+.destino-coste svg { display: block; max-width: 100%; height: auto; overflow: visible; }
+.destino-coste .tramo-destino text { fill: var(--sobre-color); font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.destino-coste .total-destino { fill: var(--suave); font-size: 12px; font-variant-numeric: tabular-nums; }
+.tramo-destino.finished rect, .leyenda-destino .muestra.finished { fill: var(--tablero-verde); background: var(--tablero-verde); }
+.tramo-destino.wip rect, .leyenda-destino .muestra.wip { fill: var(--tablero-azul); background: var(--tablero-azul); }
+.tramo-destino.abnormal rect, .leyenda-destino .muestra.abnormal { fill: var(--tablero-rojo); background: var(--tablero-rojo); }
+.leyenda-destino strong { color: var(--texto); font-variant-numeric: tabular-nums; }
 @media (max-width: 640px) {
   .selector-producto { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
   .selector-producto button { min-width: 0; padding: 6px 8px; font-size: .9rem; }

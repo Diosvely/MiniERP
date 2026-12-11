@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.cash_cycle · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0109_horizontal_cycle_nof   →   la vigente es la de 0109_horizontal_cycle_nof
+-- Definida en: 0109_horizontal_cycle_nof 0112_process_costing_wip   →   la vigente es la de 0112_process_costing_wip
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.cash_cycle(p_company uuid, p_year integer, p_to_date date DEFAULT NULL::date)
@@ -36,7 +36,7 @@ begin
 
   for a in select * from erp.cycle_accounts(p_company, p_year, v_to) loop
     v_avg := case when v_open then (a.opening + a.closing) / 2 else a.closing end;
-    -- existencias (las de cada fase) y su deterioro (39, que resta)
+    -- existencias de cada fase (las fases no suman el deterioro, la 39; en las NOF sí resta, porque entra con el prefijo 3)
     if a.account_no like '30%' then merch := merch + v_avg; end if;
     if a.account_no ~ '^3[12]' then mp := mp + v_avg; end if;
     if a.account_no ~ '^3[34]' then wip := wip + v_avg; end if;

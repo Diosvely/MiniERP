@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.entry_source · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0070_entries_screen 0111_process_costing   →   la vigente es la de 0111_process_costing
+-- Definida en: 0070_entries_screen 0111_process_costing 0112_process_costing_wip   →   la vigente es la de 0112_process_costing_wip
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.entry_source(e erp.journal_entries)
@@ -62,7 +62,7 @@ AS $function$
               WHERE (ae.entry_id = COALESCE(e.reversal_of, e.id))))) THEN 'asset'::text
             WHEN (EXISTS ( SELECT 1
                FROM erp.cost_months cm
-              WHERE ((COALESCE(e.reversal_of, e.id) = cm.close_entry_id) OR (e.id = cm.reverse_entry_id) OR (e.reversed_by = cm.reverse_entry_id)))) THEN 'costs'::text
+              WHERE ((COALESCE(e.reversal_of, e.id) IN (cm.close_entry_id, cm.wip_entry_id)) OR (e.id IN (cm.reverse_entry_id, cm.wip_reverse_entry_id)) OR (e.reversed_by IN (cm.reverse_entry_id, cm.wip_reverse_entry_id))))) THEN 'costs'::text
             WHEN (e.reversal_of IS NOT NULL) THEN 'reversal'::text
             ELSE 'manual'::text
         END;

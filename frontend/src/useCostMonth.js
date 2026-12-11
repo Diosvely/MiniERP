@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from './supabase'
+import { defaultMonth } from './costs'
 
 // v0.72.0 · Lo que leen las tres pantallas de Costes: los centros, los productos, los meses de la empresa y el cálculo
 // del mes elegido (erp.cost_month_calc). Sin la migración 0111, «dbMissing».
@@ -20,7 +21,7 @@ export function useCostMonth(company, { withInputs = false } = {}) {
       const e = c.error ?? p.error ?? m.error
       if (e) return setError(e.code === '42P01' || e.code === 'PGRST205' ? 'dbMissing' : e.message)
       const months = m.data ?? []
-      const month = months.find((x) => x.id === monthId) ?? months[0] ?? null
+      const month = months.find((x) => x.id === monthId) ?? defaultMonth(months)   // v0.73.0: el primero en borrador
       let calc = null, inputs = [], flows = []
       if (month) {
         const [k, i, f] = await Promise.all([
@@ -40,5 +41,5 @@ export function useCostMonth(company, { withInputs = false } = {}) {
   }, [company.id, monthId, reload, withInputs])
 
   const refresh = useCallback(() => setReload((n) => n + 1), [])
-  return { data, error, setMonthId, refresh }
+  return { data, error, monthId, setMonthId, refresh }
 }

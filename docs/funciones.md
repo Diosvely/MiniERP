@@ -141,7 +141,7 @@ La lista completa de funciones, por áreas. Antes estaba en el README. Volver al
   informar de un error» copia la semilla, la huella y la pantalla. Se genera por tandas, con su progreso (v0.59.1). Guía y semillas de la comunidad en
   [`docs/casos-sinteticos.md`](casos-sinteticos.md).
 - **Costes por procesos** (v0.72.0, ADR 0083), área «Costes» de la barra lateral: costes por procesos secuenciales
-  con traspaso, con el caso **«Salsas Laurisilva, S. L. (ficticia)»** (tres mojos, enero de 2026). Tres pantallas:
+  con traspaso, con el caso **«Salsas Laurisilva, S. L. (ficticia)»** (tres mojos, enero y febrero de 2026). Tres pantallas:
   - **Centros y productos:** los centros en el orden del flujo (recepción, molienda, envasado, etiquetado, terminado,
     mermas y administración), con la unidad que sale de cada uno (kg → frascos → cajas) y su base de reparto;
   - **Parte del mes:** los costes de cada centro con su cuenta del grupo 6, los flujos (entra, sale, merma), las ventas y
@@ -150,6 +150,11 @@ La lista completa de funciones, por áreas. Antes estaba en el README. Volver al
   - **Escandallo del mes:** por producto, el coste acumulado fase a fase en un gráfico que crece de centro en centro,
     la tabla, el coste por caja y por frasco, la merma normal y lo no incorporable.
   La 35 y la 712 son cuentas controladas (inventario del cierre y costes).
+  **Capa 2** (v0.73.0, ADR 0084), con **febrero** en el caso: merma normal por centro y **merma anormal** a la PyG (en
+  rojo en el parte y en el escandallo), **producción en curso por unidades equivalentes** (cantidad, avance y valor),
+  el almacén a **precio medio ponderado con la existencia inicial** del mes anterior, el gráfico **«Dónde ha ido el
+  coste del mes»** y, al cerrar, 350 / 712 y **330 / 710**. Los meses se cierran en orden. La 33 y la 710 también son
+  cuentas controladas.
 - **Caso completo** «Taller Atlántico SL»: un ejercicio entero de una SL canaria, de la constitución a las cuentas
   anuales, que el motor carga con cada módulo y compara al céntimo con el cálculo a mano (97 cifras). Desde la lista de
   empresas se carga **completo** o **hasta el cierre** (el cierre lo haces tú), y la pantalla «Caso» enseña cada

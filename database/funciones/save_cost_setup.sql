@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.save_cost_setup · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0111_process_costing   →   la vigente es la de 0111_process_costing
+-- Definida en: 0111_process_costing 0112_process_costing_wip   →   la vigente es la de 0112_process_costing_wip
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.save_cost_setup(p jsonb)
@@ -18,13 +18,14 @@ begin
     if c->>'kind' in ('production', 'finished') and (c->>'out_unit' is null or c->>'base' is null) then
       raise exception 'Cost centre %: a production centre needs its output unit and its allocation base', c->>'code';
     end if;
-    insert into erp.cost_centers (company_id, code, name, name_en, description, description_en, kind, sort, out_unit, base)
+    insert into erp.cost_centers (company_id, code, name, name_en, description, description_en, kind, sort, out_unit, base, normal_scrap_pct)
     values (v_company, upper(btrim(c->>'code')), btrim(c->>'name'), nullif(btrim(c->>'name_en'), ''),
             nullif(btrim(c->>'description'), ''), nullif(btrim(c->>'description_en'), ''), c->>'kind',
-            coalesce((c->>'sort')::int, 0), nullif(c->>'out_unit', ''), nullif(c->>'base', ''))
+            coalesce((c->>'sort')::int, 0), nullif(c->>'out_unit', ''), nullif(c->>'base', ''),
+            (nullif(c->>'normal_scrap_pct', ''))::numeric)
     on conflict (company_id, code) do update set name = excluded.name, name_en = excluded.name_en,
       description = excluded.description, description_en = excluded.description_en, kind = excluded.kind,
-      sort = excluded.sort, out_unit = excluded.out_unit, base = excluded.base;
+      sort = excluded.sort, out_unit = excluded.out_unit, base = excluded.base, normal_scrap_pct = excluded.normal_scrap_pct;
     n_c := n_c + 1;
   end loop;
   for c in select * from jsonb_array_elements(coalesce(p->'products', '[]'::jsonb)) loop

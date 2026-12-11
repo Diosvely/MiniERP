@@ -2321,3 +2321,12 @@ portada; el glosario, el README y once ADR.
   el código cada «ya existe» del diseño. Y la amortización del caso tenía que salir del módulo de inmovilizado, porque
   la 281 es controlada: un caso de práctica respeta las mismas reglas que quien estudia.
 
+## 2026-12-11 · v0.73.0 · Costes II: producción en curso, merma anormal y precio medio
+- **Por qué:** la capa 1 enseñaba un mes perfecto. Una fábrica real deja producto a medio hacer, a veces pierde más de
+  lo normal y empieza el mes con cajas del anterior. El caso sigue con febrero para el vídeo de unidades equivalentes.
+- **Qué se hizo:** el diseño trajo todas las cifras cuadradas a mano y la migración 0112 las reproduce al céntimo sin
+  ajustar ninguna: merma normal por centro, merma anormal a la PyG (lectura A), producción en curso por unidades
+  equivalentes, precio medio con existencia inicial y el asiento 330 / 710. La fase 96 comprueba cada cifra.
+- **Lo aprendido:** el orden de los meses ya lo comprobaba la 0111; el diseño lo pedía como nuevo. Y el modo
+  «completo» de un caso con dos meses rompe las pruebas que dan por hecho un solo mes: hay que buscar el mes por su
+  número, no por la empresa.

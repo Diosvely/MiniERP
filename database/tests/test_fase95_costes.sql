@@ -9,7 +9,7 @@
 --   4. no se cierra si el cuadre no da 0, ni dos veces, ni con el inventario del cierre contabilizado;
 --   5. un asiento manual a la 350 o a la 712 lo rechaza el control de cuentas;
 --   6. otro usuario no lee ni escribe (RLS);
---   7. el modo «completo» carga el mes ya cerrado; el borrado completo de la empresa deja 0 filas.
+--   7. el modo «completo» carga enero ya cerrado (v0.73.0: también febrero, que prueba la fase 96); el borrado completo de la empresa deja 0 filas.
 -- =====================================================================
 \set ON_ERROR_STOP 1
 \set QUIET 1
@@ -222,9 +222,10 @@ do $$ declare r jsonb; e uuid; begin
   r := erp.create_case_company('salsas_laurisilva', 'full');
   e := (r->>'company_id')::uuid;
   insert into public.ctx values ('F', e);
-  assert (select status from erp.cost_months where company_id = e) = 'closed', 'completo: mes cerrado';
+  -- v0.73.0: el caso trae también febrero; en «completo» los dos meses quedan cerrados
+  assert (select status from erp.cost_months where company_id = e and year = 2026 and month = 1) = 'closed', 'completo: enero cerrado';
   assert public.pyg(e, '2026-01-01', '2026-01-31') = 20608.25, 'completo: PyG 20.608,25';
-  assert (select count(*) from erp.case_progress(e) where status = 'done') = 9, 'completo: los 9 pasos hechos';
+  assert (select count(*) from erp.case_progress(e) where status = 'done' and n <= 9) = 9, 'completo: los 9 pasos de enero hechos';
   -- y el caso de siempre sigue cargando
   r := erp.create_case_company('taller_atlantico', 'until_closing');
   assert (r->>'entries')::int > 0, 'el Taller Atlántico sigue cargando';

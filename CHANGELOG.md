@@ -2,6 +2,48 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [0.73.0] - 2026-12-11
+### Añadido
+- **Costes II: producción en curso, merma anormal y precio medio** (ADR 0084, diseño v0.73.0; merma anormal en la
+  lectura A elegida por Diosvely):
+  - **merma normal por centro** (el CC 01, un 10 %); lo que la supera es **merma anormal**: no la paga el producto, va a
+    la PyG, valorada al coste por kg bueno esperado del centro;
+  - **producción en curso** por **unidades equivalentes** (método de la media): el material y lo recibido al 100 %, la
+    conversión según el avance; la inicial sale del mes anterior cerrado;
+  - el almacén a **precio medio ponderado con la existencia inicial** del mes anterior cerrado;
+  - al cerrar, **350 / 712** y **330 / 710** (cada uno si no es 0); reabrir anula los dos.
+- **Parte del mes:** en los flujos, la merma anormal en rojo con su importe y la producción en curso (cantidad, % de
+  avance, kg equivalentes y valor); el almacén con las cajas iniciales; aviso si hay un mes anterior abierto. Abre el
+  primer mes en borrador, para cerrarlos en orden.
+- **Escandallo del mes:** en la tabla, las filas de la merma anormal y de lo que se queda en curso, y lo que pasa al
+  centro siguiente; el coste medio del almacén; en el gráfico, lo que no pasa al siguiente sale rayado; y un gráfico
+  nuevo, **«Dónde ha ido el coste del mes»** (barra al 100 %: terminado, en curso y merma anormal; la administración
+  aparte). Textos de ayuda: unidades equivalentes y merma normal / anormal con su fuente.
+- **Caso «Salsas Laurisilva»:** el mes de **febrero de 2026** (pimiento verde a 4,30 €/kg, un lote podrido y 100 kg de
+  mojo verde en reposo). Coste por caja 32,175 / 34,10 / 34,75 €; almacén final 4.664,69 €; PyG de febrero
+  22.236,44 €. «Hasta el cierre» deja enero y febrero en borrador; «completo», los dos cerrados.
+- Migración **0112**: `cost_centers.normal_scrap_pct`, `cost_flows.wip_qty` y `wip_pct`, la tabla `cost_wip`, los
+  asientos de la producción en curso en `cost_months`, `erp.cost_step` y las nuevas versiones de `cost_allocations`,
+  `cost_month_calc`, `close_cost_month`, `reopen_cost_month`, `save_cost_setup`, `save_cost_month` y del cargador.
+### Cambiado
+- **AF-67:** en el caso, la verdura y el aceite se compran con **IGIC 0 %** (Ley 4/2012 de Canarias, art. 52), también
+  en enero. No cambian el coste ni la PyG; sí el IGIC soportado y el pago al proveedor. El tipo de las ventas de mojo
+  (7 %) queda pendiente de validar por Diosvely (AF-68).
+- La **33** y la **710** las mueven el inventario del cierre y el cierre de costes (cuentas controladas).
+- **AF-65:** la cita de lo no incorporable, comprobada: NRV 10.ª (en PYMES 12.ª) y Resolución del ICAC de 14-04-2015,
+  norma 8.ª (sin el «pendiente»); y la simplificación «no se separa la subactividad (norma 4.ª): llega en la capa 3».
+- **AF-66:** el ADR 0083 explica bien el FIFO (lo primero que entra es lo primero que sale; la NRV 10.ª también lo
+  admite).
+- **AF-63:** la ayuda de las NOF añade los anticipos a proveedores y de clientes; se corrige el comentario de la 39 en
+  `erp.cash_cycle` (solo el comentario).
+### Pruebas
+- **Fase 96** (nueva): IGIC 0 % del caso, enero igual que en la fase 95, todas las cifras de febrero, el destino del
+  coste, el cuadre, el orden de los meses, los dos asientos del cierre, el almacén, la PyG, reabrir, el asiento manual
+  a la 330 o la 710, RLS, el modo completo y el borrado.
+- Fase 95: en el modo «completo» el caso trae dos meses; se comprueba enero (dos líneas).
+- `tests/costs.test.js`: unidades equivalentes, la merma normal y anormal, el destino del coste, la barra con lo que se
+  queda y el mes que se abre.
+
 ## [0.72.0] - 2026-12-09
 ### Añadido
 - **Costes I: el coste de un frasco, fase a fase** (ADR 0083, diseño v0.72.0 aprobado por Diosvely). Costes por

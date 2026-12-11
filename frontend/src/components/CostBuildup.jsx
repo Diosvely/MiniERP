@@ -5,7 +5,8 @@ import { money } from '../format'
 // v0.72.0 · EL COSTE ACUMULADO FASE A FASE (ADR 0083), en el estilo de la cascada de la PyG: una barra por centro que
 // crece desde lo recibido del centro anterior (tono suave) con lo añadido en ese centro: materiales y conversión (en el
 // centro Terminado, los generales de fábrica). Una línea de puntos lleva el acumulado de un centro al siguiente: el
-// traspaso. SVG a mano, sin librerías.
+// traspaso. v0.73.0: si en el centro se queda producción en curso o hay merma anormal, la parte que no pasa al siguiente
+// sale rayada encima de la barra y el traspaso parte de lo que sí pasa. SVG a mano, sin librerías.
 //   bars: buildupBars(...) · scale: chartScale(...) (la misma para todos los productos) · names: { '01': 'Recepción…' }
 const H = 300, PAD = { l: 52, r: 12, t: 28, b: 58 }
 
@@ -46,18 +47,21 @@ export default function CostBuildup({ bars, scale, names, units, summary }) {
           const seg = (from, to, cls) => (to > from
             ? <rect className={cls} x={x} y={y(to)} width={bw} height={Math.max(y(from) - y(to), 1)} />
             : null)
-          const addedTall = y(b.received) - y(b.top) > 18
+          const top = b.gross ?? b.top
+          const addedTall = y(b.received) - y(top) > 18
           return (
             <g key={b.center} className="centro-barra">
               {seg(0, b.received, 'recibido')}
               {seg(b.received, b.received + b.materials, 'materiales')}
-              {seg(b.received + b.materials, b.top, b.kind === 'finished' ? 'generales' : 'conversion')}
+              {seg(b.received + b.materials, top, b.kind === 'finished' ? 'generales' : 'conversion')}
+              {b.kept > 0 && <rect className="quedado" x={x} y={y(top)} width={bw} height={Math.max(y(b.top) - y(top), 2)} />}
               {i < bars.length - 1 && (
                 <line className="traspaso" x1={x + bw} x2={cx(i + 1) - bw / 2} y1={y(b.top)} y2={y(b.top)} />
               )}
-              <text className="valor" x={cx(i)} y={y(b.top) - 8} textAnchor="middle">{amount(b.top)}</text>
+              <text className="valor" x={cx(i)} y={y(top) - (b.kept > 0 ? 22 : 8)} textAnchor="middle">{amount(b.top)}</text>
+              {b.kept > 0 && <text className="quedado-valor" x={cx(i)} y={y(top) - 8} textAnchor="middle">−{amount(b.kept)}</text>}
               {addedTall && !narrow && (
-                <text className="anadido" x={cx(i)} y={(y(b.received) + y(b.top)) / 2 + 4} textAnchor="middle">+{amount(b.added)}</text>
+                <text className="anadido" x={cx(i)} y={(y(b.received) + y(top)) / 2 + 4} textAnchor="middle">+{amount(b.added)}</text>
               )}
               <text className="etiqueta" x={cx(i)} y={H - PAD.b + 18} textAnchor="middle">
                 {narrow ? b.center : `${b.center} · ${names[b.center] ?? ''}`}
@@ -74,6 +78,7 @@ export default function CostBuildup({ bars, scale, names, units, summary }) {
         <li><span className="muestra materiales" />{t('cost.legend.materials')}</li>
         <li><span className="muestra conversion" />{t('cost.legend.conversion')}</li>
         <li><span className="muestra generales" />{t('cost.legend.overhead')}</li>
+        {bars.some((b) => b.kept > 0) && <li><span className="muestra quedado" />{t('cost.legend.kept')}</li>}
       </ul>
     </div>
   )

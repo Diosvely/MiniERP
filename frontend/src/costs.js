@@ -52,6 +52,7 @@ export function scrapSplit(qtyIn, scrap, normalPct) {
 
 // v0.73.0 · «Dónde ha ido el coste del mes»: la barra al 100 % del coste de fábrica (incurrido + producción en curso
 // inicial) entre productos terminados, producción en curso final y merma anormal; la administración, aparte.
+// v0.74.0: y la subactividad (los costes fijos de la fábrica parada), otro tramo que va a la PyG.
 export function destinationParts(calc) {
   const d = calc?.destination
   if (!d) return null
@@ -60,6 +61,8 @@ export function destinationParts(calc) {
     { key: 'wip', value: Number(d.wip) || 0 },
     { key: 'abnormal', value: Number(d.abnormal) || 0 },
   ]
+  // v0.74.0 · la subactividad (la fábrica parada, norma 4.ª.2.b): un tramo más que va a la PyG, si la hay
+  if (Number(d.subactivity) > 0) parts.push({ key: 'subactivity', value: Number(d.subactivity) })
   const total = parts.reduce((s, p) => s + p.value, 0)
   let from = 0
   const out = parts.map((p) => {
@@ -129,4 +132,51 @@ export function unitMoney(value, language, maxDigits = 3) {
 export function quantity(value, language) {
   return new Intl.NumberFormat(language === 'en' ? 'en-GB' : 'es-ES', { maximumFractionDigits: 3, useGrouping: 'always' })
     .format(Number(value) || 0)
+}
+
+// v0.74.0 · COSTES III (ADR 0085): la ficha de costo, las desviaciones y la subactividad. Las desviaciones las calcula
+// erp.cost_month_calc (0113); aquí solo se ordenan y se agrupan para las tablas y el gráfico.
+export const VARIANCE_TYPES = ['price', 'quantity', 'conversion']
+
+// Las barras del gráfico de desviaciones: una por tipo y concepto («precio del aceite», «cantidad de vinagre»…), con
+// todos los productos y centros sumados. Positiva = desfavorable (el real supera al estándar); negativa = favorable.
+// Sin las que dan 0. Ordenadas de la más desfavorable a la más favorable. La merma anormal (rendimiento) va aparte.
+export function varianceBars(calc) {
+  const sums = new Map()
+  for (const l of calc?.variances?.lines ?? []) {
+    if (!VARIANCE_TYPES.includes(l.type)) continue
+    const key = l.type === 'conversion' ? `conversion|${l.center}` : `${l.type}|${l.concept}`
+    const cur = sums.get(key) ?? { key, type: l.type, concept: l.type === 'conversion' ? null : l.concept,
+                                   center: l.type === 'conversion' ? l.center : null, amount: 0, products: {} }
+    const a = Number(l.amount) || 0
+    cur.amount = Math.round((cur.amount + a) * 100) / 100
+    cur.products[l.product] = Math.round(((cur.products[l.product] ?? 0) + a) * 100) / 100
+    sums.set(key, cur)
+  }
+  return [...sums.values()].filter((b) => b.amount !== 0).sort((a, b) => b.amount - a.amount)
+}
+
+// Una fila de la tabla de desviaciones (por centro o por producto): precio + cantidad + conversión = total;
+// el rendimiento (merma anormal) aparte, porque ya va a la PyG
+export function varianceTable(calc, by) {
+  const rows = (by === 'center' ? calc?.variances?.by_center : calc?.variances?.by_product) ?? []
+  const n = (v) => Number(v) || 0
+  const out = rows.map((r) => ({ key: by === 'center' ? r.center : r.product, price: n(r.price), quantity: n(r.quantity),
+                                 conversion: n(r.conversion), yield: n(r.yield), total: n(r.total) }))
+  const total = out.reduce((s, r) => ({ price: s.price + r.price, quantity: s.quantity + r.quantity, conversion: s.conversion + r.conversion,
+                                        yield: s.yield + r.yield, total: s.total + r.total }),
+                           { price: 0, quantity: 0, conversion: 0, yield: 0, total: 0 })
+  for (const k of Object.keys(total)) total[k] = Math.round(total[k] * 100) / 100
+  return { rows: out, total }
+}
+
+// ¿Desfavorable o favorable? (para el color y para decirlo con palabras)
+export const varianceSign = (amount) => (Number(amount) > 0 ? 'unfavourable' : Number(amount) < 0 ? 'favourable' : 'none')
+
+// La ficha de costo de un producto como la tabla del diseño: una fila por centro y concepto
+//   (materiales del centro juntos, conversión aparte), con la norma, el precio y el importe por caja
+export function standardRows(sheet, product) {
+  const lines = (sheet?.lines ?? []).filter((l) => l.product === product)
+  return lines.map((l) => ({ center: l.center, kind: l.kind, concept: l.concept, unit: l.unit, norm: Number(l.norm),
+                             price: l.price == null ? null : Number(l.price), amount: Number(l.amount) }))
 }

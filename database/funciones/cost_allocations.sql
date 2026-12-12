@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.cost_allocations · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0111_process_costing 0112_process_costing_wip   →   la vigente es la de 0112_process_costing_wip
+-- Definida en: 0111_process_costing 0112_process_costing_wip 0113_standard_costing   →   la vigente es la de 0113_standard_costing
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.cost_allocations(p_month uuid)
@@ -9,16 +9,14 @@ CREATE OR REPLACE FUNCTION erp.cost_allocations(p_month uuid)
  STABLE SECURITY DEFINER
  SET search_path TO 'erp', 'public'
 AS $function$
-  with pool as (   -- lo que hay que repartir en cada centro: materiales y conversión sin producto
+  with pool as (   -- lo que hay que repartir en cada centro: materiales y conversión sin producto (menos la subactividad)
     select i.center_id, sum(i.amount) filter (where i.concept = 'material') as mat,
-           sum(i.amount) filter (where i.concept <> 'material') as conv
+           sum(i.amount) filter (where i.concept <> 'material')
+             - coalesce((select s.subactivity from erp.cost_subactivity(p_month) s where s.center_id = i.center_id), 0) as conv
     from erp.cost_inputs i where i.month_id = p_month and i.product_id is null group by i.center_id),
   base as (
-    select f.center_id, f.product_id, p.code,
-           case c.base when 'in' then f.qty_in else f.qty_out + f.wip_qty end as qm,
-           case c.base when 'in' then f.qty_in else f.qty_out + f.wip_qty * f.wip_pct / 100 end as qc
-    from erp.cost_flows f join erp.cost_centers c on c.id = f.center_id join erp.cost_products p on p.id = f.product_id
-    where f.month_id = p_month),
+    select a.center_id, a.product_id, p.code, a.eu_mat as qm, a.eu_conv as qc
+    from erp.cost_activity(p_month) a join erp.cost_products p on p.id = a.product_id),
   shares as (
     select b.center_id, b.product_id, b.code, b.qm, b.qc,
            sum(b.qm) over (partition by b.center_id) as tqm, sum(b.qc) over (partition by b.center_id) as tqc,

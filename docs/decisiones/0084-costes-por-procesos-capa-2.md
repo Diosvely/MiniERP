@@ -16,7 +16,8 @@ Laurisilva sigue con **febrero de 2026**, donde pasan las tres cosas.
 
 1. **Merma normal por centro** (`cost_centers.normal_scrap_pct`; el CC 01, un 10 % de lo bruto). La merma del mes
    (`cost_flows.qty_scrap`) que supera la normal es **anormal**:
-   - la Resolución del ICAC de 14-04-2015 (norma 6.ª.1) dice que las mermas de fabricación forman parte del coste;
+   - la Resolución del ICAC de 14-04-2015 (norma 6.ª.1) incluye en el coste las mermas «inherentes o necesarias» de la
+     fabricación (v0.74.0, AF-72: la anormal no lo es);
    - la NIC 2 (párrafo 16.a) excluye del coste las cantidades anormales de desperdicio;
    - **criterio del ERP (lectura A, AF-70):** la merma hasta el porcentaje normal del centro es coste del producto; lo
      que lo supera es **gasto del periodo** (no se activa), como la subactividad (norma 4.ª).
@@ -49,7 +50,7 @@ Laurisilva sigue con **febrero de 2026**, donde pasan las tres cosas.
 - Una producción en curso y una merma anormal en el mismo centro y producto se calculan juntas (las dos cuentan en las
   unidades equivalentes), pero el caso no lo enseña.
 - Sin existencias de materias primas; mano de obra y Seguridad Social juntas en el grupo 64.
-- Quedan para la capa 3: el coste estándar, las desviaciones y la subactividad (norma 4.ª). Capa 4: margen y punto
+- Quedan para la capa 3: el coste estándar, las desviaciones y la subactividad (norma 4.ª). *Hecho en la v0.74.0 (ADR 0085).* Capa 4: margen y punto
   muerto. Capa 5: presupuesto. Defectuosos y rechazos, más adelante.
 
 ## Consecuencias
@@ -69,8 +70,9 @@ coste del mes se reparte entre lo terminado y lo que queda en el tanque, y lo qu
 
 **Merma normal y anormal:** pelar pimientos siempre tira un 10 %: eso lo paga el frasco, porque sin esa pérdida no hay
 mojo. Pero si un lote se pudre y se tira un 15 %, ese 5 % de más no es culpa del producto: es un accidente del mes y va
-a la PyG (140 €). Por eso el mojo verde sube 25 céntimos por caja (el pimiento pasó de 4,00 a 4,30 €/kg) y aun así no
-paga la merma del lote podrido.
+a la PyG (140 €). El pimiento sube el verde **0,40 €/caja** (de 4,00 a 4,30 €/kg) y la receta de febrero (menos sal y
+especias por kg) lo baja 0,15 €: neto, **0,25 €** por caja. Y aun así no paga la merma del lote podrido. *(v0.74.0,
+AF-71)*
 
 **Precio medio ponderado:** en el almacén quedaban 20 cajas de enero a 33,85 € y llegan 250 de febrero a 34,10 €. No
 se sabe de qué lote es cada caja vendida, así que todas valen la media: 9.202 € / 270 cajas = 34,08 €.
@@ -80,9 +82,10 @@ empieza; y si febrero está cerrado, reabrir enero le cambiaría el punto de par
 
 ## Alternativas descartadas
 
-- **Meter la merma anormal en el coste del producto (lectura B):** la norma 6.ª.1 de la Resolución del ICAC habla de
-  mermas sin distinguir, pero la NIC 2 sí excluye lo anormal y el criterio es el mismo que la subactividad. Diosvely
-  eligió la lectura A.
+- **Meter la merma anormal en el coste del producto (lectura B):** la NIC 2 excluye lo anormal y el criterio es el
+  mismo que la subactividad. Diosvely eligió la lectura A. *v0.74.0 (AF-72): la norma 6.ª.1 de la Resolución del ICAC
+  no habla de mermas sin distinguir: incluye en el coste las mermas «inherentes o necesarias» de la fabricación, así
+  que la lectura A tiene apoyo en la norma española, además de en la NIC 2.*
 - **FIFO para la producción en curso:** con la inicial en 0 da lo mismo este mes; la media es coherente con el almacén.
 - **Un solo asiento con 35 y 33:** dos asientos separan lo que se estudia (productos terminados frente a en curso) y
   cada uno se ve nacer al cerrar.

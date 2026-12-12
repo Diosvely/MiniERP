@@ -2,6 +2,44 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [0.74.0] - 2026-12-12
+### Añadido
+- **La versión de la app, siempre a la vista:** en la cabecera de todas las pantallas (portada, Inicio, dentro de cada
+  empresa, Glosario), junto al selector de idioma, sale la versión de `package.json` (por ejemplo, «v0.74.0»).
+- **Costes III: la ficha de costo, las desviaciones y la subactividad** (ADR 0085, diseño v0.74.0; método de Diosvely):
+  - **capacidad normal** por centro y cada coste de conversión marcado como **fijo o variable**;
+  - **ficha de costo anual** por producto: norma por caja × precio estándar y la conversión de cada centro a su **tasa
+    estándar calculada a la capacidad normal** (fijos / capacidad + variable por unidad);
+  - **subactividad** (Resolución del ICAC de 14-04-2015, norma 4.ª.2.b): costes fijos × (1 − actividad / capacidad),
+    solo si la actividad es menor; no entra en el coste y se queda en la PyG;
+  - **desviaciones** del mes por centro, producto y tipo: precio y cantidad de los materiales, presupuesto de la
+    conversión y, aparte, el rendimiento (la merma anormal).
+- **Pantalla «Ficha de costo»** (área Costes): el estándar por caja por centro y concepto, las tasas de cada centro y
+  la ficha de cada producto línea a línea.
+- **Escandallo del mes, pestaña «Desviaciones»:** gráfico de barras horizontales (desfavorables en rojo, favorables en
+  verde, cada una con su texto), tablas por producto y por centro, real frente a ficha por caja y la subactividad de
+  cada centro. En **«Dónde ha ido el coste del mes»**, la subactividad es un tramo más que va a la PyG.
+- **Caso «Salsas Laurisilva»:** la ficha 2026, las capacidades y **marzo de 2026** en borrador (el aceite sube a 5,20
+  €/kg y se fabrican 800 cajas). Subactividad 639 €; coste por caja R 32,755 · V 34,3133 · P 35,31; desviación de
+  precio del aceite 210 € y de cantidad del vinagre 5 €; al cerrar, almacén 3.365,20 € y PyG de marzo 21.034,51 €.
+- Migración **0113**: `cost_centers.normal_capacity`, `cost_inputs.behavior`, las tablas `cost_standard_rates` y
+  `cost_standards`, `erp.save_cost_standards`, `erp.cost_standard_sheet`, `erp.cost_activity`, `erp.cost_subactivity`
+  y las nuevas versiones de `cost_allocations`, `cost_month_calc`, `save_cost_setup`, `save_cost_month` y del cargador.
+### Cambiado
+- La base de reparto y la actividad de cada centro son el **trabajo hecho en el mes** (sin lo que ya traía hecho la
+  producción en curso inicial). En enero y febrero no cambia nada.
+- **AF-71:** el «Cómo explicarlo» del ADR 0084: el pimiento sube el verde 0,40 €/caja y la receta de febrero lo baja
+  0,15 €: neto, 0,25 €.
+- **AF-72:** el ADR 0084 y la ayuda de la merma: la norma 6.ª.1 habla de mermas «inherentes o necesarias», así que la
+  lectura A tiene apoyo en la norma española, además de en la NIC 2.
+- La simplificación «no se separa la subactividad» ya no aplica.
+### Pruebas
+- **Fase 97** (nueva): la ficha 2026, enero y febrero sin subactividad (y el análisis de febrero: precio de la verdura
+  120 y merma anormal 140), todas las cifras de marzo, real − estándar = desviación, el orden de los meses, el cierre
+  de marzo, la PyG, permisos, RLS, el modo completo y el borrado.
+- Fase 96: tres recuentos miran solo enero y febrero, porque el caso ya trae marzo (ninguna cifra cambia).
+- `tests/costs3.test.js` (las funciones de las desviaciones y el tramo de la subactividad) y `src/version.test.js`.
+
 ## [0.73.0] - 2026-12-11
 ### Añadido
 - **Costes II: producción en curso, merma anormal y precio medio** (ADR 0084, diseño v0.73.0; merma anormal en la

@@ -67,7 +67,7 @@ do $$ declare r jsonb; e uuid; begin
   insert into public.ctx values ('E', e),
     ('J', (select id from erp.cost_months where company_id = e and year = 2026 and month = 1)),
     ('F', (select id from erp.cost_months where company_id = e and year = 2026 and month = 2));
-  assert (select count(*) from erp.cost_months where company_id = e and status = 'draft') = 2, 'enero y febrero, en borrador';
+  assert (select count(*) from erp.cost_months where company_id = e and status = 'draft' and month <= 2) = 2, 'enero y febrero, en borrador';   -- v0.74.0: marzo también
   assert (select normal_scrap_pct from erp.cost_centers where company_id = e and code = '01') = 10, 'CC 01: merma normal del 10 %';
 end $$;
 
@@ -79,7 +79,7 @@ do $$ declare e uuid := (select v from public.ctx where k = 'E'); j uuid := (sel
   assert (select sum(l.amount) from erp.invoice_lines l join erp.invoices i on i.id = l.invoice_id
           where i.company_id = e and l.tax_code = 'IGIC0' and i.invoice_date < '2026-02-01') = 10525, 'enero: 4.300 de verdura + 6.225 de aceite al 0 %';
   assert (select count(*) from erp.invoice_lines l join erp.invoices i on i.id = l.invoice_id
-          where i.company_id = e and l.tax_code = 'IGIC0' and i.invoice_date >= '2026-02-01') = 4, 'febrero: también al 0 %';
+          where i.company_id = e and l.tax_code = 'IGIC0' and i.invoice_date between '2026-02-01' and '2026-02-28') = 4, 'febrero: también al 0 %';   -- v0.74.0: sin marzo
   c := erp.cost_month_calc(j);
   assert (c#>>'{products,0,per_box}')::numeric = 32.175 and (c#>>'{products,1,per_box}')::numeric = 33.85
      and (c#>>'{products,2,per_box}')::numeric = 34.75, 'enero: 32,175 / 33,85 / 34,75';
@@ -229,7 +229,7 @@ do $$ declare r jsonb; e uuid; begin
   insert into public.ctx values ('C', e);
   assert (select count(*) from erp.cost_months where company_id = e and status = 'closed') = 2, 'completo: enero y febrero cerrados';
   assert public.pyg(e, '2026-02-01', '2026-02-28') = 22236.44, 'completo: PyG de febrero 22.236,44';
-  assert (select count(*) from erp.case_progress(e) where status = 'done') = 16, 'completo: los 16 pasos hechos';
+  assert (select count(*) from erp.case_progress(e) where status = 'done' and n <= 16) = 16, 'completo: los 16 pasos hechos';   -- v0.74.0: el caso sigue con marzo
 end $$;
 
 -- ---------- 6c. El borrado completo deja 0 filas ----------

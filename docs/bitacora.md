@@ -2330,3 +2330,16 @@ portada; el glosario, el README y once ADR.
 - **Lo aprendido:** el orden de los meses ya lo comprobaba la 0111; el diseño lo pedía como nuevo. Y el modo
   «completo» de un caso con dos meses rompe las pruebas que dan por hecho un solo mes: hay que buscar el mes por su
   número, no por la empresa.
+
+## 2026-12-12 · v0.74.0 · Costes III: ficha de costo, desviaciones y subactividad
+- **Por qué:** las capas 1 y 2 dicen cuánto costó una caja; faltaba cuánto debería haber costado y por qué no coincide,
+  y qué hacer con los costes fijos cuando la fábrica trabaja menos. Además, Diosvely pidió ver siempre la versión de la
+  app en pantalla.
+- **Qué se hizo:** la versión, en la cabecera de todas las pantallas. La migración 0113 con la ficha anual, la
+  capacidad normal, el fijo / variable, la subactividad (norma 4.ª.2.b) y las desviaciones; marzo en el caso; la fase
+  97 comprueba cada cifra del diseño, y todas salen exactas sin ajustar ninguna. Una pantalla nueva y una pestaña.
+- **Lo aprendido:** con producción en curso inicial, la media de la capa 2 repartía la conversión entre 2.400 kg y la
+  tasa del CC 02 salía en 1,49 €; el diseño mide el trabajo del mes (2.350 kg) y da 1,52 € exactos. La misma medida
+  sirve de actividad para la subactividad y de base de reparto. Y marzo solo se puede calcular bien con febrero
+  cerrado, porque de él sale lo que estaba a medio hacer.
+

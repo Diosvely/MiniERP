@@ -16,6 +16,7 @@ import { useHashRoute } from './router'
 import { BookMarked, BookOpen, GraduationCap, LogIn, Menu, X } from 'lucide-react'
 import { openAccess, scrollToSection } from './landing'
 import { ICON } from './icons'
+import { APP_VERSION, versionLabel } from './version'
 
 export default function App() {
   const [session, setSession] = useState(null)
@@ -85,6 +86,8 @@ function Layout({ session }) {
           {session && <Link to="/practicar" className="enlace-glosario" aria-label={t('practice')}><GraduationCap {...ICON} /> <span>{t('practice')}</span></Link>}
           {session && <Link to="/pgc" className="enlace-glosario" aria-label={t('pgc.title')}><BookMarked {...ICON} /> <span>{t('pgc.button')}</span></Link>}
           <Link to="/glosario" className="enlace-glosario" aria-label={t('glossary')}><BookOpen {...ICON} /> <span>{t('glossary')}</span></Link>
+          {/* v0.74.0 · la versión de la app, siempre a la vista (en todas las pantallas) */}
+          <span className="version-app" title={t('appVersion').replace('{v}', APP_VERSION)} aria-label={t('appVersion').replace('{v}', APP_VERSION)}>{versionLabel()}</span>
           <LanguageSwitch />
           {/* v0.66.1 · claro / oscuro (con sesión y sin ella) */}
           <ThemeSwitch />

@@ -219,6 +219,8 @@ button.pequeno { align-self: flex-start; padding: 6px 10px; font-size: .85rem; m
                   border: none; border-radius: 0; padding: 6px 10px; font-size: .85rem; }
 .idiomas button + button { border-left: 1px solid var(--borde); }
 .idiomas button.activo { background: rgba(31,94,255,.10); color: var(--texto); font-weight: 600; }
+.version-app { font-size: .78rem; font-variant-numeric: tabular-nums; color: var(--suave); border: 1px solid var(--borde);
+               border-radius: 999px; padding: 3px 9px; white-space: nowrap; background: var(--tarjeta); }
 .idiomas svg { width: 20px; height: 14px; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0,0,0,.15); }
 /* --- UX: cabeceras de área del menú (no se pulsan), como las secciones de BC / SAP --- */
 .menu-empresa { padding: 8px; gap: 8px; }
@@ -2375,3 +2377,20 @@ body:has(.inicio) .cabecera { padding: 6px 0 4px; }
   .cifras-coste > li.principal { grid-column: 1 / -1; }
   .cifras-coste li strong { font-size: 1.15rem; }
 }
+
+/* v0.74.0 · Costes III (ADR 0085): versión, desviaciones, subactividad y ficha de costo */
+.tramo-destino.subactivity rect, .leyenda-destino .muestra.subactivity { fill: var(--tablero-ambar); background: var(--tablero-ambar); }
+.desviaciones-grafico { width: 100%; }
+.desviaciones-grafico svg { display: block; max-width: 100%; height: auto; overflow: visible; }
+.desviaciones-grafico .cero { stroke: var(--suave); stroke-width: 1; }
+.desviaciones-grafico .etiqueta { fill: var(--texto); font-size: 12.5px; }
+.desviaciones-grafico .valor { fill: var(--texto); font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.barra-desviacion.unfavourable rect, .leyenda-costes .muestra.desfavorable { fill: var(--tablero-rojo); background: var(--tablero-rojo); }
+.barra-desviacion.favourable rect, .leyenda-costes .muestra.favorable { fill: var(--tablero-verde); background: var(--tablero-verde); }
+.tabla-costes td.desfavorable { color: var(--tablero-rojo); font-weight: 600; }
+.tabla-costes td.favorable { color: var(--tablero-verde); font-weight: 600; }
+.vistas-escandallo { margin: 4px 0 0; }
+.ficha-tabla td.concepto-ficha { padding-left: 22px; color: var(--suave); }
+.ficha-tabla tr.centro-ficha td { font-weight: 600; }
+.ficha-tabla tr.total td { border-top: 2px solid var(--texto); }
+.linea-coste.subactividad { padding: 8px 12px; border-left: 4px solid var(--tablero-ambar); border-radius: 6px; }

@@ -1,9 +1,9 @@
 // v0.59.0 · Empresas sintéticas con semilla (erp.create_synthetic_company, migración 0086)
 // Con un número (la semilla), un perfil y los meses, cualquiera obtiene la misma contabilidad ficticia: sirve para
 // aprender y para informar de un error sin compartir datos reales.
-import { version } from '../package.json'
+import { APP_VERSION } from './version'
 
-export const APP_VERSION = version
+export { APP_VERSION }
 export const SEED_MIN = 1
 export const SEED_MAX = 999999
 export const PROFILES = ['services', 'trade', 'workshop', 'incidents']

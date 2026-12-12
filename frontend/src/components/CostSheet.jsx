@@ -6,6 +6,7 @@ import { useCostMonth } from '../useCostMonth'
 import { CostEmpty } from './CostCenters'
 import CostBuildup from './CostBuildup'
 import CostDestination from './CostDestination'
+import CostVarianceView from './CostVarianceView'
 import ErrorBox from './ErrorBox'
 import Loading from './Loading'
 
@@ -13,10 +14,12 @@ import Loading from './Loading'
 // coste acumulado de centro en centro (gráfico y tabla), el coste por caja y por frasco, la merma y lo no incorporable.
 // v0.73.0 (ADR 0084): la producción en curso y la merma anormal de cada centro, el coste medio del almacén y el gráfico
 // «Dónde ha ido el coste del mes».
+// v0.74.0 (ADR 0085): la pestaña «Desviaciones» (el mes frente a la ficha de costo) y la subactividad en «Dónde ha ido».
 export default function CostSheet({ company }) {
   const { t, language } = useI18n()
   const { data, error, setMonthId } = useCostMonth(company)
   const [picked, setPicked] = useState(null)
+  const [view, setView] = useState('sheet')   // v0.74.0 · «sheet» (escandallo) o «variances» (desviaciones)
   if (error) return <section className="tarjeta"><h2>{t('cost.sheetTitle')}</h2>{error === 'dbMissing' ? <p>{t('cost.dbMissing')}</p> : <ErrorBox error={error} company={company} />}</section>
   if (!data) return <Loading />
   if (!data.month || !data.calc) return <CostEmpty title={t('cost.sheetTitle')} />
@@ -40,24 +43,41 @@ export default function CostSheet({ company }) {
   const summary = t('cost.chartSummary').replace('{p}', pname).replace('{steps}',
     bars.map((b) => `${b.center} ${names[b.center]}: ${m(b.top)} €`).join('; '))
 
+  const tabs = (
+    <div className="pestanas-acceso vistas-escandallo" role="tablist" aria-label={t('cost.sheetTitle')}>
+      {['sheet', 'variances'].map((v) => (
+        <button key={v} type="button" role="tab" aria-selected={view === v} className={view === v ? 'activa' : ''} onClick={() => setView(v)}>
+          {t(`cost.view.${v}`)}
+        </button>))}
+    </div>)
+  const header = (
+    <div className="escandallo-cabecera">
+      <div>
+        <h2>{t('cost.sheetTitle')}</h2>
+        <p className="ayuda">{t(view === 'variances' ? 'cost.var.question' : 'cost.sheetQuestion')}</p>
+      </div>
+      <div className="fila">
+        {months.length > 1 && (
+          <label>{t('cost.month')}
+            <select value={month.id} onChange={(e) => setMonthId(e.target.value)}>
+              {months.map((x) => <option key={x.id} value={x.id}>{monthLabel(x.year, x.month, language)}</option>)}
+            </select>
+          </label>)}
+        <span className={`insignia estado-mes ${month.status}`}>{when} · {t(`cost.status.${month.status}`)}</span>
+      </div>
+    </div>)
+  if (view === 'variances') return (
+    <section className="tarjeta escandallo">
+      {header}
+      {tabs}
+      <CostVarianceView calc={calc} centers={centers} products={data.products} />
+    </section>)
+
   return (
     <>
       <section className="tarjeta escandallo">
-        <div className="escandallo-cabecera">
-          <div>
-            <h2>{t('cost.sheetTitle')}</h2>
-            <p className="ayuda">{t('cost.sheetQuestion')}</p>
-          </div>
-          <div className="fila">
-            {months.length > 1 && (
-              <label>{t('cost.month')}
-                <select value={month.id} onChange={(e) => setMonthId(e.target.value)}>
-                  {months.map((x) => <option key={x.id} value={x.id}>{monthLabel(x.year, x.month, language)}</option>)}
-                </select>
-              </label>)}
-            <span className={`insignia estado-mes ${month.status}`}>{when} · {t(`cost.status.${month.status}`)}</span>
-          </div>
-        </div>
+        {header}
+        {tabs}
 
         <div className="selector-producto" role="tablist" aria-label={t('cost.col.product')}>
           {products.map((p) => (

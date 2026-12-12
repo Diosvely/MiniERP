@@ -1,9 +1,10 @@
-# Qué hace MiniERP hoy (v0.72.0)
+# Qué hace MiniERP hoy (v0.74.0)
 
 La lista completa de funciones, por áreas. Antes estaba en el README. Volver al [README](../README.md) · capturas en la
 [galería](capturas/README.md) · cambios de cada versión en el [CHANGELOG](../CHANGELOG.md).
 
 **Portada e Inicio tras entrar**
+- **La versión de la app**, siempre a la vista en la cabecera de todas las pantallas, junto al selector de idioma (v0.74.0).
 - **Portada** (v0.68.0, ADR 0078): título con degradado azul a turquesa, un panel inclinado hecho con código con 4
   indicadores y la evolución del año, la franja de 6 funciones, 4 gráficos de muestra en SVG y el pie con la licencia.
   Todo con **datos ficticios** marcados. El acceso (entrar y crear cuenta, con CAPTCHA) se abre en un **cuadro de
@@ -141,7 +142,7 @@ La lista completa de funciones, por áreas. Antes estaba en el README. Volver al
   informar de un error» copia la semilla, la huella y la pantalla. Se genera por tandas, con su progreso (v0.59.1). Guía y semillas de la comunidad en
   [`docs/casos-sinteticos.md`](casos-sinteticos.md).
 - **Costes por procesos** (v0.72.0, ADR 0083), área «Costes» de la barra lateral: costes por procesos secuenciales
-  con traspaso, con el caso **«Salsas Laurisilva, S. L. (ficticia)»** (tres mojos, enero y febrero de 2026). Tres pantallas:
+  con traspaso, con el caso **«Salsas Laurisilva, S. L. (ficticia)»** (tres mojos, de enero a marzo de 2026). Cuatro pantallas (la cuarta, la ficha de costo, en la capa 3):
   - **Centros y productos:** los centros en el orden del flujo (recepción, molienda, envasado, etiquetado, terminado,
     mermas y administración), con la unidad que sale de cada uno (kg → frascos → cajas) y su base de reparto;
   - **Parte del mes:** los costes de cada centro con su cuenta del grupo 6, los flujos (entra, sale, merma), las ventas y
@@ -155,6 +156,12 @@ La lista completa de funciones, por áreas. Antes estaba en el README. Volver al
   el almacén a **precio medio ponderado con la existencia inicial** del mes anterior, el gráfico **«Dónde ha ido el
   coste del mes»** y, al cerrar, 350 / 712 y **330 / 710**. Los meses se cierran en orden. La 33 y la 710 también son
   cuentas controladas.
+  **Capa 3** (v0.74.0, ADR 0085), con **marzo** en el caso: pantalla **«Ficha de costo»** (el estándar por caja de cada
+  producto, fijado una vez al año: norma × precio estándar y la conversión a la tasa estándar de cada centro, calculada
+  a su capacidad normal); en el escandallo, la pestaña **«Desviaciones»** (precio y cantidad de los materiales y
+  presupuesto de la conversión, en un gráfico de barras y en tablas por centro y por producto); y la **subactividad**
+  (norma 4.ª.2.b: los costes fijos de la capacidad sin usar) fuera del coste, a la PyG, también en «Dónde ha ido el
+  coste del mes».
 - **Caso completo** «Taller Atlántico SL»: un ejercicio entero de una SL canaria, de la constitución a las cuentas
   anuales, que el motor carga con cada módulo y compara al céntimo con el cálculo a mano (97 cifras). Desde la lista de
   empresas se carga **completo** o **hasta el cierre** (el cierre lo haces tú), y la pantalla «Caso» enseña cada

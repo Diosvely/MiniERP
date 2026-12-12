@@ -1,6 +1,6 @@
 # Funciones del esquema erp (versión vigente)
 
-Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0112`.
+Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0113`.
 No se edita a mano: el código fuente son las migraciones. Esto es para **estudiar** cada función en su forma
 actual sin rastrear sus redefiniciones.
 
@@ -9,7 +9,7 @@ actual sin rastrear sus redefiniciones.
 - **Tipo:** *invoker* (se ejecuta con los permisos de quien llama: manda la RLS), *security definer* (con los del
   dueño: comprueba ella misma los permisos) o *trigger*.
 
-452 funciones.
+460 funciones.
 
 | Función | Versiones | Vigente en | Tipo |
 |---|---|---|---|
@@ -136,11 +136,18 @@ actual sin rastrear sus redefiniciones.
 | [`corporate_tax_quota`](corporate_tax_quota.sql) | 2 | 0091_corporate_tax_fixes | invoker |
 | [`corporate_tax_regime_hint`](corporate_tax_regime_hint.sql) | 3 | 0100_regime_new_company_and_partner_guard | invoker |
 | [`corporate_tax_settings`](corporate_tax_settings.sql) | 1 | 0057_corporate_tax | security definer |
-| [`cost_allocations`](cost_allocations.sql) | 2 | 0112_process_costing_wip | security definer |
-| [`cost_case_salsas`](cost_case_salsas.sql) | 2 | 0112_process_costing_wip | invoker |
-| [`cost_month_calc`](cost_month_calc.sql) | 2 | 0112_process_costing_wip | security definer |
+| [`cost_activity`](cost_activity.sql) | 1 | 0113_standard_costing | security definer |
+| [`cost_allocations`](cost_allocations.sql) | 3 | 0113_standard_costing | security definer |
+| [`cost_case_salsas`](cost_case_salsas.sql) | 3 | 0113_standard_costing | invoker |
+| [`cost_case_salsas_standards`](cost_case_salsas_standards.sql) | 1 | 0113_standard_costing | security definer |
+| [`cost_default_behavior`](cost_default_behavior.sql) | 1 | 0113_standard_costing | invoker |
+| [`cost_month_calc`](cost_month_calc.sql) | 3 | 0113_standard_costing | security definer |
 | [`cost_prev_month`](cost_prev_month.sql) | 1 | 0112_process_costing_wip | security definer |
+| [`cost_put_standards`](cost_put_standards.sql) | 1 | 0113_standard_costing | security definer |
+| [`cost_standard_lines`](cost_standard_lines.sql) | 1 | 0113_standard_costing | security definer |
+| [`cost_standard_sheet`](cost_standard_sheet.sql) | 1 | 0113_standard_costing | security definer |
 | [`cost_step`](cost_step.sql) | 1 | 0112_process_costing_wip | invoker |
+| [`cost_subactivity`](cost_subactivity.sql) | 1 | 0113_standard_costing | security definer |
 | [`cost_variation_entry`](cost_variation_entry.sql) | 1 | 0112_process_costing_wip | security definer |
 | [`counts_in_reports`](counts_in_reports.sql) | 1 | 0074_report_simulation | invoker |
 | [`create_accrual`](create_accrual.sql) | 1 | 0043_year_end_adjustments | security definer |
@@ -356,8 +363,9 @@ actual sin rastrear sus redefiniciones.
 | [`run_audit_checks`](run_audit_checks.sql) | 18 | 0107_bills_discount_factoring | security definer |
 | [`run_payroll`](run_payroll.sql) | 1 | 0049_payroll | security definer |
 | [`save_cash_account`](save_cash_account.sql) | 1 | 0103_treasury_accounts_transfers_advances | security definer |
-| [`save_cost_month`](save_cost_month.sql) | 2 | 0112_process_costing_wip | security definer |
-| [`save_cost_setup`](save_cost_setup.sql) | 2 | 0112_process_costing_wip | security definer |
+| [`save_cost_month`](save_cost_month.sql) | 3 | 0113_standard_costing | security definer |
+| [`save_cost_setup`](save_cost_setup.sql) | 3 | 0113_standard_costing | security definer |
+| [`save_cost_standards`](save_cost_standards.sql) | 1 | 0113_standard_costing | security definer |
 | [`save_draft`](save_draft.sql) | 1 | 0070_entries_screen | security definer |
 | [`save_employee`](save_employee.sql) | 1 | 0049_payroll | security definer |
 | [`save_forecast_item`](save_forecast_item.sql) | 1 | 0104_treasury_forecast | security definer |

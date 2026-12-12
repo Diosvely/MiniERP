@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.save_cost_month · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0111_process_costing 0112_process_costing_wip   →   la vigente es la de 0112_process_costing_wip
+-- Definida en: 0111_process_costing 0112_process_costing_wip 0113_standard_costing   →   la vigente es la de 0113_standard_costing
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.save_cost_month(p jsonb)
@@ -13,7 +13,7 @@ declare
   v_company uuid := (p->>'company_id')::uuid;
   v_year int := (p->>'year')::int;
   v_month int := (p->>'month')::int;
-  m erp.cost_months; c jsonb; v_center erp.cost_centers; v_prod uuid; i int := 0; v_wq numeric; v_wp numeric;
+  m erp.cost_months; c jsonb; v_center erp.cost_centers; v_prod uuid; i int := 0; v_wq numeric; v_wp numeric; v_beh text;
 begin
   if v_company is null or not erp.can_write(v_company) then raise exception 'No permission to write in this company'; end if;
   if v_year is null or v_month is null or v_month not between 1 and 12 then raise exception 'Choose the year and the month'; end if;
@@ -42,9 +42,12 @@ begin
         select id into v_prod from erp.cost_products where company_id = v_company and code = upper(c->>'product');
         if v_prod is null then raise exception 'Unknown product: %', c->>'product'; end if;
       end if;
-      insert into erp.cost_inputs (month_id, company_id, center_id, product_id, account, concept, description, quantity, unit, amount, sort)
+      v_beh := case when c->>'concept' = 'material' then null
+                    else coalesce(nullif(c->>'behavior', ''), erp.cost_default_behavior(c->>'concept', btrim(c->>'account'))) end;
+      if v_beh is not null and v_beh not in ('fixed', 'variable') then raise exception 'A conversion cost is fixed or variable (not %)', v_beh; end if;
+      insert into erp.cost_inputs (month_id, company_id, center_id, product_id, account, concept, description, quantity, unit, amount, sort, behavior)
       values (m.id, v_company, v_center.id, v_prod, btrim(c->>'account'), c->>'concept', btrim(c->>'description'),
-              (c->>'quantity')::numeric, nullif(c->>'unit', ''), round((c->>'amount')::numeric, 2), i);
+              (c->>'quantity')::numeric, nullif(c->>'unit', ''), round((c->>'amount')::numeric, 2), i, v_beh);
     end loop;
   end if;
 

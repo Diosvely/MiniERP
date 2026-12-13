@@ -180,3 +180,107 @@ export function standardRows(sheet, product) {
   return lines.map((l) => ({ center: l.center, kind: l.kind, concept: l.concept, unit: l.unit, norm: Number(l.norm),
                              price: l.price == null ? null : Number(l.price), amount: Number(l.amount) }))
 }
+
+// v0.75.0 · COSTES IV (ADR 0086): margen de contribución y punto muerto. Las cifras del mes las calcula erp.cost_margin
+// (0114); aquí, el SIMULADOR («¿y si…?»): funciones puras que recalculan el margen, el punto muerto y el resultado si se
+// cambia el precio o las cajas vendidas de un producto, el precio de un material en el estándar o los costes fijos.
+// No se guarda nada: es la semilla del pronóstico.
+const r2 = (v) => Math.round((Number(v) + Number.EPSILON) * 100) / 100
+const r4 = (v) => Math.round((Number(v) + Number.EPSILON) * 10000) / 10000
+
+// Hacia arriba, sin que un 333,0000000001 de la coma flotante se convierta en 334
+export const ceilBoxes = (v) => Math.ceil(Math.round(Number(v) * 1e6) / 1e6)
+
+// El punto muerto con la mezcla de ventas: fijos / margen medio por caja (en cajas, hacia arriba), en euros (fijos /
+// ratio de margen) y por producto; el margen de seguridad = (vendidas − punto muerto) / vendidas.
+//   sold: { R: 420, … } (la mezcla)
+export function breakEven({ fixed, margin, boxes, sales, sold = {} }) {
+  const f = Number(fixed) || 0, mg = Number(margin) || 0, b = Number(boxes) || 0, s = Number(sales) || 0
+  if (!(mg > 0) || !(b > 0)) return null
+  const exact = (f * b) / mg
+  return {
+    exact, boxes: ceilBoxes(exact), euros: r2((f * s) / mg), average: mg / b, ratio: s > 0 ? mg / s : null,
+    products: Object.fromEntries(Object.entries(sold).filter(([, q]) => Number(q) > 0).map(([p, q]) => [p, r2((exact * Number(q)) / b)])),
+    safety: (b - exact) / b, safetyBoxes: b - exact,
+  }
+}
+
+// La base del simulador a partir de lo que devuelve erp.cost_margin
+export function marginBase(data) {
+  const n = (v) => Number(v) || 0
+  return {
+    products: (data?.products ?? []).map((p) => ({
+      product: p.product, name: p.name, name_en: p.name_en, price: n(p.price), variableCost: n(p.variable_cost), sold: n(p.sold),
+      lines: (p.lines ?? []).map((l) => ({ center: l.center, kind: l.kind, concept: l.concept, norm: n(l.norm), price: n(l.price) })),
+    })),
+    fixed: n(data?.totals?.fixed),
+    sellingVariable: n(data?.totals?.selling_variable),
+    variances: n(data?.management?.variances),
+  }
+}
+
+// Los materiales de la ficha que se pueden cambiar en el simulador (sin repetir) con su precio estándar
+export function simMaterials(base) {
+  const out = new Map()
+  for (const p of base?.products ?? []) for (const l of p.lines) if (l.kind === 'material' && !out.has(l.concept)) out.set(l.concept, l.price)
+  return [...out].map(([concept, price]) => ({ concept, price }))
+}
+
+// El simulador: change = { prices: { P: 75 }, sold: { R: 400 }, materials: { Aceite: 5.5 }, fixed: 14000 }
+//   coste variable = el estándar + Σ norma × (precio nuevo − estándar) de los materiales cambiados
+//   margen por caja = precio − coste variable; margen total = ventas − coste variable de lo vendido − variables de venta
+//   resultado = margen − desviaciones del mes − fijos (sin cambios, da el resultado de gestión del mes)
+export function simulateMargin(base, change = {}) {
+  const prices = change.prices ?? {}, soldIn = change.sold ?? {}, mats = change.materials ?? {}
+  const products = (base?.products ?? []).map((p) => {
+    const delta = p.lines.reduce((s, l) => (l.kind === 'material' && mats[l.concept] != null && mats[l.concept] !== ''
+      ? s + l.norm * (Number(mats[l.concept]) - l.price) : s), 0)
+    const price = prices[p.product] != null && prices[p.product] !== '' ? Number(prices[p.product]) : p.price
+    const sold = soldIn[p.product] != null && soldIn[p.product] !== '' ? Number(soldIn[p.product]) : p.sold
+    const variableCost = r4(p.variableCost + delta)
+    const margin = r4(price - variableCost)
+    const sales = r2(price * sold), variableSold = r2(variableCost * sold)
+    return { product: p.product, price, sold, variableCost, delta: r4(delta), margin,
+             ratio: price > 0 ? margin / price : null, sales, variableSold, marginTotal: r2(sales - variableSold) }
+  })
+  const sum = (k) => r2(products.reduce((s, p) => s + p[k], 0))
+  const sales = sum('sales'), boxes = products.reduce((s, p) => s + p.sold, 0)
+  const margin = r2(sum('marginTotal') - (base?.sellingVariable ?? 0))
+  const fixed = change.fixed != null && change.fixed !== '' ? Number(change.fixed) : (base?.fixed ?? 0)
+  const be = breakEven({ fixed, margin, boxes, sales, sold: Object.fromEntries(products.map((p) => [p.product, p.sold])) })
+  return { products, sales, boxes, margin, fixed, variances: base?.variances ?? 0,
+           average: boxes > 0 ? r4(margin / boxes) : null, ratio: sales > 0 ? margin / sales : null,
+           breakEven: be, result: r2(margin - (base?.variances ?? 0) - fixed) }
+}
+
+// ¿Ha cambiado algo en el simulador?
+export const simChanged = (change) => ['prices', 'sold', 'materials'].some((k) => Object.values(change?.[k] ?? {}).some((v) => v !== '' && v != null))
+  || (change?.fixed != null && change.fixed !== '')
+
+// El gráfico del punto muerto: ingresos y costes totales según las cajas vendidas (con la mezcla del mes)
+//   ingresos = precio medio × cajas · costes = fijos + coste variable medio × cajas; se cruzan en el punto muerto
+export function breakEvenChart({ sales, boxes, margin, fixed }) {
+  const b = Number(boxes) || 0
+  if (!(b > 0)) return null
+  const price = Number(sales) / b, variable = (Number(sales) - Number(margin)) / b, f = Number(fixed) || 0
+  const be = price > variable ? f / (price - variable) : null
+  // Ejes con marcas redondas: el paso es un número «redondo» (1, 2, 2,5 o 5 por una potencia de 10) y el máximo, el
+  // primer múltiplo del paso que cabe con un poco de aire (así 840 cajas no estiran el eje hasta 2.000)
+  const axis = (raw) => {
+    const step = niceCeil(raw / 4)
+    const max = step * Math.ceil(raw / step - 1e-9)
+    return { max, ticks: Array.from({ length: Math.round(max / step) + 1 }, (_, i) => step * i) }
+  }
+  const x = axis(Math.max(b, be ?? 0) * 1.15)
+  const y = axis(Math.max(price * x.max, f + variable * x.max))
+  return { xMax: x.max, yMax: y.max, price, variable, fixed: f, breakEven: be, sold: b,
+           revenue: (q) => price * q, cost: (q) => f + variable * q, xTicks: x.ticks, yTicks: y.ticks }
+}
+
+// La clasificación fijo / variable: por ámbito (fábrica, administración y venta), en el orden de las cuentas
+export function behaviourGroups(rows) {
+  const by = { factory: [], admin: [] }
+  for (const r of rows ?? []) (by[r.scope] ?? (by[r.scope] = [])).push(r)
+  for (const k of Object.keys(by)) by[k].sort((a, b) => a.prefix.localeCompare(b.prefix))
+  return by
+}

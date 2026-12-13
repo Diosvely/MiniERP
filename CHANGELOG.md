@@ -2,6 +2,40 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [0.75.0] - 2026-12-13
+### Añadido
+- **Costes IV: margen de contribución y punto muerto** (ADR 0086, diseño v0.75.0):
+  - **coste variable estándar** por caja (materiales de la ficha + parte variable de la tasa de cada centro) y
+    **margen de contribución** por producto (R 41,955 · V 42,43 · P 48,93 €; total de marzo 36.221,70 €);
+  - **punto muerto** con la mezcla de ventas del mes: 333 cajas (332,20 hacia arriba) o 20.644,12 €, por producto, y
+    **margen de seguridad** (60,45 %);
+  - **cuenta de resultados de gestión** (21.681,70 €) y su **conciliación con la PyG contable** (−647,19 €: fijos y
+    diferencias de meses anteriores que salen del almacén), calculada y comprobada contra el libro;
+  - **clasificación fijo / variable de cada cuenta de gasto**, por empresa, con una regla por defecto que se cambia
+    cuenta a cuenta (AF-77: fuera de fábrica, todo fijo salvo los portes; la gestoría, fija).
+- **Pantalla «Margen y punto muerto»** (área Costes): tarjetas por producto con el desglose del coste variable, gráfico
+  del punto muerto (ingresos frente a costes totales, con el cruce y las zonas de pérdida y beneficio), **simulador «¿y
+  si…?»** (precio y cajas de cada producto, precio de un material, costes fijos y «Volver a marzo») y la cuenta de
+  gestión con la conciliación desplegable.
+- **«Fijo o variable, por cuenta»** en «Centros y productos»: editable, con diálogo de confirmación; al guardar, los
+  meses en borrador se vuelven a marcar.
+- Migración **0114**: `expense_behaviour`, `erp.expense_behaviour_list`, `erp.save_expense_behaviour`,
+  `erp.cost_margin` y nuevas versiones de `save_cost_month` y `cost_allocations`.
+### Cambiado
+- El parte del mes toma de la clasificación si cada coste es fijo o variable. Los costes de administración de los meses
+  en borrador pasan a la regla nueva (la gestoría deja de salir variable).
+- **AF-74:** dos textos del ADR 0085: «porque se fabricó menos» y la norma 2.ª.4 de la Resolución del ICAC de 14-04-2015
+  (el estándar se permite; el Mini ERP valora a coste real por criterio didáctico).
+### Corregido
+- **AF-75:** la subactividad se resta en proporción a donde está cada coste fijo del centro (común o directo a un
+  producto). Antes un centro con la conversión fija cargada directamente y sin costes comunes no cuadraba.
+### Pruebas
+- **Fase 98** (nueva): la clasificación por defecto y su cambio, todas las cifras de marzo del diseño (margen, fijos,
+  punto muerto, seguridad, cuenta de gestión, conciliación e identidad con la PyG antes y después del cierre), la
+  regresión de AF-75 (un centro sin comunes cuadra con diferencia 0), RLS y el borrado. Las fases 95, 96 y 97, sin tocar.
+- `tests/costs4.test.js`: el simulador (picón a 75 € → 327 cajas; aceite a 5,50 € → +0,675 €/caja en el rojo) y el
+  redondeo del punto muerto hacia arriba.
+
 ## [0.74.0] - 2026-12-12
 ### Añadido
 - **La versión de la app, siempre a la vista:** en la cabecera de todas las pantallas (portada, Inicio, dentro de cada

@@ -4,7 +4,8 @@ import { defaultMonth } from './costs'
 
 // v0.72.0 · Lo que leen las tres pantallas de Costes: los centros, los productos, los meses de la empresa y el cálculo
 // del mes elegido (erp.cost_month_calc). Sin la migración 0111, «dbMissing».
-export function useCostMonth(company, { withInputs = false } = {}) {
+// v0.75.0: con margin, también erp.cost_margin (el margen de contribución y el punto muerto del mes)
+export function useCostMonth(company, { withInputs = false, margin = false } = {}) {
   const [data, setData] = useState(null)   // { centers, products, months, month, calc, inputs, flows }
   const [monthId, setMonthId] = useState(null)
   const [error, setError] = useState('')
@@ -22,23 +23,25 @@ export function useCostMonth(company, { withInputs = false } = {}) {
       if (e) return setError(e.code === '42P01' || e.code === 'PGRST205' ? 'dbMissing' : e.message)
       const months = m.data ?? []
       const month = months.find((x) => x.id === monthId) ?? defaultMonth(months)   // v0.73.0: el primero en borrador
-      let calc = null, inputs = [], flows = []
+      let calc = null, inputs = [], flows = [], marginData = null
       if (month) {
-        const [k, i, f] = await Promise.all([
+        const [k, i, f, g] = await Promise.all([
           supabase.rpc('cost_month_calc', { p_month: month.id }),
           withInputs ? supabase.from('cost_inputs').select('*').eq('month_id', month.id).order('sort') : Promise.resolve({ data: [] }),
           withInputs ? supabase.from('cost_flows').select('*').eq('month_id', month.id) : Promise.resolve({ data: [] }),
+          margin ? supabase.rpc('cost_margin', { p_month: month.id }) : Promise.resolve({ data: null }),
         ])
         if (!alive) return
         const e2 = k.error ?? i.error ?? f.error
         if (e2) return setError(e2.message)
-        calc = k.data; inputs = i.data ?? []; flows = f.data ?? []
+        if (g.error) return setError(g.error.code === 'PGRST202' || g.error.code === '42883' ? 'dbMissing4' : g.error.message)
+        calc = k.data; inputs = i.data ?? []; flows = f.data ?? []; marginData = g.data
       }
       setError('')
-      setData({ centers: c.data ?? [], products: p.data ?? [], months, month, calc, inputs, flows })
+      setData({ centers: c.data ?? [], products: p.data ?? [], months, month, calc, inputs, flows, margin: marginData })
     })
     return () => { alive = false }
-  }, [company.id, monthId, reload, withInputs])
+  }, [company.id, monthId, reload, withInputs, margin])
 
   const refresh = useCallback(() => setReload((n) => n + 1), [])
   return { data, error, monthId, setMonthId, refresh }

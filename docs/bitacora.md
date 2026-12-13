@@ -2343,3 +2343,16 @@ portada; el glosario, el README y once ADR.
   sirve de actividad para la subactividad y de base de reparto. Y marzo solo se puede calcular bien con febrero
   cerrado, porque de él sale lo que estaba a medio hacer.
 
+## 2026-12-13 · v0.75.0 · Costes IV: margen de contribución y punto muerto
+- **Por qué:** con el coste real y el estándar ya se sabe cuánto cuesta una caja; faltaba qué producto conviene vender
+  y cuántas cajas hacen falta para no perder. Y la visión de Diosvely: pronosticar el cierre, que necesita saber qué
+  gastos son fijos y cuáles variables en toda la PyG.
+- **Qué se hizo:** la migración 0114 con la clasificación fijo / variable por cuenta, `erp.cost_margin` (margen, fijos,
+  punto muerto, seguridad, cuenta de gestión y conciliación) y la corrección de AF-75. La fase 98 comprueba cada cifra
+  del diseño y todas salen exactas sin ajustar ninguna, también las del simulador (§3.4) en Vitest. Una pantalla nueva
+  con un gráfico SVG a mano y la tabla editable en «Centros y productos».
+- **Lo aprendido:** para que la cuenta de gestión cuadre con la contable en cualquier mes, las desviaciones que se
+  restan son solo las de los costes variables; la de conversión de la capa 3 mezcla los fijos, que aquí ya van enteros.
+  En marzo dan lo mismo (215 €) porque los fijos reales coinciden con los del estándar. Y los 495 € de la producción en
+  curso salen solos: lo producido a estándar menos el trabajo del mes a estándar.
+

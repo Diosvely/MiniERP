@@ -1,6 +1,6 @@
 # Funciones del esquema erp (versión vigente)
 
-Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0113`.
+Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0114`.
 No se edita a mano: el código fuente son las migraciones. Esto es para **estudiar** cada función en su forma
 actual sin rastrear sus redefiniciones.
 
@@ -9,7 +9,7 @@ actual sin rastrear sus redefiniciones.
 - **Tipo:** *invoker* (se ejecuta con los permisos de quien llama: manda la RLS), *security definer* (con los del
   dueño: comprueba ella misma los permisos) o *trigger*.
 
-460 funciones.
+468 funciones.
 
 | Función | Versiones | Vigente en | Tipo |
 |---|---|---|---|
@@ -137,10 +137,11 @@ actual sin rastrear sus redefiniciones.
 | [`corporate_tax_regime_hint`](corporate_tax_regime_hint.sql) | 3 | 0100_regime_new_company_and_partner_guard | invoker |
 | [`corporate_tax_settings`](corporate_tax_settings.sql) | 1 | 0057_corporate_tax | security definer |
 | [`cost_activity`](cost_activity.sql) | 1 | 0113_standard_costing | security definer |
-| [`cost_allocations`](cost_allocations.sql) | 3 | 0113_standard_costing | security definer |
+| [`cost_allocations`](cost_allocations.sql) | 4 | 0114_contribution_margin | security definer |
 | [`cost_case_salsas`](cost_case_salsas.sql) | 3 | 0113_standard_costing | invoker |
 | [`cost_case_salsas_standards`](cost_case_salsas_standards.sql) | 1 | 0113_standard_costing | security definer |
 | [`cost_default_behavior`](cost_default_behavior.sql) | 1 | 0113_standard_costing | invoker |
+| [`cost_margin`](cost_margin.sql) | 1 | 0114_contribution_margin | security definer |
 | [`cost_month_calc`](cost_month_calc.sql) | 3 | 0113_standard_costing | security definer |
 | [`cost_prev_month`](cost_prev_month.sql) | 1 | 0112_process_costing_wip | security definer |
 | [`cost_put_standards`](cost_put_standards.sql) | 1 | 0113_standard_costing | security definer |
@@ -148,6 +149,7 @@ actual sin rastrear sus redefiniciones.
 | [`cost_standard_sheet`](cost_standard_sheet.sql) | 1 | 0113_standard_costing | security definer |
 | [`cost_step`](cost_step.sql) | 1 | 0112_process_costing_wip | invoker |
 | [`cost_subactivity`](cost_subactivity.sql) | 1 | 0113_standard_costing | security definer |
+| [`cost_variable_lines`](cost_variable_lines.sql) | 1 | 0114_contribution_margin | security definer |
 | [`cost_variation_entry`](cost_variation_entry.sql) | 1 | 0112_process_costing_wip | security definer |
 | [`counts_in_reports`](counts_in_reports.sql) | 1 | 0074_report_simulation | invoker |
 | [`create_accrual`](create_accrual.sql) | 1 | 0043_year_end_adjustments | security definer |
@@ -206,6 +208,11 @@ actual sin rastrear sus redefiniciones.
 | [`equity_statement_column`](equity_statement_column.sql) | 1 | 0065_grants_integration | invoker |
 | [`equity_statement_lines`](equity_statement_lines.sql) | 1 | 0065_grants_integration | security definer |
 | [`equity_status`](equity_status.sql) | 1 | 0060_equity_operations | security definer |
+| [`expense_behaviour_apply`](expense_behaviour_apply.sql) | 1 | 0114_contribution_margin | security definer |
+| [`expense_behaviour_defaults`](expense_behaviour_defaults.sql) | 1 | 0114_contribution_margin | invoker |
+| [`expense_behaviour_list`](expense_behaviour_list.sql) | 1 | 0114_contribution_margin | security definer |
+| [`expense_behaviour_of`](expense_behaviour_of.sql) | 1 | 0114_contribution_margin | security definer |
+| [`expense_scope`](expense_scope.sql) | 1 | 0114_contribution_margin | invoker |
 | [`factor_invoices`](factor_invoices.sql) | 1 | 0107_bills_discount_factoring | security definer |
 | [`financial_ratios`](financial_ratios.sql) | 2 | 0074_report_simulation | security definer |
 | [`financial_statement`](financial_statement.sql) | 4 | 0089_balance_models | invoker |
@@ -363,11 +370,12 @@ actual sin rastrear sus redefiniciones.
 | [`run_audit_checks`](run_audit_checks.sql) | 18 | 0107_bills_discount_factoring | security definer |
 | [`run_payroll`](run_payroll.sql) | 1 | 0049_payroll | security definer |
 | [`save_cash_account`](save_cash_account.sql) | 1 | 0103_treasury_accounts_transfers_advances | security definer |
-| [`save_cost_month`](save_cost_month.sql) | 3 | 0113_standard_costing | security definer |
+| [`save_cost_month`](save_cost_month.sql) | 4 | 0114_contribution_margin | security definer |
 | [`save_cost_setup`](save_cost_setup.sql) | 3 | 0113_standard_costing | security definer |
 | [`save_cost_standards`](save_cost_standards.sql) | 1 | 0113_standard_costing | security definer |
 | [`save_draft`](save_draft.sql) | 1 | 0070_entries_screen | security definer |
 | [`save_employee`](save_employee.sql) | 1 | 0049_payroll | security definer |
+| [`save_expense_behaviour`](save_expense_behaviour.sql) | 1 | 0114_contribution_margin | security definer |
 | [`save_forecast_item`](save_forecast_item.sql) | 1 | 0104_treasury_forecast | security definer |
 | [`save_memory_note`](save_memory_note.sql) | 1 | 0110_annual_report_notes | security definer |
 | [`save_statement`](save_statement.sql) | 1 | 0105_bank_reconciliation | security definer |

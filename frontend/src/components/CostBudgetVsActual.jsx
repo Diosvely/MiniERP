@@ -66,7 +66,7 @@ export default function CostBudgetVsActual({ company }) {
     ['volume', p.volume, t('cost.bva.volumeHow').replace('{d}', `${diffBoxes < 0 ? '−' : diffBoxes > 0 ? '+' : ''}${quantity(Math.abs(diffBoxes), language)}`).replace('{a}', u(b.average_margin, 4))
       .replace('{m}', m(b.margin)).replace('{b}', quantity(b.boxes, language))],
     ['mix', p.mix, products.map((x) => `${x.product} ${signed(x.mix)}`).join(' · ')],
-    ['costs', p.costs, t('cost.bva.costsHow').replace('{m}', m(a.variance_materials)).replace('{c}', m(a.variance_conversion))],
+    ['costs', p.costs, t('cost.bva.costsHow').replace('{m}', m(a.variance_materials)).replace('{c}', m(a.variance_conversion)).replace('{v}', m(a.selling_variable ?? 0))],
     ['fixed', p.fixed, t('cost.bva.fixedHow')],
   ]
   const ytd = r.ytd ?? {}
@@ -151,6 +151,7 @@ export default function CostBudgetVsActual({ company }) {
           {rounding
             ? <p className="aviso-suave">{t('cost.bva.rounding').replace('{p}', nameOf(byCode[rounding.product], language)).replace('{c}', signed(rounding.mix_rounding))}</p>
             : <p className="ayuda">{t('cost.bva.noRounding')}</p>}
+          <p className="ayuda">{t('cost.bva.mixRead').replace('{t}', signed(p.mix))}</p>
         </details>
         <details className="desglose">
           <summary>{t('cost.bva.fixedTitle')}</summary>

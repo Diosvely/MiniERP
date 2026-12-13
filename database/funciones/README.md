@@ -1,6 +1,6 @@
 # Funciones del esquema erp (versión vigente)
 
-Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0115`.
+Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0116`.
 No se edita a mano: el código fuente son las migraciones. Esto es para **estudiar** cada función en su forma
 actual sin rastrear sus redefiniciones.
 
@@ -9,7 +9,7 @@ actual sin rastrear sus redefiniciones.
 - **Tipo:** *invoker* (se ejecuta con los permisos de quien llama: manda la RLS), *security definer* (con los del
   dueño: comprueba ella misma los permisos) o *trigger*.
 
-479 funciones.
+485 funciones.
 
 | Función | Versiones | Vigente en | Tipo |
 |---|---|---|---|
@@ -127,6 +127,7 @@ actual sin rastrear sus redefiniciones.
 | [`concepts_for_account`](concepts_for_account.sql) | 1 | 0038_concepts | invoker |
 | [`control_rule_for`](control_rule_for.sql) | 1 | 0036_controlled_accounts | invoker |
 | [`controlled_lines`](controlled_lines.sql) | 1 | 0036_controlled_accounts | invoker |
+| [`copy_agreement`](copy_agreement.sql) | 1 | 0116_payroll_agreement | security definer |
 | [`corporate_tax_calc`](corporate_tax_calc.sql) | 3 | 0091_corporate_tax_fixes | invoker |
 | [`corporate_tax_cancel`](corporate_tax_cancel.sql) | 1 | 0058_corporate_tax_posting | security definer |
 | [`corporate_tax_draft`](corporate_tax_draft.sql) | 1 | 0057_corporate_tax | security definer |
@@ -144,8 +145,9 @@ actual sin rastrear sus redefiniciones.
 | [`corporate_tax_settings`](corporate_tax_settings.sql) | 1 | 0057_corporate_tax | security definer |
 | [`cost_activity`](cost_activity.sql) | 1 | 0113_standard_costing | security definer |
 | [`cost_allocations`](cost_allocations.sql) | 4 | 0114_contribution_margin | security definer |
-| [`cost_case_salsas`](cost_case_salsas.sql) | 4 | 0115_budget | invoker |
+| [`cost_case_salsas`](cost_case_salsas.sql) | 5 | 0116_payroll_agreement | invoker |
 | [`cost_case_salsas_budget`](cost_case_salsas_budget.sql) | 1 | 0115_budget | security definer |
+| [`cost_case_salsas_payroll`](cost_case_salsas_payroll.sql) | 1 | 0116_payroll_agreement | security definer |
 | [`cost_case_salsas_standards`](cost_case_salsas_standards.sql) | 1 | 0113_standard_costing | security definer |
 | [`cost_default_behavior`](cost_default_behavior.sql) | 1 | 0113_standard_costing | invoker |
 | [`cost_margin`](cost_margin.sql) | 1 | 0114_contribution_margin | security definer |
@@ -328,9 +330,11 @@ actual sin rastrear sus redefiniciones.
 | [`partner_control_account`](partner_control_account.sql) | 1 | 0009_partners | invoker |
 | [`partner_payment_delay`](partner_payment_delay.sql) | 2 | 0106_bills_portfolio | security definer |
 | [`pay_payroll`](pay_payroll.sql) | 1 | 0049_payroll | security definer |
-| [`payslip_calc`](payslip_calc.sql) | 1 | 0049_payroll | invoker |
+| [`payroll_center_split`](payroll_center_split.sql) | 1 | 0116_payroll_agreement | security definer |
+| [`payslip_calc`](payslip_calc.sql) | 2 | 0116_payroll_agreement | invoker |
 | [`pct_text`](pct_text.sql) | 1 | 0051_tax_forms | invoker |
 | [`pending_advances`](pending_advances.sql) | 1 | 0103_treasury_accounts_transfers_advances | invoker |
+| [`personnel_drilldown`](personnel_drilldown.sql) | 1 | 0116_payroll_agreement | security definer |
 | [`pgc_account_problem`](pgc_account_problem.sql) | 1 | 0056_grader_fixes | invoker |
 | [`post_bank_line`](post_bank_line.sql) | 2 | 0107_bills_discount_factoring | security definer |
 | [`post_cash_transfer`](post_cash_transfer.sql) | 1 | 0103_treasury_accounts_transfers_advances | security definer |
@@ -377,17 +381,19 @@ actual sin rastrear sus redefiniciones.
 | [`revise_provision`](revise_provision.sql) | 1 | 0045_provisions | security definer |
 | [`revoke_company_access`](revoke_company_access.sql) | 2 | 0085_permissions_ownership | security definer |
 | [`run_audit_checks`](run_audit_checks.sql) | 18 | 0107_bills_discount_factoring | security definer |
-| [`run_payroll`](run_payroll.sql) | 1 | 0049_payroll | security definer |
+| [`run_payroll`](run_payroll.sql) | 2 | 0116_payroll_agreement | security definer |
+| [`save_agreement`](save_agreement.sql) | 1 | 0116_payroll_agreement | security definer |
 | [`save_budget`](save_budget.sql) | 1 | 0115_budget | security definer |
 | [`save_cash_account`](save_cash_account.sql) | 1 | 0103_treasury_accounts_transfers_advances | security definer |
 | [`save_cost_month`](save_cost_month.sql) | 4 | 0114_contribution_margin | security definer |
 | [`save_cost_setup`](save_cost_setup.sql) | 3 | 0113_standard_costing | security definer |
 | [`save_cost_standards`](save_cost_standards.sql) | 1 | 0113_standard_costing | security definer |
 | [`save_draft`](save_draft.sql) | 1 | 0070_entries_screen | security definer |
-| [`save_employee`](save_employee.sql) | 1 | 0049_payroll | security definer |
+| [`save_employee`](save_employee.sql) | 2 | 0116_payroll_agreement | security definer |
 | [`save_expense_behaviour`](save_expense_behaviour.sql) | 2 | 0115_budget | security definer |
 | [`save_forecast_item`](save_forecast_item.sql) | 1 | 0104_treasury_forecast | security definer |
 | [`save_memory_note`](save_memory_note.sql) | 1 | 0110_annual_report_notes | security definer |
+| [`save_payroll_hours`](save_payroll_hours.sql) | 1 | 0116_payroll_agreement | security definer |
 | [`save_statement`](save_statement.sql) | 1 | 0105_bank_reconciliation | security definer |
 | [`set_budget_status`](set_budget_status.sql) | 1 | 0115_budget | security definer |
 | [`set_company_demo`](set_company_demo.sql) | 3 | 0086_synthetic_companies | security definer |

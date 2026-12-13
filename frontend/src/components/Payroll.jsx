@@ -12,7 +12,8 @@ import Term from './Term'
 import ErrorBox from './ErrorBox'
 
 const emptyEmployee = () => ({ id: null, name: '', contract_type: 'indefinite', hire_date: '', end_date: '', monthly_salary: '',
-                               extra_payments: '2', extra_prorated: false, irpf_pct: '', at_ep_pct: '1.00' })
+                               extra_payments: '2', extra_prorated: false, irpf_pct: '', at_ep_pct: '1.00',
+                               agreement_group: '', seniority_date: '' })
 const dec = (v) => String(v ?? '').replace(',', '.')
 
 // NÓMINAS (v0.38.0): la nómina mensual de una pyme con su asiento del PGC (0049), para aprender el asiento, no para
@@ -27,6 +28,7 @@ export default function Payroll({ company, readOnly }) {
   const [runs, setRuns] = useState([])
   const [limits, setLimits] = useState([])
   const [cash, setCash] = useState([])
+  const [groups, setGroups] = useState([])          // v0.77.0 · grupos del convenio (el del último año)
   const [month, setMonth] = useState(() => workDate(company).slice(0, 7))
   const [preview, setPreview] = useState([])        // [{ employee, calc }]
   const [form, setForm] = useState(emptyEmployee)
@@ -53,6 +55,10 @@ export default function Payroll({ company, readOnly }) {
     const failed = e.error || r.error || l.error || g.error
     if (failed) return setError(failed.code === 'PGRST205' || failed.code === '42P01' ? t('nom.dbMissing') : failed.message)
     setEmployees(e.data ?? []); setRuns(r.data ?? []); setLimits(l.data ?? []); setCash(g.data ?? [])
+    // v0.77.0 · los grupos del convenio más reciente (si la 0116 aún no está, no hay grupos y la ficha sigue como antes)
+    const ag = await supabase.from('labor_agreements').select('year, agreement_groups(code, name, name_en, ss_group, base_salary, sort)')
+      .eq('company_id', company.id).order('year', { ascending: false }).limit(1)
+    setGroups(ag.error ? [] : [...(ag.data?.[0]?.agreement_groups ?? [])].sort((a, b) => a.sort - b.sort))
     // el mes propuesto: el siguiente a la última nómina contabilizada
     const last = (r.data ?? []).find((x) => x.status === 'posted')
     if (last) setMonth(nextMonth(last.period))
@@ -116,10 +122,12 @@ export default function Payroll({ company, readOnly }) {
     e.preventDefault()
     run('save_employee', { p: { ...(form.id ? { id: form.id } : {}), company_id: company.id, name: form.name, contract_type: form.contract_type,
       hire_date: form.hire_date, end_date: form.end_date || null, monthly_salary: dec(form.monthly_salary), extra_payments: Number(form.extra_payments),
-      extra_prorated: form.extra_prorated, irpf_pct: dec(form.irpf_pct) || '0', at_ep_pct: dec(form.at_ep_pct) || '0' } },
+      extra_prorated: form.extra_prorated, irpf_pct: dec(form.irpf_pct) || '0', at_ep_pct: dec(form.at_ep_pct) || '0',
+      agreement_group: form.agreement_group || null, seniority_date: form.seniority_date || null } },
     () => { const was = form; setForm(emptyEmployee()); return t(was.id ? 'nom.employeeSaved' : 'nom.employeeCreated').replace('{n}', was.name) })
   }
   const edit = (e) => setForm({ ...e, end_date: e.end_date ?? '', monthly_salary: String(e.monthly_salary), extra_payments: String(e.extra_payments),
+    agreement_group: e.agreement_group ?? '', seniority_date: e.seniority_date ?? '',
     irpf_pct: String(e.irpf_pct), at_ep_pct: String(e.at_ep_pct) })
   const months = payMonths(form.extra_payments)
   const warnText = (w) => t(`nom.warn.${w.code}`).replace('{m}', m(w.min_base))
@@ -275,7 +283,7 @@ export default function Payroll({ company, readOnly }) {
               </tr></thead>
               <tbody>{employees.map((e) => (
                 <tr key={e.id} className={form.id === e.id ? 'marcada' : ''}>
-                  <td>{e.code} · {e.name}</td>
+                  <td>{e.code} · {e.name}{e.agreement_group && <><br /><small>{t('nomi.emp.groupShort')} {name(groups.find((g) => g.code === e.agreement_group) ?? { name: e.agreement_group })}</small></>}</td>
                   <td>{t(`nom.contract.${e.contract_type}`)}</td>
                   <td className="num">{m(e.monthly_salary)}</td>
                   <td>{e.extra_payments} · {t(e.extra_prorated ? 'nom.prorated' : 'nom.notProrated')}</td>
@@ -302,10 +310,23 @@ export default function Payroll({ company, readOnly }) {
               </label>
             ))}
           </div>
+          {groups.length > 0 && (
+            <div className="rejilla-tres">
+              <label>{t('nomi.emp.group')}
+                <select value={form.agreement_group} onChange={(e) => {
+                  const g = groups.find((x) => x.code === e.target.value)
+                  setForm({ ...form, agreement_group: e.target.value, monthly_salary: g ? String(g.base_salary) : form.monthly_salary })
+                }}>
+                  <option value="">{t('nomi.emp.noGroup')}</option>
+                  {groups.map((g) => <option key={g.code} value={g.code}>{name(g)} · {m(g.base_salary)}</option>)}
+                </select></label>
+              <label>{t('nomi.emp.seniorityDate')}<input type="date" value={form.seniority_date} onChange={(e) => setForm({ ...form, seniority_date: e.target.value })} /></label>
+              <p className="ayuda">{t('nomi.emp.groupHelp')}</p>
+            </div>)}
           <div className="rejilla-tres">
             <label>{t('nom.hireDate')}<input type="date" required disabled={!!form.id} value={form.hire_date} onChange={(e) => setForm({ ...form, hire_date: e.target.value })} /></label>
             <label>{t('nom.endDate')}<input type="date" value={form.end_date} onChange={(e) => setForm({ ...form, end_date: e.target.value })} /></label>
-            <label>{t('nom.salary')}<input inputMode="decimal" required value={form.monthly_salary} onChange={(e) => setForm({ ...form, monthly_salary: e.target.value })} /></label>
+            <label>{t('nom.salary')}<input inputMode="decimal" required disabled={!!form.agreement_group} value={form.monthly_salary} onChange={(e) => setForm({ ...form, monthly_salary: e.target.value })} /></label>
           </div>
           <div className="rejilla-tres">
             <label>{t('nom.extras')}

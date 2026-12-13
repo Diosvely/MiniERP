@@ -211,7 +211,7 @@ begin
   assert public.falla(format('select * from erp.run_payroll(%L)', jsonb_build_object('company_id', e, 'period', '2026-07-31')), 'No permission'), 'pero no la hace';
   assert public.falla(format('select erp.save_employee(%L)', jsonb_build_object('company_id', e, 'name', 'X', 'hire_date', '2026-01-01',
            'monthly_salary', 10)), 'No permission'), 'ni da de alta';
-  assert (select count(*) from erp.ss_rates where year = 2026) = 9, 'los tipos son públicos para los usuarios';
+  assert (select count(*) from erp.ss_rates where year = 2026) = 11, 'los tipos son públicos para los usuarios';   -- v0.77.0: + 2 de horas extra
   raise notice 'OK  · el lector ve, no contabiliza ni da de alta';
 end $$;
 

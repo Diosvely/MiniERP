@@ -1,4 +1,4 @@
-# Qué hace MiniERP hoy (v0.76.0)
+# Qué hace MiniERP hoy (v0.77.0)
 
 La lista completa de funciones, por áreas. Antes estaba en el README. Volver al [README](../README.md) · capturas en la
 [galería](capturas/README.md) · cambios de cada versión en el [CHANGELOG](../CHANGELOG.md).
@@ -117,6 +117,13 @@ La lista completa de funciones, por áreas. Antes estaba en el README. Volver al
   con la base de cotización y la prorrata de las pagas extra (art. 147 LGSS), asiento 640 / 642 contra 476 / 4751 / 465
   con las pagas devengadas cada mes, pago del líquido y de los seguros sociales, y el IRPF de las nóminas en el
   modelo 111 (casillas 01 a 03).
+  Desde la v0.77.0 (ADR 0088): **convenio de práctica por año** (grupos con su grupo de cotización y salario base,
+  antigüedad por trienios, pluses que cotizan o no, pagas extra y hora extra, y «copiar al año siguiente»); **cotización
+  completa** (bases de contingencias comunes y profesionales, base mínima del grupo y tope, cada cuota redondeada por
+  separado, MEI sobre comunes, horas extra aparte y desempleo de contrato temporal); **horas por centro de coste**, que
+  reparten el coste de cada trabajador entre centros; **«La nómina, explicada»**, el recibo de salario línea a línea con
+  una barra del coste al neto; y el **zoom en gastos de personal**: de la partida 6 de la PyG a las cuentas 640 / 642, el
+  asiento, las nóminas, sus conceptos y las horas por centro, con el cuadre (diferencia 0) en cada nivel.
 - **Modelos tributarios**: las casillas oficiales del 303 / 420 y de los resúmenes anuales 390 / 425, el 347
   (operaciones con terceros) y el 349 (operaciones intracomunitarias), desde el libro registro, cuadrados con las
   liquidaciones; cada modelo enseña sus **fuentes oficiales** (📘: instrucciones de la AEAT y la ATC y leyes del BOE).

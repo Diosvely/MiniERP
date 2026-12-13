@@ -78,6 +78,8 @@ año.
 - **Volumen (−433,54 €):** se vendieron 840 cajas, 10 menos de las previstas. Cada caja dejaba de media 43,35 €.
 - **Mezcla (−195,26 €):** de las 840, el picón tenía que ser el 17,6 % (148 cajas) y fueron 120. El picón es el que
   más deja por caja (48,93 €): vender rojo en su lugar cuesta dinero aunque el total de cajas fuera el mismo.
+  La mezcla se lee en conjunto (AF-81, v0.77.0): el rojo sale +1.036,54 € porque se vendieron más cajas de las que le
+  tocaban, pero vender rojo en lugar de picón resta margen. Lo que cuenta es el total, −195,26 €.
 - **Costes (−215 €):** el aceite subió (210 €) y se gastó algo más de vinagre (5 €): las desviaciones de la ficha.
 - **Precio y fijos (0 €):** se vendió al precio previsto y los fijos fueron los presupuestados.
 

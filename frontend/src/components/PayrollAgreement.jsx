@@ -73,8 +73,11 @@ export default function PayrollAgreement({ company, readOnly }) {
       company_id: company.id, year, name: form.name, seniority_amount: dec(form.seniority_amount), seniority_years: Number(form.seniority_years),
       extra_payments: Number(form.extra_payments), extra_prorated: form.extra_prorated, extra_with_seniority: form.extra_with_seniority,
       overtime_price: dec(form.overtime_price),
-      groups: form.groups.map((g) => ({ code: g.code, name: g.name, name_en: g.name_en, ss_group: Number(g.ss_group), base_salary: dec(g.base_salary) })),
-      bonuses: form.bonuses.map((g) => ({ code: g.code, name: g.name, name_en: g.name_en, amount: dec(g.amount), contributes: g.contributes })) } })
+      groups: form.groups.map((g) => ({ code: g.code, name: g.name, name_en: g.name_en, ss_group: Number(g.ss_group), base_salary: dec(g.base_salary),
+        salary_unit: g.salary_unit ?? 'month' })),
+      // v0.78.0 · atributos de cada concepto (ADR 0089): salarial o no, cotiza, tributa, por qué unidad y si es variable
+      bonuses: form.bonuses.map((g) => ({ code: g.code, name: g.name, name_en: g.name_en, amount: dec(g.amount), contributes: g.contributes,
+        salary_kind: g.salary_kind ?? 'salary', tax: g.tax ?? 'taxable', unit: g.unit ?? 'month', variable: Boolean(g.variable) })) } })
     setBusy(false); setConfirming(null)
     if (e) return notice.error(e, { company })
     notice.success({ title: t('nomi.agr.savedTitle').replace('{y}', year), lines: [t('nomi.agr.savedHelp')] })
@@ -122,7 +125,10 @@ export default function PayrollAgreement({ company, readOnly }) {
                   <td>{editable
                     ? <><input aria-label={t('nomi.agr.groupName')} value={g.name} maxLength={80} onChange={(e) => setG(i, 'name', e.target.value)} />
                         <input aria-label={t('nomi.agr.code')} className="codigo-corto" value={g.code} maxLength={12} onChange={(e) => setG(i, 'code', e.target.value.toUpperCase())} /></>
-                    : <><strong>{nameOf(g)}</strong> <span className="codigo">{g.code}</span></>}</td>
+                    : <><strong>{nameOf(g)}</strong> <span className="codigo">{g.code}</span></>}
+                    {editable ? <label className="opcion por-dias" title={t('nomi.agrx.perDayHelp')}><input type="checkbox" checked={g.salary_unit === 'day'}
+                      onChange={(e) => setG(i, 'salary_unit', e.target.checked ? 'day' : 'month')} /> {t('nomi.agrx.perDay')}</label>
+                      : g.salary_unit === 'day' && <span className="insignia" title={t('nomi.agrx.perDayHelp')}>{t('nomi.agrx.perDay')} · 30 × {(Number(g.base_salary) / 30).toLocaleString(language === 'en' ? 'en-GB' : 'es-ES', { minimumFractionDigits: 3, maximumFractionDigits: 3 })}</span>}</td>
                   <td className="num">{editable
                     ? <select aria-label={t('nomi.agr.ssGroup')} value={g.ss_group} onChange={(e) => setG(i, 'ss_group', e.target.value)}>
                         {Array.from({ length: 11 }, (_, k) => k + 1).map((n) => <option key={n} value={n}>{n}</option>)}</select>
@@ -176,14 +182,26 @@ export default function PayrollAgreement({ company, readOnly }) {
                   <input aria-label={t('nomi.agr.code')} className="codigo-corto" value={b.code} onChange={(e) => setB(i, 'code', e.target.value.toUpperCase())} />
                   <input inputMode="decimal" aria-label={t('nomi.agr.amount')} value={b.amount} onChange={(e) => setB(i, 'amount', e.target.value)} />
                   <label className="opcion"><input type="checkbox" checked={b.contributes} onChange={(e) => setB(i, 'contributes', e.target.checked)} /> {t('nomi.agr.contributes')}</label>
+                  <select aria-label={t('nomi.agrx.kind')} value={b.salary_kind ?? 'salary'} onChange={(e) => setB(i, 'salary_kind', e.target.value)}>
+                    {['salary', 'non_salary'].map((k) => <option key={k} value={k}>{t(`nomi.agrx.${k}`)}</option>)}</select>
+                  <select aria-label={t('nomi.agrx.tax')} value={b.tax ?? 'taxable'} onChange={(e) => setB(i, 'tax', e.target.value)}>
+                    {['taxable', 'exempt', 'not_subject'].map((k) => <option key={k} value={k}>{t(`nomi.agrx.${k}`)}</option>)}</select>
+                  <select aria-label={t('nomi.agrx.unit')} value={b.unit ?? 'month'} onChange={(e) => setB(i, 'unit', e.target.value)}>
+                    {['month', 'day', 'hour', 'unit'].map((k) => <option key={k} value={k}>{t(`nomi.agrx.unitOpt.${k}`)}</option>)}</select>
+                  <label className="opcion"><input type="checkbox" checked={Boolean(b.variable)} onChange={(e) => setB(i, 'variable', e.target.checked)} /> {t('nomi.agrx.variable')}</label>
                   <button type="button" className="secundario" aria-label={t('nomi.agr.remove')} onClick={() => setForm((f) => ({ ...f, bonuses: f.bonuses.filter((_, j) => j !== i) }))}>✕</button>
                 </>) : (<>
                   <strong>{nameOf(b)}</strong> <span>{m(b.amount)} € / {t('nomi.agr.month')}</span>
-                  <span className={b.contributes ? 'insignia cotiza' : 'insignia'}>{t(b.contributes ? 'nomi.agr.yesContrib' : 'nomi.agr.noContrib')}</span>
+                  <span className="marcas">
+                    <i className={`marca ${b.salary_kind ?? 'salary'}`}>{t(`nomi.tag.${b.salary_kind ?? 'salary'}`)}</i>
+                    <i className={`marca ${b.contributes ? 'contrib' : 'no_contrib'}`}>{t(b.contributes ? 'nomi.tag.contrib' : 'nomi.tag.no_contrib')}</i>
+                    <i className={`marca ${b.tax ?? 'taxable'}`}>{t(`nomi.tag.${b.tax ?? 'taxable'}`)}</i>
+                    {b.variable && <i className="marca variable">{t('nomi.tag.variable')}</i>}
+                  </span>
                 </>)}
               </li>))}
           </ul>)}
-        {editable && <button type="button" className="secundario" onClick={() => setForm((f) => ({ ...f, bonuses: [...f.bonuses, { code: '', name: '', amount: '', contributes: true }] }))}>+ {t('nomi.agr.addBonus')}</button>}
+        {editable && <button type="button" className="secundario" onClick={() => setForm((f) => ({ ...f, bonuses: [...f.bonuses, { code: '', name: '', amount: '', contributes: true, salary_kind: 'salary', tax: 'taxable', unit: 'month', variable: false }] }))}>+ {t('nomi.agr.addBonus')}</button>}
 
         <ErrorBox error={error} company={company} />
         {!readOnly && (confirming ? (

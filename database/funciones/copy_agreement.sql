@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.copy_agreement · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0116_payroll_agreement   →   la vigente es la de 0116_payroll_agreement
+-- Definida en: 0116_payroll_agreement 0117_payroll_irpf   →   la vigente es la de 0117_payroll_irpf
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.copy_agreement(p_company uuid, p_from integer, p_to integer)
@@ -22,10 +22,11 @@ begin
   values (p_company, p_to, replace(a.name, p_from::text, p_to::text), a.seniority_amount, a.seniority_years, a.extra_payments,
           a.extra_prorated, a.extra_with_seniority, a.overtime_price)
   returning id into v_id;
-  insert into erp.agreement_groups (agreement_id, company_id, code, name, name_en, ss_group, base_salary, sort)
-  select v_id, p_company, code, name, name_en, ss_group, base_salary, sort from erp.agreement_groups where agreement_id = a.id;
-  insert into erp.agreement_bonuses (agreement_id, company_id, code, name, name_en, amount, contributes, sort)
-  select v_id, p_company, code, name, name_en, amount, contributes, sort from erp.agreement_bonuses where agreement_id = a.id;
+  insert into erp.agreement_groups (agreement_id, company_id, code, name, name_en, ss_group, base_salary, sort, salary_unit)
+  select v_id, p_company, code, name, name_en, ss_group, base_salary, sort, salary_unit from erp.agreement_groups where agreement_id = a.id;
+  insert into erp.agreement_bonuses (agreement_id, company_id, code, name, name_en, amount, contributes, sort, salary_kind, tax, unit, variable)
+  select v_id, p_company, code, name, name_en, amount, contributes, sort, salary_kind, tax, unit, variable
+  from erp.agreement_bonuses where agreement_id = a.id;
   return v_id;
 end $function$
 ;

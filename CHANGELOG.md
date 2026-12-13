@@ -2,6 +2,39 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [0.78.0] - 2026-12-13
+### Añadido
+- **Nómina II: la retención de IRPF con el procedimiento general de Hacienda y el recibo explicado** (ADR 0089, diseño
+  v0.78.0):
+  - **parámetros del IRPF por año** (`irpf_params`, cifras de 2026): sin parámetros del año, no se calcula;
+  - **modelo 145 en la ficha del empleado** (situación familiar, descendientes, ascendientes, discapacidad, contrato
+    de menos de un año) y **acumulados de partida** (lo cobrado, cotizado y retenido antes de usar el cálculo);
+  - **cada concepto dice cómo cuenta**: salarial o no, si cotiza, si tributa, por mes o por día y fijo o variable;
+  - **`erp.irpf_calc`**: retribuciones del año, rendimiento neto, reducción, base, mínimo personal y familiar, escala,
+    límite del 43 %, tipo truncado a dos decimales y **regularización** (si la cuota no cambia, se mantiene el tipo);
+  - el **modelo 111** suma la base de IRPF de cada nómina y cuadra con la 4751.
+- **Pantalla «IRPF del trabajador»**: el tipo en grande, la escalera de barras del cálculo, el mínimo personal y
+  familiar, el 43 % frente a la escala y la regularización (antes → ahora).
+- **Recibo de salario** con la estructura oficial (cabecera con dirección y código de cuenta de cotización ficticios,
+  código y cuantía × precio, pie con las bases, los cuatro apartados de la empresa), botón **«Explicar»** (bloques
+  numerados y leyenda), una ayuda en cada línea e **impresión A4** en dos versiones: el recibo y el recibo explicado.
+- **Área «Personal»** en el menú lateral, como Costes o Contabilidad: nómina, recibo e IRPF; convenio y horas; zoom en
+  gastos de personal. Sale de Gestión empresarial.
+- Migración **0117**: `irpf_params`, `irpf_openings`, columnas del modelo 145 en `employees`, atributos de los
+  conceptos, `erp.payslip_core`, `erp.irpf_calc`, `erp.irpf_opening_suggest`, `erp.save_irpf_opening`,
+  `erp.save_payroll_header`, y `erp.payslip_calc`, `erp.run_payroll`, `erp.save_employee`, `erp.save_agreement` y
+  `erp.withholding_summary` ampliadas.
+### Cambiado
+- **AF-84:** AT/EP 1,95 % en fábrica y 1,50 % en oficina (antes 3,00 % y 1,00 %); 1,50 % por defecto en la ficha.
+- **AF-85:** las bases mínimas por grupo ya no están «pendientes»: Orden PJC/297/2026, art. 3 (ADR 0088).
+- **Caso «Salsas Laurisilva»:** modelo 145 y acumulados de enero a marzo; abril recalculado (bruto 10.565,00 ·
+  Seguridad Social 3.454,41 + 687,39 · IRPF 855,18 · neto 9.022,43 · coste 14.019,41). El peón cobra por días.
+### Pruebas
+- **Fase 101** (nueva): los seis cálculos paso a paso, el 43 %, el truncado, la regularización de Marta (9,40 → 9,60 %)
+  y Jorge que se queda en 9,11, los totales y el asiento de abril, el modelo 111, los atributos de cada concepto, los
+  tipos mínimos, un concepto que cotiza y no tributa, el tipo manual, 2027 sin parámetros, RLS y el borrado.
+- **Fase 100** con las cifras nuevas de abril; **fase 44** con AT/EP explícito (el valor por defecto cambia).
+
 ## [0.77.0] - 2026-12-13
 ### Añadido
 - **Nómina I: convenio, cotización completa, horas por centro y zoom en gastos de personal** (ADR 0088, diseño v0.77.0):

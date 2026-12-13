@@ -2383,3 +2383,15 @@ portada; el glosario, el README y once ADR.
   centro de cada persona absorba el redondeo para que la suma por centro sea siempre la 640 + 642. Y un empleado sin
   convenio sigue calculándose igual que antes: así las nóminas antiguas no cambian.
 
+## 2026-12-13 · v0.78.0 · Nómina II: el IRPF con el procedimiento de Hacienda y el recibo explicado
+- **Por qué:** el tipo de IRPF se escribía a mano. Es la parte de la nómina que menos se entiende: por qué cada
+  trabajador tiene un tipo distinto y por qué cambia a mitad de año. Además, Gestión empresarial se alargaba y Diosvely
+  pidió sacar el personal a un área propia del menú.
+- **Qué se hizo:** la migración 0117 con los parámetros de 2026, el modelo 145, los acumulados de partida, los atributos
+  de cada concepto y `erp.irpf_calc` con cada paso y la regularización; el caso con AT/EP 1,95 / 1,50 y abril
+  recalculado; la pantalla «IRPF del trabajador», el recibo con la estructura oficial, «Explicar» e impresión A4; el
+  área «Personal». La fase 101 comprueba cada cifra del diseño y todas salen exactas sin ajustar ninguna.
+- **Lo aprendido:** el límite del 43 % no es solo para sueldos muy bajos: en el caso manda en cuatro de los seis
+  trabajadores. El tipo se trunca, no se redondea, y esa diferencia de un céntimo de punto es la que explica que Jorge se
+  quede en 9,11 aunque la fórmula de regularización dé 9,12: si la cuota del año no cambia, el tipo no se toca.
+

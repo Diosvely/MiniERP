@@ -33,9 +33,15 @@ export const AREAS = [
   ] },
   { id: 'business', groups: [
     { id: 'assets', items: ['assets'] },
-    { id: 'people', items: ['payroll', 'payroll_agreement', 'payroll_hours', 'payroll_slip', 'personnel'] },   // v0.77.0 · Nómina I (ADR 0088)
     { id: 'funding', items: ['financing', 'grants'] },
     { id: 'company', items: ['equity'] },
+  ] },
+  // v0.78.0 · PERSONAL, área propia (antes un grupo de Gestión empresarial, que se hacía demasiado largo): la nómina del mes,
+  // el recibo y el IRPF; el convenio y las horas; y el coste de personal (ADR 0089)
+  { id: 'people', groups: [
+    { id: 'payrun', items: ['payroll', 'payroll_slip', 'payroll_irpf'] },
+    { id: 'staffSetup', items: ['payroll_agreement', 'payroll_hours'] },
+    { id: 'staffCost', items: ['personnel'] },
   ] },
   // v0.72.0 · Costes por procesos (ADR 0083): la analítica, entre la gestión de la empresa y los informes
   { id: 'costs', groups: [

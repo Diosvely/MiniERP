@@ -124,6 +124,11 @@ La lista completa de funciones, por áreas. Antes estaba en el README. Volver al
   reparten el coste de cada trabajador entre centros; **«La nómina, explicada»**, el recibo de salario línea a línea con
   una barra del coste al neto; y el **zoom en gastos de personal**: de la partida 6 de la PyG a las cuentas 640 / 642, el
   asiento, las nóminas, sus conceptos y las horas por centro, con el cuadre (diferencia 0) en cada nivel.
+  Desde la v0.78.0 (ADR 0089): un **área propia, «Personal»**, en el menú lateral; el **IRPF calculado** con el
+  procedimiento general (modelo 145 en la ficha, acumulados de partida, parámetros por año, límite del 43 %, tipo
+  truncado y regularización), la pantalla **«IRPF del trabajador»** paso a paso y el **recibo** con la estructura
+  oficial, el botón «Explicar» (bloques numerados y leyenda), una ayuda en cada línea e impresión A4 (recibo y recibo
+  explicado).
 - **Modelos tributarios**: las casillas oficiales del 303 / 420 y de los resúmenes anuales 390 / 425, el 347
   (operaciones con terceros) y el 349 (operaciones intracomunitarias), desde el libro registro, cuadrados con las
   liquidaciones; cada modelo enseña sus **fuentes oficiales** (📘: instrucciones de la AEAT y la ATC y leyes del BOE).

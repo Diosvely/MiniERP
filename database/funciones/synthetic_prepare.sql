@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.synthetic_prepare · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0087_synthetic_batches   →   la vigente es la de 0087_synthetic_batches
+-- Definida en: 0087_synthetic_batches 0117_payroll_irpf   →   la vigente es la de 0117_payroll_irpf
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.synthetic_prepare(p_company uuid, p_seed integer, p_profile text, p_months integer)
@@ -74,10 +74,10 @@ begin
   if p_profile <> 'trade' then
     n := n + 1;
     perform erp.save_employee(jsonb_build_object('company_id', e, 'name', 'Empleada Ficticia', 'hire_date', '2026-01-01',
-      'monthly_salary', erp.syn_amount(p_seed, n, 1600, 2400), 'irpf_pct', 12));
+      'monthly_salary', erp.syn_amount(p_seed, n, 1600, 2400), 'irpf_pct', 12, 'at_ep_pct', 1.00));
     n := n + 1;
     perform erp.save_employee(jsonb_build_object('company_id', e, 'name', 'Empleado Inventado', 'hire_date', '2026-01-01',
-      'monthly_salary', erp.syn_amount(p_seed, n, 1400, 2000), 'irpf_pct', 8));
+      'monthly_salary', erp.syn_amount(p_seed, n, 1400, 2000), 'irpf_pct', 8, 'at_ep_pct', 1.00));
   end if;
 
   -- 1. Constitución (Operaciones societarias): capital de 60.000 a 90.000

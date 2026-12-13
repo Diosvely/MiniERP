@@ -34,7 +34,8 @@ la prorrata de las pagas, las horas extra y cada cuota con su base. La visión d
    comunes**; desempleo, FOGASA, formación y AT/EP sobre la de profesionales; las **horas extra** cotizan además aparte
    (no estructurales 23,60 % + 4,70 %; fuerza mayor 12 % + 2 %, como opción en las horas). El desempleo de un contrato
    temporal es el 6,70 % + 1,60 %.
-5. **IRPF:** hasta la v0.78, el % puesto a mano en la ficha (10 % provisional en el caso).
+5. **IRPF:** en la v0.77, el % puesto a mano en la ficha (10 % provisional en el caso). Desde la v0.78 lo calcula el
+   procedimiento general de Hacienda (ADR 0089).
 6. **Horas por empleado, mes y centro de coste** (`payroll_hours`). Las horas extra de la nómina salen de aquí. El
    **coste del trabajador** (bruto + Seguridad Social de la empresa) se reparte entre centros **en proporción a sus
    horas** (`erp.payroll_center_split`); el último centro de cada persona absorbe el céntimo, así que la suma por centro
@@ -61,11 +62,13 @@ la prorrata de las pagas, las horas extra y cada cuota con su base. La visión d
 - **Horas por centro:** son para costes. Se pueden relacionar con el **registro de jornada** (art. 34.9 ET) solo para
   explicarlo: el ERP no sirve para cumplir esa obligación.
 
-### Pendiente de validar por Diosvely
-- El **3,00 % de AT/EP** de fábrica (tarifa de primas, actividad de condimentos y salsas). Oficina, 1,00 %.
-- Las **bases mínimas por grupo de 2026**: 1.989,30 (grupo 1), 1.649,70 (2), 1.435,20 (3) y 1.424,40 (4 a 11; en 8 a
-  11, 47,48 €/día × 30). Tomadas de una tabla de bases y tipos de 2026 publicada por una mutua, a contrastar con la Orden
-  PJC/297/2026. Las bases del caso están lejos de los límites: ninguna cifra depende de ellas.
+### Validado en la v0.78 (AF-84 y AF-85)
+- **AT/EP** (tarifa de primas de la disposición adicional cuarta de la Ley 42/2006): **1,95 %** en fábrica (actividad
+  de condimentos y salsas) y **1,50 %** en oficina (el tipo de la oficina es también el que se propone por defecto al
+  crear un empleado). La v0.77 usaba 3,00 % y 1,00 %: la v0.78 recalcula la nómina de abril del caso.
+- **Bases mínimas por grupo de 2026** (Orden PJC/297/2026, art. 3): 1.989,30 (grupo 1), 1.649,70 (2), 1.435,20 (3) y
+  1.424,40 (4 a 11; en 8 a 11, 47,48 €/día × 30). Las bases del caso están lejos de los límites: ninguna cifra depende
+  de ellas.
 
 ## Consecuencias
 
@@ -85,20 +88,21 @@ la prorrata de las pagas, las horas extra y cada cuota con su base. La visión d
 - **Sobre qué cotiza (bases):** contingencias comunes 1.693,33 (todo menos las horas extra) y profesionales 1.783,33
   (con ellas).
 - **Lo que paga ella:** 115,78 € de Seguridad Social (comunes 79,59 · desempleo 27,64 · formación 1,78 · MEI 2,54 ·
-  horas extra 4,23) y 178,33 € de IRPF. **Neto: 1.489,22 €.**
-- **Lo que paga la empresa además:** 599,42 € de Seguridad Social (comunes 399,63 · desempleo 98,08 · FOGASA 3,57 ·
-  formación 10,70 · MEI 12,70 · accidentes 53,50 · horas extra 21,24). **Le cuesta 2.382,75 €.**
+  horas extra 4,23) y 171,20 € de IRPF (9,60 %, calculado desde la v0.78). **Neto: 1.496,35 €.**
+- **Lo que paga la empresa además:** 580,69 € de Seguridad Social (comunes 399,63 · desempleo 98,08 · FOGASA 3,57 ·
+  formación 10,70 · MEI 12,70 · accidentes 34,77 (1,95 %) · horas extra 21,24). **Le cuesta 2.364,02 €.**
 
-**Cuánto cuesta un trabajador:** de cada 100 € que paga la empresa por Marta, ella se lleva 62,50; 7,48 van a Hacienda
-(IRPF) y 30,02 a la Seguridad Social (4,86 de su parte y 25,16 de la de la empresa).
+**Cuánto cuesta un trabajador:** de cada 100 € que paga la empresa por Marta, ella se lleva 63,30; 7,24 van a Hacienda
+(IRPF) y 29,46 a la Seguridad Social (4,90 de su parte y 24,56 de la de la empresa).
 
 **Por qué Sara cuesta más que Luis con el mismo sueldo:** su contrato es temporal y el desempleo sube al 6,70 % (empresa)
 y al 1,60 % (ella): 18,92 € más al mes.
 
-**De la PyG al trabajador:** los gastos de personal de abril son 14.102,65 €. Un clic: 640 (10.565,00) y 642
-(3.537,65). Otro: el asiento de la nómina del 30-04. Otro: las seis nóminas (Marta 2.382,75). Otro: sus conceptos
-(las horas extra, 90 €). Otro: sus horas, 160 + 6 en Molienda y mezcla. Y toda la plantilla por centro: 01 3.170,29 ·
-02 3.445,82 · 03 1.732,44 · 04 577,48 · 05 2.824,47 · 90 2.352,15 = 14.102,65. En cada nivel, «diferencia 0».
+**De la PyG al trabajador:** los gastos de personal de abril son 14.019,41 € (cifras de la v0.78). Un clic: 640
+(10.565,00) y 642 (3.454,41). Otro: el asiento de la nómina del 30-04. Otro: las seis nóminas (Marta 2.364,02). Otro:
+sus conceptos (las horas extra, 90 €). Otro: sus horas, 160 + 6 en Molienda y mezcla. Y toda la plantilla por centro:
+01 3.145,47 · 02 3.418,81 · 03 1.718,83 · 04 572,94 · 05 2.802,28 · 90 2.361,08 = 14.019,41. En cada nivel,
+«diferencia 0».
 
 **La mezcla de ventas se lee en conjunto (AF-81, ADR 0087):** en marzo el rojo sale +1.036,54 € porque se vendieron
 más cajas de las que le tocaban, pero vender rojo en lugar de picón resta margen. Lo que cuenta es el total, −195,26 €.

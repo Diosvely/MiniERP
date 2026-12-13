@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.withholding_summary · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0018_withholding_exempt 0050_payroll_integration   →   la vigente es la de 0050_payroll_integration
+-- Definida en: 0018_withholding_exempt 0050_payroll_integration 0117_payroll_irpf   →   la vigente es la de 0117_payroll_irpf
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.withholding_summary(p_company uuid, p_year integer, p_quarter integer)
@@ -15,8 +15,7 @@ AS $function$
     where r.company_id = p_company and r.fiscal_year = p_year and r.quarter = p_quarter
     group by r.side, r.form, r.withholding_code, r.rate_pct
     union all
-    -- v0.38.0: nóminas (rendimientos del trabajo)
-    select 'withheld', '111', 'payroll', null::numeric, count(distinct s.employee_id)::int, sum(s.salary + s.extra_paid), sum(s.irpf)
+    select 'withheld', '111', 'payroll', null::numeric, count(distinct s.employee_id)::int, sum(coalesce(s.irpf_base, s.salary + s.extra_paid)), sum(s.irpf)
     from erp.payslips s
     join erp.payroll_runs pr on pr.id = s.run_id
     join erp.journal_entries je on je.id = pr.entry_id

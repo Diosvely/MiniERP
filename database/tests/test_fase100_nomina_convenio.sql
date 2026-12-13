@@ -1,13 +1,14 @@
 -- =====================================================================
 -- PRUEBAS FASE 100 · Nómina I: convenio, cotización completa, horas por centro y zoom (migración 0116 · v0.77.0 · ADR 0088)
 -- ---------------------------------------------------------------------
+-- v0.78.0 (ADR 0089): las cifras de abril, con el AT/EP corregido (AF-84) y el IRPF calculado (§4.4 y §4.5 del diseño v0.78.0).
 -- Diseño v0.77.0 (13-12-2026). Con el caso «Salsas Laurisilva, S. L. (ficticia)» en modo «completo» (abril de 2026):
 --   1. las seis nóminas del §3.3, cifra a cifra (bruto, bases de CC y CP, Seguridad Social de empresa y trabajador,
 --      IRPF, neto y coste), y la de Marta línea a línea;
---   2. los totales: bruto 10.565,00 · SS empresa 3.537,65 · SS trabajador 687,39 · IRPF 1.056,50 · neto 8.821,11;
---   3. el asiento: 640 10.565,00 · 642 3.537,65 · 476 4.225,04 · 4751 1.056,50 · 465 8.821,11;
---   4. el reparto por centro: 01 3.170,29 · 02 3.445,82 · 03 1.732,44 · 04 577,48 · 05 2.824,47 · 90 2.352,15 = 14.102,65;
---   5. el zoom: cada nivel cuadra con diferencia 0; la partida 6 de abril = 14.102,65; marzo sin nóminas detrás;
+--   2. los totales: bruto 10.565,00 · SS empresa 3.454,41 · SS trabajador 687,39 · IRPF 855,18 · neto 9.022,43;
+--   3. el asiento: 640 10.565,00 · 642 3.454,41 · 476 4.141,80 · 4751 855,18 · 465 9.022,43;
+--   4. el reparto por centro: 01 3.145,47 · 02 3.418,81 · 03 1.718,83 · 04 572,94 · 05 2.802,28 · 90 2.361,08 = 14.019,41;
+--   5. el zoom: cada nivel cuadra con diferencia 0; la partida 6 de abril = 14.019,41; marzo sin nóminas detrás;
 --   6. Sara (temporal): desempleo de la empresa 6,70 % y del trabajador 1,60 %;
 --   7. límites de las bases: por debajo de la mínima del grupo sube a la mínima y avisa; por encima del tope aplica el
 --      máximo y la solidaridad; sin convenio o sin tipos del año no se calcula;
@@ -65,12 +66,12 @@ end $$;
 -- ---------- 1. Las seis nóminas (§3.3) ----------
 do $$ declare e uuid := (select v from public.ctx where k = 'E'); s erp.payslips; x record; begin
   for x in select * from (values
-      ('Pedro', 2113.33, 2113.33, 2113.33, 711.14, 137.37, 211.33, 1764.63, 2824.47),
-      ('Lucía', 1786.67, 1786.67, 1786.67, 565.48, 116.13, 178.67, 1491.87, 2352.15),
-      ('Marta', 1783.33, 1693.33, 1783.33, 599.42, 115.78, 178.33, 1489.22, 2382.75),
-      ('Jorge', 1728.33, 1728.33, 1728.33, 581.59, 112.34, 172.83, 1443.16, 2309.92),
-      ('Luis',  1576.67, 1576.67, 1576.67, 530.55, 102.49, 157.67, 1316.51, 2107.22),
-      ('Sara',  1576.67, 1576.67, 1576.67, 549.47, 103.28, 157.67, 1315.72, 2126.14))
+      ('Pedro', 2113.33, 2113.33, 2113.33, 688.95, 137.37, 172.66, 1803.30, 2802.28),
+      ('Lucía', 1786.67, 1786.67, 1786.67, 574.41, 116.13, 135.97, 1534.57, 2361.08),
+      ('Marta', 1783.33, 1693.33, 1783.33, 580.69, 115.78, 171.20, 1496.35, 2364.02),
+      ('Jorge', 1728.33, 1728.33, 1728.33, 563.44, 112.34, 157.45, 1458.54, 2291.77),
+      ('Luis',  1576.67, 1576.67, 1576.67, 514.00, 102.49, 108.95, 1365.23, 2090.67),
+      ('Sara',  1576.67, 1576.67, 1576.67, 532.92, 103.28, 108.95, 1364.44, 2109.59))
       v(n, gross, cc, cp, er, ee, irpf, net, cost) loop
     s := public.slip(e, x.n);
     assert s.salary + s.extra_accrual = x.gross, x.n || ': bruto ' || (s.salary + s.extra_accrual);
@@ -96,7 +97,7 @@ do $$ declare e uuid := (select v from public.ctx where k = 'E'); s erp.payslips
   assert public.line(e, 'Marta', 'employer', 'fogasa') = 3.57, 'FOGASA × 0,20 %';
   assert public.line(e, 'Marta', 'employer', 'training') = 10.70, 'FP × 0,60 %';
   assert public.line(e, 'Marta', 'employer', 'mei') = 12.70, 'MEI 1.693,33 × 0,75 % (sobre la base de CC)';
-  assert public.line(e, 'Marta', 'employer', 'at_ep') = 53.50, 'AT/EP 1.783,33 × 3,00 %';
+  assert public.line(e, 'Marta', 'employer', 'at_ep') = 34.77, 'AT/EP 1.783,33 × 1,95 % (v0.78.0, AF-84)';
   assert public.line(e, 'Marta', 'employer', 'overtime') = 21.24, 'horas extra 90 × 23,60 %';
   -- Seguridad Social del trabajador
   assert public.line(e, 'Marta', 'employee', 'common') = 79.59, 'CC 1.693,33 × 4,70 %';
@@ -104,7 +105,7 @@ do $$ declare e uuid := (select v from public.ctx where k = 'E'); s erp.payslips
   assert public.line(e, 'Marta', 'employee', 'training') = 1.78, 'FP × 0,10 %';
   assert public.line(e, 'Marta', 'employee', 'mei') = 2.54, 'MEI 1.693,33 × 0,15 %';
   assert public.line(e, 'Marta', 'employee', 'overtime') = 4.23, 'horas extra 90 × 4,70 %';
-  assert public.line(e, 'Marta', 'irpf', 'irpf') = 178.33, 'IRPF 10 % de 1.783,33';
+  assert public.line(e, 'Marta', 'irpf', 'irpf') = 171.20, 'IRPF 9,60 % de 1.783,33 (v0.78.0: calculado y regularizado)';
   -- antigüedad de Pedro: 2 trienios × 30
   assert public.line(e, 'Pedro', 'earning', 'seniority') = 60, 'Pedro: 2 trienios × 30 = 60';
   assert public.line(e, 'Pedro', 'earning', 'extra_prorata') = 293.33, 'Pedro: prorrata (1.700 + 60) × 2 / 12';
@@ -113,18 +114,18 @@ end $$;
 -- ---------- 2. Totales y 3. Asiento ----------
 do $$ declare e uuid := (select v from public.ctx where k = 'E'); r uuid := (select v from public.ctx where k = 'R'); j uuid; begin
   assert (select sum(salary + extra_accrual) from erp.payslips where run_id = r) = 10565.00, 'bruto 10.565,00';
-  assert (select sum(ss_employer) from erp.payslips where run_id = r) = 3537.65, 'SS empresa 3.537,65';
+  assert (select sum(ss_employer) from erp.payslips where run_id = r) = 3454.41, 'SS empresa 3.454,41';
   assert (select sum(ss_employee) from erp.payslips where run_id = r) = 687.39, 'SS trabajador 687,39';
-  assert (select sum(irpf) from erp.payslips where run_id = r) = 1056.50, 'IRPF 1.056,50';
-  assert (select sum(net) from erp.payslips where run_id = r) = 8821.11, 'neto 8.821,11';
+  assert (select sum(irpf) from erp.payslips where run_id = r) = 855.18, 'IRPF 855,18';
+  assert (select sum(net) from erp.payslips where run_id = r) = 9022.43, 'neto 9.022,43';
   j := (select entry_id from erp.payroll_runs where id = r);
   assert (select posting_date from erp.journal_entries where id = j) = '2026-04-30', 'asiento del 30-04-2026';
   assert (select sum(l.debit) from erp.journal_lines l join erp.gl_accounts g on g.id = l.gl_account_id where l.entry_id = j and g.account_no like '640%') = 10565.00, '640 D 10.565,00';
-  assert (select sum(l.debit) from erp.journal_lines l join erp.gl_accounts g on g.id = l.gl_account_id where l.entry_id = j and g.account_no like '642%') = 3537.65, '642 D 3.537,65';
-  assert (select sum(l.credit) from erp.journal_lines l join erp.gl_accounts g on g.id = l.gl_account_id where l.entry_id = j and g.account_no like '476%') = 4225.04, '476 H 4.225,04';
-  assert (select sum(l.credit) from erp.journal_lines l join erp.gl_accounts g on g.id = l.gl_account_id where l.entry_id = j and g.account_no like '4751%') = 1056.50, '4751 H 1.056,50';
-  assert (select sum(l.credit) from erp.journal_lines l join erp.gl_accounts g on g.id = l.gl_account_id where l.entry_id = j and g.account_no like '465%') = 8821.11, '465 H 8.821,11';
-  assert (select sum(debit) from erp.journal_lines where entry_id = j) = 14102.65 and (select sum(credit) from erp.journal_lines where entry_id = j) = 14102.65, 'cuadra: 14.102,65';
+  assert (select sum(l.debit) from erp.journal_lines l join erp.gl_accounts g on g.id = l.gl_account_id where l.entry_id = j and g.account_no like '642%') = 3454.41, '642 D 3.454,41';
+  assert (select sum(l.credit) from erp.journal_lines l join erp.gl_accounts g on g.id = l.gl_account_id where l.entry_id = j and g.account_no like '476%') = 4141.80, '476 H 4.141,80';
+  assert (select sum(l.credit) from erp.journal_lines l join erp.gl_accounts g on g.id = l.gl_account_id where l.entry_id = j and g.account_no like '4751%') = 855.18, '4751 H 855,18';
+  assert (select sum(l.credit) from erp.journal_lines l join erp.gl_accounts g on g.id = l.gl_account_id where l.entry_id = j and g.account_no like '465%') = 9022.43, '465 H 9.022,43';
+  assert (select sum(debit) from erp.journal_lines where entry_id = j) = 14019.41 and (select sum(credit) from erp.journal_lines where entry_id = j) = 14019.41, 'cuadra: 14.019,41';
   -- 6. Sara, temporal
   assert (select (d->>'employer_pct')::numeric from erp.payslips s, jsonb_array_elements(s.ss_detail) d
           where s.run_id = r and s.employee_id = (select id from erp.employees where company_id = e and name = 'Sara') and d->>'concept' = 'unemployment_temporary') = 6.70, 'Sara: desempleo de la empresa 6,70 %';
@@ -135,21 +136,21 @@ end $$;
 
 -- ---------- 4. Reparto por centro ----------
 do $$ declare r uuid := (select v from public.ctx where k = 'R'); x record; begin
-  for x in select * from (values ('01', 3170.29), ('02', 3445.82), ('03', 1732.44), ('04', 577.48), ('05', 2824.47), ('90', 2352.15)) v(c, amt) loop
+  for x in select * from (values ('01', 3145.47), ('02', 3418.81), ('03', 1718.83), ('04', 572.94), ('05', 2802.28), ('90', 2361.08)) v(c, amt) loop
     assert (select sum(amount) from erp.payroll_center_split(r) where center_code = x.c) = x.amt,
       'centro ' || x.c || ': ' || (select sum(amount) from erp.payroll_center_split(r) where center_code = x.c);
   end loop;
-  assert (select sum(amount) from erp.payroll_center_split(r)) = 14102.65, 'la suma por centro = 640 + 642';
+  assert (select sum(amount) from erp.payroll_center_split(r)) = 14019.41, 'la suma por centro = 640 + 642';
   assert not exists (select 1 from erp.payroll_center_split(r) where center_id is null), 'todos con horas';
 end $$;
 
 -- ---------- 5. El zoom ----------
 do $$ declare e uuid := (select v from public.ctx where k = 'E'); z jsonb; run jsonb; s jsonb; m jsonb; begin
   z := erp.personnel_drilldown(e, '2026-04-01', '2026-04-30');
-  assert (z->'pyg'->>'amount')::numeric = 14102.65, 'partida 6 de abril = 14.102,65';
+  assert (z->'pyg'->>'amount')::numeric = 14019.41, 'partida 6 de abril = 14.019,41';
   assert (z->'accounts'->>'diff')::numeric = 0 and (z->'entries'->>'diff')::numeric = 0, 'cuentas y asientos cuadran';
   assert (select (x->>'amount')::numeric from jsonb_array_elements(z->'accounts'->'items') x where x->>'account' = '640') = 10565.00, 'cuenta 640';
-  assert (select (x->>'amount')::numeric from jsonb_array_elements(z->'accounts'->'items') x where x->>'account' = '642') = 3537.65, 'cuenta 642';
+  assert (select (x->>'amount')::numeric from jsonb_array_elements(z->'accounts'->'items') x where x->>'account' = '642') = 3454.41, 'cuenta 642';
   assert jsonb_array_length(z->'entries'->'items') = 1, 'un asiento: el de la nómina';
   assert jsonb_array_length(z->'runs') = 1, 'una nómina';
   run := z->'runs'->0;
@@ -160,13 +161,13 @@ do $$ declare e uuid := (select v from public.ctx where k = 'E'); z jsonb; run j
       'conceptos de ' || (s->>'name') || ' cuadran';
   end loop;
   select x into m from jsonb_array_elements(run->'payslips') x where x->>'name' = 'Marta';
-  assert (m->'hours'->0->>'extra_hours')::numeric = 6 and (m->'hours'->0->>'amount')::numeric = 2382.75, 'Marta: 160 + 6 h en el 02, 2.382,75';
+  assert (m->'hours'->0->>'extra_hours')::numeric = 6 and (m->'hours'->0->>'amount')::numeric = 2364.02, 'Marta: 160 + 6 h en el 02, 2.364,02';
   -- el primer trimestre: la partida 6 cuadra con sus cuentas y asientos, pero sin nóminas detrás (asientos simplificados)
   z := erp.personnel_drilldown(e, '2026-03-01', '2026-03-31');
   assert (z->'pyg'->>'amount')::numeric = 12675 and (z->'accounts'->>'diff')::numeric = 0 and (z->'entries'->>'diff')::numeric = 0, 'marzo: 12.675 y cuadra';
   assert jsonb_array_length(z->'runs') = 0 and (z->'entries'->'items'->0->>'run_id') is null, 'marzo: sin nómina detrás';
   z := erp.personnel_drilldown(e, '2026-01-01', '2026-04-30');
-  assert (z->'pyg'->>'amount')::numeric = 13100 + 12675 + 12675 + 14102.65 and (z->'entries'->>'diff')::numeric = 0, 'enero a abril';
+  assert (z->'pyg'->>'amount')::numeric = 13100 + 12675 + 12675 + 14019.41 and (z->'entries'->>'diff')::numeric = 0, 'enero a abril';
   assert public.falla(format('select erp.personnel_drilldown(%L, %L, %L)', e, '2025-12-01', '2026-01-31'), 'one fiscal year'), 'un solo ejercicio';
 end $$;
 

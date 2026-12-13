@@ -79,15 +79,15 @@ begin
 
   -- ---------- 1. Empleados ----------
   ana := erp.save_employee(jsonb_build_object('company_id', e, 'name', 'Ana Ficticia', 'contract_type', 'indefinite', 'hire_date', '2025-03-01',
-    'monthly_salary', 2000, 'extra_payments', 2, 'extra_prorated', false, 'irpf_pct', 12));
+    'monthly_salary', 2000, 'extra_payments', 2, 'extra_prorated', false, 'irpf_pct', 12, 'at_ep_pct', 1.00));
   luis := erp.save_employee(jsonb_build_object('company_id', e, 'name', 'Luis Ficticio', 'contract_type', 'temporary', 'hire_date', '2026-01-01',
-    'end_date', '2026-12-15', 'monthly_salary', 1500, 'extra_payments', 2, 'extra_prorated', true, 'irpf_pct', 2));
+    'end_date', '2026-12-15', 'monthly_salary', 1500, 'extra_payments', 2, 'extra_prorated', true, 'irpf_pct', 2, 'at_ep_pct', 1.00));
   assert (select string_agg(code || ' ' || at_ep_pct, ', ' order by code) from erp.employees where company_id = e) = 'EMP-0001 1.00, EMP-0002 1.00';
   assert public.falla(format('select erp.save_employee(%L)', jsonb_build_object('company_id', e, 'name', 'X', 'hire_date', '2026-01-01',
            'monthly_salary', 0)), 'greater than zero');
   assert public.falla(format('select erp.save_employee(%L)', jsonb_build_object('company_id', e, 'name', ' ', 'hire_date', '2026-01-01',
            'monthly_salary', 10)), 'needs a name');
-  raise notice 'OK  · empleados EMP-0001 y EMP-0002 (AT / EP 1,00 %% por defecto); errores de alta';
+  raise notice 'OK  · empleados EMP-0001 y EMP-0002 (AT / EP 1,00 %%, escrito: desde la v0.78.0 el valor por defecto es 1,50 %%, fase 101); errores de alta';
 
   -- ---------- 2. Cálculo de enero ----------
   c := erp.payslip_calc(ana, '2026-01-31');

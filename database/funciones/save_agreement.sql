@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.save_agreement · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0116_payroll_agreement   →   la vigente es la de 0116_payroll_agreement
+-- Definida en: 0116_payroll_agreement 0117_payroll_irpf   →   la vigente es la de 0117_payroll_irpf
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.save_agreement(p jsonb)
@@ -32,16 +32,18 @@ begin
   for x in select * from jsonb_array_elements(p->'groups') loop
     i := i + 1;
     if coalesce((x->>'base_salary')::numeric, 0) <= 0 then raise exception 'The base salary must be greater than zero'; end if;
-    insert into erp.agreement_groups (agreement_id, company_id, code, name, name_en, ss_group, base_salary, sort)
+    insert into erp.agreement_groups (agreement_id, company_id, code, name, name_en, ss_group, base_salary, sort, salary_unit)
     values (v_id, v_company, upper(btrim(x->>'code')), btrim(x->>'name'), nullif(btrim(x->>'name_en'), ''), (x->>'ss_group')::int,
-            round((x->>'base_salary')::numeric, 2), i);
+            round((x->>'base_salary')::numeric, 2), i, coalesce(nullif(x->>'salary_unit', ''), 'month'));
   end loop;
   i := 0;
   for x in select * from jsonb_array_elements(coalesce(p->'bonuses', '[]')) loop
     i := i + 1;
-    insert into erp.agreement_bonuses (agreement_id, company_id, code, name, name_en, amount, contributes, sort)
+    insert into erp.agreement_bonuses (agreement_id, company_id, code, name, name_en, amount, contributes, sort, salary_kind, tax, unit, variable)
     values (v_id, v_company, upper(btrim(x->>'code')), btrim(x->>'name'), nullif(btrim(x->>'name_en'), ''),
-            round(coalesce((x->>'amount')::numeric, 0), 2), coalesce((x->>'contributes')::boolean, true), i);
+            round(coalesce((x->>'amount')::numeric, 0), 2), coalesce((x->>'contributes')::boolean, true), i,
+            coalesce(nullif(x->>'salary_kind', ''), 'salary'), coalesce(nullif(x->>'tax', ''), 'taxable'),
+            coalesce(nullif(x->>'unit', ''), 'month'), coalesce((x->>'variable')::boolean, false));
   end loop;
   return v_id;
 end $function$

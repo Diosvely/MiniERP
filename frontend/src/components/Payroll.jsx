@@ -3,7 +3,8 @@ import { supabase } from '../supabase'
 import { fetchAll } from '../paging'
 import { useI18n } from '../i18n'
 import { money, shortDate } from '../format'
-import { workDate } from '../workDate'
+import { workDate, workYear } from '../workDate'
+import { useNotice } from '../notice'
 import { companyPath } from '../router'
 import { activeIn, monthEnd, nextMonth, nextPayment, payMonths, payrollEntryLines, payrollTotals, payslipSummary, ssBase } from '../payroll'
 import Link from './Link'
@@ -12,8 +13,13 @@ import Term from './Term'
 import ErrorBox from './ErrorBox'
 
 const emptyEmployee = () => ({ id: null, name: '', contract_type: 'indefinite', hire_date: '', end_date: '', monthly_salary: '',
-                               extra_payments: '2', extra_prorated: false, irpf_pct: '', at_ep_pct: '1.00',
-                               agreement_group: '', seniority_date: '' })
+                               extra_payments: '2', extra_prorated: false, irpf_pct: '', at_ep_pct: '1.50',
+                               agreement_group: '', seniority_date: '',
+                               // v0.78.0 · modelo 145 (ficticio) para calcular el IRPF como Hacienda (ADR 0089)
+                               irpf_auto: false, family_situation: '3', descendants: '0', descendants_under3: '0', descendants_full: false,
+                               ascendants: '0', ascendants_over75: '0', ascendants_full: false, disability: '0', short_contract: false, special_relation: false })
+const M145 = ['family_situation', 'descendants', 'descendants_under3', 'ascendants', 'ascendants_over75', 'disability']
+const emptyOpening = () => ({ months: '', gross: '', ss: '', irpf: '', irpf_pct: '' })
 const dec = (v) => String(v ?? '').replace(',', '.')
 
 // NÓMINAS (v0.38.0): la nómina mensual de una pyme con su asiento del PGC (0049), para aprender el asiento, no para
@@ -38,6 +44,10 @@ export default function Payroll({ company, readOnly }) {
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
+  const [confirmSave, setConfirmSave] = useState(false)   // v0.78.0 · guardar la ficha, con confirmación
+  const [opening, setOpening] = useState(emptyOpening)    // v0.78.0 · acumulados de partida del empleado que se edita
+  const [confirmOpening, setConfirmOpening] = useState(false)
+  const notice = useNotice()
   const m = (v) => money(v, language)
   const pct = (v) => `${Number(v).toLocaleString(language === 'en' ? 'en-GB' : 'es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} %`
   const digits = company.posting_account_digits ?? 8
@@ -118,17 +128,43 @@ export default function Payroll({ company, readOnly }) {
   // ---------- Ficha del empleado ----------
   const limit = limits.find((l) => l.year === yearOf(form.hire_date || workDate(company))) ?? limits[limits.length - 1]
   const base = ssBase(form, limit)
-  const save = (e) => {
-    e.preventDefault()
+  const save = (e) => { e.preventDefault(); setConfirmSave(true) }
+  const doSave = () => {
+    setConfirmSave(false)
     run('save_employee', { p: { ...(form.id ? { id: form.id } : {}), company_id: company.id, name: form.name, contract_type: form.contract_type,
       hire_date: form.hire_date, end_date: form.end_date || null, monthly_salary: dec(form.monthly_salary), extra_payments: Number(form.extra_payments),
       extra_prorated: form.extra_prorated, irpf_pct: dec(form.irpf_pct) || '0', at_ep_pct: dec(form.at_ep_pct) || '0',
-      agreement_group: form.agreement_group || null, seniority_date: form.seniority_date || null } },
-    () => { const was = form; setForm(emptyEmployee()); return t(was.id ? 'nom.employeeSaved' : 'nom.employeeCreated').replace('{n}', was.name) })
+      agreement_group: form.agreement_group || null, seniority_date: form.seniority_date || null,
+      irpf_auto: form.irpf_auto, ...Object.fromEntries(M145.map((k) => [k, Number(form[k]) || 0])), family_situation: Number(form.family_situation) || 3,
+      descendants_full: form.descendants_full, ascendants_full: form.ascendants_full, short_contract: form.short_contract, special_relation: form.special_relation } },
+    () => { const was = form; setForm(emptyEmployee()); setOpening(emptyOpening()); return t(was.id ? 'nom.employeeSaved' : 'nom.employeeCreated').replace('{n}', was.name) })
   }
-  const edit = (e) => setForm({ ...e, end_date: e.end_date ?? '', monthly_salary: String(e.monthly_salary), extra_payments: String(e.extra_payments),
-    agreement_group: e.agreement_group ?? '', seniority_date: e.seniority_date ?? '',
-    irpf_pct: String(e.irpf_pct), at_ep_pct: String(e.at_ep_pct) })
+  const edit = async (e) => {
+    setForm({ ...e, end_date: e.end_date ?? '', monthly_salary: String(e.monthly_salary), extra_payments: String(e.extra_payments),
+      agreement_group: e.agreement_group ?? '', seniority_date: e.seniority_date ?? '',
+      irpf_pct: String(e.irpf_pct), at_ep_pct: String(e.at_ep_pct), ...Object.fromEntries(M145.map((k) => [k, String(e[k] ?? 0)])) })
+    const { data } = await supabase.from('irpf_openings').select('*').eq('employee_id', e.id).eq('year', workYear(company))
+    const o = data?.[0]
+    setOpening(o ? { months: String(o.months), gross: String(o.gross), ss: String(o.ss), irpf: String(o.irpf), irpf_pct: String(o.irpf_pct) } : emptyOpening())
+  }
+  // v0.78.0 · acumulados de partida: «como nóminas normales» lo calcula la base de datos (erp.irpf_opening_suggest)
+  const openingYear = workYear(company)
+  const openingLocked = runs.some((r) => r.status === 'posted' && yearOf(r.period) === openingYear)
+  async function suggestOpening() {
+    const n = Number(opening.months) || Math.max(1, Number(workDate(company).slice(5, 7)) - 1)
+    const { data, error: er } = await supabase.rpc('irpf_opening_suggest', { p_employee: form.id, p_year: openingYear, p_months: n })
+    if (er) return notice.error(er, { company })
+    setOpening({ months: String(data.months), gross: String(data.gross), ss: String(data.ss), irpf: String(data.irpf), irpf_pct: String(data.irpf_pct) })
+  }
+  async function saveOpening() {
+    setConfirmOpening(false); setBusy(true)
+    const { error: er } = await supabase.rpc('save_irpf_opening', { p: { employee_id: form.id, year: openingYear, months: Number(opening.months) || 0,
+      gross: dec(opening.gross) || '0', ss: dec(opening.ss) || '0', irpf: dec(opening.irpf) || '0', irpf_pct: dec(opening.irpf_pct) || '0' } })
+    setBusy(false)
+    if (er) return notice.error(er, { company })
+    notice.success({ title: t('nomi.m145.saved'), lines: [t('nomi.m145.savedHelp').replace('{y}', openingYear)] })
+  }
+  const setF = (k) => (ev) => setForm({ ...form, [k]: ev.target.type === 'checkbox' ? ev.target.checked : ev.target.value })
   const months = payMonths(form.extra_payments)
   const warnText = (w) => t(`nom.warn.${w.code}`).replace('{m}', m(w.min_base))
 
@@ -287,7 +323,7 @@ export default function Payroll({ company, readOnly }) {
                   <td>{t(`nom.contract.${e.contract_type}`)}</td>
                   <td className="num">{m(e.monthly_salary)}</td>
                   <td>{e.extra_payments} · {t(e.extra_prorated ? 'nom.prorated' : 'nom.notProrated')}</td>
-                  <td className="num">{pct(e.irpf_pct)}</td>
+                  <td className="num">{e.irpf_auto ? <span className="insignia cotiza">{t('nomi.m145.calc')}</span> : pct(e.irpf_pct)}</td>
                   <td className="num">{pct(e.at_ep_pct)}</td>
                   <td>{shortDate(e.hire_date)}{e.end_date && <> → {shortDate(e.end_date)}</>}</td>
                   {!readOnly && <td className="acciones"><button type="button" className="secundario" onClick={() => edit(e)}>{t('nom.edit')}</button></td>}
@@ -333,7 +369,8 @@ export default function Payroll({ company, readOnly }) {
               <select value={form.extra_payments} onChange={(e) => setForm({ ...form, extra_payments: e.target.value })}>
                 {[0, 1, 2, 3, 4].map((n) => <option key={n} value={n}>{n}</option>)}
               </select></label>
-            <label>{t('nom.irpf')}<input inputMode="decimal" value={form.irpf_pct} placeholder="0" onChange={(e) => setForm({ ...form, irpf_pct: e.target.value })} /></label>
+            <label>{t('nom.irpf')}<input inputMode="decimal" value={form.irpf_auto ? '' : form.irpf_pct} disabled={form.irpf_auto}
+              placeholder={form.irpf_auto ? t('nomi.m145.calc') : '0'} onChange={(e) => setForm({ ...form, irpf_pct: e.target.value })} /></label>
             <label>{t('nom.atEp')}<input inputMode="decimal" value={form.at_ep_pct} onChange={(e) => setForm({ ...form, at_ep_pct: e.target.value })} /></label>
           </div>
           {Number(form.extra_payments) > 0 && (
@@ -342,6 +379,67 @@ export default function Payroll({ company, readOnly }) {
               {t('nom.proratedLabel')}
             </label>
           )}
+
+          {/* v0.78.0 · Modelo 145 (ficticio): con él, el IRPF se calcula como Hacienda */}
+          <fieldset className="modelo-145">
+            <legend>{t('nomi.m145.title')}</legend>
+            <div className="opciones-modo" role="radiogroup" aria-label={t('nomi.m145.title')}>
+              {[true, false].map((v) => (
+                <label key={String(v)} className={form.irpf_auto === v ? 'opcion-modo activa' : 'opcion-modo'}>
+                  <input type="radio" name="irpf-modo" checked={form.irpf_auto === v} onChange={() => setForm({ ...form, irpf_auto: v })} />
+                  <span><strong>{t(v ? 'nomi.m145.auto' : 'nomi.m145.manual')}</strong>{v && <small>{t('nomi.m145.autoHelp')}</small>}</span>
+                </label>))}
+            </div>
+            {form.irpf_auto && (<>
+              <div className="opciones-modo situaciones" role="radiogroup" aria-label={t('nomi.m145.situation')}>
+                {['1', '2', '3'].map((v) => (
+                  <label key={v} className={String(form.family_situation) === v ? 'opcion-modo activa' : 'opcion-modo'}>
+                    <input type="radio" name="situacion" checked={String(form.family_situation) === v} onChange={() => setForm({ ...form, family_situation: v })} />
+                    <span><strong>{t(`nomi.m145.sit.${v}`)}</strong><small>{t(`nomi.m145.sitHelp.${v}`)}</small></span>
+                  </label>))}
+              </div>
+              <div className="rejilla-tres">
+                <label>{t('nomi.m145.descendants')}<input type="number" min="0" max="20" value={form.descendants} onChange={setF('descendants')} /></label>
+                <label>{t('nomi.m145.under3')}<input type="number" min="0" max={form.descendants} value={form.descendants_under3} onChange={setF('descendants_under3')} /></label>
+                <label className="opcion"><input type="checkbox" checked={form.descendants_full} onChange={setF('descendants_full')} /> {t('nomi.m145.full')}</label>
+              </div>
+              <div className="rejilla-tres">
+                <label>{t('nomi.m145.ascendants')}<input type="number" min="0" max="4" value={form.ascendants} onChange={setF('ascendants')} /></label>
+                <label>{t('nomi.m145.over75')}<input type="number" min="0" max={form.ascendants} value={form.ascendants_over75} onChange={setF('ascendants_over75')} /></label>
+                <label className="opcion"><input type="checkbox" checked={form.ascendants_full} onChange={setF('ascendants_full')} /> {t('nomi.m145.ascFull')}</label>
+              </div>
+              <div className="rejilla-tres">
+                <label>{t('nomi.m145.disability')}<select value={form.disability} onChange={setF('disability')}>
+                  {['0', '33', '65'].map((v) => <option key={v} value={v}>{t(`nomi.m145.dis.${v}`)}</option>)}</select></label>
+                <label className="opcion"><input type="checkbox" checked={form.short_contract} onChange={setF('short_contract')} /> {t('nomi.m145.short')}</label>
+                <label className="opcion"><input type="checkbox" checked={form.special_relation} onChange={setF('special_relation')} /> {t('nomi.m145.special')}</label>
+              </div>
+              {String(form.family_situation) === '1' && !(Number(form.descendants) > 0) && <p className="aviso">⚠ {t('nomi.m145.sit1Kids')}</p>}
+              {form.id && (
+                <div className="acumulados">
+                  <h3>{t('nomi.m145.opening').replace('{y}', openingYear)}</h3>
+                  <p className="ayuda">{t('nomi.m145.openingHelp')}</p>
+                  {openingLocked && <p className="aviso-suave">🔒 {t('nomi.m145.locked').replace('{y}', openingYear)}</p>}
+                  <div className="rejilla-cinco">
+                    {['months', 'gross', 'ss', 'irpf', 'irpf_pct'].map((k) => (
+                      <label key={k}>{t(`nomi.m145.${k === 'irpf_pct' ? 'pct' : k}`)}
+                        <input inputMode="decimal" disabled={openingLocked} value={opening[k]} onChange={(ev) => setOpening({ ...opening, [k]: ev.target.value })} /></label>))}
+                  </div>
+                  {!openingLocked && (confirmOpening ? (
+                    <div className="anular">
+                      <p>{t('nomi.m145.confirm').replace('{n}', form.name).replace('{m}', opening.months || 0).replace('{y}', openingYear)}</p>
+                      <div className="fila">
+                        <button type="button" className="secundario" onClick={() => setConfirmOpening(false)}>{t('cancel')}</button>
+                        <button type="button" disabled={busy} onClick={saveOpening}>{t('nomi.m145.save')}</button>
+                      </div>
+                    </div>) : (
+                    <div className="fila">
+                      <button type="button" className="secundario" onClick={suggestOpening}>🧮 {t('nomi.m145.suggest')}</button>
+                      <button type="button" className="secundario" disabled={busy} onClick={() => setConfirmOpening(true)}>{t('nomi.m145.save')}</button>
+                    </div>))}
+                </div>)}
+            </>)}
+          </fieldset>
           <p className="ayuda">{t('nom.irpfHelp')} {t('nom.atEpHelp')}</p>
           {base.remuneration > 0 && (
             <p className="vista-asiento" role="status">
@@ -353,11 +451,21 @@ export default function Payroll({ company, readOnly }) {
             </p>
           )}
           {limit && <p className="ayuda">{t('nom.ratesSource').replace('{y}', limit.year).replace('{r}', limit.legal_reference)}</p>}
+          {confirmSave ? (
+            <div className="anular">
+              <p>{t('nomi.m145.confirmSave').replace('{n}', form.name)}</p>
+              <div className="fila">
+                <button type="button" className="secundario" onClick={() => setConfirmSave(false)}>{t('cancel')}</button>
+                <button type="button" disabled={busy} onClick={doSave}>{t(form.id ? 'nom.saveEmployee' : 'nom.createEmployee')}</button>
+              </div>
+            </div>
+          ) : (
           <div className="fila">
-            {form.id && <button type="button" className="secundario" onClick={() => setForm(emptyEmployee())}>{t('cancel')}</button>}
-            <button type="submit" disabled={busy || !form.name.trim() || !form.hire_date || !(Number(dec(form.monthly_salary)) > 0)}>
+            {form.id && <button type="button" className="secundario" onClick={() => { setForm(emptyEmployee()); setOpening(emptyOpening()) }}>{t('cancel')}</button>}
+            <button type="submit" disabled={busy || !form.name.trim() || !form.hire_date || !(Number(dec(form.monthly_salary)) > 0)
+              || (form.irpf_auto && String(form.family_situation) === '1' && !(Number(form.descendants) > 0))}>
               {t(form.id ? 'nom.saveEmployee' : 'nom.createEmployee')}</button>
-          </div>
+          </div>)}
         </form>
       )}
     </>

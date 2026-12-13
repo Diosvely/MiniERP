@@ -2627,3 +2627,165 @@ li.plus { flex-direction: row; }
 .barra-zoom .codigo, .plus span { font-size: inherit; }
 .migas-zoom span { color: var(--texto); font-size: inherit; }
 .migas-zoom span.migas-flecha { color: var(--suave); }
+
+/* =====================================================================================================================
+   v0.78.0 · NÓMINA II (ADR 0089): el IRPF paso a paso (escalera de barras), la regularización (antes → ahora), el recibo
+   con la estructura oficial (tabla de líneas con código y cuantía × precio, pie con las bases, los cuatro apartados de la
+   empresa), «Explicar» (bloques numerados y leyenda al lado), las marcas de cada concepto, el modelo 145 y la impresión A4.
+   ===================================================================================================================== */
+.irpf-titular { border-left: 6px solid var(--nom-irpf); }
+.irpf-grande { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin: 0; }
+.irpf-grande span { font-size: 1.05rem; }
+.irpf-grande strong { font-size: 2.4rem; line-height: 1.1; color: var(--nom-irpf); font-variant-numeric: tabular-nums; }
+.irpf-antes { color: var(--suave); font-size: .95rem; font-variant-numeric: tabular-nums; }
+.irpf-pasos h4 { margin: 6px 0; font-variant-numeric: tabular-nums; }
+.irpf-apilada { display: flex; height: 34px; border-radius: 8px; overflow: hidden; }
+.irpf-apilada .trozo { display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 650; font-size: .82rem;
+  font-variant-numeric: tabular-nums; min-width: 3px; }
+:root[data-theme="dark"] .irpf-apilada .trozo { color: #10141c; }
+.trozo.accumulated, .muestra.accumulated { background: var(--tablero-azul); }
+.trozo.current, .muestra.current { background: var(--nom-irpf); }
+.trozo.forecast, .muestra.forecast { background: color-mix(in srgb, var(--tablero-azul) 45%, var(--tarjeta)); }
+.trozo.forecast { color: var(--texto); }
+.irpf-escalera { list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-direction: column; gap: 2px; }
+.irpf-peldano { display: grid; grid-template-columns: 1.6em minmax(10em, 1.3fr) minmax(6em, 2fr) 8.5em; align-items: center; gap: 10px;
+  padding: 7px 0; border-bottom: 1px solid var(--borde); }
+.irpf-peldano.resultado { font-weight: 650; border-bottom: 2px solid var(--texto); }
+.irpf-signo { font-size: 1.2rem; font-weight: 700; color: var(--suave); text-align: center; }
+.irpf-peldano-texto { display: flex; flex-direction: column; min-width: 0; }
+.irpf-peldano-texto small { color: var(--suave); font-weight: 400; font-size: .8rem; }
+.irpf-importe { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* (la clase repetida gana a «.barra-relleno:not(.c640):not(.c642):not(.centro)», que pinta en gris lo demás) */
+.barra-pista .barra-relleno.barra-relleno.irpf-retrib, .barra-pista .barra-relleno.barra-relleno.irpf-net_income, .barra-pista .barra-relleno.barra-relleno.irpf-base { background: var(--tablero-azul); }
+.barra-pista .barra-relleno.barra-relleno.irpf-ss { background: var(--nom-sst); opacity: .55; }
+.barra-pista .barra-relleno.barra-relleno.irpf-other_expenses, .barra-pista .barra-relleno.barra-relleno.irpf-reduction { background: var(--suave); opacity: .45; }
+.barra-pista .barra-relleno.barra-relleno.irpf-quota { background: var(--nom-irpf); }
+.barra-pista .barra-relleno.barra-relleno.irpf-limite { background: var(--tablero-verde); }
+.irpf-minimo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 8px 0; }
+.chips-minimo { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 0; }
+.chips-minimo li { padding: 3px 10px; border-radius: 999px; border: 1px solid var(--borde); font-size: .85rem; font-variant-numeric: tabular-nums; }
+.irpf-comparar { display: flex; flex-direction: column; gap: 6px; margin: 10px 0; }
+.irpf-comparar > div { display: grid; grid-template-columns: 9em 1fr 7.5em; align-items: center; gap: 10px; }
+.irpf-comparar strong { text-align: right; font-variant-numeric: tabular-nums; }
+.irpf-comparar .tachada { opacity: .5; }
+.irpf-comparar .tachada strong { text-decoration: line-through; }
+.irpf-comparar .gana strong { color: var(--tablero-verde); }
+.irpf-tipo { display: grid; grid-template-columns: repeat(auto-fit, minmax(14em, 1fr)); gap: 12px; margin-top: 12px; }
+.irpf-tipo > div { display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border-radius: 10px;
+  background: color-mix(in srgb, var(--nom-irpf) 10%, transparent); }
+.irpf-tipo span { font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; color: var(--suave); }
+.irpf-tipo strong { font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+.irpf-tipo small { color: var(--suave); font-variant-numeric: tabular-nums; }
+.irpf-regulariza.regularized { border-left: 6px solid var(--nom-irpf); }
+.irpf-antes-ahora { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin: 10px 0; }
+.irpf-antes-ahora > div { display: flex; flex-direction: column; padding: 10px 18px; border-radius: 10px; border: 1px solid var(--borde); min-width: 9em; }
+.irpf-antes-ahora > div span { font-size: .8rem; color: var(--suave); text-transform: uppercase; letter-spacing: .05em; }
+.irpf-antes-ahora > div strong { font-size: 1.8rem; font-variant-numeric: tabular-nums; }
+.irpf-antes-ahora > div small { color: var(--suave); font-variant-numeric: tabular-nums; }
+.irpf-antes-ahora .ahora { border-color: var(--nom-irpf); background: color-mix(in srgb, var(--nom-irpf) 10%, transparent); }
+.irpf-antes-ahora .flecha { font-size: 2rem; color: var(--nom-irpf); }
+.formula-regulariza { font-variant-numeric: tabular-nums; padding: 8px 12px; border-radius: 8px; background: color-mix(in srgb, var(--borde) 30%, transparent); }
+.tabla-irpf tbody tr { cursor: pointer; }
+.insignia.modo-regularized { background: var(--nom-irpf); color: #10141c; }
+.insignia.modo-kept { background: color-mix(in srgb, var(--tablero-verde) 25%, transparent); color: var(--texto); }
+@media (max-width: 640px) {
+  .irpf-peldano { grid-template-columns: 1.4em 1fr 7.5em; }
+  .irpf-peldano .barra-pista { grid-column: 2 / 4; grid-row: 2; }
+  .irpf-comparar > div { grid-template-columns: 6em 1fr 6.5em; }
+}
+
+/* El recibo: tabla de líneas, marcas, ayuda de cada línea, pie y los cuatro apartados de la empresa */
+.acciones-recibo { align-items: center; flex-wrap: wrap; }
+.recibo-con-leyenda { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
+.recibo-con-leyenda .recibo-leyenda { display: none; }
+.recibo-con-leyenda.explicando .recibo-leyenda { display: block; }
+@media (min-width: 1100px) {
+  .recibo-con-leyenda.explicando { grid-template-columns: minmax(0, 1fr) minmax(16em, 22em); }
+  .recibo-con-leyenda.explicando .recibo-leyenda { position: sticky; top: 12px; }
+}
+.recibo-trabajador { display: grid; grid-template-columns: repeat(auto-fit, minmax(10em, 1fr)); gap: 8px 12px; padding-bottom: 12px;
+  border-bottom: 1px dashed var(--borde); margin-bottom: 8px; }
+.recibo-trabajador div { display: flex; flex-direction: column; }
+.recibo-trabajador span { font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; color: var(--suave); }
+.recibo-trabajador small { color: var(--suave); }
+.rc-bloque { position: relative; }
+.recibo-num { display: inline-grid; place-items: center; width: 1.6em; height: 1.6em; border-radius: 50%; font-size: .8rem; font-weight: 700;
+  background: var(--nom-irpf); color: #fff; flex: none; }
+.rc-bloque > .recibo-num { position: absolute; left: -10px; top: -6px; z-index: 1; }
+.explicando .rc-bloque { padding-top: 10px; padding-left: 14px; }
+.explicando .rc-bloque.recibo-liquido, .explicando .rc-bloque.recibo-coste { padding-left: 22px; }
+.explicando .rc-bloque { outline: 2px dashed color-mix(in srgb, var(--nom-irpf) 60%, transparent); outline-offset: 4px; border-radius: 4px; }
+.tabla-recibo { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.tabla-recibo th, .tabla-recibo td { padding: 6px 8px; border-bottom: 1px solid var(--borde); text-align: left; vertical-align: top; }
+.tabla-recibo th.num, .tabla-recibo td.num { text-align: right; }
+.tabla-recibo thead th { font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; color: var(--suave); }
+.tabla-recibo .codigo { font-family: ui-monospace, monospace; color: var(--suave); white-space: nowrap; width: 4.5em; }
+.tabla-recibo .cuantia { white-space: nowrap; color: var(--suave); }
+.recibo-seccion th { background: color-mix(in srgb, var(--borde) 30%, transparent); font-size: .85rem; }
+.rc-devengos .recibo-seccion th { color: var(--nom-neto); }
+.rc-deducciones .recibo-seccion th { color: var(--nom-irpf); }
+.concepto-celda { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.marcas { display: inline-flex; flex-wrap: wrap; gap: 3px; }
+.marca { font-style: normal; font-size: .66rem; padding: 1px 6px; border-radius: 999px; border: 1px solid var(--borde); color: var(--suave); white-space: nowrap; }
+.marca.salary, .marca.contrib, .marca.taxable { border-color: color-mix(in srgb, var(--nom-neto) 55%, transparent); color: var(--texto); }
+.marca.non_salary, .marca.no_contrib, .marca.exempt, .marca.not_subject { border-style: dashed; }
+.marca.variable { border-color: var(--nom-irpf); color: var(--texto); }
+.ayuda-linea { width: 1.5em; height: 1.5em; padding: 0; border-radius: 50%; font-size: .75rem; font-weight: 700; line-height: 1;
+  background: transparent; color: var(--primario); border: 1px solid var(--primario); }
+.ayuda-linea[aria-expanded="true"] { background: var(--primario); color: var(--tarjeta); }
+.recibo-ayuda td { color: var(--suave); font-size: .82rem; padding-top: 0; border-bottom: 1px solid var(--borde); }
+.ayuda-fila { display: block; color: var(--suave); font-size: .8rem; }
+.recibo-pie { display: grid; grid-template-columns: repeat(auto-fit, minmax(16em, 1fr)); gap: 6px 24px; margin-top: 12px; padding: 10px 12px;
+  border: 1px solid var(--borde); border-radius: 8px; }
+.recibo-pie dl { margin: 0; display: grid; gap: 2px; font-variant-numeric: tabular-nums; }
+.recibo-pie dl div { display: flex; justify-content: space-between; gap: 12px; }
+.recibo-pie dd { margin: 0; white-space: nowrap; }
+.recibo-pie .destacada { font-weight: 650; border-top: 1px solid var(--borde); padding-top: 2px; }
+.recibo-empresa { margin-top: 8px; }
+.recibo-empresa h3 { color: var(--nom-sse); display: flex; align-items: center; gap: 8px; }
+.recibo-apartado th { font-size: .88rem; }
+.recibo-vacio td { color: var(--suave); font-size: .82rem; font-style: italic; }
+.recibo-leyenda ol { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.recibo-con-leyenda .recibo-leyenda li { display: flex; flex-direction: row; align-items: flex-start; gap: 10px; padding: 0; border: 0; }
+.recibo-leyenda li p { margin: 2px 0 0; font-size: .88rem; }
+fieldset.modelo-145 { border: 1px solid var(--borde); border-radius: 10px; padding: 10px 14px; display: flex; flex-direction: column; gap: 10px; }
+fieldset.modelo-145 legend { font-weight: 650; padding: 0 6px; }
+.opciones-modo.situaciones { display: grid; grid-template-columns: repeat(auto-fit, minmax(13em, 1fr)); gap: 8px; }
+.rejilla-cinco { display: grid; grid-template-columns: repeat(auto-fit, minmax(8em, 1fr)); gap: 8px; }
+.rejilla-cinco input { min-width: 0; width: 100%; }
+.acumulados { border-top: 1px dashed var(--borde); padding-top: 8px; display: flex; flex-direction: column; gap: 8px; }
+.por-dias { font-size: .8rem; }
+.plus select { max-width: 9em; }
+
+/* Imprimir el recibo (A4): solo el recibo; en el «recibo explicado», la leyenda en una segunda hoja */
+@media print {
+  @page { size: A4; margin: 10mm; }
+  body[data-imprimir] .no-imprimir, body[data-imprimir] .ayuda-linea, body[data-imprimir] .recibo-ayuda { display: none !important; }
+  body[data-imprimir] .recibo-con-leyenda { display: block !important; }
+  body[data-imprimir] .recibo-salario { border-top: 2px solid #000; font-size: 8pt; width: 100% !important; max-width: none !important; }
+  body[data-imprimir] .recibo-con-leyenda { width: 100% !important; max-width: none !important; }
+  body[data-imprimir] .recibo-salario h3 { font-size: 9pt; margin: 4px 0; }
+  body[data-imprimir] .tabla-recibo th, body[data-imprimir] .tabla-recibo td { padding: 2px 4px; }
+  body[data-imprimir] .recibo-trabajador { gap: 2px 8px; padding-bottom: 4px; margin-bottom: 4px; }
+  body[data-imprimir] .recibo-pie { margin-top: 6px; padding: 4px 8px; }
+  body[data-imprimir] .marca { font-size: 6pt; padding: 0 4px; }
+  body[data-imprimir="recibo"] .ayuda-fila { display: none !important; }
+  body[data-imprimir] .recibo-salario { display: block !important; }
+  body[data-imprimir="recibo"] .recibo-salario { zoom: .9; }   /* el recibo, en una sola hoja */
+  body[data-imprimir="explicado"] .recibo-salario { zoom: .78; }   /* el explicado: el recibo en una hoja y la leyenda en otra */
+  body[data-imprimir] .recibo-salario > *, body[data-imprimir] .recibo-salario .rc-bloque { margin-top: 3px !important; margin-bottom: 3px !important; }
+  body[data-imprimir] .explicando .rc-bloque { padding-top: 6px; }
+  body[data-imprimir] .recibo-liquido { padding: 4px 8px !important; }
+  body[data-imprimir] .recibo-liquido strong { font-size: 12pt !important; }
+  body[data-imprimir] .recibo-coste { padding: 4px 8px !important; }
+  body[data-imprimir] .recibo-leyenda { display: none !important; }
+  body[data-imprimir="explicado"] .recibo-leyenda { display: block !important; break-before: page; }
+  body[data-imprimir="recibo"] .recibo-num { display: none !important; }
+  body[data-imprimir] .explicando .rc-bloque { padding-top: 10px; padding-left: 14px; }
+.explicando .rc-bloque.recibo-liquido, .explicando .rc-bloque.recibo-coste { padding-left: 22px; }
+.explicando .rc-bloque { outline: 0; }
+  body[data-imprimir] .rc-bloque > .recibo-num { left: 0; top: 0; }
+  body[data-imprimir] .marca { border-color: #999 !important; color: #333 !important; }
+  body[data-imprimir] .recibo-liquido, body[data-imprimir] .recibo-coste { background: none !important; border: 1px solid #000; }
+}
+:root[data-theme="dark"] .recibo-num { color: #10141c; }

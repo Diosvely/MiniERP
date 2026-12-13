@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.run_payroll · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0049_payroll 0116_payroll_agreement   →   la vigente es la de 0116_payroll_agreement
+-- Definida en: 0049_payroll 0116_payroll_agreement 0117_payroll_irpf   →   la vigente es la de 0117_payroll_irpf
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.run_payroll(p jsonb)
@@ -37,15 +37,18 @@ begin
            and (x.end_date is null or x.end_date >= date_trunc('month', v_period)) order by x.code loop
     c := erp.payslip_calc(e.id, v_period);
     insert into erp.payslips (run_id, employee_id, company_id, salary, extra_accrual, extra_paid, ss_base, ss_employee, ss_employer,
-                              ss_detail, irpf_pct, irpf, net, warnings, cc_base, cp_base, overtime, employer_cost)
+                              ss_detail, irpf_pct, irpf, net, warnings, cc_base, cp_base, overtime, employer_cost,
+                              irpf_base, irpf_auto, irpf_quota, irpf_detail)
     values (v_run, e.id, v_company, (c->>'salary')::numeric, (c->>'extra_accrual')::numeric, (c->>'extra_paid')::numeric,
             (c->>'ss_base')::numeric, (c->>'ss_employee')::numeric, (c->>'ss_employer')::numeric, c->'ss_detail',
             (c->>'irpf_pct')::numeric, (c->>'irpf')::numeric, (c->>'net')::numeric, c->'warnings',
-            (c->>'cc_base')::numeric, (c->>'cp_base')::numeric, (c->>'overtime')::numeric, (c->>'employer_cost')::numeric);
-    -- v0.77.0 · un concepto por línea (el zoom)
-    insert into erp.payslip_lines (run_id, employee_id, company_id, line_no, section, concept, name, name_en, qty, price, base, pct, amount)
+            (c->>'cc_base')::numeric, (c->>'cp_base')::numeric, (c->>'overtime')::numeric, (c->>'employer_cost')::numeric,
+            (c->>'irpf_base')::numeric, (c->>'irpf_auto')::boolean, (c->>'irpf_quota')::numeric, c->'irpf_detail');
+    insert into erp.payslip_lines (run_id, employee_id, company_id, line_no, section, concept, name, name_en, qty, price, base, pct, amount,
+                                   salary_kind, contributes, tax, unit, variable)
     select v_run, e.id, v_company, o, l->>'section', coalesce(l->>'code', l->>'concept'), l->>'name', l->>'name_en',
-           (l->>'qty')::numeric, (l->>'price')::numeric, (l->>'base')::numeric, (l->>'pct')::numeric, (l->>'amount')::numeric
+           (l->>'qty')::numeric, (l->>'price')::numeric, (l->>'base')::numeric, (l->>'pct')::numeric, (l->>'amount')::numeric,
+           l->>'salary_kind', (l->>'contributes')::boolean, l->>'tax', l->>'unit', (l->>'variable')::boolean
     from jsonb_array_elements(c->'lines') with ordinality x(l, o);
     insert into erp.journal_lines (entry_id, company_id, line_no, gl_account_id, debit, credit, description)
     select v_entry, v_company, v_line + row_number() over (), x.acc, x.d, x.h, e.code || ' · ' || e.name || ' · ' || x.txt
@@ -59,7 +62,6 @@ begin
       (7, a465, 0::numeric, (c->>'net')::numeric, 'líquido a pagar'),
       (8, a465, 0::numeric, (c->>'extra_accrual')::numeric, 'paga extra devengada')) as x(k, acc, d, h, txt)
     where x.d <> 0 or x.h <> 0 order by x.k;
-    get diagnostics v_line = row_count;
     v_line := (select max(line_no) from erp.journal_lines where entry_id = v_entry);
     v_n := v_n + 1; v_gross := v_gross + (c->>'salary')::numeric + (c->>'extra_accrual')::numeric; v_net := v_net + (c->>'net')::numeric;
   end loop;

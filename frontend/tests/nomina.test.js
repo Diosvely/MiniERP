@@ -1,8 +1,12 @@
 // v0.77.0 · Nómina I (ADR 0088): las ayudas de pantalla del recibo, las horas y el zoom (src/nomina.js)
 import { describe, expect, it } from 'vitest'
-import { barWidth, costFlow, hoursGrid, hoursRows, hoursTotals, lineFormula, receiptBlocks, squares, zoomPeriod } from '../src/nomina'
+import { RECEIPT_BLOCKS, barWidth, conceptTags, costFlow, employerParts, hoursGrid, hoursRows, hoursTotals, irpfSteps, lineFormula, qtyPrice,
+  receiptBlocks, receiptCode, receiptFooter, receiptLegend, retribParts, squares, zoomPeriod } from '../src/nomina'
+import es from '../src/i18n/es'
+import en from '../src/i18n/en'
 
 // La nómina de Marta en abril de 2026 (caso Salsas Laurisilva), tal como la guarda erp.run_payroll
+// v0.78.0: AT/EP 1,95 % (AF-84) e IRPF calculado y regularizado (9,60 %)
 const marta = [
   { section: 'earning', concept: 'base_salary', amount: 1400 },
   { section: 'earning', concept: 'TRANSP', name: 'Plus de transporte', amount: 60 },
@@ -15,8 +19,8 @@ const marta = [
   { section: 'employee', concept: 'training', base: 1783.33, pct: 0.1, amount: 1.78 },
   { section: 'employee', concept: 'mei', base: 1693.33, pct: 0.15, amount: 2.54 },
   { section: 'employee', concept: 'overtime', base: 90, pct: 4.7, amount: 4.23 },
-  { section: 'irpf', concept: 'irpf', base: 1783.33, pct: 10, amount: 178.33 },
-  ...[399.63, 98.08, 3.57, 10.7, 12.7, 53.5, 21.24].map((amount, i) => ({ section: 'employer', concept: `c${i}`, amount })),
+  { section: 'irpf', concept: 'irpf', base: 1783.33, pct: 9.6, amount: 171.2 },
+  ...[399.63, 98.08, 3.57, 10.7, 12.7, 34.77, 21.24].map((amount, i) => ({ section: 'employer', concept: `c${i}`, amount })),
 ]
 
 describe('el recibo de salario', () => {
@@ -24,15 +28,15 @@ describe('el recibo de salario', () => {
     const b = receiptBlocks(marta)
     expect(b.gross).toBe(1783.33)
     expect(b.ssEmployee).toBe(115.78)
-    expect(b.irpf).toBe(178.33)
-    expect(b.net).toBe(1489.22)
-    expect(b.ssEmployer).toBe(599.42)
-    expect(b.cost).toBe(2382.75)
+    expect(b.irpf).toBe(171.2)
+    expect(b.net).toBe(1496.35)
+    expect(b.ssEmployer).toBe(580.69)
+    expect(b.cost).toBe(2364.02)
     expect(b.bases.map((l) => l.concept)).toEqual(['cc_base', 'cp_base'])
   })
   it('la barra del coste al neto suma el coste y el bruto bajo la llave', () => {
-    const f = costFlow({ net: 1489.22, irpf: 178.33, ssEmployee: 115.78, ssEmployer: 599.42 })
-    expect(f.total).toBe(2382.75)
+    const f = costFlow({ net: 1496.35, irpf: 171.2, ssEmployee: 115.78, ssEmployer: 580.69 })
+    expect(f.total).toBe(2364.02)
     expect(f.gross).toBe(1783.33)
     expect(f.parts.reduce((a, p) => a + p.pct, 0)).toBeCloseTo(100, 6)
   })
@@ -82,5 +86,73 @@ describe('el zoom', () => {
     expect(barWidth(10565, 14102.65)).toBeCloseTo(74.9, 1)
     expect(barWidth(1, 100000)).toBe(2)
     expect(barWidth(0, 100)).toBe(0)
+  })
+})
+
+// v0.78.0 · Nómina II (ADR 0089): el recibo con la estructura oficial, su leyenda y el IRPF paso a paso
+describe('el recibo explicado (v0.78.0)', () => {
+  const fmt = { m: (v) => Number(v).toFixed(2), q: (v) => String(v), p: (v) => `${Number(v).toFixed(2)} %`, d: (v) => Number(v).toFixed(3) }
+  it('cada bloque del recibo tiene su título y su frase, en español y en inglés', () => {
+    expect(RECEIPT_BLOCKS).toHaveLength(8)
+    for (const dict of [es, en]) {
+      for (const id of RECEIPT_BLOCKS) {
+        expect(dict.nomi.legend[id]?.title, id).toBeTruthy()
+        expect(dict.nomi.legend[id]?.text?.length, id).toBeGreaterThan(20)
+      }
+    }
+    const t = (k) => k.split('.').reduce((o, x) => o?.[x], es) ?? k
+    const legend = receiptLegend(t)
+    expect(legend.map((b) => b.n)).toEqual([1, 2, 3, 4, 5, 6, 7, 8])
+    expect(legend.every((b) => b.text && !b.text.startsWith('nomi.'))).toBe(true)
+  })
+  it('el salario por días se lee «30 × precio» y el importe del mes es el mismo', () => {
+    const luis = { section: 'earning', concept: 'base_salary', unit: 'day', qty: 30, price: 43.333, amount: 1300 }
+    expect(qtyPrice(luis, fmt)).toBe('30 × 43.333')
+    expect(lineFormula(luis, fmt)).toBe('30 × 43.333')
+    expect(qtyPrice({ ...luis, price: 46.667, amount: 1400 }, fmt)).toBe('30 × 46.667')
+    expect(qtyPrice(marta[3], fmt)).toBe('6 × 15.00')
+    expect(qtyPrice(marta[0], fmt)).toBe('')
+  })
+  it('códigos y marcas de cada concepto', () => {
+    expect(receiptCode(marta[0])).toBe('001')
+    expect(receiptCode(marta[1])).toBe('TRANSP')
+    expect(receiptCode(marta[6])).toBe('601')
+    expect(receiptCode({ section: 'employer', concept: 'at_ep' })).toBe('607')   // regresion: salia «6..»
+    expect(receiptCode({ section: 'employer', concept: 'fogasa' })).toBe('608')
+    expect(conceptTags({ section: 'earning', salary_kind: 'salary', contributes: true, tax: 'taxable', variable: true })).toEqual(['salary', 'contrib', 'taxable', 'variable'])
+    expect(conceptTags({ section: 'earning', salary_kind: 'non_salary', contributes: true, tax: 'exempt' })).toEqual(['non_salary', 'contrib', 'exempt'])
+    expect(conceptTags(marta[6])).toEqual([])
+  })
+  it('la aportación de la empresa en sus cuatro apartados, siempre visibles', () => {
+    const lines = [
+      { section: 'employer', concept: 'common', base: 1693.33, amount: 399.63 }, { section: 'employer', concept: 'mei', base: 1693.33, amount: 12.7 },
+      { section: 'employer', concept: 'unemployment_indefinite', base: 1783.33, amount: 98.08 }, { section: 'employer', concept: 'fogasa', amount: 3.57 },
+      { section: 'employer', concept: 'training', amount: 10.7 }, { section: 'employer', concept: 'at_ep', amount: 34.77 },
+      { section: 'employer', concept: 'overtime', base: 90, amount: 21.24 },
+    ]
+    const parts = employerParts(lines)
+    expect(parts.map((p) => p.id)).toEqual(['cc', 'cp', 'overtime', 'solidarity'])
+    expect(parts.map((p) => p.total)).toEqual([412.33, 147.12, 21.24, 0])
+    expect(parts[3].items).toEqual([])
+  })
+  it('el pie: remuneración + prorrata = base de comunes; base del IRPF; líquido', () => {
+    const f = receiptFooter({ cc_base: 1693.33, cp_base: 1783.33, irpf_base: 1783.33, net: 1496.35 }, marta)
+    expect(f.prorata).toBe(233.33)
+    expect(f.remuneration).toBe(1460)
+    expect(f.ccBase).toBe(1693.33)
+    expect(f.irpfBase).toBe(1783.33)
+    expect(f.gross).toBe(1783.33)
+    expect(f.deductions).toBe(286.98)
+  })
+  it('el IRPF de Marta, peldaño a peldaño (abril, con la regularización)', () => {
+    const c = { retrib: 20409.96, ss: 1326.55, net_income: 19083.41, other_expenses: 2000, reduction: 757.07, base: 16326.34,
+      accumulated: { gross: 5079.99 }, current: { gross: 1783.33 }, forecast: { gross: 13546.64 } }
+    const steps = irpfSteps(c)
+    expect(steps.map((s) => s.id)).toEqual(['retrib', 'ss', 'net_income', 'other_expenses', 'reduction', 'base'])
+    expect(steps[0].amount - steps[1].amount).toBeCloseTo(steps[2].amount, 2)
+    expect(steps[2].amount - steps[3].amount - steps[4].amount).toBeCloseTo(steps[5].amount, 2)
+    const parts = retribParts(c)
+    expect(parts.reduce((a, p) => a + p.amount, 0)).toBeCloseTo(20409.96, 2)
+    expect(parts.reduce((a, p) => a + p.pct, 0)).toBeCloseTo(100, 6)
   })
 })

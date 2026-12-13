@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.payslip_calc · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0049_payroll 0116_payroll_agreement   →   la vigente es la de 0116_payroll_agreement
+-- Definida en: 0049_payroll 0116_payroll_agreement 0117_payroll_irpf   →   la vigente es la de 0117_payroll_irpf
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.payslip_calc(p_employee uuid, p_period date)
@@ -8,176 +8,22 @@ CREATE OR REPLACE FUNCTION erp.payslip_calc(p_employee uuid, p_period date)
  LANGUAGE plpgsql
  STABLE
 AS $function$
-declare
-  e        erp.employees;
-  lim      erp.ss_limits;
-  ag       erp.labor_agreements;
-  gr       erp.agreement_groups;
-  r        record;
-  v_year   int := extract(year from p_period)::int;
-  v_month  int := extract(month from p_period)::int;
-  v_extras int;         -- número de pagas extra
-  v_prorated boolean;   -- ¿se prorratean?
-  v_extra_base numeric; -- lo que vale cada paga extra
-  v_prorr  numeric;     -- prorrata mensual de las pagas extra
-  v_fixed  numeric;     -- devengos fijos del mes (sin prorrata ni horas extra)
-  v_contrib numeric;    -- lo que cotiza de los devengos fijos
-  v_salary numeric;     -- lo que se paga este mes (devengos), sin la paga extra que se paga
-  v_rem    numeric;     -- remuneración del mes que cotiza (para el tope y la solidaridad)
-  v_cc     numeric;     -- base de contingencias comunes
-  v_cp     numeric;     -- base de contingencias profesionales (desempleo, FOGASA y formación)
-  v_min    numeric;     -- base mínima (la del grupo, o la más baja del año sin grupo)
-  v_ot     numeric := 0; v_ot_fm numeric := 0; v_ot_h numeric := 0; v_ot_fm_h numeric := 0;
-  v_trien  int := 0; v_senior numeric := 0;
-  v_acc    numeric := 0;
-  v_paid   numeric := 0;
-  v_prev   numeric;
-  v_n      int;
-  v_ee     numeric := 0; v_er numeric := 0; v_det jsonb := '[]'; v_amt_e numeric; v_amt_r numeric; v_b numeric;
-  v_irpf   numeric;
-  v_warn   jsonb := '[]';
-  v_lines  jsonb := '[]';
-  v_pay_month boolean;
-  b        record;
+declare e erp.employees; c jsonb; ic jsonb; v_pct numeric; v_irpf numeric; v_base numeric;
 begin
   select * into e from erp.employees where id = p_employee;
-  select * into lim from erp.ss_limits where year = v_year;
-  if lim.year is null then raise exception 'There are no contribution rates for %: they are published each year (Orden de cotización)', v_year; end if;
-
-  if e.agreement_group is null then
-    -- Sin convenio: como en la 0049 (salario mensual de la ficha)
-    v_extras := e.extra_payments; v_prorated := e.extra_prorated; v_extra_base := e.monthly_salary;
-    v_fixed := e.monthly_salary; v_contrib := e.monthly_salary; v_min := lim.min_base;
-    v_lines := v_lines || jsonb_build_object('section', 'earning', 'concept', 'salary', 'amount', e.monthly_salary);
+  c := erp.payslip_core(p_employee, p_period, false);
+  v_base := (c->>'irpf_base')::numeric;
+  if e.irpf_auto then
+    ic := erp.irpf_compute(e, p_period, c);
+    v_pct := (ic->>'pct')::numeric;
   else
-    select * into ag from erp.labor_agreements where company_id = e.company_id and year = v_year;
-    if ag.id is null then raise exception 'There is no labour agreement for %: without the year''s agreement the payroll is not calculated', v_year; end if;
-    select * into gr from erp.agreement_groups where agreement_id = ag.id and code = e.agreement_group;
-    if gr.code is null then raise exception 'The group % is not in the % agreement', e.agreement_group, v_year; end if;
-    v_extras := ag.extra_payments; v_prorated := ag.extra_prorated;
-    v_trien := floor(extract(year from age(p_period, coalesce(e.seniority_date, e.hire_date))) / ag.seniority_years)::int;
-    v_senior := v_trien * ag.seniority_amount;
-    v_extra_base := gr.base_salary + case when ag.extra_with_seniority then v_senior else 0 end;
-    v_fixed := gr.base_salary + v_senior; v_contrib := v_fixed;
-    v_lines := v_lines || jsonb_build_object('section', 'earning', 'concept', 'base_salary', 'name', gr.name, 'name_en', gr.name_en,
-                                             'amount', gr.base_salary);
-    if v_senior <> 0 then
-      v_lines := v_lines || jsonb_build_object('section', 'earning', 'concept', 'seniority', 'qty', v_trien, 'price', ag.seniority_amount, 'amount', v_senior);
-    end if;
-    for b in select * from erp.agreement_bonuses where agreement_id = ag.id and amount <> 0 order by sort loop
-      v_fixed := v_fixed + b.amount;
-      if b.contributes then v_contrib := v_contrib + b.amount; end if;
-      v_lines := v_lines || jsonb_build_object('section', 'earning', 'concept', 'bonus', 'code', b.code, 'name', b.name, 'name_en', b.name_en,
-                                               'contributes', b.contributes, 'amount', b.amount);
-    end loop;
-    select coalesce(min(min_base), lim.min_base) into v_min from erp.ss_group_bases where year = v_year and ss_group = gr.ss_group;
-    -- Horas extra del mes (de la rejilla de horas)
-    select coalesce(sum(h.extra_hours) filter (where h.overtime_kind = 'ordinary'), 0),
-           coalesce(sum(h.extra_hours) filter (where h.overtime_kind = 'force_majeure'), 0)
-      into v_ot_h, v_ot_fm_h
-    from erp.payroll_hours h where h.employee_id = e.id and h.period = p_period;
-    v_ot := round(v_ot_h * ag.overtime_price, 2); v_ot_fm := round(v_ot_fm_h * ag.overtime_price, 2);
+    v_pct := e.irpf_pct;
   end if;
-
-  v_prorr := round(v_extra_base * v_extras / 12, 2);
-  v_pay_month := v_extras > 0 and v_month % (12 / greatest(v_extras, 1)) = 0;
-  if v_prorated then
-    v_salary := v_fixed + v_prorr;
-    if v_prorr <> 0 then
-      v_lines := v_lines || jsonb_build_object('section', 'earning', 'concept', 'extra_prorata', 'qty', v_extras, 'base', v_extra_base, 'amount', v_prorr);
-    end if;
-  else
-    v_salary := v_fixed;
-    if v_extras > 0 then
-      select coalesce(sum(s.extra_accrual), 0), count(*) into v_prev, v_n
-      from erp.payslips s join erp.payroll_runs pr on pr.id = s.run_id
-      where s.employee_id = e.id and pr.status = 'posted' and pr.period < p_period
-        and pr.period > (select coalesce(max(pr2.period), '1900-01-01') from erp.payslips s2 join erp.payroll_runs pr2 on pr2.id = s2.run_id
-                         where s2.employee_id = e.id and pr2.status = 'posted' and pr2.period < p_period and s2.extra_paid > 0);
-      v_acc := v_prorr;
-      if v_pay_month then
-        v_acc := round(v_extra_base * v_extras / 12 * (v_n + 1), 2) - v_prev;
-        v_paid := v_prev + v_acc;
-      end if;
-      v_lines := v_lines || jsonb_build_object('section', 'accrual', 'concept', 'extra_accrual', 'qty', v_extras, 'base', v_extra_base, 'amount', v_acc);
-      if v_paid <> 0 then v_lines := v_lines || jsonb_build_object('section', 'extra_paid', 'concept', 'extra_paid', 'amount', v_paid); end if;
-    end if;
-  end if;
-  if v_ot <> 0 then
-    v_lines := v_lines || jsonb_build_object('section', 'earning', 'concept', 'overtime', 'qty', v_ot_h, 'price', ag.overtime_price, 'amount', v_ot);
-  end if;
-  if v_ot_fm <> 0 then
-    v_lines := v_lines || jsonb_build_object('section', 'earning', 'concept', 'overtime_force_majeure', 'qty', v_ot_fm_h, 'price', ag.overtime_price, 'amount', v_ot_fm);
-  end if;
-  v_salary := v_salary + v_ot + v_ot_fm;
-
-  -- Bases: CC = lo que cotiza + prorrata, con la mínima del grupo y el tope; CP = CC + horas extra, con el tope
-  v_rem := v_contrib + v_prorr;
-  v_cc := least(v_rem, lim.max_base);
-  if e.hire_date > date_trunc('month', p_period)::date or (e.end_date is not null and e.end_date < p_period) then
-    v_warn := v_warn || jsonb_build_object('code', 'partial_month');
-  end if;
-  if v_cc < v_min then
-    if e.agreement_group is null then
-      v_warn := v_warn || jsonb_build_object('code', 'below_min_base', 'min_base', v_min);
-    else
-      v_warn := v_warn || jsonb_build_object('code', 'raised_to_min_base', 'min_base', v_min, 'base', v_cc);
-      v_cc := v_min;
-    end if;
-  end if;
-  if v_rem > lim.max_base and e.agreement_group is not null then v_warn := v_warn || jsonb_build_object('code', 'capped', 'max_base', lim.max_base); end if;
-  v_cp := least(v_cc + v_ot + v_ot_fm, lim.max_base);
-  v_lines := v_lines || jsonb_build_object('section', 'base', 'concept', 'cc_base', 'amount', v_cc)
-                     || jsonb_build_object('section', 'base', 'concept', 'cp_base', 'amount', v_cp);
-  if v_ot + v_ot_fm <> 0 then
-    v_lines := v_lines || jsonb_build_object('section', 'base', 'concept', 'overtime_base', 'amount', v_ot + v_ot_fm);
-  end if;
-
-  for r in select * from erp.ss_rates s where s.year = v_year and s.concept not like 'overtime%'
-           and s.concept <> case e.contract_type when 'indefinite' then 'unemployment_temporary' else 'unemployment_indefinite' end
-           order by s.sort loop
-    v_b := case r.concept
-      when 'solidarity_1' then greatest(least(v_rem + v_ot + v_ot_fm, lim.solidarity_1) - lim.max_base, 0)
-      when 'solidarity_2' then greatest(least(v_rem + v_ot + v_ot_fm, lim.solidarity_2) - lim.solidarity_1, 0)
-      when 'solidarity_3' then greatest(v_rem + v_ot + v_ot_fm - lim.solidarity_2, 0)
-      when 'common' then v_cc
-      when 'mei' then v_cc
-      else v_cp end;
-    if v_b = 0 then continue; end if;
-    v_amt_r := round(v_b * r.employer_pct / 100, 2); v_amt_e := round(v_b * r.employee_pct / 100, 2);
-    v_er := v_er + v_amt_r; v_ee := v_ee + v_amt_e;
-    v_det := v_det || jsonb_build_object('concept', r.concept, 'name', r.name, 'name_en', r.name_en, 'base', v_b,
-                                         'employer_pct', r.employer_pct, 'employee_pct', r.employee_pct, 'employer', v_amt_r, 'employee', v_amt_e);
-  end loop;
-  -- AT / EP: solo la empresa (tarifa de primas), sobre la base de contingencias profesionales
-  v_amt_r := round(v_cp * e.at_ep_pct / 100, 2); v_er := v_er + v_amt_r;
-  v_det := v_det || jsonb_build_object('concept', 'at_ep', 'name', 'Accidentes de trabajo y enfermedades profesionales', 'name_en', 'Work accidents and occupational diseases',
-                                       'base', v_cp, 'employer_pct', e.at_ep_pct, 'employee_pct', 0, 'employer', v_amt_r, 'employee', 0);
-  -- Horas extra: cotización adicional aparte
-  for r in select * from erp.ss_rates s where s.year = v_year and s.concept like 'overtime%' order by s.sort loop
-    v_b := case r.concept when 'overtime' then v_ot else v_ot_fm end;
-    if v_b = 0 then continue; end if;
-    v_amt_r := round(v_b * r.employer_pct / 100, 2); v_amt_e := round(v_b * r.employee_pct / 100, 2);
-    v_er := v_er + v_amt_r; v_ee := v_ee + v_amt_e;
-    v_det := v_det || jsonb_build_object('concept', r.concept, 'name', r.name, 'name_en', r.name_en, 'base', v_b,
-                                         'employer_pct', r.employer_pct, 'employee_pct', r.employee_pct, 'employer', v_amt_r, 'employee', v_amt_e);
-  end loop;
-  -- Las cuotas, una por línea (las del trabajador restan; las de la empresa son su aportación)
-  select v_lines || coalesce(jsonb_agg(jsonb_build_object('section', 'employee', 'concept', d->>'concept', 'name', d->>'name', 'name_en', d->>'name_en',
-           'base', (d->>'base')::numeric, 'pct', (d->>'employee_pct')::numeric, 'amount', (d->>'employee')::numeric) order by o), '[]')
-    into v_lines
-  from jsonb_array_elements(v_det) with ordinality x(d, o) where (d->>'employee')::numeric <> 0;
-  v_irpf := round((v_salary + v_paid) * e.irpf_pct / 100, 2);
-  v_lines := v_lines || jsonb_build_object('section', 'irpf', 'concept', 'irpf', 'base', v_salary + v_paid, 'pct', e.irpf_pct, 'amount', v_irpf);
-  select v_lines || coalesce(jsonb_agg(jsonb_build_object('section', 'employer', 'concept', d->>'concept', 'name', d->>'name', 'name_en', d->>'name_en',
-           'base', (d->>'base')::numeric, 'pct', (d->>'employer_pct')::numeric, 'amount', (d->>'employer')::numeric) order by o), '[]')
-    into v_lines
-  from jsonb_array_elements(v_det) with ordinality x(d, o) where (d->>'employer')::numeric <> 0;
-
-  return jsonb_build_object('salary', v_salary, 'extra_accrual', v_acc, 'extra_paid', v_paid, 'ss_base', v_cc,
-    'cc_base', v_cc, 'cp_base', v_cp, 'overtime', v_ot + v_ot_fm, 'gross', v_salary + v_acc, 'employer_cost', v_salary + v_acc + v_er,
-    'ss_employee', v_ee, 'ss_employer', v_er, 'ss_detail', v_det, 'irpf_pct', e.irpf_pct, 'irpf', v_irpf,
-    'net', v_salary + v_paid - v_irpf - v_ee, 'warnings', v_warn, 'lines', v_lines,
-    'agreement_group', e.agreement_group, 'ss_group', gr.ss_group, 'trienios', v_trien, 'min_base', v_min);
+  v_irpf := round(v_base * v_pct / 100, 2);
+  return (c - 'employer_lines') || jsonb_build_object('irpf_pct', v_pct, 'irpf', v_irpf, 'irpf_auto', e.irpf_auto, 'irpf_detail', ic,
+    'irpf_quota', (ic->>'quota')::numeric,
+    'net', (c->>'salary')::numeric + (c->>'extra_paid')::numeric - v_irpf - (c->>'ss_employee')::numeric,
+    'lines', (c->'lines') || jsonb_build_array(jsonb_build_object('section', 'irpf', 'concept', 'irpf', 'base', v_base, 'pct', v_pct, 'amount', v_irpf))
+             || (c->'employer_lines'));
 end $function$
 ;

@@ -2,6 +2,40 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [0.76.0] - 2026-12-13
+### Añadido
+- **Costes V: presupuesto anual y presupuesto frente a real** (ADR 0087, diseño v0.76.0):
+  - **presupuesto anual** por empresa, guardado por **mes × producto** (cajas y precio previstos) y **mes × cuenta**
+    (fijos, en la fábrica o en administración y venta); borrador o aprobado, y aprobado no se edita sin volverlo a
+    borrador;
+  - **PyG presupuestada** de cada mes y del año (ventas = cajas × precio; coste variable = cajas × coste variable
+    estándar de la ficha): en el caso, 53.100 / 36.850,50 / 22.525,50 € al mes y 637.200 / 442.206 / 270.306 € al año;
+  - **presupuesto frente a real** en el formato de la cuenta de gestión, con la diferencia repartida en **precio,
+    volumen, mezcla, costes y fijos** (marzo: 0 · −433,54 · −195,26 · −215 · 0 = −843,80 €, diferencia 0); el último
+    producto de la mezcla absorbe el céntimo del redondeo si hace falta y la pantalla lo dice;
+  - **acumulado del año** hasta el mes elegido, con la misma partición y solo los meses cerrados.
+- **Pantalla «Presupuesto»** (área Costes, grupo nuevo «Presupuesto y control»): rejilla de 12 meses por producto y
+  por cuenta, **«copiar a todos los meses»**, aprobar / volver a borrador con diálogo de confirmación y la PyG
+  presupuestada mes a mes.
+- **Pantalla «Presupuesto frente a real»:** la tabla presupuesto / real / diferencia, la explicación de la diferencia
+  causa a causa, una **cascada** en SVG a mano (presupuesto → precio → volumen → mezcla → costes → fijos → real, cada
+  barra con su texto), el detalle de la mezcla y de los fijos cuenta a cuenta y el acumulado.
+- **Caso «Salsas Laurisilva»:** el presupuesto 2026 del diseño, aprobado.
+- Migración **0115**: `budgets`, `budget_sales`, `budget_fixed`, `erp.create_budget`, `erp.save_budget`,
+  `erp.set_budget_status`, `erp.budget_pyg`, `erp.budget_get` y `erp.budget_vs_actual`.
+### Cambiado
+- **AF-79:** el alquiler de la nave (621) es **fijo** por defecto en la fábrica. Al reclasificar una cuenta de fábrica,
+  la pantalla avisa (al confirmar y al guardar) de que la parte variable de la ficha de costo no cambia sola.
+- **AF-78:** la ayuda del margen y el ADR 0086 dicen que «el que más conviene vender» es el de más margen por caja solo
+  si nada limita la producción; con un recurso escaso manda el margen por unidad de ese recurso.
+- **AF-77:** la regla fijo / variable fuera de fábrica, aprobada por Diosvely: se quita el «pendiente de validar» del
+  ADR 0086.
+### Pruebas
+- **Fase 99** (nueva): todas las cifras del presupuesto y de marzo frente a real, el acumulado (los meses abiertos no
+  entran), la desviación de precio, el céntimo que absorbe el último producto, que aprobado no se edita (también con
+  el disparador), crear un presupuesto, AF-79 (621 fijo y el aviso), RLS y el borrado. Las fases 95 a 98, sin tocar.
+- `tests/budget.test.js`: «copiar a todos los meses», el reparto con redondeo (la suma siempre cuadra) y la cascada.
+
 ## [0.75.0] - 2026-12-13
 ### Añadido
 - **Costes IV: margen de contribución y punto muerto** (ADR 0086, diseño v0.75.0):

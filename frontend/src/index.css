@@ -2458,3 +2458,41 @@ body:has(.inicio) .cabecera { padding: 6px 0 4px; }
 .punto-muerto-grafico .cruce text, .punto-muerto-grafico .etiqueta-vendidas { paint-order: stroke; stroke: var(--tarjeta); stroke-width: 4px; stroke-linejoin: round; }
 .clasificacion-gasto .anadir-cuenta > button { flex: none; }
 .clasificacion-gasto .insignia.en-uso { background: transparent; color: var(--suave); border: 1px solid var(--borde); font-family: inherit; font-weight: 500; }
+
+/* v0.76.0 · Costes V: presupuesto y presupuesto frente a real (ADR 0087) */
+.insignia.estado-presupuesto { background: color-mix(in srgb, var(--alerta-fondo) 28%, var(--tarjeta)); color: var(--texto); padding: 4px 10px; }
+.insignia.estado-presupuesto.approved { background: color-mix(in srgb, var(--exito) 18%, var(--tarjeta)); }
+.rejilla-presupuesto th, .rejilla-presupuesto td { white-space: nowrap; }
+.rejilla-presupuesto tbody th { text-align: left; font-weight: 600; }
+.rejilla-presupuesto tbody th small { font-weight: 400; }
+.rejilla-presupuesto tr.primera td, .rejilla-presupuesto tr.primera th { border-top: 2px solid var(--borde); }
+.rejilla-presupuesto input { width: 5.2em; text-align: right; padding: 3px 4px; font-variant-numeric: tabular-nums; }
+.rejilla-presupuesto input.invalido { border-color: var(--error); outline: 1px solid var(--error); }
+.rejilla-presupuesto.pyg tr.total td, .rejilla-presupuesto.pyg tr.total th { font-weight: 700; }
+.rejilla-presupuesto.pyg tr.subtotal td, .rejilla-presupuesto.pyg tr.subtotal th { font-weight: 600; }
+.copiar-mes, .acciones-presupuesto { margin: 8px 0 12px; }
+.copiar-mes > button, .acciones-presupuesto > button { flex: none; }
+.frente-tabla td.favourable, .causas td.favourable, .desglose td.favourable, .acumulado-presupuesto td.favourable,
+.kpis-margen .favourable strong { color: var(--tablero-verde); }
+.frente-tabla td.unfavourable, .causas td.unfavourable, .desglose td.unfavourable, .acumulado-presupuesto td.unfavourable,
+.kpis-margen .unfavourable strong { color: var(--tablero-rojo); }
+.causas td.num small { font-weight: 400; color: var(--suave); }
+.cascada-grafico { width: 100%; margin-top: 12px; }
+.cascada-grafico svg { display: block; max-width: 100%; height: auto; overflow: visible; }
+.cascada-grafico .etiqueta { fill: var(--texto); font-size: 13px; }
+.cascada-grafico .valor { fill: var(--texto); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.cascada-grafico .corte { fill: var(--suave); font-size: 11.5px; }
+.cascada-grafico .conector { stroke: var(--suave); stroke-width: 1; stroke-dasharray: 3 3; }
+.paso-cascada.total rect, .leyenda-costes .muestra.total-cascada { fill: var(--tablero-azul); background: var(--tablero-azul); }
+.paso-cascada.up rect { fill: var(--tablero-verde); }
+.paso-cascada.down rect { fill: var(--tablero-rojo); }
+.paso-cascada.zero rect { fill: var(--suave); }
+@media (max-width: 640px) { .cascada-grafico .etiqueta, .cascada-grafico .valor { font-size: 12px; } }
+.frente-real .kpis-margen { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.causas .solo-movil { display: none; }
+@media (max-width: 640px) {
+  .causas .como { display: none; }
+  .causas .solo-movil { display: block; font-size: .8rem; margin-top: 2px; }
+  .causas .etiqueta-efecto { display: block; }
+}
+@media (max-width: 640px) { .frente-real .kpis-margen { grid-template-columns: 1fr; } }

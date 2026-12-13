@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.save_expense_behaviour · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0114_contribution_margin   →   la vigente es la de 0114_contribution_margin
+-- Definida en: 0114_contribution_margin 0115_budget   →   la vigente es la de 0115_budget
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.save_expense_behaviour(p jsonb)
@@ -9,7 +9,7 @@ CREATE OR REPLACE FUNCTION erp.save_expense_behaviour(p jsonb)
  SECURITY DEFINER
  SET search_path TO 'erp', 'public'
 AS $function$
-declare v_company uuid := (p->>'company_id')::uuid; r jsonb; n int := 0; v_scope text; v_prefix text; v_beh text;
+declare v_company uuid := (p->>'company_id')::uuid; r jsonb; n int := 0; nf int := 0; v_scope text; v_prefix text; v_beh text;
 begin
   if v_company is null or not erp.can_write(v_company) then raise exception 'No permission to write in this company'; end if;
   for r in select * from jsonb_array_elements(coalesce(p->'rows', '[]'::jsonb)) loop
@@ -25,7 +25,9 @@ begin
       raise exception 'A cost is fixed or variable (not %)', v_beh;
     end if;
     n := n + 1;
+    if v_scope = 'factory' then nf := nf + 1; end if;
   end loop;
-  return jsonb_build_object('rows', n, 'remarked', erp.expense_behaviour_apply(v_company));
+  return jsonb_build_object('rows', n, 'remarked', erp.expense_behaviour_apply(v_company),
+    'factory_rows', nf, 'standard_warning', nf > 0);
 end $function$
 ;

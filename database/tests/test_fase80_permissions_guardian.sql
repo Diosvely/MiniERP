@@ -140,7 +140,8 @@ insert into public.mapa (param, tabla) values
   ('p_statement', 'bank_statements'), ('p_line', 'bank_statement_lines'), ('p_lines', 'bank_statement_lines'),
   ('p_journal_lines', 'journal_lines'), ('p_match', 'bank_matches'),   -- v0.62.2
   ('p_bill', 'bills'), ('p_bills', 'bills'), ('p_remittance', 'bill_remittances'),   -- v0.64.0
-  ('p_month', 'cost_months');   -- v0.72.0
+  ('p_month', 'cost_months'),   -- v0.72.0
+  ('p_budget', 'budgets');   -- v0.76.0
 -- v0.60.6 (H-079): un justificante de IA de la víctima (erp.ai_refund no debe devolvérselo a otro)
 insert into erp.ai_calls (user_id, used_on) values ('00000000-0000-0000-0000-0000000000b1', current_date);
 update public.mapa m set real = case
@@ -172,7 +173,8 @@ begin
                  ('gl_account_id', 'p_account'), ('account_id', 'p_account'), ('asset_id', 'p_asset'),
                  ('fiscal_year_id', 'p_fy'), ('payment_id', 'p_payment'), ('loan_id', 'p_loan'),
                  ('employee_id', 'p_employee'), ('grant_id', 'p_grant'), ('provision_id', 'p_provision'),
-                 ('batch_id', 'p_batch'), ('run_id', 'p_run'), ('accrual_id', 'p_accrual')) v(k, param)
+                 ('batch_id', 'p_batch'), ('run_id', 'p_run'), ('accrual_id', 'p_accrual'),
+                 ('budget_id', 'p_budget')) v(k, param)
     join public.mapa using (param);
     return quote_literal((ids || jsonb_build_object('date', '2026-06-30', 'posting_date', '2026-06-30',
       'invoice_date', '2026-06-30', 'year', 2026, 'amount', 100, 'description', 'x', 'lines', '[]'::jsonb))::text) || '::jsonb';

@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.cost_case_salsas · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0111_process_costing 0112_process_costing_wip 0113_standard_costing   →   la vigente es la de 0113_standard_costing
+-- Definida en: 0111_process_costing 0112_process_costing_wip 0113_standard_costing 0115_budget   →   la vigente es la de 0115_budget
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.cost_case_salsas(e uuid, p_mode text)
@@ -376,5 +376,8 @@ begin
     perform erp.close_cost_month(v_feb);
   end if;
   -- 23. Marzo queda en borrador en los dos modos: se cierra después de febrero (v0.74.0)
+
+  -- v0.76.0 · El presupuesto 2026 (§3.1 del diseño v0.76.0), aprobado, en los dos modos
+  perform erp.cost_case_salsas_budget(e);
 end $function$
 ;

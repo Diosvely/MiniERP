@@ -10,6 +10,7 @@ import Loading from './Loading'
 // fábrica y en administración y venta. Trae una regla por defecto (AF-77) que se puede cambiar cuenta a cuenta; es la
 // base del margen de contribución, del punto muerto y, más adelante, del pronóstico. Al guardar, los meses en borrador
 // se vuelven a marcar (los cerrados no cambian). Lo hace erp.save_expense_behaviour; la lista, erp.expense_behaviour_list.
+// v0.76.0 (AF-79): al cambiar una cuenta de fábrica, aviso: la parte variable de la ficha de costo no cambia sola.
 export default function CostBehaviour({ company, readOnly }) {
   const { t, language } = useI18n()
   const notice = useNotice()
@@ -54,7 +55,8 @@ export default function CostBehaviour({ company, readOnly }) {
     if (e) return notice.error(e, { company })
     setEdits({}); refresh()
     notice.success({ title: t('cost.beh.savedTitle'),
-      lines: [t('cost.beh.savedRows').replace('{n}', data?.rows ?? 0), t('cost.beh.savedRemarked').replace('{n}', data?.remarked ?? 0), t('cost.beh.savedHelp')] })
+      lines: [t('cost.beh.savedRows').replace('{n}', data?.rows ?? 0), t('cost.beh.savedRemarked').replace('{n}', data?.remarked ?? 0), t('cost.beh.savedHelp'),
+        ...(data?.standard_warning ? [t('cost.beh.factoryWarning')] : [])] })
   }
 
   return (
@@ -117,6 +119,7 @@ export default function CostBehaviour({ company, readOnly }) {
       {confirming && (
         <div className="anular">
           <p>{t('cost.beh.confirm').replace('{n}', pending.length)}</p>
+          {pending.some((r) => r.scope === 'factory') && <p className="aviso-suave">⚠ {t('cost.beh.factoryWarning')}</p>}
           <div className="fila">
             <button type="button" className="secundario" onClick={() => setConfirming(false)}>{t('cancel')}</button>
             <button type="button" disabled={busy} onClick={save}>{t('cost.beh.saveNow')}</button>

@@ -2,6 +2,45 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [0.77.0] - 2026-12-13
+### Añadido
+- **Nómina I: convenio, cotización completa, horas por centro y zoom en gastos de personal** (ADR 0088, diseño v0.77.0):
+  - **convenio de práctica (ficticio) por empresa y año**: grupos profesionales con su grupo de cotización y salario
+    base, antigüedad por trienios, pluses (cotizan o no), pagas extra (prorrateadas o no) y precio de la hora extra;
+    se copia al año siguiente para calcular la nómina antes de que llegue;
+  - **ficha del empleado** con su grupo del convenio y su fecha de antigüedad;
+  - **cotización completa**: base de contingencias comunes (con la base mínima del grupo: si queda por debajo, sube y
+    avisa; y el tope con la solidaridad) y de profesionales (= comunes + horas extra); cada cuota redondeada por
+    separado, MEI sobre comunes, horas extra aparte (23,60 % + 4,70 %; fuerza mayor 12 % + 2 %) y desempleo de
+    contrato temporal (6,70 % + 1,60 %);
+  - **horas por empleado, mes y centro de coste**: las horas extra van a la nómina y el coste (bruto + Seguridad Social
+    de la empresa) se reparte entre centros por las horas;
+  - **un concepto por línea** en cada nómina y el **zoom** `erp.personnel_drilldown`: partida 6 de la PyG → 640 / 642
+    → asiento → nóminas → conceptos → horas por centro, con la diferencia de cada nivel (0 = cuadra).
+- **Pantallas** en Gestión › Personas: **«Convenio»**, **«Horas por centro»** (rejilla empleado × centro y el coste por
+  centro), **«La nómina, explicada»** (recibo de salario con devengos, deducciones, bases y aportación de la empresa,
+  cada línea con su cálculo, y una barra del coste al neto) y **«Zoom en gastos de personal»** (paneles nivel a nivel,
+  migas de pan y el cuadre visible). La partida 6 de la PyG enlaza al zoom.
+- **Caso «Salsas Laurisilva»:** convenio 2026, plantilla de seis, horas y la nómina de abril contabilizada (bruto
+  10.565,00 · Seguridad Social 3.537,65 + 687,39 · IRPF 1.056,50 · neto 8.821,11 · coste 14.102,65). Marzo no cambia.
+- Migración **0116**: `ss_group_bases`, `labor_agreements`, `agreement_groups`, `agreement_bonuses`, `payroll_hours`,
+  `payslip_lines`, columnas nuevas en `employees` y `payslips`, `erp.save_agreement`, `erp.copy_agreement`,
+  `erp.save_payroll_hours`, `erp.payroll_center_split`, `erp.personnel_drilldown`, y `erp.payslip_calc`,
+  `erp.run_payroll` y `erp.save_employee` ampliadas.
+### Cambiado
+- **AF-80:** en «Presupuesto frente a real», la fila «Costes» nombra también los costes variables de venta y la ayuda
+  de la tabla dice que el presupuesto no los tiene.
+- **AF-81:** la pantalla y el ADR 0087 explican que la mezcla se lee en conjunto (el rojo sale +1.036,54 €, pero lo que
+  cuenta es el total, −195,26 €).
+- **AF-83:** criterios de Control de la nómina en el ADR 0088 (empleados ficticios, pagas extra devengadas cada mes,
+  tipos de la orden de cada año, horas por centro y registro de jornada solo para explicarlo).
+### Pruebas
+- **Fase 100** (nueva): las seis nóminas cifra a cifra y la de Marta línea a línea, los totales, el asiento, el reparto
+  por centro, el zoom (diferencia 0 en cada nivel; partida 6 de abril = 14.102,65), Sara temporal, la base mínima y el
+  tope, años sin convenio o sin tipos, las horas, RLS y el borrado.
+- Fase 44: cuenta 11 tipos de 2026 en lugar de 9 (los dos de horas extra); sus cifras no cambian.
+- `tests/nomina.test.js`: el recibo de Marta, la barra del coste al neto, la rejilla de horas y el periodo del zoom.
+
 ## [0.76.0] - 2026-12-13
 ### Añadido
 - **Costes V: presupuesto anual y presupuesto frente a real** (ADR 0087, diseño v0.76.0):

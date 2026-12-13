@@ -33,7 +33,7 @@ export const AREAS = [
   ] },
   { id: 'business', groups: [
     { id: 'assets', items: ['assets'] },
-    { id: 'people', items: ['payroll'] },
+    { id: 'people', items: ['payroll', 'payroll_agreement', 'payroll_hours', 'payroll_slip', 'personnel'] },   // v0.77.0 · Nómina I (ADR 0088)
     { id: 'funding', items: ['financing', 'grants'] },
     { id: 'company', items: ['equity'] },
   ] },

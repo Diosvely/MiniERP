@@ -2496,3 +2496,134 @@ body:has(.inicio) .cabecera { padding: 6px 0 4px; }
   .causas .etiqueta-efecto { display: block; }
 }
 @media (max-width: 640px) { .frente-real .kpis-margen { grid-template-columns: 1fr; } }
+
+/* =====================================================================================================================
+   v0.77.0 · NÓMINA I (ADR 0088): el recibo explicado, la barra del coste al neto, la rejilla de horas, el convenio y el
+   zoom en gastos de personal. Colores: neto verde, IRPF ámbar, Seguridad Social del trabajador azul, de la empresa
+   rojo; 640 azul y 642 rojo en todo el zoom.
+   ===================================================================================================================== */
+:root { --nom-neto: var(--tablero-verde); --nom-irpf: var(--tablero-ambar); --nom-sst: var(--tablero-azul); --nom-sse: var(--tablero-rojo); }
+.chips-empleados { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.chip-empleado { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; border-radius: 999px;
+  background: var(--tarjeta); color: var(--texto); border: 1px solid var(--borde); cursor: pointer; text-align: left; }
+.chip-empleado small { display: block; color: var(--suave); font-size: .75rem; font-variant-numeric: tabular-nums; }
+.chip-empleado .inicial { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-weight: 700;
+  background: color-mix(in srgb, var(--primario) 14%, transparent); color: var(--primario); }
+.chip-empleado.activo { border-color: var(--primario); box-shadow: inset 0 0 0 1px var(--primario); }
+.chip-empleado.activo .inicial { background: var(--primario); color: var(--tarjeta); }
+.flujo-coste { margin-top: 8px; }
+.flujo-titulo { font-size: 1.15rem; font-weight: 650; margin: 4px 0 10px; }
+.flujo-llave { border: 2px solid var(--suave); border-bottom: 0; height: 10px; border-radius: 6px 6px 0 0; position: relative; margin-top: 22px; }
+.flujo-llave span { position: absolute; top: -22px; left: 50%; transform: translateX(-50%); font-size: .82rem; color: var(--suave);
+  white-space: nowrap; font-variant-numeric: tabular-nums; }
+.flujo-barra { display: flex; height: 44px; border-radius: 8px; overflow: hidden; }
+.flujo-barra .tramo { display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 650; font-size: .85rem;
+  font-variant-numeric: tabular-nums; min-width: 3px; }
+:root[data-theme="dark"] .flujo-barra .tramo { color: #10141c; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .flujo-barra .tramo { color: #10141c; } }
+.tramo.net, .muestra.net { background: var(--nom-neto); }
+.tramo.irpf, .muestra.irpf { background: var(--nom-irpf); }
+.tramo.ssEmployee, .muestra.ssEmployee { background: var(--nom-sst); }
+.tramo.ssEmployer, .muestra.ssEmployer { background: var(--nom-sse); }
+.flujo-leyenda { list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: .88rem; }
+.flujo-leyenda li { padding: 0; border: 0; }
+.flujo-leyenda strong { font-variant-numeric: tabular-nums; }
+.flujo-leyenda small { color: var(--suave); }
+.muestra { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; }
+.recibo-salario { border-top: 4px solid var(--primario); }
+.recibo-cabecera { display: grid; grid-template-columns: repeat(auto-fit, minmax(12em, 1fr)); gap: 10px; padding-bottom: 12px;
+  border-bottom: 1px dashed var(--borde); margin-bottom: 12px; }
+.recibo-cabecera div { display: flex; flex-direction: column; }
+.recibo-cabecera span { font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; color: var(--suave); }
+.recibo-cabecera small { color: var(--suave); }
+.recibo-bloques { display: grid; grid-template-columns: repeat(auto-fit, minmax(19em, 1fr)); gap: 16px; }
+.recibo-bloque h3, .recibo-bloque h4 { margin: 0 0 6px; font-size: 1rem; display: flex; justify-content: space-between; gap: 8px; }
+.recibo-bloque ul { list-style: none; padding: 0; margin: 0; }
+.recibo-bloque.devengos h3 { color: var(--nom-neto); }
+.recibo-bloque.deducciones h3 { color: var(--nom-irpf); }
+.recibo-bloque.empresa h3 { color: var(--nom-sse); }
+.recibo-linea { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border: 0; border-bottom: 1px solid var(--borde); }
+.recibo-concepto { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.recibo-concepto small { color: var(--suave); font-size: .8rem; }
+.formula-linea { font-size: .82rem; color: var(--primario); font-variant-numeric: tabular-nums; }
+.recibo-importe { font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 600; }
+.recibo-total { display: flex; justify-content: space-between; margin: 6px 0 0; font-variant-numeric: tabular-nums; }
+.recibo-liquido { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; margin: 16px 0;
+  padding: 12px 16px; border-radius: 10px; background: color-mix(in srgb, var(--nom-neto) 12%, transparent); }
+.recibo-liquido strong { font-size: 1.5rem; font-variant-numeric: tabular-nums; color: var(--nom-neto); }
+.recibo-liquido small { flex-basis: 100%; color: var(--suave); font-variant-numeric: tabular-nums; }
+.recibo-coste { margin: 14px 0 4px; padding: 10px 14px; border-left: 4px solid var(--nom-sse); background: color-mix(in srgb, var(--nom-sse) 7%, transparent);
+  font-variant-numeric: tabular-nums; }
+/* Rejilla de horas */
+.rejilla-horas th small, .rejilla-horas td small { display: block; color: var(--suave); font-weight: 400; font-size: .72rem; }
+.rejilla-horas thead th { vertical-align: bottom; }
+.rejilla-horas td { vertical-align: top; }
+.rejilla-horas input { width: 4.2em; text-align: right; display: block; margin-left: auto; }
+.rejilla-horas input.extra { margin-top: 3px; font-size: .8rem; border-style: dashed; }
+.rejilla-horas td.con-horas { background: color-mix(in srgb, var(--primario) 9%, transparent); }
+.horas-extra { display: block; font-size: .78rem; color: var(--nom-irpf); font-weight: 600; }
+.vacio-celda { color: var(--borde); }
+/* Barras clicables del zoom (y de horas y convenio) */
+.barras-zoom { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 6px; }
+.barras-zoom > li { padding: 0; border: 0; }
+.barra-zoom { width: 100%; display: grid; grid-template-columns: minmax(9em, 1.3fr) 2fr auto; align-items: center; gap: 12px;
+  padding: 8px 12px; border-radius: 10px; border: 1px solid var(--borde); background: var(--tarjeta); color: var(--texto); text-align: left; font: inherit; }
+button.barra-zoom { cursor: pointer; }
+button.barra-zoom:hover, button.barra-zoom:focus-visible { border-color: var(--primario); }
+.barra-zoom.activa { border-color: var(--primario); box-shadow: inset 4px 0 0 var(--primario); }
+.barra-texto small { display: block; color: var(--suave); font-size: .78rem; }
+.barra-pista { display: flex; height: 14px; border-radius: 7px; background: color-mix(in srgb, var(--borde) 45%, transparent); overflow: hidden; }
+.barra-relleno { display: block; height: 100%; }
+.barra-relleno.c640, .muestra.c640 { background: var(--tablero-azul); }
+.barra-relleno.c642, .muestra.c642 { background: var(--tablero-rojo); }
+.barra-relleno.centro { background: var(--tablero-verde); }
+.barra-relleno:not(.c640):not(.c642):not(.centro) { background: var(--suave); }
+.barra-importe { font-variant-numeric: tabular-nums; font-weight: 650; white-space: nowrap; }
+.migas-zoom { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; margin: 10px 0; font-size: .95rem; }
+.migas-flecha { color: var(--suave); }
+.zoom-cifra { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; padding: 12px 16px; border-radius: 10px;
+  border: 1px solid var(--primario); box-shadow: inset 0 3px 0 var(--primario); }
+.zoom-cifra strong { font-size: 1.6rem; font-variant-numeric: tabular-nums; }
+.zoom-cifra small { flex-basis: 100%; color: var(--suave); }
+.zoom-nivel { border-left: 4px solid color-mix(in srgb, var(--primario) 55%, transparent); }
+.zoom-nivel h3 { display: flex; align-items: center; gap: 8px; margin-top: 0; }
+.zoom-numero { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: .85rem;
+  background: var(--primario); color: var(--tarjeta); flex: none; }
+.leyenda-zoom { font-size: .85rem; color: var(--suave); margin: 4px 0; }
+.lista-conceptos { display: grid; gap: 4px; }
+.lista-conceptos li { padding: 0; border: 0; }
+.concepto-zoom { width: 100%; display: flex; justify-content: space-between; gap: 10px; padding: 6px 10px; border-radius: 8px;
+  border: 1px solid var(--borde); background: var(--tarjeta); color: var(--texto); text-align: left; font: inherit; cursor: pointer; }
+.concepto-zoom small { display: block; font-size: .78rem; color: var(--primario); }
+.concepto-zoom strong { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.concepto-zoom.activo { border-color: var(--primario); box-shadow: inset 4px 0 0 var(--primario); }
+.enlace-zoom { margin-left: 8px; font-size: .8rem; white-space: nowrap; }
+/* El convenio */
+.pestanas-anio { display: flex; gap: 6px; }
+.tabla-convenio input { width: 100%; min-width: 6em; }
+.tabla-convenio td.num input { width: 6em; text-align: right; }
+.tabla-convenio .grafico-col { width: 22%; min-width: 80px; }
+.codigo-corto { max-width: 7em; margin-top: 3px; font-family: ui-monospace, Consolas, monospace; }
+.reglas-convenio { display: grid; grid-template-columns: repeat(auto-fit, minmax(14em, 1fr)); gap: 10px; }
+.regla { display: flex; gap: 10px; padding: 12px; border: 1px solid var(--borde); border-radius: 10px; }
+.regla p { margin: 4px 0 0; }
+.regla label { display: block; margin-top: 4px; }
+.regla-icono { font-size: 1.4rem; line-height: 1; }
+.pluses { list-style: none; padding: 0; margin: 6px 0; display: grid; gap: 6px; }
+.plus { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 8px 12px; border: 1px solid var(--borde); border-radius: 10px; }
+.insignia.cotiza { background: color-mix(in srgb, var(--tablero-verde) 18%, transparent); color: var(--tablero-verde); }
+@media (max-width: 640px) {
+  .barra-zoom { grid-template-columns: 1fr auto; }
+  .barra-zoom .barra-pista { grid-column: 1 / -1; grid-row: 2; }
+}
+/* v0.77.0 · las listas de la nómina no heredan la lista general (columna y texto suave) */
+li.recibo-linea { flex-direction: row; align-items: flex-start; }
+.flujo-leyenda li { display: block; }
+li.plus { flex-direction: row; }
+.recibo-linea span.recibo-importe, .barra-zoom span.barra-importe, .chip-empleado span { color: var(--texto); font-size: inherit; }
+.barra-zoom span.barra-texto { color: var(--texto); font-size: inherit; }
+.chip-empleado span.inicial { color: var(--primario); }
+.chip-empleado.activo span.inicial { color: var(--tarjeta); }
+.barra-zoom .codigo, .plus span { font-size: inherit; }
+.migas-zoom span { color: var(--texto); font-size: inherit; }
+.migas-zoom span.migas-flecha { color: var(--suave); }

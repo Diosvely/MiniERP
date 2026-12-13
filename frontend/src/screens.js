@@ -20,6 +20,10 @@ export const SCREENS = [
   { id: 'assets', group: 'menuAccounting', basic: 'hidden' },
   { id: 'adjustments', group: 'menuAccounting' },
   { id: 'payroll', group: 'menuAccounting' },   // v0.38.0
+  { id: 'payroll_agreement', group: 'menuAccounting' },   // v0.77.0 · el convenio por año (ADR 0088)
+  { id: 'payroll_hours', group: 'menuAccounting' },       // v0.77.0 · horas por centro de coste
+  { id: 'payroll_slip', group: 'menuAccounting' },        // v0.77.0 · el recibo de salario explicado
+  { id: 'personnel', group: 'menuAccounting' },           // v0.77.0 · zoom en gastos de personal (PyG → horas)
   { id: 'invoices', group: 'menuInvoices', basic: true },
   { id: 'payments', group: 'menuInvoices', basic: true },
   { id: 'treasury', group: 'menuInvoices' },

@@ -2368,3 +2368,18 @@ portada; el glosario, el README y once ADR.
   comprueba aparte; el céntimo solo aparece con pesos que no dan decimales exactos (R 395 · V 295 · P 146 en marzo deja
   0,01 €, y la fase 99 lo prueba). Y los costes variables de venta, que el presupuesto no tiene, tienen que ir a
   «costes» para que la suma siga cuadrando el día que existan.
+
+## 2026-12-13 · v0.77.0 · Nómina I: convenio, cotización completa, horas por centro y zoom
+- **Por qué:** la nómina de la 0049 enseñaba el asiento, pero no cómo se calcula una nómina. Diosvely quiere bajar de
+  los gastos de personal de la PyG al trabajador, el concepto y las horas, y tener el convenio y los tipos por año para
+  calcular un mes antes de que llegue. Y que se vea de forma sencilla y gráfica.
+- **Qué se hizo:** la migración 0116 amplía la nómina (convenio por año, bases de comunes y profesionales, cuotas una a
+  una, horas por centro, un concepto por línea y `erp.personnel_drilldown`); abril de 2026 en el caso con seis
+  nóminas; cuatro pantallas (convenio, horas, el recibo explicado con la barra del coste al neto y el zoom con migas
+  de pan); los textos de Control AF-80, AF-81 y AF-83. La fase 100 comprueba cada cifra del diseño y todas salen
+  exactas sin ajustar ninguna.
+- **Lo aprendido:** si cada cuota se redondea por separado, la suma de la Seguridad Social puede diferir un céntimo de
+  «base × tipo total»; por eso se guarda cada línea y el total es su suma. El reparto por horas necesita que el último
+  centro de cada persona absorba el redondeo para que la suma por centro sea siempre la 640 + 642. Y un empleado sin
+  convenio sigue calculándose igual que antes: así las nóminas antiguas no cambian.
+

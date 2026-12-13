@@ -295,6 +295,10 @@ export default function FinancialStatements({ company, statement }) {
                     onClick={() => !r.is_total && toggle(r.code)}>
                   <td style={{ paddingLeft: `${8 + r.level * 14}px` }}>
                     {!r.is_total && <span className="desplegar">{open[r.code] ? '▾' : '▸'}</span>} {label(r)}
+                    {/* v0.77.0 · zoom en gastos de personal (ADR 0088): de la partida 6 al trabajador y sus horas */}
+                    {statement === 'pyg' && r.code === 'P6' && (
+                      <Link to={companyPath(company.id, `personnel/${toDate ? toDate.slice(0, 7) : year}`)} className="enlace-zoom"
+                            onClick={(e) => e.stopPropagation()}>🔍 {t('nomi.zoom.fromPyg')}</Link>)}
                     {marks[r.code] && (
                       <span className={`marca-reves${marks[r.code].errors ? ' error' : ''}`}
                             title={t('reverse.line').replace('{n}', marks[r.code].n)}>

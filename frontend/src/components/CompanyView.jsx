@@ -28,6 +28,8 @@ import CostMonth from './CostMonth'
 import CostSheet from './CostSheet'
 import CostStandard from './CostStandard'
 import CostMargin from './CostMargin'
+import CostBudget from './CostBudget'
+import CostBudgetVsActual from './CostBudgetVsActual'
 import MonthBar from './MonthBar'
 import TempBadge from './TempBadge'
 import SyntheticInfo from './SyntheticInfo'
@@ -329,6 +331,8 @@ export default function CompanyView({ company: base, readOnly, canPublish, isOwn
         {section === 'cost_sheet' && <CostSheet company={company} />}
         {section === 'cost_standard' && <CostStandard company={company} />}
         {section === 'cost_margin' && <CostMargin company={company} />}
+        {section === 'cost_budget' && <CostBudget company={company} readOnly={readOnly} />}
+        {section === 'cost_budget_actual' && <CostBudgetVsActual company={company} />}
         {section === 'invoices' && <Invoices company={company} readOnly={readOnly} />}
         {section === 'payments' && <Payments company={company} readOnly={readOnly} />}
         {section === 'treasury' && <Treasury company={company} readOnly={readOnly} tab={params[0]} />}

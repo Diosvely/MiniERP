@@ -2356,3 +2356,15 @@ portada; el glosario, el README y once ADR.
   En marzo dan lo mismo (215 €) porque los fijos reales coinciden con los del estándar. Y los 495 € de la producción en
   curso salen solos: lo producido a estándar menos el trabajo del mes a estándar.
 
+
+## 2026-12-13 · v0.76.0 · Costes V: presupuesto anual y presupuesto frente a real
+- **Por qué:** faltaba comparar el mes con lo planeado y explicar cada euro de la diferencia. Y el presupuesto es la
+  base del pronóstico del cierre que quiere Diosvely: por eso se guarda por mes, producto y cuenta.
+- **Qué se hizo:** la migración 0115 con el presupuesto (borrador / aprobado), su PyG y el frente a real repartido en
+  precio, volumen, mezcla, costes y fijos, con el acumulado de los meses cerrados; el presupuesto 2026 en el caso; dos
+  pantallas (la rejilla de 12 meses y la cascada en SVG) y los puntos de Control AF-77 a AF-79. La fase 99 comprueba
+  cada cifra del diseño y todas salen exactas sin ajustar ninguna.
+- **Lo aprendido:** el reparto cuadra por construcción si la mezcla se calcula como «lo que falta del margen» y se
+  comprueba aparte; el céntimo solo aparece con pesos que no dan decimales exactos (R 395 · V 295 · P 146 en marzo deja
+  0,01 €, y la fase 99 lo prueba). Y los costes variables de venta, que el presupuesto no tiene, tienen que ir a
+  «costes» para que la suma siga cuadrando el día que existan.

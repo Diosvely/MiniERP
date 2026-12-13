@@ -4,7 +4,8 @@
 - **Versión:** v0.75.0 (migración 0114, pruebas fase 98)
 - **Estado:** aceptada (diseño v0.75.0 de 13-12-2026; puntos de Control AF-74 a AF-77 sobre la v0.74.0). Cuarta capa
   del plan de costes, sobre los ADR 0083, 0084 y 0085. La regla por defecto fuera de fábrica (AF-77) es un criterio de
-  gestión, sin norma oficial: **pendiente de validar por Diosvely**.
+  gestión, sin norma oficial: **aprobada por Diosvely el 13-12-2026** (Control, AF-77). v0.76.0 (ADR 0087): AF-78 y
+  AF-79.
 
 ## Contexto
 
@@ -19,7 +20,8 @@ con **marzo de 2026** de la v0.74.0, sin datos nuevos.
 1. **Clasificación fijo / variable por cuenta y empresa** (`erp.expense_behaviour`), con una regla por defecto
    (`erp.expense_behaviour_defaults`) que se cambia cuenta a cuenta; gana el prefijo más largo:
    - **fábrica:** materiales (60) y suministros (628: agua, energía), variables; mano de obra (64), amortización (68) y
-     seguros (625), fijos; lo demás, variable (como en la capa 3);
+     seguros (625), fijos; lo demás, variable (como en la capa 3); desde la v0.76.0 (AF-79), también el alquiler de la
+     nave (621), fijo;
    - **administración y venta:** fijo, salvo lo que depende de las ventas: los portes (624), variables. La gestoría
      (623) queda fija. Las comisiones de agentes también van a la 623 (PGC): para que salgan variables, se marca su
      subcuenta.
@@ -66,7 +68,15 @@ con **marzo de 2026** de la v0.74.0, sin datos nuevos.
 **El margen de contribución:** una caja de mojo picón se vende a 70 €. Hacer una caja más cuesta 21,07 € (el pimiento,
 el aceite, los frascos y la luz y el agua de las máquinas). Los otros 48,93 € contribuyen a pagar lo que la fábrica
 cuesta igual se venda o no: los sueldos, las máquinas, el seguro. Por eso el picón es el que más conviene vender: deja
-casi 7 € más por caja que el rojo.
+casi 7 € más por caja que el rojo. **Pero solo si nada limita la producción** (AF-78): si hay un recurso escaso (horas
+de máquina, aceite), manda el margen por unidad de ese recurso. Si el aceite no llegara para todo, el picón, que gasta
+1,50 kg por caja frente a 1,35 del rojo, deja 32,62 € por kilo de aceite y el rojo 31,08 €: seguiría ganando, pero por
+menos.
+
+**Si se reclasifica una cuenta de fábrica** (AF-79): la parte variable de la ficha de costo no cambia sola. Si, por
+ejemplo, el agua pasara a fija y la ficha siguiera teniéndola en la tasa variable, el margen la restaría por caja y el
+punto muerto la volvería a contar en los fijos: dos veces. Al revés, ninguna. Por eso la pantalla lo avisa y hay que
+revisar la ficha del año.
 
 **El punto muerto:** cada mes hay que pagar 14.325 € de fijos. Con la mezcla de marzo, cada caja deja de media 43,12 €.
 14.325 / 43,12 = 332,2: a partir de la caja 333 se gana dinero. Marzo vendió 840, así que las ventas podrían caer un

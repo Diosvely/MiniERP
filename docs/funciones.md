@@ -1,4 +1,4 @@
-# Qué hace MiniERP hoy (v0.75.0)
+# Qué hace MiniERP hoy (v0.76.0)
 
 La lista completa de funciones, por áreas. Antes estaba en el README. Volver al [README](../README.md) · capturas en la
 [galería](capturas/README.md) · cambios de cada versión en el [CHANGELOG](../CHANGELOG.md).
@@ -167,6 +167,11 @@ La lista completa de funciones, por áreas. Antes estaba en el README. Volver al
   seguridad, un **simulador «¿y si…?»** que no guarda nada y la **cuenta de resultados de gestión** con su conciliación
   con la PyG contable) y la tabla **«Fijo o variable, por cuenta»** en «Centros y productos», con una regla por defecto
   que se cambia cuenta a cuenta.
+  **Capa 5** (v0.76.0, ADR 0087): pantalla **«Presupuesto»** (rejilla de 12 meses con las cajas y el precio previsto de
+  cada producto y los fijos de cada cuenta, «copiar a todos los meses», aprobar o volver a borrador, y la PyG
+  presupuestada de cada mes y del año) y pantalla **«Presupuesto frente a real»** (la cuenta de gestión del mes frente
+  a la presupuestada, la diferencia repartida en precio, volumen, mezcla, costes y fijos con diferencia 0, una cascada
+  en SVG a mano y el acumulado del año con los meses cerrados).
 - **Caso completo** «Taller Atlántico SL»: un ejercicio entero de una SL canaria, de la constitución a las cuentas
   anuales, que el motor carga con cada módulo y compara al céntimo con el cálculo a mano (97 cifras). Desde la lista de
   empresas se carga **completo** o **hasta el cierre** (el cierre lo haces tú), y la pantalla «Caso» enseña cada

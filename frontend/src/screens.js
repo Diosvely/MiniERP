@@ -47,6 +47,8 @@ export const SCREENS = [
   { id: 'cost_sheet', group: 'menuCosts', basic: true },
   { id: 'cost_standard', group: 'menuCosts', basic: true },   // v0.74.0 · la ficha de costo (ADR 0085)
   { id: 'cost_margin', group: 'menuCosts', basic: true },     // v0.75.0 · margen y punto muerto (ADR 0086)
+  { id: 'cost_budget', group: 'menuCosts', basic: true },     // v0.76.0 · presupuesto anual (ADR 0087)
+  { id: 'cost_budget_actual', group: 'menuCosts', basic: true },   // v0.76.0 · presupuesto frente a real (ADR 0087)
   // Ficha de un asiento: no sale en ningún menú, se llega desde el libro mayor (#/…/asiento/<año>/<nº>)
   { id: 'asiento', group: 'menuAccounting', basic: 'hidden', menu: false },
 ]

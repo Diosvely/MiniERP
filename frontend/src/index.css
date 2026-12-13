@@ -2401,7 +2401,7 @@ body:has(.inicio) .cabecera { padding: 6px 0 4px; }
   border-radius: 10px; background: var(--tarjeta); }
 .margen-producto.mejor { border-color: var(--tablero-verde); box-shadow: inset 0 3px 0 var(--tablero-verde); }
 .margen-producto h3 { margin: 0; font-size: 1rem; }
-.margen-producto .insignia.mejor-margen { align-self: flex-start; color: var(--tablero-verde); border-color: var(--tablero-verde); }
+.margen-producto .insignia.mejor-margen { align-self: flex-start; background: transparent; color: var(--tablero-verde); border: 1px solid var(--tablero-verde); font-family: inherit; }
 .margen-producto .cifra-grande { margin: 2px 0 0; font-size: 1.7rem; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
 .margen-producto .cifra-grande small { font-size: .85rem; font-weight: 400; color: var(--suave); }
 .margen-producto .ayuda { margin: 0; }

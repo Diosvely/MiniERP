@@ -79,14 +79,16 @@ desviación **de cantidad** (5 kg × 1 € = 5 €). La de precio la explica qui
 
 **La subactividad:** el envasado cuesta 2.900 € fijos al mes, se fabrique lo que se fabrique, y está pensado para
 10.000 frascos. En marzo solo se llenaron 9.600: el 4 % de la máquina estuvo parada. Esos 116 € no los paga el frasco
-(si no, cada frasco saldría más caro solo porque se vendió menos): van a la PyG como el coste de la fábrica parada.
+(si no, cada frasco saldría más caro solo porque se fabricó menos): van a la PyG como el coste de la fábrica parada.
 Lo dice la Resolución del ICAC de 14-04-2015, norma 4.ª.2.b: los costes fijos se imputan según la proporción entre la
 actividad real y la capacidad normal. Si un mes se fabrica más de lo normal, no se hace nada.
 
 ## Alternativas descartadas
 
-- **Valorar el almacén a coste estándar:** el diseño lo deja para analizar; la NRV 10.ª pide coste real y así las
-  capas 1 y 2 no cambian.
+- **Valorar el almacén a coste estándar:** el diseño lo deja para analizar. La Resolución del ICAC de 14-04-2015
+  (norma 2.ª.4) permite valorar a coste estándar si no difiere del coste de producción; el Mini ERP valora a coste real
+  por criterio didáctico, y así las capas 1 y 2 no cambian. (AF-74, v0.75.0: corregido; antes decía que la NRV 10.ª
+  pedía coste real.)
 - **Revisar el estándar a mitad de año:** fuera de alcance; la ficha se fija una vez al año.
 - **Partir la desviación de mano de obra en tarifa y eficiencia:** necesita horas; se deja para cuando un vídeo lo pida.
 - **Repartir por lo que sale (la media de la capa 2, con la producción en curso inicial dentro de la base):** daría

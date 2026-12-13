@@ -6,10 +6,12 @@ import { useCostMonth } from '../useCostMonth'
 import Empty from './Empty'
 import ErrorBox from './ErrorBox'
 import Loading from './Loading'
+import CostBehaviour from './CostBehaviour'
 
 // v0.72.0 · COSTES · CENTROS Y PRODUCTOS (ADR 0083): los centros en el orden del flujo, con la unidad que sale de cada
 // uno y la base con que reparte su conversión, y los productos (frascos por caja, kg por frasco, precio de venta).
-export default function CostCenters({ company }) {
+// v0.75.0 (ADR 0086): y la clasificación fijo / variable de cada cuenta de gasto, editable (CostBehaviour).
+export default function CostCenters({ company, readOnly }) {
   const { t, language } = useI18n()
   const { data, error } = useCostMonth(company)
   if (error) return <section className="tarjeta"><h2>{t('cost.centersTitle')}</h2>{error === 'dbMissing' ? <p>{t('cost.dbMissing')}</p> : <ErrorBox error={error} company={company} />}</section>
@@ -71,6 +73,8 @@ export default function CostCenters({ company }) {
         </div>
         <p className="ayuda">{t('cost.productsHelp')}</p>
       </section>
+
+      <CostBehaviour company={company} readOnly={readOnly} />
     </>
   )
 }

@@ -1,4 +1,4 @@
-# Qué hace MiniERP hoy (v0.74.0)
+# Qué hace MiniERP hoy (v0.75.0)
 
 La lista completa de funciones, por áreas. Antes estaba en el README. Volver al [README](../README.md) · capturas en la
 [galería](capturas/README.md) · cambios de cada versión en el [CHANGELOG](../CHANGELOG.md).
@@ -162,6 +162,11 @@ La lista completa de funciones, por áreas. Antes estaba en el README. Volver al
   presupuesto de la conversión, en un gráfico de barras y en tablas por centro y por producto); y la **subactividad**
   (norma 4.ª.2.b: los costes fijos de la capacidad sin usar) fuera del coste, a la PyG, también en «Dónde ha ido el
   coste del mes».
+  **Capa 4** (v0.75.0, ADR 0086): pantalla **«Margen y punto muerto»** (el margen de contribución de cada producto con
+  el desglose de su coste variable estándar, el punto muerto en cajas y en euros con su gráfico y el margen de
+  seguridad, un **simulador «¿y si…?»** que no guarda nada y la **cuenta de resultados de gestión** con su conciliación
+  con la PyG contable) y la tabla **«Fijo o variable, por cuenta»** en «Centros y productos», con una regla por defecto
+  que se cambia cuenta a cuenta.
 - **Caso completo** «Taller Atlántico SL»: un ejercicio entero de una SL canaria, de la constitución a las cuentas
   anuales, que el motor carga con cada módulo y compara al céntimo con el cálculo a mano (97 cifras). Desde la lista de
   empresas se carga **completo** o **hasta el cierre** (el cierre lo haces tú), y la pantalla «Caso» enseña cada

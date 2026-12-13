@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.save_cost_month · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0111_process_costing 0112_process_costing_wip 0113_standard_costing   →   la vigente es la de 0113_standard_costing
+-- Definida en: 0111_process_costing 0112_process_costing_wip 0113_standard_costing 0114_contribution_margin   →   la vigente es la de 0114_contribution_margin
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.save_cost_month(p jsonb)
@@ -43,7 +43,9 @@ begin
         if v_prod is null then raise exception 'Unknown product: %', c->>'product'; end if;
       end if;
       v_beh := case when c->>'concept' = 'material' then null
-                    else coalesce(nullif(c->>'behavior', ''), erp.cost_default_behavior(c->>'concept', btrim(c->>'account'))) end;
+                    else coalesce(nullif(c->>'behavior', ''),
+                                  erp.expense_behaviour_of(v_company, erp.expense_scope(v_center.kind), btrim(c->>'account')),
+                                  erp.cost_default_behavior(c->>'concept', btrim(c->>'account'))) end;
       if v_beh is not null and v_beh not in ('fixed', 'variable') then raise exception 'A conversion cost is fixed or variable (not %)', v_beh; end if;
       insert into erp.cost_inputs (month_id, company_id, center_id, product_id, account, concept, description, quantity, unit, amount, sort, behavior)
       values (m.id, v_company, v_center.id, v_prod, btrim(c->>'account'), c->>'concept', btrim(c->>'description'),

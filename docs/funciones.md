@@ -129,6 +129,12 @@ La lista completa de funciones, por áreas. Antes estaba en el README. Volver al
   truncado y regularización), la pantalla **«IRPF del trabajador»** paso a paso y el **recibo** con la estructura
   oficial, el botón «Explicar» (bloques numerados y leyenda), una ayuda en cada línea e impresión A4 (recibo y recibo
   explicado).
+  Desde la v0.79.0 (ADR 0090): **«Baja y finiquito»**: la causa del cese en tarjetas con su explicación (baja
+  voluntaria, despido disciplinario, fin de contrato temporal, despido objetivo e improcedente), el cálculo paso a paso
+  (días del último mes, pagas pendientes, vacaciones no disfrutadas, salario regulador, antigüedad, indemnización con
+  su tope, cotización complementaria e IRPF con la exención), el asiento con la **641 Indemnizaciones**, el **recibo de
+  saldo y finiquito** en A4 (normal y explicado) y el **comparador de causas**. El zoom de gastos de personal baja
+  también a la 641.
 - **Modelos tributarios**: las casillas oficiales del 303 / 420 y de los resúmenes anuales 390 / 425, el 347
   (operaciones con terceros) y el 349 (operaciones intracomunitarias), desde el libro registro, cuadrados con las
   liquidaciones; cada modelo enseña sus **fuentes oficiales** (📘: instrucciones de la AEAT y la ATC y leyes del BOE).

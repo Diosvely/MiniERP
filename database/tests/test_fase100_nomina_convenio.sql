@@ -57,7 +57,7 @@ do $$ declare r jsonb; e uuid; begin
   e := (r->>'company_id')::uuid;
   insert into public.ctx values ('E', e), ('R', (select id from erp.payroll_runs where company_id = e and period = '2026-04-30' and status = 'posted'));
   assert (select v from public.ctx where k = 'R') is not null, 'la nómina de abril, contabilizada';
-  assert (select count(*) from erp.payslips s join erp.payroll_runs pr on pr.id = s.run_id where pr.company_id = e) = 6, 'seis nóminas';
+  assert (select count(*) from erp.payslips s join erp.payroll_runs pr on pr.id = s.run_id where pr.company_id = e and pr.kind = 'monthly') = 6, 'seis nóminas';   -- v0.79.0: la liquidación de Luis va aparte
   assert (select status from erp.case_progress(e) where n = 24) = 'done', 'el paso 24 del caso, hecho';
   -- marzo no se toca: sus nóminas siguen siendo el asiento simplificado (sin nómina detrás)
   assert not exists (select 1 from erp.payroll_runs where company_id = e and period < '2026-04-01'), 'sin nóminas antes de abril';

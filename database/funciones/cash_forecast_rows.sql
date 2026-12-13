@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.cash_forecast_rows · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0104_treasury_forecast 0106_bills_portfolio   →   la vigente es la de 0106_bills_portfolio
+-- Definida en: 0104_treasury_forecast 0106_bills_portfolio 0118_payroll_termination   →   la vigente es la de 0118_payroll_termination
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.cash_forecast_rows(p_company uuid, p_date date, p_mode text)
@@ -108,7 +108,7 @@ begin
   -- H3 · las nóminas de los meses que vienen, repitiendo la última (neto a fin de mes, Seguridad Social al mes
   -- siguiente, IRPF en el plazo de su trimestre)
   select r.* into v_run from erp.payroll_runs r
-  where r.company_id = p_company and r.status = 'posted' and r.period <= v_end order by r.period desc limit 1;
+  where r.company_id = p_company and r.status = 'posted' and r.kind = 'monthly' and r.period <= v_end order by r.period desc limit 1;
   if found then
     select coalesce(sum(jl.credit - jl.debit) filter (where g.account_no like '465%'), 0),
            coalesce(sum(jl.credit - jl.debit) filter (where g.account_no like '476%'), 0),

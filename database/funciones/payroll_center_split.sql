@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.payroll_center_split · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0116_payroll_agreement   →   la vigente es la de 0116_payroll_agreement
+-- Definida en: 0116_payroll_agreement 0118_payroll_termination   →   la vigente es la de 0118_payroll_termination
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.payroll_center_split(p_run uuid)
@@ -10,7 +10,7 @@ CREATE OR REPLACE FUNCTION erp.payroll_center_split(p_run uuid)
  SET search_path TO 'erp', 'public'
 AS $function$
   with r as (select * from erp.payroll_runs where id = p_run and erp.can_read(company_id)),
-  s as (select ps.employee_id, ps.salary + ps.extra_accrual + ps.ss_employer as cost
+  s as (select ps.employee_id, ps.salary + ps.extra_accrual + ps.indemnity + ps.ss_employer as cost
         from erp.payslips ps join r on r.id = ps.run_id),
   h as (select s.employee_id, s.cost, ph.center_id, cc.code, cc.sort, ph.normal_hours + ph.extra_hours as hrs,
                sum(ph.normal_hours + ph.extra_hours) over (partition by s.employee_id) as tot,

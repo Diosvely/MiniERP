@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.irpf_compute · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0117_payroll_irpf   →   la vigente es la de 0117_payroll_irpf
+-- Definida en: 0117_payroll_irpf 0118_payroll_termination   →   la vigente es la de 0118_payroll_termination
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.irpf_compute(e erp.employees, p_period date, c jsonb)
@@ -74,7 +74,13 @@ begin
     v_pct := v_prev_pct; v_mode := 'kept';                       -- la cuota del año no cambia: se mantiene el tipo
   else
     v_pct := case when v_left > 0 then trunc(((q->>'quota')::numeric - v_acc_i) / v_left * 100, 2) else 0 end;
-    v_pct := least(greatest(v_pct, 0), pr.max_pct); v_mode := 'regularized';   -- art. 87: lo retenido no se devuelve
+    v_pct := greatest(v_pct, 0);   -- art. 87: lo retenido no se devuelve
+    -- v0.79.0 · AF-89: al regularizar también rige el tipo mínimo (art. 86.2 RIRPF), como en el primer cálculo
+    --   (irpf_general_pct): solo si las retribuciones pasan del límite excluyente (AF-91 no se toca)
+    if not (q->>'below_limit')::boolean then
+      v_pct := greatest(v_pct, case when e.special_relation then pr.min_pct_special when e.short_contract then pr.min_pct_short else 0 end);
+    end if;
+    v_pct := least(v_pct, pr.max_pct); v_mode := 'regularized';
   end if;
 
   return q || jsonb_build_object('year', v_year, 'month', v_month, 'legal_reference', pr.legal_reference,

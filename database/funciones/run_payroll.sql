@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.run_payroll · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0049_payroll 0116_payroll_agreement 0117_payroll_irpf   →   la vigente es la de 0117_payroll_irpf
+-- Definida en: 0049_payroll 0116_payroll_agreement 0117_payroll_irpf 0118_payroll_termination   →   la vigente es la de 0118_payroll_termination
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.run_payroll(p jsonb)
@@ -17,10 +17,10 @@ declare
 begin
   if not erp.can_write(v_company) then raise exception 'No permission to register payroll in this company'; end if;
   if (p->>'period') is null then raise exception 'The month is required'; end if;
-  if exists (select 1 from erp.payroll_runs r where r.company_id = v_company and r.period = v_period and r.status = 'posted') then
+  if exists (select 1 from erp.payroll_runs r where r.company_id = v_company and r.period = v_period and r.status = 'posted' and r.kind = 'monthly') then
     raise exception 'The payroll of % is already posted', to_char(v_period, 'MM/YYYY');
   end if;
-  if exists (select 1 from erp.payroll_runs r where r.company_id = v_company and r.period > v_period and r.status = 'posted') then
+  if exists (select 1 from erp.payroll_runs r where r.company_id = v_company and r.period > v_period and r.status = 'posted' and r.kind = 'monthly') then
     raise exception 'There is a later payroll: post the months in order';
   end if;
   a640 := erp.adjust_account(v_company, '640', 'Sueldos y salarios');
@@ -31,10 +31,13 @@ begin
   insert into erp.journal_entries (company_id, fiscal_year_id, posting_date, description)
   values (v_company, erp.adjust_fiscal_year(v_company, v_period), v_period, 'Nómina de ' || to_char(v_period, 'MM/YYYY'))
   returning id into v_entry;
-  insert into erp.payroll_runs (company_id, period, entry_id) values (v_company, v_period, v_entry) returning id into v_run;
+  insert into erp.payroll_runs (company_id, period, entry_id, kind) values (v_company, v_period, v_entry, 'monthly') returning id into v_run;
 
   for e in select * from erp.employees x where x.company_id = v_company and x.hire_date <= v_period
-           and (x.end_date is null or x.end_date >= date_trunc('month', v_period)) order by x.code loop
+           and (x.end_date is null or x.end_date >= date_trunc('month', v_period))
+           -- v0.79.0 · quien tiene su liquidación contabilizada ya cobró el mes en el finiquito
+           and not exists (select 1 from erp.terminations t where t.employee_id = x.id and t.status = 'posted')
+           order by x.code loop
     c := erp.payslip_calc(e.id, v_period);
     insert into erp.payslips (run_id, employee_id, company_id, salary, extra_accrual, extra_paid, ss_base, ss_employee, ss_employer,
                               ss_detail, irpf_pct, irpf, net, warnings, cc_base, cp_base, overtime, employer_cost,

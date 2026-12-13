@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.personnel_drilldown · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0116_payroll_agreement   →   la vigente es la de 0116_payroll_agreement
+-- Definida en: 0116_payroll_agreement 0118_payroll_termination   →   la vigente es la de 0118_payroll_termination
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.personnel_drilldown(p_company uuid, p_from date, p_to date)
@@ -71,13 +71,13 @@ begin
            from jsonb_array_elements(v_entries) x join erp.payroll_runs pr on pr.id = (x->>'run_id')::uuid order by pr.period loop
     select coalesce(jsonb_agg(jsonb_build_object('employee_id', s.employee_id, 'code', em.code, 'name', em.name,
              'contract_type', em.contract_type, 'agreement_group', em.agreement_group,
-             'gross', s.salary + s.extra_accrual, 'ss_employer', s.ss_employer, 'ss_employee', s.ss_employee, 'irpf', s.irpf, 'net', s.net,
-             'cost', s.salary + s.extra_accrual + s.ss_employer, 'cc_base', s.cc_base, 'cp_base', s.cp_base,
+             'gross', s.salary + s.extra_accrual + s.indemnity, 'indemnity', s.indemnity, 'ss_employer', s.ss_employer, 'ss_employee', s.ss_employee, 'irpf', s.irpf, 'net', s.net,
+             'cost', s.salary + s.extra_accrual + s.indemnity + s.ss_employer, 'cc_base', s.cc_base, 'cp_base', s.cp_base,
              'lines', coalesce((select jsonb_agg(jsonb_build_object('section', pl.section, 'concept', pl.concept, 'name', pl.name, 'name_en', pl.name_en,
-                         'qty', pl.qty, 'price', pl.price, 'base', pl.base, 'pct', pl.pct, 'amount', pl.amount) order by pl.line_no)
+                         'qty', pl.qty, 'price', pl.price, 'base', pl.base, 'pct', pl.pct, 'amount', pl.amount, 'tax', pl.tax, 'contributes', pl.contributes) order by pl.line_no)
                        from erp.payslip_lines pl where pl.run_id = s.run_id and pl.employee_id = s.employee_id), '[]'),
              'earnings_total', coalesce((select sum(pl.amount) from erp.payslip_lines pl where pl.run_id = s.run_id and pl.employee_id = s.employee_id
-                                         and pl.section in ('earning', 'accrual')), 0),
+                                         and pl.section in ('earning', 'accrual', 'indemnity')), 0),
              'employer_total', coalesce((select sum(pl.amount) from erp.payslip_lines pl where pl.run_id = s.run_id and pl.employee_id = s.employee_id
                                          and pl.section = 'employer'), 0),
              'has_lines', exists (select 1 from erp.payslip_lines pl where pl.run_id = s.run_id and pl.employee_id = s.employee_id),
@@ -88,7 +88,7 @@ begin
                        from erp.payroll_hours ph join erp.cost_centers cc on cc.id = ph.center_id
                        where ph.employee_id = s.employee_id and ph.period = r.period), '[]'))
              order by em.code), '[]'),
-           coalesce(sum(s.salary + s.extra_accrual + s.ss_employer), 0)
+           coalesce(sum(s.salary + s.extra_accrual + s.indemnity + s.ss_employer), 0)
       into v_slips, v_slip_total
     from erp.payslips s join erp.employees em on em.id = s.employee_id where s.run_id = r.id;
     select coalesce(jsonb_agg(jsonb_build_object('center_code', c.code, 'center', c.name, 'center_en', c.name_en, 'hours', c.hours, 'amount', c.amount)
@@ -99,6 +99,7 @@ begin
           group by 1, 2, 3, 4) c;
     v_run_amount := r.entry_amount;
     v_runs := v_runs || jsonb_build_object('run_id', r.id, 'period', r.period, 'status', r.status, 'entry_amount', v_run_amount,
+      'kind', r.kind, 'termination', (select jsonb_build_object('id', t.id, 'date', t.termination_date, 'cause', t.cause) from erp.terminations t where t.run_id = r.id),
       'payslips', v_slips, 'total', v_slip_total, 'diff', v_run_amount - v_slip_total,
       'centers', v_centers, 'centers_total', v_cent_total, 'centers_diff', v_slip_total - v_cent_total);
   end loop;

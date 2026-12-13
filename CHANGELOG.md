@@ -2,6 +2,38 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [0.79.0] - 2026-12-13
+### Añadido
+- **Nómina III: liquidación, finiquito e indemnización** (ADR 0090, diseño v0.79.0):
+  - **`erp.termination_calc`**, todo en SQL y paso a paso: salario de los días del último mes, pagas pendientes,
+    vacaciones no disfrutadas, salario regulador, antigüedad, indemnización por causa con su tope (y la regla de 45
+    días antes del 12-02-2012), cotización complementaria de las vacaciones e IRPF con la exención del art. 7.e LIRPF
+    y la reducción del 30 %;
+  - **`erp.post_termination`**: el asiento con la **641 Indemnizaciones** y la baja del empleado; se deshace con la
+    anulación de nóminas;
+  - **`erp.termination_compare`**: las causas una al lado de otra, sin contabilizar.
+- **Pantalla «Baja y finiquito»** (área Personal): la causa en tarjetas con su explicación, el finiquito y la
+  indemnización por separado, el cálculo numerado, el asiento y un diálogo antes de contabilizar.
+- **Recibo de saldo y finiquito** imprimible en A4, normal y explicado, con el aviso del art. 49.2 ET.
+- **Comparador de causas**: cuánto cobraría el trabajador según la causa.
+- El **zoom en gastos de personal** baja también a la **641**.
+- Migración **0118**: `terminations`, tipo de nómina (mes o finiquito), indemnización en el recibo,
+  `erp.termination_compute`, `erp.termination_calc`, `erp.termination_compare`, `erp.post_termination`, y
+  `erp.personnel_drilldown`, `erp.cancel_payroll`, `erp.run_payroll`, `erp.irpf_quota` y `erp.irpf_compute` ampliadas.
+### Cambiado
+- **AF-89:** el tipo mínimo (2 % o 15 %) se aplica también al regularizar.
+- **AF-90:** con más de dos descendientes la base de la retención baja 600 €; ADR 0089 con lo que no se modela y los
+  mínimos ya validados; ADR 0088 cita la DA 61.ª de la LGSS para la tarifa AT/EP.
+- **Caso «Salsas Laurisilva»:** liquidación de Luis en mayo (despido objetivo: finiquito 2.114,44 · indemnización
+  2.243,84 · líquido 4.220,82). Su alta pasa al 01-03-2024 y el plus de transporte a extrasalarial; abril no cambia.
+- Las nóminas de mes no incluyen a quien tiene la baja contabilizada.
+### Pruebas
+- **Fase 102** (nueva): cada cifra de Luis, el asiento, el zoom de la 641, el modelo 111, el control de la 465 y la
+  476, el comparador, el fin de temporal, el improcedente con exceso y reducción, el tope, la antigüedad anterior a
+  2012, la baja voluntaria y deshacerla, la baja a mitad de mes, las pagas sin prorratear, RLS y el borrado.
+- **Fase 101** con las pruebas de AF-89 y AF-90 y el 111 del 2.º trimestre con el finiquito; recuentos en las fases
+  97 y 100.
+
 ## [0.78.0] - 2026-12-13
 ### Añadido
 - **Nómina II: la retención de IRPF con el procedimiento general de Hacienda y el recibo explicado** (ADR 0089, diseño

@@ -2395,3 +2395,15 @@ portada; el glosario, el README y once ADR.
   trabajadores. El tipo se trunca, no se redondea, y esa diferencia de un céntimo de punto es la que explica que Jorge se
   quede en 9,11 aunque la fórmula de regularización dé 9,12: si la cuota del año no cambia, el tipo no se toca.
 
+## 2026-12-13 · v0.79.0 · Nómina III: liquidación, finiquito e indemnización
+- **Por qué:** un empleado solo podía cobrar nóminas de mes. Cuando alguien se va hay que liquidar lo que se le debe y,
+  según la causa, indemnizarle. Es lo que más se pregunta: qué es el finiquito, qué la indemnización y cuánto toca.
+- **Qué se hizo:** la migración 0118 con las bajas, el cálculo paso a paso, el asiento con la 641 y el comparador de
+  causas; la liquidación de Luis en mayo en el caso; la pantalla «Baja y finiquito», el recibo de saldo y finiquito
+  (normal y explicado) y el zoom de la 641; AF-89 y AF-90 de Control. La fase 102 comprueba cada cifra del diseño y
+  todas salen exactas sin ajustar ninguna.
+- **Lo aprendido:** guardar el finiquito como una nómina más (de tipo «finiquito») hace que el pago, el modelo 111 y el
+  control de la 465 lo vean sin tocarlos. El salario regulador depende de qué conceptos son salariales: el transporte
+  tiene que ser extrasalarial para que salga 18.200 €. Y el tope de 12 mensualidades se calcula sobre el salario
+  anual, no multiplicando una mensualidad ya redondeada (daba 4 céntimos más).
+

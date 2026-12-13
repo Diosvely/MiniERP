@@ -63,12 +63,14 @@ export default function PayrollSlip({ company, initial }) {
   const monthName = (dt) => new Date(`${String(dt).slice(0, 10)}T00:00:00Z`).toLocaleDateString(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' })
 
   useEffect(() => {
-    supabase.from('v_payroll_runs').select('id, period, status, entry_no, fiscal_year').eq('company_id', company.id).eq('status', 'posted')
+    supabase.from('v_payroll_runs').select('*').eq('company_id', company.id).eq('status', 'posted')
       .order('period', { ascending: false }).then(({ data, error: e }) => {
         if (e) return setError(e.code === 'PGRST205' || e.code === '42P01' ? t('nom.dbMissing') : e.message)
-        setRuns(data ?? [])
-        const want = initial ? (data ?? []).find((r) => String(r.period).startsWith(initial)) : null
-        setRunId((want ?? (data ?? [])[0])?.id ?? null)
+        // v0.79.0 · las liquidaciones (finiquitos) tienen su propio recibo en «Baja y finiquito»
+        const list = (data ?? []).filter((r) => r.kind !== 'termination')
+        setRuns(list)
+        const want = initial ? list.find((r) => String(r.period).startsWith(initial)) : null
+        setRunId((want ?? list[0])?.id ?? null)
       })
   }, [company.id])   // eslint-disable-line react-hooks/exhaustive-deps
 

@@ -45,7 +45,7 @@ describe('Interfaz por áreas (v0.63.0)', () => {
     expect(biz).not.toContain('payroll')
     expect(visibleAreas(all(true)).map((a) => a.id)).toContain('people')
     const people = visibleGroups('people', all(true)).flatMap((g) => g.items)
-    expect(people).toEqual(expect.arrayContaining(['payroll', 'payroll_slip', 'payroll_irpf', 'payroll_agreement', 'payroll_hours', 'personnel']))
+    expect(people).toEqual(expect.arrayContaining(['payroll', 'payroll_slip', 'payroll_irpf', 'payroll_termination', 'payroll_agreement', 'payroll_hours', 'personnel']))
     const rep = visibleGroups('reports', all(true)).flatMap((g) => g.items)
     for (const it of rep.filter((i) => i.dash)) expect(isAdvanced(it, all(true))).toBe(false)
     expect(rep.filter((i) => i.dash)).toHaveLength(2)

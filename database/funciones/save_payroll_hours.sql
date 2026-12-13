@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.save_payroll_hours · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0116_payroll_agreement   →   la vigente es la de 0116_payroll_agreement
+-- Definida en: 0116_payroll_agreement 0118_payroll_termination   →   la vigente es la de 0118_payroll_termination
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.save_payroll_hours(p jsonb)
@@ -14,7 +14,7 @@ begin
   if not erp.can_write(v_company) then raise exception 'No permission to register payroll in this company'; end if;
   if (p->>'period') is null then raise exception 'The month is required'; end if;
   v_period := (date_trunc('month', (p->>'period')::date) + interval '1 month - 1 day')::date;
-  if exists (select 1 from erp.payroll_runs r where r.company_id = v_company and r.period = v_period and r.status = 'posted') then
+  if exists (select 1 from erp.payroll_runs r where r.company_id = v_company and r.period = v_period and r.status = 'posted' and r.kind = 'monthly') then
     raise exception 'The payroll of % is already posted: undo it to change the hours', to_char(v_period, 'MM/YYYY');
   end if;
   delete from erp.payroll_hours where company_id = v_company and period = v_period;

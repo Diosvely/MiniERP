@@ -45,10 +45,22 @@ preguntas genera: por qué cada trabajador tiene un tipo distinto, por qué camb
 10. **AT/EP** (AF-84): 1,95 % fábrica y 1,50 % oficina, también por defecto en la ficha. **Bases mínimas** (AF-85):
     confirmadas con la Orden PJC/297/2026, art. 3.
 
+### Validado en la v0.79 (AF-89 y AF-90)
+- **Mínimos por ascendientes y discapacidad:** 1.150 / 1.400 / 3.000 / 9.000 (arts. 59 y 60 LIRPF). Están en los
+  parámetros; el caso no los usa.
+- **Más de dos descendientes** (art. 83.3 RIRPF): con tres o más, la base de la retención baja **600 €** más. Se
+  calcula desde la v0.79 y la fase 101 lo prueba.
+- **Tipo mínimo también al regularizar** (art. 86.2 RIRPF): si la regularización da un tipo menor que el 2 % (contrato
+  de menos de un año) o el 15 % (relación especial), se aplica el mínimo. Probado en la fase 101.
+- El **plus de transporte** pasa a ser **extrasalarial** en la v0.79 (ADR 0090): sigue cotizando y tributando, pero no
+  entra en el salario regulador de la indemnización. Las cifras de abril no cambian.
+
+### Lo que no se modela
+- Mayores de 65 años (mínimo del contribuyente mayor), pensión compensatoria al cónyuge y anualidades por alimentos a
+  los hijos (arts. 82.2 y 85.1 RIRPF), la reducción por préstamo de vivienda anterior a 2013 (art. 86.1 RIRPF), la
+  residencia en Ceuta, Melilla o La Palma, y los gastos adicionales por discapacidad.
+
 ### Pendiente de validar por Diosvely
-- Los **mínimos por ascendientes y discapacidad** (1.150 / 1.400 / 3.000 / 9.000) están en los parámetros, pero el caso
-  no los usa y el diseño no los trae. Los gastos adicionales por discapacidad no se modelan.
-- El **plus de transporte** se trata como salarial, cotiza y tributa (así lo pide el convenio ficticio).
 - **Previsión:** las horas extra no se prevén (solo cuentan cuando se cobran); los pluses variables se prevén por su
   importe del convenio.
 - **Cuota anterior** cuando se parte de acumulados: la de los acumulados elevada al año (media mensual × 12).

@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.month_close_preview · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0069_monthly_accounting   →   la vigente es la de 0069_monthly_accounting
+-- Definida en: 0069_monthly_accounting 0118_payroll_termination   →   la vigente es la de 0118_payroll_termination
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.month_close_preview(p_company uuid)
@@ -22,7 +22,7 @@ begin
   -- la nómina del mes, si hay empleados de alta
   if exists (select 1 from erp.employees m where m.company_id = p_company and m.hire_date <= v_p.ending_date
              and (m.end_date is null or m.end_date >= v_p.starting_date))
-     and not exists (select 1 from erp.payroll_runs r where r.company_id = p_company and r.period = v_p.ending_date and r.status = 'posted') then
+     and not exists (select 1 from erp.payroll_runs r where r.company_id = p_company and r.period = v_p.ending_date and r.status = 'posted' and r.kind = 'monthly') then
     v_w := v_w || jsonb_build_object('code', 'payroll');
   end if;
   -- al cerrar un trimestre, su liquidación del IVA / IGIC

@@ -70,15 +70,17 @@ export default function Payroll({ company, readOnly }) {
       .eq('company_id', company.id).order('year', { ascending: false }).limit(1)
     setGroups(ag.error ? [] : [...(ag.data?.[0]?.agreement_groups ?? [])].sort((a, b) => a.sort - b.sort))
     // el mes propuesto: el siguiente a la última nómina contabilizada
-    const last = (r.data ?? []).find((x) => x.status === 'posted')
+    const last = (r.data ?? []).find((x) => x.status === 'posted' && x.kind !== 'termination')
     if (last) setMonth(nextMonth(last.period))
   }
   useEffect(() => { load() }, [company.id])   // eslint-disable-line react-hooks/exhaustive-deps
 
   // Vista previa del mes: el cálculo de cada recibo lo hace la base de datos (erp.payslip_calc)
   const period = month ? monthEnd(month) : ''
-  const posted = runs.some((r) => r.status === 'posted' && r.period === period)
-  const active = employees.filter((e) => month && activeIn(e, month))
+  const posted = runs.some((r) => r.status === 'posted' && r.kind !== 'termination' && r.period === period)
+  // v0.79.0 · quien tiene su liquidación contabilizada ya cobró su último mes en el finiquito
+  const gone = new Set(runs.filter((r) => r.status === 'posted' && r.kind === 'termination').map((r) => r.termination_of))
+  const active = employees.filter((e) => month && activeIn(e, month) && !gone.has(`${e.code} · ${e.name}`))
   useEffect(() => {
     let alive = true
     if (!month || posted || active.length === 0) { setPreview([]); return undefined }
@@ -242,9 +244,10 @@ export default function Payroll({ company, readOnly }) {
                   <Fragment key={r.id}>
                     <tr className={r.status === 'cancelled' ? 'anulada' : paying ? 'marcada' : ''}>
                       <td><button type="button" className="enlace" aria-expanded={open === r.id} onClick={() => toggle(r)}>{ym(r.period)}</button>
+                        {r.kind === 'termination' && <><br /><Link to={companyPath(company.id, 'payroll_termination')} className="insignia">{t('nom.termination').replace('{n}', r.termination_of ?? '')}</Link></>}
                         <br /><small>{t('fa.entry')} {entryLink(r.fiscal_year, r.entry_no)}</small></td>
                       <td className="num">{r.employees}</td>
-                      <td className="num">{m(Number(r.gross) + Number(r.ss_employer))}</td>
+                      <td className="num">{m(Number(r.gross) + Number(r.ss_employer) + Number(r.indemnity ?? 0))}</td>
                       <td className="num">{m(r.ss_total)}</td>
                       <td className="num">{m(r.irpf)}</td>
                       <td className="num">{m(r.net)}{Number(r.extra_paid) > 0 && <><br /><small>{t('nom.withExtra')}</small></>}</td>

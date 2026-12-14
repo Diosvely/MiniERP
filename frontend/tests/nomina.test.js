@@ -40,6 +40,27 @@ describe('el recibo de salario', () => {
     expect(f.gross).toBe(1783.33)
     expect(f.parts.reduce((a, p) => a + p.pct, 0)).toBeCloseTo(100, 6)
   })
+  it('v0.79.1: todos los tramos enseñan su importe, también los estrechos (caso de Lucía)', () => {
+    const f = costFlow({ net: 1534.57, irpf: 135.97, ssEmployee: 116.13, ssEmployer: 574.41 })
+    const by = Object.fromEntries(f.parts.map((p) => [p.id, p]))
+    // antes solo se pintaban los tramos de más del 9 %: el IRPF (6 %) y la SS del trabajador (5 %) quedaban sin cifra
+    expect(f.parts.every((p) => p.inside || !p.hidden)).toBe(true)
+    expect([by.net.inside, by.ssEmployer.inside]).toEqual([true, true])
+    expect([by.irpf.inside, by.ssEmployee.inside]).toEqual([false, false])
+    // los dos estrechos van seguidos: uno hacia la izquierda y otro hacia la derecha, para no pisarse
+    expect([by.irpf.row, by.ssEmployee.row]).toEqual([0, 0])
+    expect([by.irpf.align, by.ssEmployee.align]).toEqual(['end', 'start'])
+    // cada etiqueta apunta al centro de su tramo
+    expect(by.irpf.center).toBeCloseTo(by.net.pct + by.irpf.pct / 2, 6)
+  })
+  it('v0.79.1: un tramo estrecho en el borde se alinea al borde y uno en 0 no se pinta', () => {
+    const f = costFlow({ net: 10, irpf: 0, ssEmployee: 5, ssEmployer: 985 })
+    const by = Object.fromEntries(f.parts.map((p) => [p.id, p]))
+    expect(by.net.align).toBe('start')
+    expect(by.irpf.hidden).toBe(true)
+    // el neto ya va hacia la derecha desde el borde: la SS del trabajador, pegada, baja a la segunda altura
+    expect(by.ssEmployee.row).toBe(1)
+  })
   it('explica cada línea con su cálculo', () => {
     const fmt = { m: (v) => Number(v).toFixed(2), q: (v) => String(v), p: (v) => `${Number(v).toFixed(2)} %` }
     expect(lineFormula(marta[6], fmt)).toBe('1693.33 × 4.70 %')

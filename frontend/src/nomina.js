@@ -44,8 +44,33 @@ export function costFlow({ net, irpf, ssEmployee, ssEmployer }) {
     { id: 'ssEmployer', amount: num(ssEmployer) },
   ]
   const total = sum(parts, (p) => p.amount)
-  return { total, gross: sum(parts.slice(0, 3), (p) => p.amount),
-    parts: parts.map((p) => ({ ...p, pct: total > 0 ? (p.amount / total) * 100 : 0 })) }
+  return { total, gross: sum(parts.slice(0, 3), (p) => p.amount), parts: flowLabels(parts.map((p) => ({ ...p, pct: total > 0 ? (p.amount / total) * 100 : 0 }))) }
+}
+
+// v0.79.1 · Dónde va el importe de cada tramo. Si el tramo es ancho (≥ FLOW_INSIDE % de la barra), dentro; si no, fuera,
+// debajo, con una rayita hasta el centro del tramo. Si dos tramos estrechos van seguidos (IRPF y Seguridad Social del
+// trabajador), el primero se escribe hacia la izquierda de su rayita y el segundo hacia la derecha: así no se pisan.
+// Un tercero seguido baja a una segunda altura. Los de los extremos se alinean al borde.
+export const FLOW_INSIDE = 12
+export function flowLabels(parts) {
+  let start = 0
+  const out = parts.map((p) => {
+    const center = start + p.pct / 2
+    start += p.pct
+    return { ...p, center, inside: p.pct >= FLOW_INSIDE, row: 0, hidden: p.amount === 0,
+      align: center < 6 ? 'start' : center > 94 ? 'end' : 'center' }
+  })
+  let prev = null
+  for (const p of out) {
+    if (p.inside || p.hidden) continue
+    if (prev && p.center - prev.center < 2 * FLOW_INSIDE) {
+      if (prev.row === 0 && prev.align !== 'start' && !prev.paired) {
+        prev.align = 'end'; p.align = 'start'; p.paired = true; prev.paired = true
+      } else p.row = prev.row === 0 ? 1 : 0
+    }
+    prev = p
+  }
+  return out.map(({ paired, ...p }) => p)   // eslint-disable-line no-unused-vars
 }
 
 // Lo que dice cada línea, para la explicación: «1.693,33 × 23,60 %», «6 h × 15,00 €», «2 trienios × 30,00 €»…

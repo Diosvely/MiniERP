@@ -2407,3 +2407,10 @@ portada; el glosario, el README y once ADR.
   tiene que ser extrasalarial para que salga 18.200 €. Y el tope de 12 mensualidades se calcula sobre el salario
   anual, no multiplicando una mensualidad ya redondeada (daba 4 céntimos más).
 
+## 2026-12-14 · v0.79.1 · Los importes de los tramos estrechos de la barra del coste
+- **Por qué:** en el recibo de Lucía, el IRPF (6 %) y la Seguridad Social del trabajador (5 %) no enseñaban su cifra:
+  solo se escribía dentro de los tramos de más del 9 %.
+- **Qué se hizo:** los tramos anchos llevan el importe dentro; los estrechos, debajo, con una rayita hasta su centro,
+  y si van dos seguidos, uno hacia cada lado. La regla está en `flowLabels` (nomina.js), con su prueba.
+- **Lo aprendido:** un umbral en % no basta en el móvil: 9 % de una barra de 340 px son 30 px, menos que «574,41».
+

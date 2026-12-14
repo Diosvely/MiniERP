@@ -2,6 +2,15 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [0.79.1] - 2026-12-14
+### Corregido
+- **La barra del coste al neto** (recibo de salario): los tramos estrechos, como el IRPF y la Seguridad Social del
+  trabajador, no enseñaban su importe. Ahora va debajo de la barra, con una rayita hasta su tramo; si hay dos estrechos
+  seguidos, uno se escribe hacia la izquierda y el otro hacia la derecha, para que no se pisen (petición de Diosvely).
+### Pruebas
+- `tests/nomina.test.js`: todos los tramos con importe (caso de Lucía: IRPF 6 % y SS del trabajador 5 %) y tramos en el
+  borde o a cero.
+
 ## [0.79.0] - 2026-12-13
 ### Añadido
 - **Nómina III: liquidación, finiquito e indemnización** (ADR 0090, diseño v0.79.0):

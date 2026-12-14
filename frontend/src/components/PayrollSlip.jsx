@@ -166,9 +166,15 @@ export default function PayrollSlip({ company, initial }) {
             <div className="flujo-barra">
               {flow.parts.map((x) => (
                 <div key={x.id} className={`tramo ${x.id}`} style={{ width: `${x.pct}%` }} title={`${t(`nomi.flow.${x.id}`)}: ${m(x.amount)} €`}>
-                  {x.pct > 9 && <span>{m(x.amount)}</span>}
+                  {x.inside && !x.hidden && <span>{m(x.amount)}</span>}
                 </div>))}
             </div>
+            {flow.parts.some((x) => !x.inside && !x.hidden) && (
+              <div className={`flujo-fuera filas-${flow.parts.some((x) => !x.inside && !x.hidden && x.row === 1) ? 2 : 1}`} aria-hidden="true">
+                {flow.parts.filter((x) => !x.inside && !x.hidden).map((x) => (
+                  <span key={x.id} className={`flujo-etiqueta fila-${x.row} al-${x.align} ${x.id}`} style={{ left: `${x.center}%` }}>
+                    <i className={`muestra ${x.id}`} />{m(x.amount)}</span>))}
+              </div>)}
             <ul className="flujo-leyenda">
               {flow.parts.map((x) => (
                 <li key={x.id}><i className={`muestra ${x.id}`} aria-hidden="true" /> {t(`nomi.flow.${x.id}`)} <strong>{m(x.amount)} €</strong>

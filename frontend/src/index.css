@@ -2525,6 +2525,19 @@ body:has(.inicio) .cabecera { padding: 6px 0 4px; }
 .tramo.irpf, .muestra.irpf { background: var(--nom-irpf); }
 .tramo.ssEmployee, .muestra.ssEmployee { background: var(--nom-sst); }
 .tramo.ssEmployer, .muestra.ssEmployer { background: var(--nom-sse); }
+/* v0.79.1 · importes de los tramos estrechos, fuera de la barra, con una rayita hasta su tramo */
+.flujo-fuera { position: relative; height: 30px; }
+.flujo-fuera.filas-2 { height: 52px; }
+.flujo-etiqueta { position: absolute; top: 0; padding-top: 10px; transform: translateX(-50%); white-space: nowrap; font-size: .85rem;
+  font-weight: 650; font-variant-numeric: tabular-nums; display: inline-flex; align-items: center; gap: 4px; }
+.flujo-etiqueta::before { content: ''; position: absolute; top: 0; left: 50%; height: 8px; border-left: 2px solid var(--suave); }
+.flujo-etiqueta.fila-1 { padding-top: 32px; }
+.flujo-etiqueta.fila-1::before { height: 30px; }
+.flujo-etiqueta.al-start { transform: translateX(-4px); }
+.flujo-etiqueta.al-start::before { left: 4px; }
+.flujo-etiqueta.al-end { transform: translateX(calc(-100% + 4px)); }
+.flujo-etiqueta.al-end::before { left: auto; right: 4px; }
+.flujo-etiqueta .muestra { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
 .flujo-leyenda { list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: .88rem; }
 .flujo-leyenda li { padding: 0; border: 0; }
 .flujo-leyenda strong { font-variant-numeric: tabular-nums; }

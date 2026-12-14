@@ -103,7 +103,8 @@ export default function PersonnelZoom({ company, initial }) {
   function conceptLabel(l) {
     if (l.section === 'earning' && l.concept === 'base_salary') return t('nomi.c.base_salary')
     if (l.name && l.section !== 'base') return nameOf(l)
-    return t(`nomi.c.${l.concept}`)
+    const k = `nomi.c.${l.concept}`
+    return t(k) === k ? t(`baja.c.${l.concept}`) : t(k)   // conceptos del finiquito (v0.79.0)
   }
   return (
     <>
@@ -168,16 +169,17 @@ export default function PersonnelZoom({ company, initial }) {
                 <li key={s.employee_id}>
                   <button type="button" className={path.employee === s.employee_id ? 'barra-zoom activa' : 'barra-zoom'} onClick={() => go('employee', s.employee_id)}
                           aria-pressed={path.employee === s.employee_id}>
-                    <span className="barra-texto">{s.name}<small>{t(`nom.contract.${s.contract_type}`)}</small></span>
+                    <span className="barra-texto">{s.name}<small>{run.kind === 'termination' ? t('nomi.zoom.termination') : t(`nom.contract.${s.contract_type}`)}</small></span>
                     <span className="barra-pista">
-                      <span className="barra-relleno c640" style={{ width: `${barWidth(s.gross, maxSlip)}%` }} title={`640 ${m(s.gross)}`} />
+                      <span className="barra-relleno c640" style={{ width: `${barWidth(Number(s.gross) - Number(s.indemnity ?? 0), maxSlip)}%` }} title={`640 ${m(Number(s.gross) - Number(s.indemnity ?? 0))}`} />
+                      {Number(s.indemnity) > 0 && <span className="barra-relleno c641" style={{ width: `${barWidth(s.indemnity, maxSlip)}%` }} title={`641 ${m(s.indemnity)}`} />}
                       <span className="barra-relleno c642" style={{ width: `${barWidth(s.ss_employer, maxSlip)}%` }} title={`642 ${m(s.ss_employer)}`} />
                     </span>
                     <span className="barra-importe">{m(s.cost)}</span>
                   </button>
                 </li>))}
             </ul>
-            <p className="leyenda-zoom"><i className="muestra c640" /> {t('nomi.zoom.gross640')} · <i className="muestra c642" /> {t('nomi.zoom.ss642')}</p>
+            <p className="leyenda-zoom"><i className="muestra c640" /> {t('nomi.zoom.gross640')}{run.kind === 'termination' && <> · <i className="muestra c641" /> {t('nomi.zoom.ind641')}</>} · <i className="muestra c642" /> {t('nomi.zoom.ss642')}</p>
             <Check t={t} m={m} diff={run.diff} what={t('nomi.zoom.w3')} />
           </>)}
         </Level>)}
@@ -185,9 +187,9 @@ export default function PersonnelZoom({ company, initial }) {
       {slip && blocks && (
         <Level n={4} title={t('nomi.zoom.l4').replace('{n}', slip.name)}>
           <div className="recibo-bloques">
-            {[['earnings', blocks.earnings, slip.gross, slip.earnings_total], ['employer', blocks.employer, slip.ss_employer, slip.employer_total]].map(([k, list, top, total]) => (
+            {[['earnings', [...blocks.earnings, ...(slip.lines ?? []).filter((l) => l.section === 'indemnity')], slip.gross, slip.earnings_total], ['employer', blocks.employer, slip.ss_employer, slip.employer_total]].map(([k, list, top, total]) => (
               <div key={k} className="recibo-bloque">
-                <h4>{t(`nomi.zoom.block_${k}`)} <small>{m(total)}</small></h4>
+                <h4>{t(`nomi.zoom.block_${k}${k === 'earnings' && Number(slip.indemnity) > 0 ? '641' : ''}`)} <small>{m(total)}</small></h4>
                 <ul className="lista-conceptos">
                   {list.map((l) => {
                     const id = `${l.section}-${l.concept}-${slip.lines.indexOf(l)}`
@@ -203,7 +205,7 @@ export default function PersonnelZoom({ company, initial }) {
                 <Check t={t} m={m} diff={Number(top) - Number(total)} what={t(`nomi.zoom.w4_${k}`)} />
               </div>))}
           </div>
-          <p className="ayuda">{t('nomi.zoom.l4Help')} <Link to={companyPath(company.id, `payroll_slip/${String(run.period).slice(0, 7)}`)}>{t('nomi.zoom.openSlip')}</Link></p>
+          <p className="ayuda">{t('nomi.zoom.l4Help')} <Link to={companyPath(company.id, run.kind === 'termination' ? 'payroll_termination' : `payroll_slip/${String(run.period).slice(0, 7)}`)}>{t(run.kind === 'termination' ? 'nomi.zoom.openFiniquito' : 'nomi.zoom.openSlip')}</Link></p>
         </Level>)}
 
       {slip && (

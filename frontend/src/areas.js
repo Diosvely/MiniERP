@@ -39,7 +39,7 @@ export const AREAS = [
   // v0.78.0 · PERSONAL, área propia (antes un grupo de Gestión empresarial, que se hacía demasiado largo): la nómina del mes,
   // el recibo y el IRPF; el convenio y las horas; y el coste de personal (ADR 0089)
   { id: 'people', groups: [
-    { id: 'payrun', items: ['payroll', 'payroll_slip', 'payroll_irpf'] },
+    { id: 'payrun', items: ['payroll', 'payroll_slip', 'payroll_irpf', 'payroll_termination'] },   // v0.79.0 · Baja y finiquito
     { id: 'staffSetup', items: ['payroll_agreement', 'payroll_hours'] },
     { id: 'staffCost', items: ['personnel'] },
   ] },

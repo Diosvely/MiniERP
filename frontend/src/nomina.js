@@ -223,3 +223,97 @@ export function retribParts(c) {
   const total = parts.reduce((a, p) => a + p.amount, 0)
   return parts.map((p) => ({ ...p, pct: total > 0 ? (p.amount / total) * 100 : 0 }))
 }
+
+// =====================================================================================================================
+// v0.79.0 · NÓMINA III (ADR 0090): la baja, el finiquito y la indemnización. Quien calcula es la base de datos
+// (0118: erp.termination_calc, erp.termination_compare, erp.post_termination); aquí solo se ordena para verlo.
+
+// Las causas de cese, en el orden en que se enseñan, con sus días por año y su tope (para las tarjetas)
+export const CAUSES = [
+  { id: 'resignation', days: 0, cap: null },
+  { id: 'disciplinary', days: 0, cap: null },
+  { id: 'temporary_end', days: 12, cap: null },
+  { id: 'objective', days: 20, cap: 12 },
+  { id: 'unfair', days: 33, cap: 24 },
+]
+
+// Las dos cosas distintas que se cobran al irse: el finiquito (lo que te deben, siempre) y la indemnización (solo en
+// algunos ceses), y lo que se descuenta. Para la barra «finiquito + indemnización − descuentos = líquido».
+export function settlementParts(c) {
+  if (!c) return null
+  const ind = num(c.indemnity?.paid)
+  const fin = Math.round((num(c.gross) - ind) * 100) / 100
+  const ded = Math.round((num(c.ss_employee) + num(c.irpf)) * 100) / 100
+  const total = fin + ind
+  const pct = (v) => (total > 0 ? (v / total) * 100 : 0)
+  return {
+    finiquito: fin, indemnity: ind, deductions: ded, net: num(c.net), total,
+    parts: [
+      { id: 'finiquito', amount: fin, pct: pct(fin) },
+      { id: 'exempt', amount: num(c.indemnity?.exempt), pct: pct(num(c.indemnity?.exempt)) },
+      { id: 'taxable', amount: num(c.indemnity?.taxable), pct: pct(num(c.indemnity?.taxable)) },
+    ],
+  }
+}
+
+// Los pasos del cálculo, en orden de lectura (cada uno con su importe; la web pone el texto y la fórmula)
+export function terminationSteps(c) {
+  if (!c) return []
+  const steps = [
+    { id: 'month', amount: num(c.month?.salary), group: 'finiquito' },
+    { id: 'holidays', amount: num(c.holidays?.amount), group: 'finiquito' },
+    { id: 'extras', amount: num(c.extras?.pending), group: 'finiquito' },
+    { id: 'indemnity', amount: num(c.indemnity?.paid), group: 'indemnity' },
+    { id: 'ss', amount: -num(c.ss_employee), group: 'deduction' },
+    { id: 'irpf', amount: -num(c.irpf), group: 'deduction' },
+  ]
+  return [...steps, { id: 'net', amount: num(c.net), group: 'net' }]
+}
+
+// El comparador de causas: cada cese con su barra (finiquito + indemnización exenta + indemnización que tributa), lo
+// que cobra y lo que tributa y cotiza de la indemnización. La barra más larga marca la escala de todas.
+export function compareCauses(res) {
+  const rows = (res?.causes ?? []).map((x) => {
+    const fin = num(x.finiquito), exempt = num(x.exempt), taxable = num(x.taxable), ind = num(x.indemnity)
+    return {
+      cause: x.cause, finiquito: fin, indemnity: ind, exempt, taxable, net: num(x.net), settlement: num(x.settlement),
+      noContribution: num(x.no_contribution), contributes: Math.round((ind - num(x.no_contribution)) * 100) / 100,
+      daysPerYear: num(x.days_per_year), capped: Boolean(x.capped), hypothetical: Boolean(x.hypothetical),
+      irpf: num(x.irpf), ssEmployee: num(x.ss_employee),
+    }
+  })
+  const max = Math.max(0, ...rows.map((r) => r.settlement))
+  return {
+    max,
+    rows: rows.map((r) => ({
+      ...r,
+      bars: [
+        { id: 'finiquito', amount: r.finiquito, pct: max > 0 ? (r.finiquito / max) * 100 : 0 },
+        { id: 'exempt', amount: r.exempt, pct: max > 0 ? (r.exempt / max) * 100 : 0 },
+        { id: 'taxable', amount: r.taxable, pct: max > 0 ? (r.taxable / max) * 100 : 0 },
+      ],
+    })),
+    best: rows.reduce((b, r) => (b == null || r.net > b.net ? r : b), null)?.cause ?? null,
+  }
+}
+
+// El recibo de saldo y finiquito por bloques: lo que se debe (finiquito), la indemnización, los descuentos, las bases
+// y la aportación de la empresa (con la liquidación complementaria aparte)
+export function finiquitoBlocks(lines) {
+  const of = (...secs) => (lines ?? []).filter((l) => secs.includes(l.section))
+  const comp = (l) => String(l.concept ?? '').startsWith('comp_')
+  const finiquito = of('earning', 'accrual', 'extra_paid').filter((l) => !(l.section === 'accrual'))
+  const indemnity = of('indemnity')
+  const deductions = of('employee', 'irpf')
+  const employer = of('employer')
+  return {
+    finiquito, indemnity, deductions, bases: of('base'),
+    employerMonth: employer.filter((l) => !comp(l)), employerComp: employer.filter(comp),
+    totalFiniquito: sum(finiquito, (l) => l.amount), totalIndemnity: sum(indemnity, (l) => l.amount),
+    totalDeductions: sum(deductions, (l) => l.amount), totalEmployer: sum(employer, (l) => l.amount),
+  }
+}
+
+// Los bloques numerados del recibo de saldo y finiquito («Explicar»): cada uno con su frase (fin.legend.<id>)
+export const FINIQUITO_BLOCKS = ['header', 'worker', 'finiquito', 'indemnity', 'deductions', 'net', 'employer', 'signature']
+export const finiquitoLegend = (t) => FINIQUITO_BLOCKS.map((id, i) => ({ n: i + 1, id, title: t(`baja.legend.${id}.title`), text: t(`baja.legend.${id}.text`) }))

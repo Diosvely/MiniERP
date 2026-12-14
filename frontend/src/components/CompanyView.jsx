@@ -18,6 +18,7 @@ import PayrollAgreement from './PayrollAgreement'
 import PayrollHours from './PayrollHours'
 import PayrollSlip from './PayrollSlip'
 import PayrollIrpf from './PayrollIrpf'
+import PayrollTermination from './PayrollTermination'
 import PersonnelZoom from './PersonnelZoom'
 import TaxForms from './TaxForms'
 import FinancialStatements from './FinancialStatements'
@@ -348,6 +349,7 @@ export default function CompanyView({ company: base, readOnly, canPublish, isOwn
         {section === 'payroll_hours' && <PayrollHours company={company} readOnly={readOnly} />}
         {section === 'payroll_slip' && <PayrollSlip key={params[0] ?? 'ultima'} company={company} initial={params[0]} />}
         {section === 'payroll_irpf' && <PayrollIrpf key={params[0] ?? 'ultima'} company={company} initial={params[0]} />}
+        {section === 'payroll_termination' && <PayrollTermination company={company} readOnly={readOnly} />}
         {section === 'personnel' && <PersonnelZoom key={params[0] ?? 'mes'} company={company} initial={params[0]} />}
         {section === 'settlement' && <TaxSettlement company={company} readOnly={readOnly} />}
         {section === 'forms' && <TaxForms company={company} />}

@@ -63,7 +63,8 @@ la prorrata de las pagas, las horas extra y cada cuota con su base. La visión d
   explicarlo: el ERP no sirve para cumplir esa obligación.
 
 ### Validado en la v0.78 (AF-84 y AF-85)
-- **AT/EP** (tarifa de primas de la disposición adicional cuarta de la Ley 42/2006): **1,95 %** en fábrica (actividad
+- **AT/EP** (tarifa de primas de 2026, la que cita la disposición adicional 61.ª de la LGSS, RDL 3/2026; corregido
+  en la v0.79, AF-90): **1,95 %** en fábrica (actividad
   de condimentos y salsas) y **1,50 %** en oficina (el tipo de la oficina es también el que se propone por defecto al
   crear un empleado). La v0.77 usaba 3,00 % y 1,00 %: la v0.78 recalcula la nómina de abril del caso.
 - **Bases mínimas por grupo de 2026** (Orden PJC/297/2026, art. 3): 1.989,30 (grupo 1), 1.649,70 (2), 1.435,20 (3) y

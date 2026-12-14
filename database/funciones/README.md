@@ -1,6 +1,6 @@
 # Funciones del esquema erp (versión vigente)
 
-Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0117`.
+Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0118`.
 No se edita a mano: el código fuente son las migraciones. Esto es para **estudiar** cada función en su forma
 actual sin rastrear sus redefiniciones.
 
@@ -9,7 +9,7 @@ actual sin rastrear sus redefiniciones.
 - **Tipo:** *invoker* (se ejecuta con los permisos de quien llama: manda la RLS), *security definer* (con los del
   dueño: comprueba ella misma los permisos) o *trigger*.
 
-496 funciones.
+500 funciones.
 
 | Función | Versiones | Vigente en | Tipo |
 |---|---|---|---|
@@ -80,7 +80,7 @@ actual sin rastrear sus redefiniciones.
 | [`cancel_impairment`](cancel_impairment.sql) | 1 | 0043_year_end_adjustments | security definer |
 | [`cancel_inventory`](cancel_inventory.sql) | 1 | 0047_inventory_closing | security definer |
 | [`cancel_payment`](cancel_payment.sql) | 3 | 0106_bills_portfolio | security definer |
-| [`cancel_payroll`](cancel_payroll.sql) | 1 | 0049_payroll | security definer |
+| [`cancel_payroll`](cancel_payroll.sql) | 2 | 0118_payroll_termination | security definer |
 | [`cancel_pro_rata_regularization`](cancel_pro_rata_regularization.sql) | 1 | 0020_pro_rata | invoker |
 | [`cancel_provision_movement`](cancel_provision_movement.sql) | 1 | 0045_provisions | security definer |
 | [`cancel_tax_settlement`](cancel_tax_settlement.sql) | 1 | 0012_tax_settlement | invoker |
@@ -98,7 +98,7 @@ actual sin rastrear sus redefiniciones.
 | [`cash_flow_check`](cash_flow_check.sql) | 3 | 0074_report_simulation | security definer |
 | [`cash_flow_statement`](cash_flow_statement.sql) | 2 | 0074_report_simulation | security definer |
 | [`cash_forecast`](cash_forecast.sql) | 1 | 0104_treasury_forecast | security definer |
-| [`cash_forecast_rows`](cash_forecast_rows.sql) | 2 | 0106_bills_portfolio | security definer |
+| [`cash_forecast_rows`](cash_forecast_rows.sql) | 3 | 0118_payroll_termination | security definer |
 | [`cash_moves_at`](cash_moves_at.sql) | 1 | 0081_treasury_dashboard | security definer |
 | [`cf_account_flows`](cf_account_flows.sql) | 2 | 0066_complete_case | security definer |
 | [`cf_account_map`](cf_account_map.sql) | 1 | 0022_cash_flow | invoker |
@@ -147,7 +147,7 @@ actual sin rastrear sus redefiniciones.
 | [`cost_allocations`](cost_allocations.sql) | 4 | 0114_contribution_margin | security definer |
 | [`cost_case_salsas`](cost_case_salsas.sql) | 5 | 0116_payroll_agreement | invoker |
 | [`cost_case_salsas_budget`](cost_case_salsas_budget.sql) | 1 | 0115_budget | security definer |
-| [`cost_case_salsas_payroll`](cost_case_salsas_payroll.sql) | 2 | 0117_payroll_irpf | security definer |
+| [`cost_case_salsas_payroll`](cost_case_salsas_payroll.sql) | 3 | 0118_payroll_termination | security definer |
 | [`cost_case_salsas_standards`](cost_case_salsas_standards.sql) | 1 | 0113_standard_costing | security definer |
 | [`cost_default_behavior`](cost_default_behavior.sql) | 1 | 0113_standard_costing | invoker |
 | [`cost_margin`](cost_margin.sql) | 1 | 0114_contribution_margin | security definer |
@@ -286,11 +286,11 @@ actual sin rastrear sus redefiniciones.
 | [`invoice_pending`](invoice_pending.sql) | 1 | 0035_payments | invoker |
 | [`irpf_active_months`](irpf_active_months.sql) | 1 | 0117_payroll_irpf | invoker |
 | [`irpf_calc`](irpf_calc.sql) | 1 | 0117_payroll_irpf | security definer |
-| [`irpf_compute`](irpf_compute.sql) | 1 | 0117_payroll_irpf | invoker |
+| [`irpf_compute`](irpf_compute.sql) | 2 | 0118_payroll_termination | invoker |
 | [`irpf_general_pct`](irpf_general_pct.sql) | 1 | 0117_payroll_irpf | invoker |
 | [`irpf_opening_calc`](irpf_opening_calc.sql) | 1 | 0117_payroll_irpf | invoker |
 | [`irpf_opening_suggest`](irpf_opening_suggest.sql) | 1 | 0117_payroll_irpf | security definer |
-| [`irpf_quota`](irpf_quota.sql) | 1 | 0117_payroll_irpf | invoker |
+| [`irpf_quota`](irpf_quota.sql) | 2 | 0118_payroll_termination | invoker |
 | [`irpf_scale`](irpf_scale.sql) | 1 | 0117_payroll_irpf | invoker |
 | [`is_admin`](is_admin.sql) | 3 | 0015_guest_access | invoker |
 | [`is_anonymous`](is_anonymous.sql) | 1 | 0015_guest_access | invoker |
@@ -324,7 +324,7 @@ actual sin rastrear sus redefiniciones.
 | [`match_lines`](match_lines.sql) | 1 | 0105_bank_reconciliation | security definer |
 | [`memory_data`](memory_data.sql) | 1 | 0110_annual_report_notes | security definer |
 | [`memory_moves`](memory_moves.sql) | 1 | 0110_annual_report_notes | security definer |
-| [`month_close_preview`](month_close_preview.sql) | 1 | 0069_monthly_accounting | security definer |
+| [`month_close_preview`](month_close_preview.sql) | 2 | 0118_payroll_termination | security definer |
 | [`my_profile`](my_profile.sql) | 3 | 0072_temporary_companies | security definer |
 | [`my_role`](my_role.sql) | 1 | 0006_security_rls | security definer |
 | [`net_turnover`](net_turnover.sql) | 1 | 0057_corporate_tax | invoker |
@@ -338,12 +338,12 @@ actual sin rastrear sus redefiniciones.
 | [`partner_control_account`](partner_control_account.sql) | 1 | 0009_partners | invoker |
 | [`partner_payment_delay`](partner_payment_delay.sql) | 2 | 0106_bills_portfolio | security definer |
 | [`pay_payroll`](pay_payroll.sql) | 1 | 0049_payroll | security definer |
-| [`payroll_center_split`](payroll_center_split.sql) | 1 | 0116_payroll_agreement | security definer |
+| [`payroll_center_split`](payroll_center_split.sql) | 2 | 0118_payroll_termination | security definer |
 | [`payslip_calc`](payslip_calc.sql) | 3 | 0117_payroll_irpf | invoker |
 | [`payslip_core`](payslip_core.sql) | 1 | 0117_payroll_irpf | invoker |
 | [`pct_text`](pct_text.sql) | 1 | 0051_tax_forms | invoker |
 | [`pending_advances`](pending_advances.sql) | 1 | 0103_treasury_accounts_transfers_advances | invoker |
-| [`personnel_drilldown`](personnel_drilldown.sql) | 1 | 0116_payroll_agreement | security definer |
+| [`personnel_drilldown`](personnel_drilldown.sql) | 2 | 0118_payroll_termination | security definer |
 | [`pgc_account_problem`](pgc_account_problem.sql) | 1 | 0056_grader_fixes | invoker |
 | [`post_bank_line`](post_bank_line.sql) | 2 | 0107_bills_discount_factoring | security definer |
 | [`post_cash_transfer`](post_cash_transfer.sql) | 1 | 0103_treasury_accounts_transfers_advances | security definer |
@@ -356,6 +356,7 @@ actual sin rastrear sus redefiniciones.
 | [`post_payment`](post_payment.sql) | 2 | 0103_treasury_accounts_transfers_advances | security definer |
 | [`post_pro_rata_regularization`](post_pro_rata_regularization.sql) | 1 | 0020_pro_rata | invoker |
 | [`post_tax_settlement`](post_tax_settlement.sql) | 1 | 0012_tax_settlement | invoker |
+| [`post_termination`](post_termination.sql) | 1 | 0118_payroll_termination | security definer |
 | [`pre_tax_result`](pre_tax_result.sql) | 1 | 0057_corporate_tax | invoker |
 | [`preview_invoice`](preview_invoice.sql) | 1 | 0011_invoices | invoker |
 | [`pro_rata_calc`](pro_rata_calc.sql) | 2 | 0042_assets_integration | invoker |
@@ -390,7 +391,7 @@ actual sin rastrear sus redefiniciones.
 | [`revise_provision`](revise_provision.sql) | 1 | 0045_provisions | security definer |
 | [`revoke_company_access`](revoke_company_access.sql) | 2 | 0085_permissions_ownership | security definer |
 | [`run_audit_checks`](run_audit_checks.sql) | 18 | 0107_bills_discount_factoring | security definer |
-| [`run_payroll`](run_payroll.sql) | 3 | 0117_payroll_irpf | security definer |
+| [`run_payroll`](run_payroll.sql) | 4 | 0118_payroll_termination | security definer |
 | [`save_agreement`](save_agreement.sql) | 2 | 0117_payroll_irpf | security definer |
 | [`save_budget`](save_budget.sql) | 1 | 0115_budget | security definer |
 | [`save_cash_account`](save_cash_account.sql) | 1 | 0103_treasury_accounts_transfers_advances | security definer |
@@ -404,7 +405,7 @@ actual sin rastrear sus redefiniciones.
 | [`save_irpf_opening`](save_irpf_opening.sql) | 1 | 0117_payroll_irpf | security definer |
 | [`save_memory_note`](save_memory_note.sql) | 1 | 0110_annual_report_notes | security definer |
 | [`save_payroll_header`](save_payroll_header.sql) | 1 | 0117_payroll_irpf | security definer |
-| [`save_payroll_hours`](save_payroll_hours.sql) | 1 | 0116_payroll_agreement | security definer |
+| [`save_payroll_hours`](save_payroll_hours.sql) | 2 | 0118_payroll_termination | security definer |
 | [`save_statement`](save_statement.sql) | 1 | 0105_bank_reconciliation | security definer |
 | [`set_budget_status`](set_budget_status.sql) | 1 | 0115_budget | security definer |
 | [`set_company_demo`](set_company_demo.sql) | 3 | 0086_synthetic_companies | security definer |
@@ -446,6 +447,9 @@ actual sin rastrear sus redefiniciones.
 | [`temp_leave`](temp_leave.sql) | 1 | 0072_temporary_companies | security definer |
 | [`temp_status`](temp_status.sql) | 1 | 0072_temporary_companies | security definer |
 | [`template_parent`](template_parent.sql) | 1 | 0008_import_accounts | invoker |
+| [`termination_calc`](termination_calc.sql) | 1 | 0118_payroll_termination | security definer |
+| [`termination_compare`](termination_compare.sql) | 1 | 0118_payroll_termination | security definer |
+| [`termination_compute`](termination_compute.sql) | 1 | 0118_payroll_termination | invoker |
 | [`tf_row`](tf_row.sql) | 1 | 0051_tax_forms | invoker |
 | [`tg_cash_account_default`](tg_cash_account_default.sql) | 1 | 0103_treasury_accounts_transfers_advances | trigger |
 | [`tg_company_add_admin`](tg_company_add_admin.sql) | 1 | 0001_core | trigger |

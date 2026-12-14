@@ -2576,8 +2576,9 @@ button.barra-zoom:hover, button.barra-zoom:focus-visible { border-color: var(--p
 .barra-relleno { display: block; height: 100%; }
 .barra-relleno.c640, .muestra.c640 { background: var(--tablero-azul); }
 .barra-relleno.c642, .muestra.c642 { background: var(--tablero-rojo); }
+.barra-relleno.c641, .muestra.c641 { background: var(--tablero-ambar); }   /* v0.79.0 · indemnizaciones */
 .barra-relleno.centro { background: var(--tablero-verde); }
-.barra-relleno:not(.c640):not(.c642):not(.centro) { background: var(--suave); }
+.barra-relleno:not(.c640):not(.c641):not(.c642):not(.centro) { background: var(--suave); }
 .barra-importe { font-variant-numeric: tabular-nums; font-weight: 650; white-space: nowrap; }
 .migas-zoom { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; margin: 10px 0; font-size: .95rem; }
 .migas-flecha { color: var(--suave); }
@@ -2789,3 +2790,84 @@ fieldset.modelo-145 legend { font-weight: 650; padding: 0 6px; }
   body[data-imprimir] .recibo-liquido, body[data-imprimir] .recibo-coste { background: none !important; border: 1px solid #000; }
 }
 :root[data-theme="dark"] .recibo-num { color: #10141c; }
+
+/* --- v0.79.0 · Nómina III: baja, finiquito e indemnización (ADR 0090) --- */
+:root { --fin-fin: var(--tablero-verde); --fin-exenta: var(--tablero-azul); --fin-tributa: var(--tablero-ambar); }
+.opciones-modo.causas { grid-template-columns: repeat(auto-fit, minmax(min(100%, 15em), 1fr)); }
+.fin-dias { font-style: normal; font-size: .78rem; font-weight: 650; color: var(--primario); margin-top: 2px; }
+.fin-dias.cero { color: var(--suave); font-weight: 400; }
+.fin-hecha { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 6px 0 10px;
+  padding: 10px 14px; border-radius: 10px; background: color-mix(in srgb, var(--tablero-verde) 10%, transparent); }
+.fin-hecha p { margin: 0; }
+.fin-dos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16em), 1fr)); gap: 12px; margin: 8px 0 12px; }
+.fin-caja { display: flex; flex-direction: column; gap: 4px; padding: 14px 18px; border-radius: 12px; border: 2px solid var(--borde); }
+.fin-caja span { font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--suave); font-weight: 650; }
+.fin-caja strong { font-size: 2rem; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.fin-caja small { color: var(--suave); }
+.fin-caja.finiquito { border-color: var(--fin-fin); background: color-mix(in srgb, var(--fin-fin) 8%, transparent); }
+.fin-caja.indemnizacion { border-color: var(--fin-exenta); background: color-mix(in srgb, var(--fin-exenta) 8%, transparent); }
+.fin-caja.vacia { border-style: dashed; background: transparent; }
+.fin-caja.vacia strong { color: var(--suave); }
+.fin-barra, .fin-cmp-barra { display: flex; height: 30px; border-radius: 8px; overflow: hidden; background: color-mix(in srgb, var(--borde) 35%, transparent); }
+.fin-barra .tramo, .fin-cmp-barra .tramo { display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 650; font-size: .82rem;
+  font-variant-numeric: tabular-nums; min-width: 3px; }
+:root[data-theme="dark"] .fin-barra .tramo { color: #10141c; }
+.tramo.fin-finiquito, .muestra.fin-finiquito { background: var(--fin-fin); }
+.tramo.fin-exempt, .muestra.fin-exempt { background: var(--fin-exenta); }
+.tramo.fin-taxable, .muestra.fin-taxable { background: var(--fin-tributa); }
+.fin-pasos { list-style: none; padding: 0; margin: 14px 0; display: flex; flex-direction: column; gap: 2px; }
+.fin-paso { display: grid; grid-template-columns: 2em minmax(0, 1fr) auto; gap: 10px; align-items: start; padding: 10px 0; border-bottom: 1px solid var(--borde); }
+.fin-paso h3 { margin: 0; font-size: 1rem; }
+.fin-paso p { margin: 2px 0 0; }
+.fin-paso > strong { font-size: 1.15rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fin-paso > strong.resta { color: var(--nom-irpf); }
+.fin-paso.finiquito .recibo-num { background: var(--fin-fin); }
+.fin-paso.indemnity .recibo-num { background: var(--fin-exenta); }
+.fin-paso.deduction .recibo-num { background: var(--nom-irpf); }
+.fin-paso.net { border-bottom: 2px solid var(--texto); }
+.fin-paso.net .recibo-num { background: var(--texto); }
+.fin-paso.net > strong { font-size: 1.5rem; color: var(--fin-fin); }
+.fin-formula { font-variant-numeric: tabular-nums; }
+.fin-preguntas { display: flex; flex-direction: column; gap: 6px; margin: 10px 0 16px; }
+.fin-preguntas details { border: 1px solid var(--borde); border-radius: 10px; padding: 8px 12px; }
+.fin-preguntas summary { cursor: pointer; font-weight: 650; color: var(--primario); }
+.fin-preguntas p { margin: 6px 0 0; }
+.tabla-asiento-fin { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.tabla-asiento-fin th, .tabla-asiento-fin td { padding: 6px 8px; border-bottom: 1px solid var(--borde); text-align: left; }
+.tabla-asiento-fin .num { text-align: right; }
+.tabla-asiento-fin tr.marcada td { background: color-mix(in srgb, var(--fin-exenta) 10%, transparent); }
+.recibo-titulo { margin: 0 0 8px; }
+.rc-indemnizacion .recibo-seccion th { color: var(--fin-exenta); }
+.recibo-firma { margin-top: 12px; padding: 10px 12px; border: 1px solid var(--borde); border-radius: 8px; }
+.recibo-firma p { margin: 0 0 6px; }
+.aviso-representante { font-size: .85rem; color: var(--suave); border-left: 4px solid var(--nom-irpf); padding-left: 8px; }
+.firmas { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 28px; }
+.firmas span { border-top: 1px solid var(--texto); padding-top: 4px; text-align: center; font-size: .85rem; color: var(--suave); }
+.fin-cmp-filas { display: flex; flex-direction: column; gap: 10px; margin: 10px 0; }
+.fin-cmp-fila { display: grid; grid-template-columns: minmax(11em, 15em) minmax(0, 1fr); gap: 6px 14px; align-items: center; padding: 10px 12px;
+  border: 1px solid var(--borde); border-radius: 10px; }
+.fin-cmp-fila.actual { border: 2px solid var(--primario); }
+.fin-cmp-causa { display: flex; flex-direction: column; gap: 2px; }
+.fin-cmp-causa small { color: var(--suave); }
+.fin-cmp-cifras { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(9em, 1fr)); gap: 4px 14px; margin: 0; }
+.fin-cmp-cifras div { display: flex; flex-direction: column; }
+.fin-cmp-cifras dt { font-size: .75rem; color: var(--suave); text-transform: uppercase; letter-spacing: .04em; }
+.fin-cmp-cifras dd { margin: 0; font-variant-numeric: tabular-nums; }
+@media (max-width: 640px) {
+  .fin-paso { grid-template-columns: 1.8em minmax(0, 1fr); }
+  .fin-paso > strong { grid-column: 2; }
+  .fin-cmp-fila { grid-template-columns: 1fr; }
+}
+@media print {
+  body[data-imprimir] .recibo-firma { break-inside: avoid; }
+  body[data-imprimir] .firmas { margin-top: 28px; }
+  body[data-imprimir] .recibo-firma .aviso-representante { font-size: 7pt; }
+  /* el finiquito trae la liquidación complementaria: más compacto para que quepa en una hoja */
+  body[data-imprimir] .recibo-finiquito { font-size: 7.4pt; }
+  body[data-imprimir] .recibo-finiquito .recibo-empresa h3 { margin: 2px 0; }
+  body[data-imprimir] .recibo-finiquito table :is(td, th) { padding-top: 1px; padding-bottom: 1px; }
+  body[data-imprimir] .recibo-finiquito .rc-bloque { margin-top: 0; margin-bottom: 4px; }
+  body[data-imprimir] .recibo-finiquito .firmas { margin-top: 18px; }
+  body[data-imprimir] .recibo-finiquito .firmas span { font-size: 7pt; }
+  body[data-imprimir] .recibo-finiquito .recibo-firma { padding: 4px 8px; }
+}

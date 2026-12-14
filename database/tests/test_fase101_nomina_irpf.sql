@@ -10,7 +10,8 @@
 --   5. sin parámetros de 2027 no calcula (AF-87);
 --   6. casos: por debajo del límite excluyente 0 %; temporal con un tipo menor del 2 % → 2 %; un concepto que cotiza y
 --      no tributa (entra en la base de SS y no en la de IRPF); acumulados de partida;
---   7. RLS: otra empresa no ve el modelo 145, los acumulados ni el cálculo.
+--   7. RLS: otra empresa no ve el modelo 145, los acumulados ni el cálculo;
+--   8. v0.79.0 (Control): AF-89, tipo mínimo también al regularizar; AF-90, −600 € con más de dos descendientes.
 -- =====================================================================
 \set ON_ERROR_STOP 1
 \set QUIET 1
@@ -150,7 +151,8 @@ do $$ declare e uuid := (select v from public.ctx where k = 'E'); r uuid := (sel
   assert (select sum(debit) from erp.journal_lines where entry_id = j) = 14019.41 and (select sum(credit) from erp.journal_lines where entry_id = j) = 14019.41, 'cuadra: 14.019,41';
   -- el modelo 111 del 2T: las seis nóminas de abril
   assert (select amount from erp.withholding_summary(e, 2026, 2) where withholding_code = 'payroll') = 855.18, 'modelo 111 del 2T: 855,18';
-  assert (select base from erp.withholding_summary(e, 2026, 2) where withholding_code = 'payroll') = 10565.00, 'percepciones 10.565,00';
+  -- v0.79.0: el 2T incluye también la liquidación de Luis de mayo (base 2.114,44, retención 0; fase 102)
+  assert (select base from erp.withholding_summary(e, 2026, 2) where withholding_code = 'payroll') = 10565.00 + 2114.44, 'percepciones 10.565,00 de abril';
   -- los centros del §4.5
   for x in select * from (values ('01', 3145.47), ('02', 3418.81), ('03', 1718.83), ('04', 572.94), ('05', 2802.28), ('90', 2361.08)) v(c, amt) loop
     assert (select sum(amount) from erp.payroll_center_split(r) where center_code = x.c) = x.amt, 'centro ' || x.c;
@@ -237,6 +239,27 @@ reset role;
 delete from erp.ss_rates where year = 2027;
 delete from erp.ss_limits where year = 2027;
 set role authenticated;
+
+-- ---------- 8. Control sobre la v0.78.0 (v0.79.0) ----------
+do $$ declare o uuid := (select v from public.ctx where k = 'O'); t uuid := (select v from public.ctx where k = 'T'); k3 uuid; k2 uuid; q3 jsonb; q2 jsonb; c jsonb; f jsonb; begin
+  -- AF-90 · más de dos descendientes: la base para calcular el tipo baja 600 € (art. 83.3 RIRPF)
+  k3 := erp.save_employee(jsonb_build_object('company_id', o, 'name', 'Tres hijos', 'hire_date', '2026-01-01', 'agreement_group', 'OF',
+    'irpf_auto', true, 'family_situation', 2, 'descendants', 3));
+  k2 := erp.save_employee(jsonb_build_object('company_id', o, 'name', 'Dos hijos', 'hire_date', '2026-01-01', 'agreement_group', 'OF',
+    'irpf_auto', true, 'family_situation', 2, 'descendants', 2));
+  q3 := erp.irpf_calc(k3, '2026-01-31'); q2 := erp.irpf_calc(k2, '2026-01-31');
+  assert (q3->>'large_family')::numeric = 600 and (q2->>'large_family')::numeric = 0, 'AF-90: 600 € solo con más de dos';
+  assert (q3->>'base')::numeric = (q3->>'net_income')::numeric - 2000 - (q3->>'reduction')::numeric - 600, 'AF-90: base − 600 (un peldaño más)';
+  assert (q2->>'base')::numeric = (q2->>'net_income')::numeric - 2000 - (q2->>'reduction')::numeric, 'con dos, sin los 600';
+  -- AF-89 · contrato de menos de un año con un tipo regularizado menor del 2 % → 2,00 (art. 86.2 RIRPF)
+  f := erp.payslip_core(t, '2026-04-30', true);
+  perform erp.save_irpf_opening(jsonb_build_object('employee_id', t, 'year', 2026, 'months', 3, 'gross', 3 * (f->>'taxable')::numeric + 300,
+    'ss', 3 * (f->>'ss_employee')::numeric, 'irpf', 300, 'irpf_pct', 6));
+  c := erp.irpf_calc(t, '2026-04-30');
+  assert c->>'mode' = 'regularized' and not (c->>'below_limit')::boolean, 'AF-89: regulariza y pasa del límite';
+  assert (c->>'reg_raw_pct')::numeric < 2 and (c->>'pct')::numeric = 2.00, 'AF-89: ' || (c->>'reg_raw_pct') || ' → 2,00';
+  perform erp.save_irpf_opening(jsonb_build_object('employee_id', t, 'year', 2026, 'months', 0));
+end $$;
 
 -- ---------- 7. Permisos ----------
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000b2', false) \gset

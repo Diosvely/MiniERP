@@ -24,6 +24,7 @@ export const SCREENS = [
   { id: 'payroll_hours', group: 'menuAccounting' },       // v0.77.0 · horas por centro de coste
   { id: 'payroll_slip', group: 'menuAccounting' },        // v0.77.0 · el recibo de salario explicado
   { id: 'payroll_irpf', group: 'menuAccounting' },        // v0.78.0 · el IRPF paso a paso y la regularización (ADR 0089)
+  { id: 'payroll_termination', group: 'menuAccounting' }, // v0.79.0 · baja, finiquito e indemnización (ADR 0090)
   { id: 'personnel', group: 'menuAccounting' },           // v0.77.0 · zoom en gastos de personal (PyG → horas)
   { id: 'invoices', group: 'menuInvoices', basic: true },
   { id: 'payments', group: 'menuInvoices', basic: true },

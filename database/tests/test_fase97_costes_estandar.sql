@@ -254,7 +254,7 @@ do $$ declare r jsonb; e uuid; begin
   insert into public.ctx values ('C', e);
   assert (select status from erp.cost_months where company_id = e and month = 3) = 'draft', 'completo: marzo en borrador';
   assert (select count(*) from erp.cost_months where company_id = e and status = 'closed') = 2, 'completo: enero y febrero cerrados';
-  assert (select count(*) from erp.case_progress(e) where status = 'done') = 23, 'completo: 23 pasos hechos (falta cerrar marzo)'; -- v0.77.0: + nomina de abril
+  assert (select count(*) from erp.case_progress(e) where status = 'done') = 24, 'completo: 24 pasos hechos (falta cerrar marzo)'; -- v0.77.0: + nomina de abril; v0.79.0: + baja de Luis
   perform erp.close_cost_month((select id from erp.cost_months where company_id = e and month = 3));
   assert public.pyg(e, '2026-03-01', '2026-03-31') = 21034.51, 'completo: cerrar marzo da 21.034,51';
 end $$;

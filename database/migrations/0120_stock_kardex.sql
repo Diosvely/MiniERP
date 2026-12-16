@@ -65,10 +65,10 @@ create table if not exists erp.stock_moves (
   kind          text not null check (kind in ('purchase', 'issue', 'return', 'count')),
   qty_input     numeric(14, 3) not null check (qty_input >= 0),      -- compra, vale y devolución: la cantidad; recuento: lo contado
   amount_input  numeric(14, 2) check (amount_input >= 0),            -- compra: el importe sin impuestos
-  center_id     uuid references erp.cost_centers (id) on delete restrict,   -- vale y devolución: el centro de coste
+  center_id     uuid references erp.cost_centers (id) on delete cascade,   -- vale y devolución: el centro de coste
   order_id      uuid,                                                 -- v0.82: el pedido (hoy siempre vacío)
-  return_of     uuid references erp.stock_moves (id) on delete restrict,    -- devolución: el vale del que vuelve
-  invoice_id    uuid references erp.invoices (id) on delete restrict,       -- compra: la factura recibida
+  return_of     uuid references erp.stock_moves (id) on delete cascade,    -- devolución: el vale del que vuelve
+  invoice_id    uuid references erp.invoices (id) on delete cascade,       -- compra: la factura recibida
   invoice_line  smallint,
   note          text check (length(note) <= 200),
   -- la valoración (la escribe erp.stock_revalue con el método del año)
@@ -115,7 +115,7 @@ create table if not exists erp.stock_months (
 comment on table erp.stock_months is 'Warehouse close of a month: the change in inventories entry (31 / 611, 32 / 612) and its balance check';
 
 -- La factura de compra con material
-alter table erp.invoice_lines add column if not exists material_id uuid references erp.materials (id) on delete restrict;
+alter table erp.invoice_lines add column if not exists material_id uuid references erp.materials (id) on delete cascade;
 alter table erp.invoice_lines add column if not exists quantity numeric(14, 3) check (quantity > 0);
 
 -- Índices de las claves foráneas (fase 23)

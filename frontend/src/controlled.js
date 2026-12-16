@@ -40,6 +40,7 @@ export function moduleScreen(modules) {
   if (m.includes('equity')) return 'equity'   // v0.42.0
   if (m.includes('grants')) return 'grants'   // v0.44.0
   if (m.includes('costs') && !m.includes('inventory')) return 'cost_month'   // v0.72.0
+  if (m.includes('stock')) return 'stock'   // v0.81.0 · la 31 y la 32: el cierre de almacén (antes que el inventario)
   if (m.includes('accruals') || m.includes('impairments') || m.includes('provisions') || m.includes('inventory')) return 'adjustments'   // v0.36.0 / v0.37.0
   return 'journal'
 }

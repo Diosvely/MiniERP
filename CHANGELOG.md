@@ -2,6 +2,32 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [0.81.0] - 2026-12-16
+### Añadido
+- **Costes VII: almacén con inventario permanente (vales, precio medio y FIFO)** (ADR 0092, diseño v0.81.0):
+  - **materiales** con su unidad, su cuenta de existencias (31 o 32) y de compras (601 o 602); **método de valoración
+    por empresa y año** (precio medio ponderado por defecto, o FIFO; el LIFO no): no se cambia en un año con
+    movimientos;
+  - **kárdex** (`stock_moves`): entrada por compra desde la factura recibida (material y cantidad en la línea), salida
+    con vale a un centro de coste (`order_id` preparado y vacío para la 0.82), devolución al coste con el que salió y
+    regularización por recuento. Sin stock negativo; en orden de fecha; nada en un mes cerrado;
+  - **precio medio** recalculado en cada entrada y **FIFO** por lotes (`stock_lots`), las dos con la misma función
+    (`erp.stock_valuate`), que también usa **`erp.stock_compare_methods`** (sin guardar nada);
+  - **cierre de almacén del mes** (`erp.stock_close_month`): el saldo final del kárdex contra la variación de
+    existencias (31 / 611 o 32 / 612), con el **cuadre obligatorio** compras − variación = vales + diferencias de
+    inventario; se puede reabrir con contraasiento;
+  - **enlace con costes:** con el almacén activo, el material de cada centro sale de los vales y las diferencias de
+    inventario van a lo no incorporable; el cuadre con el grupo 6 suma la 611 / 612 a sus compras.
+- **Pantalla «Almacén»** en Costes: kárdex con gráfico del saldo, vales y devoluciones, recuento, cierre del mes con el
+  cuadre, comparar métodos (con la lección del diseño) y materiales. Diálogos de confirmación en todo lo que crea.
+- **Caso «Salsas Laurisilva»:** el aceite de mayo a precio medio (dos compras, dos vales, una devolución y el
+  recuento), con su cierre de almacén en «completo» (310 / 611 1.347,86). Pasos 30 a 33.
+- Migración **0120**; pruebas **fase 104** y `tests/stock.test.js` (precio medio y FIFO como funciones puras).
+### Cambiado
+- **AF-101 (textos):** la pregunta de la indemnización exenta y la leyenda de lo pactado por encima de la legal.
+- **AF-99:** el ADR 0091 dice que las vacaciones del finiquito quedan fuera del coste como simplificación (lectura A).
+- La 31 y la 32 las mueven el inventario del cierre o el cierre de almacén (cuentas controladas).
+
 ## [0.80.0] - 2026-12-16
 ### Añadido
 - **Costes VI: la mano de obra de la nómina real, en tarifa y eficiencia** (ADR 0091, diseño v0.80.0):

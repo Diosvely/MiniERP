@@ -32,6 +32,10 @@ nómina y horas pero no costes (AF-100): esta versión carga abril en costes.
    liquidación complementaria): van, aparte, a lo no incorporable, y el cuadre con la financiera sigue a 0. El centro
    90 (oficina) queda fuera del coste del producto. El zoom de gastos de personal (`payroll_center_split`) lo sigue
    enseñando todo.
+   **Simplificación del ERP (AF-99, lectura A, confirmada en el diseño v0.81.0):** las vacaciones pagadas en un
+   finiquito (y su Seguridad Social) quedan fuera del coste de la hora y del coste del producto, igual que la
+   indemnización. Se podría defender que entren, porque pagan trabajo ya hecho (lectura B), pero cambia muy poco y
+   complicaría el €/h de un solo mes. Si Diosvely decide la lectura B, se cambia aquí.
 4. **Las fórmulas, por centro** (`erp.labour_variance`):
    - €/h real = mano de obra real / horas reales;
    - horas estándar del trabajo = horas estándar por unidad × actividad real;

@@ -2,6 +2,38 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [0.80.0] - 2026-12-16
+### Añadido
+- **Costes VI: la mano de obra de la nómina real, en tarifa y eficiencia** (ADR 0091, diseño v0.80.0):
+  - **Ficha de costo ampliada** (AF-98): horas estándar por unidad y €/h estándar de los centros de fábrica, con su
+    mano de obra a capacidad normal. Las tasas y el estándar por caja no cambian;
+  - **una sola fuente de mano de obra**: en un mes con nómina, la mano de obra de cada centro sale de la nómina,
+    repartida por horas (`erp.cost_month_inputs` y `erp.payroll_center_cost`); la del parte no se suma;
+  - **qué entra en el €/h** (AF-99): sin la indemnización ni las vacaciones de un finiquito con su Seguridad Social,
+    que van a lo no incorporable;
+  - **`erp.labour_variance`**: por centro, €/h real, horas estándar del trabajo, tarifa, eficiencia, subactividad de la
+    mano de obra, efecto en el coste y el puente con la desviación de conversión (al céntimo).
+- **Pestaña «Mano de obra»** en el Escandallo: las cifras del mes, el aviso de horas pagadas (AF-100), un gráfico de
+  dos barras por centro con su frase, la tabla de tarifa y eficiencia y el puente. En la Ficha de costo, las horas y
+  el €/h estándar; en el Parte del mes, de dónde sale la mano de obra.
+- **Caso «Salsas Laurisilva»:** abril en costes (compras, suministros, gestoría, seguro, amortización y parte), en
+  borrador, con la mano de obra de la nómina de abril. Pasos 26 a 29.
+- Migración **0119**.
+### Cambiado
+- **AF-94:** en el despido objetivo, la exención del IRPF llega hasta lo que correspondería por improcedente (art. 7.e
+  LIRPF); el campo de indemnización pactada aparece también en «objetivo». La cotización no cambia.
+- **AF-95:** con antigüedad anterior al 12-02-2012, el tope del improcedente es de 720 días de salario (DT 11.ª ET).
+- **AF-96:** la indemnización pactada solo se envía y se tiene en cuenta en improcedente u objetivo.
+- **AF-97 y AF-92 (textos):** sin «pendiente de Control» en el aviso del art. 49.2 ET; el ADR 0090 cita el art. 147.1
+  LGSS y el 87.2.3.º y 87.3 RIRPF, y añade lo que queda fuera; el comparador dice que el improcedente se calcula como
+  reconocido; textos de contingencias comunes, antigüedad y situación 2 del modelo 145.
+- Un presupuesto nuevo copia los fijos del último mes con su mano de obra de la nómina.
+### Pruebas
+- **Fase 103** (nueva): la ficha ampliada, abril (actividades, subactividad, coste, cuadre 28.204,33, desviación
+  989,82), la mano de obra (tarifa, eficiencia, subactividad, efecto) y el puente al céntimo, AF-99 con la baja de Luis
+  y RLS. Fase 102: AF-94, AF-95 y AF-96. Fases 97 a 99: recuentos.
+- `tests/costs6.test.js`: las fórmulas de tarifa y eficiencia con las cifras de abril; `tests/finiquito.test.js`: AF-96.
+
 ## [0.79.1] - 2026-12-14
 ### Corregido
 - **La barra del coste al neto** (recibo de salario): los tramos estrechos, como el IRPF y la Seguridad Social del

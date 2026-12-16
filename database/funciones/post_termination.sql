@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.post_termination · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0118_payroll_termination   →   la vigente es la de 0118_payroll_termination
+-- Definida en: 0118_payroll_termination 0119_labour_variance   →   la vigente es la de 0119_labour_variance
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.post_termination(p jsonb)
@@ -72,7 +72,8 @@ begin
   insert into erp.terminations (company_id, employee_id, termination_date, cause, vacation_days_taken, recognized, agreed_indemnity,
                                 run_id, status, prev_end_date, detail)
   values (e.company_id, e.id, v_date, p->>'cause', coalesce((p->>'vacation_days_taken')::numeric, 0), coalesce((p->>'recognized')::boolean, false),
-          nullif(p->>'agreed_indemnity', '')::numeric, v_run, 'posted', e.end_date, c)
+          case when p->>'cause' in ('unfair', 'objective') then nullif(p->>'agreed_indemnity', '')::numeric end,   -- AF-96
+          v_run, 'posted', e.end_date, c)
   returning id into v_id;
   update erp.employees set end_date = v_date where id = e.id;   -- §2.7: de baja; no entra en las nóminas siguientes
   return jsonb_build_object('termination_id', v_id, 'run_id', v_run, 'entry_no', v_no, 'net', c->'net', 'gross', c->'gross');

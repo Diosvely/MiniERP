@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.cost_month_calc · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0111_process_costing 0112_process_costing_wip 0113_standard_costing   →   la vigente es la de 0113_standard_costing
+-- Definida en: 0111_process_costing 0112_process_costing_wip 0113_standard_costing 0119_labour_variance   →   la vigente es la de 0119_labour_variance
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.cost_month_calc(p_month uuid)
@@ -110,7 +110,7 @@ begin
          coalesce(sum(i.amount) filter (where c.kind = 'finished'), 0),
          coalesce(sum(i.amount) filter (where c.kind = 'outside'), 0)
   into v_mat, v_conv, v_over, v_outside
-  from erp.cost_inputs i join erp.cost_centers c on c.id = i.center_id where i.month_id = p_month;
+  from erp.cost_month_inputs(p_month) i join erp.cost_centers c on c.id = i.center_id where i.month_id = p_month;
   v_prod := v_mat + v_conv + v_over;
   select coalesce(sum((x->>'cost')::numeric), 0) into v_finished from jsonb_array_elements(coalesce(v_products, '[]')) x;
   select coalesce(sum((x->>'wip_value')::numeric), 0), coalesce(sum((x->>'open_wip')::numeric), 0),
@@ -142,7 +142,7 @@ begin
   conv_std as (select sl.product_id, sl.center_id, sl.norm, sl.price from sl where sl.kind = 'conversion'),
   real_m as (
     select i.center_id, i.product_id, i.description, sum(coalesce(i.quantity, 0)) as q, sum(i.amount) as a
-    from erp.cost_inputs i where i.month_id = p_month and i.concept = 'material' and i.product_id is not null
+    from erp.cost_month_inputs(p_month) i where i.month_id = p_month and i.concept = 'material' and i.product_id is not null
     group by i.center_id, i.product_id, i.description),
   std_m as (
     select sl.* from sl where sl.kind = 'material'
@@ -249,12 +249,12 @@ begin
   -- Lo no incorporable, por centro y cuenta
   select jsonb_agg(jsonb_build_object('center', c.code, 'account', i.account, 'description', i.description, 'amount', i.amount)
                    order by c.code, i.sort) into v_out
-  from erp.cost_inputs i join erp.cost_centers c on c.id = i.center_id where i.month_id = p_month and c.kind = 'outside';
+  from erp.cost_month_inputs(p_month) i join erp.cost_centers c on c.id = i.center_id where i.month_id = p_month and c.kind = 'outside';
 
   -- El cuadre: por cuenta del grupo 6, la analítica frente a la financiera del mes. Cada subcuenta de la financiera va
   -- a la cuenta de la analítica que más se le parece (el prefijo más largo); lo que no encaja sale en «6» (otras).
-  with codes as (select distinct i.account as code from erp.cost_inputs i where i.month_id = p_month),
-  ana as (select i.account as code, sum(i.amount) as amount from erp.cost_inputs i where i.month_id = p_month group by i.account),
+  with codes as (select distinct i.account as code from erp.cost_month_inputs(p_month) i where i.month_id = p_month),
+  ana as (select i.account as code, sum(i.amount) as amount from erp.cost_month_inputs(p_month) i where i.month_id = p_month group by i.account),
   fin_lines as (
     select g.account_no, sum(l.debit - l.credit) as amount
     from erp.journal_lines l join erp.journal_entries e on e.id = l.entry_id join erp.gl_accounts g on g.id = l.gl_account_id
@@ -302,6 +302,8 @@ begin
     'variances', jsonb_build_object('lines', coalesce(v_lines, '[]'), 'by_center', coalesce(v_by_center, '[]'),
                'by_product', coalesce(v_by_product, '[]'), 'standard', coalesce(v_standard, '[]'),
                'total', coalesce((select sum((b->>'total')::numeric) from jsonb_array_elements(coalesce(v_by_product, '[]')) b), 0)),
+    -- v0.80.0 · de dónde sale la mano de obra del mes: de la nómina (si la hay) o del parte
+    'payroll', erp.cost_payroll_summary(p_month),
     'balance', coalesce(v_balance, '[]'),
     'balanced', coalesce(v_balance, '[]') <> '[]'::jsonb
                 and not exists (select 1 from jsonb_array_elements(v_balance) b where (b->>'difference')::numeric <> 0),

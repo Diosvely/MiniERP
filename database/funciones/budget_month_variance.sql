@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.budget_month_variance · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0115_budget   →   la vigente es la de 0115_budget
+-- Definida en: 0115_budget 0119_labour_variance   →   la vigente es la de 0119_labour_variance
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.budget_month_variance(p_budget uuid, p_month uuid)
@@ -83,7 +83,7 @@ begin
         from (select f.scope, f.account, f.amount as bud, null::numeric as act from erp.budget_fixed f where f.budget_id = p_budget and f.month = m.month
               union all
               select erp.expense_scope(c.kind), btrim(i.account), null, i.amount
-              from erp.cost_inputs i join erp.cost_centers c on c.id = i.center_id
+              from erp.cost_month_inputs(p_month) i join erp.cost_centers c on c.id = i.center_id
               where i.month_id = p_month and i.concept <> 'material' and coalesce(i.behavior, 'fixed') = 'fixed'
                 and c.kind in ('production', 'finished', 'outside')) k
         group by k.scope, k.account) z;

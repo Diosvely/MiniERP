@@ -91,7 +91,7 @@ do $$ declare e uuid := (select v from public.ctx where k = 'E'); l jsonb; r jso
 
   -- cambiarla: la gestoría, variable → se vuelve a marcar marzo (en borrador) y no enero (cerrado)
   r := erp.save_expense_behaviour(jsonb_build_object('company_id', e, 'rows', '[{"scope": "admin", "prefix": "623", "behavior": "variable"}]'::jsonb));
-  assert (r->>'remarked')::int = 1, 'marzo: un coste vuelto a marcar: ' || r::text;
+  assert (r->>'remarked')::int = 2, 'marzo y abril: un coste vuelto a marcar en cada uno: ' || r::text;   -- v0.80.0: + abril en borrador
   assert (select (x#>>'{totals,fixed}')::numeric from (select erp.cost_margin((select v from public.ctx where k = 'M')) x) z) = 14025,
     'con la gestoría variable, los fijos bajan a 14.025';
   assert (select behavior from erp.cost_inputs i join erp.cost_centers c on c.id = i.center_id join erp.cost_months m on m.id = i.month_id

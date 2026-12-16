@@ -1,6 +1,6 @@
 // v0.79.0 · Nómina III (ADR 0090): el comparador de causas, el recibo de saldo y finiquito y sus textos «Explicar»
 import { describe, expect, it } from 'vitest'
-import { CAUSES, FINIQUITO_BLOCKS, compareCauses, finiquitoBlocks, finiquitoLegend, settlementParts, terminationSteps } from '../src/nomina'
+import { AGREED_CAUSES, CAUSES, FINIQUITO_BLOCKS, agreedToSend, compareCauses, finiquitoBlocks, finiquitoLegend, settlementParts, terminationSteps } from '../src/nomina'
 import es from '../src/i18n/es'
 import en from '../src/i18n/en'
 
@@ -106,5 +106,19 @@ describe('recibo de saldo y finiquito', () => {
   it('las frases del §1 del diseño', () => {
     expect(es.baja.faq.what.a).toMatch(/Siempre se cobra/)
     expect(es.baja.faq.refund.a).toMatch(/declaración de la renta/)
+  })
+})
+
+// v0.80.0 · AF-96: la indemnización pactada solo se envía en improcedente u objetivo
+describe('agreedToSend (AF-96)', () => {
+  it('solo improcedente y objetivo', () => {
+    expect(AGREED_CAUSES).toEqual(['unfair', 'objective'])
+    expect(agreedToSend({ cause: 'unfair', agreed: '15000' })).toBe('15000')
+    expect(agreedToSend({ cause: 'objective', agreed: '10000,5' })).toBe('10000.5')
+  })
+  it('con otra causa o vacío, nada', () => {
+    expect(agreedToSend({ cause: 'resignation', agreed: '15000' })).toBeNull()
+    expect(agreedToSend({ cause: 'temporary_end', agreed: '15000' })).toBeNull()
+    expect(agreedToSend({ cause: 'unfair', agreed: '' })).toBeNull()
   })
 })

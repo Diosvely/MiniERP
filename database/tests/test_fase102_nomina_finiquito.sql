@@ -10,7 +10,8 @@
 --   4. la baja: Luis no entra en las nóminas de mayo ni de junio;
 --   5. casos: fin de contrato temporal (12 días, tributa y no cotiza); improcedente reconocido en conciliación por
 --      encima de la legal (la legal exenta, el exceso tributa y cotiza); objetivo con más de 12 mensualidades (tope);
---      improcedente anterior al 12-02-2012 (45 días); dimisión (sin indemnización); pagas no prorrateadas (la parte
+--      improcedente anterior al 12-02-2012 (45 días; tope de 720 días, AF-95); objetivo pactado (AF-94); lo pactado con otra
+--      causa (AF-96); dimisión (sin indemnización); pagas no prorrateadas (la parte
 --      pendiente entra en el finiquito); cese a mitad de mes; deshacer;
 --   6. RLS: otra empresa no ve ni hace bajas.
 -- =====================================================================
@@ -173,7 +174,7 @@ do $$ declare e uuid := (select v from public.ctx where k = 'E'); l uuid := (sel
 end $$;
 
 -- ---------- 5. Casos de prueba ----------
-do $$ declare o uuid; tmp uuid; unf uuid; old uuid; res uuid; mid uuid; c jsonb; r jsonb; j uuid; begin
+do $$ declare o uuid; tmp uuid; unf uuid; old uuid; res uuid; mid uuid; o98 uuid; c jsonb; r jsonb; j uuid; begin
   insert into erp.companies (name, industry, tax_territory, created_by)
   values ('Taller de bajas (ficticia)', 'services', 'canary_islands', auth.uid()) returning id into o;
   insert into public.ctx values ('O', o);
@@ -188,6 +189,8 @@ do $$ declare o uuid; tmp uuid; unf uuid; old uuid; res uuid; mid uuid; c jsonb;
   old := erp.save_employee(jsonb_build_object('company_id', o, 'name', 'Veterana', 'hire_date', '1990-01-01', 'agreement_group', 'OF', 'irpf_pct', 15));
   res := erp.save_employee(jsonb_build_object('company_id', o, 'name', 'Dimite', 'hire_date', '2026-01-01', 'agreement_group', 'OF', 'irpf_pct', 10));
   mid := erp.save_employee(jsonb_build_object('company_id', o, 'name', 'Mitad', 'hire_date', '2026-01-01', 'agreement_group', 'OF', 'irpf_pct', 10));
+  -- v0.80.0 · AF-95: antigüedad de 1998 (el tramo anterior al 12-02-2012 no llega a 720 días)
+  o98 := erp.save_employee(jsonb_build_object('company_id', o, 'name', 'Antigua', 'hire_date', '1998-02-01', 'agreement_group', 'OF', 'irpf_pct', 15));
   insert into public.ctx values ('RES', res);
 
   -- fin de contrato temporal: 12 días por año, TRIBUTA y no cotiza (21.000 / 365 = 57,5342 × 12 × 1 año)
@@ -224,8 +227,34 @@ do $$ declare o uuid; tmp uuid; unf uuid; old uuid; res uuid; mid uuid; c jsonb;
   -- improcedente con antigüedad anterior al 12-02-2012: 45 días hasta esa fecha y 33 después; manda el tramo anterior
   c := public.calc(old, '2026-05-31', 'unfair', 0, true);
   assert (c->'service'->>'months_pre_2012')::int = 266, 'meses hasta el 12-02-2012';
-  assert (c->'indemnity'->>'legal')::numeric = round((c->'regulator'->>'daily')::numeric * 45 * 266 / 12, 2), 'el tramo de 45 días es el tope (más de 24 mensualidades)';
+  assert (c->'indemnity'->>'legal')::numeric = round((c->'regulator'->>'daily')::numeric * 45 * 266 / 12, 2), 'el tramo de 45 días es el tope (más de 720 días de salario)';
   assert (c->'indemnity'->>'legal')::numeric <= round(42 * (c->'regulator'->>'annual')::numeric / 12, 2), 'nunca más de 42 mensualidades';
+
+  -- v0.80.0 · AF-95: con antigüedad anterior al 12-02-2012 y el tramo anterior por debajo, el tope es de 720 días de
+  -- salario (DT 11.ª ET), no de 24 mensualidades (730 días)
+  c := public.calc(o98, '2026-05-31', 'unfair', 0, true);
+  assert (c->'indemnity'->>'capped')::boolean, 'AF-95: con tope';
+  assert (c->'indemnity'->>'legal')::numeric = round((c->'regulator'->>'daily')::numeric * 720, 2), 'AF-95: 720 días de salario: ' || (c->'indemnity'->>'legal');
+  assert (c->'indemnity'->>'legal')::numeric < round(24 * (c->'regulator'->>'annual')::numeric / 12, 2), 'AF-95: menos que 24 mensualidades';
+  -- desde el 12-02-2012 siguen las 24 mensualidades (la objetiva de la Veterana ya lo comprueba con 12)
+  -- v0.80.0 · AF-94: despido objetivo con lo pactado por encima de los 20 días: exento hasta lo del improcedente (33 días)
+  c := public.calc(unf, '2026-05-31', 'objective', 0, false, 15000);
+  assert (c->'indemnity'->>'legal')::numeric = 7678.90 and (c->'indemnity'->>'unfair_limit')::numeric = 12670.19, 'AF-94: legal 20 días y límite del improcedente: ' || (c->'indemnity')::text;
+  assert (c->'indemnity'->>'exempt')::numeric = 12670.19 and (c->'indemnity'->>'taxable')::numeric = 2329.81, 'AF-94: exento hasta 12.670,19; tributa el resto';
+  assert (c->'indemnity'->>'contributes')::numeric = 15000 - 7678.90, 'AF-94: la cotización no cambia: solo se excluye la legal de 20 días';
+  c := public.calc(unf, '2026-05-31', 'objective', 0, false, 10000);
+  assert (c->'indemnity'->>'exempt')::numeric = 10000 and (c->'indemnity'->>'taxable')::numeric = 0, 'AF-94: 10.000 pactados, todo exento';
+  assert (select l->>'tax' from jsonb_array_elements(c->'lines') l where l->>'concept' = 'indemnity_excess') = 'exempt', 'AF-94: el exceso, exento';
+  assert (c->>'irpf_base')::numeric = (c->'month'->>'taxable')::numeric + (c->'holidays'->>'amount')::numeric, 'AF-94: sin IRPF por la indemnización';
+  -- v0.80.0 · AF-96: lo pactado solo cuenta en improcedente u objetivo; con otra causa se ignora
+  c := public.calc(unf, '2026-05-31', 'resignation', 0, false, 15000);
+  assert (c->'indemnity'->>'paid')::numeric = 0 and (c->>'agreed') is null, 'AF-96: pactar en improcedente y pasar a dimisión: indemnización 0';
+  c := public.calc(unf, '2026-05-31', 'disciplinary', 0, false, 15000);
+  assert (c->'indemnity'->>'paid')::numeric = 0, 'AF-96: despido disciplinario: 0';
+  r := erp.post_termination(jsonb_build_object('employee_id', res, 'date', '2026-05-31', 'cause', 'resignation', 'agreed_indemnity', 5000));
+  assert (select agreed_indemnity from erp.terminations where id = (r->>'termination_id')::uuid) is null, 'AF-96: no se guarda lo pactado en una dimisión';
+  assert (select indemnity from erp.payslips where run_id = (r->>'run_id')::uuid) = 0, 'AF-96: sin indemnización en el recibo';
+  perform erp.cancel_payroll((r->>'run_id')::uuid);
 
   -- dimisión: sin indemnización; se contabiliza sin 641
   r := erp.post_termination(jsonb_build_object('employee_id', res, 'date', '2026-05-31', 'cause', 'resignation', 'vacation_days_taken', 5));

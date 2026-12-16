@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.cost_margin · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0114_contribution_margin   →   la vigente es la de 0114_contribution_margin
+-- Definida en: 0114_contribution_margin 0119_labour_variance   →   la vigente es la de 0119_labour_variance
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.cost_margin(p_month uuid)
@@ -63,7 +63,7 @@ begin
   from (select cc.code, cc.name, cc.name_en, cc.kind, cc.sort,
                coalesce(sum(i.amount) filter (where i.concept <> 'material' and coalesce(i.behavior, 'fixed') = 'fixed'), 0) as fx,
                coalesce(sum(i.amount) filter (where i.concept <> 'material' and i.behavior = 'variable'), 0) as vr
-        from erp.cost_centers cc join erp.cost_inputs i on i.center_id = cc.id and i.month_id = m.id
+        from erp.cost_centers cc join erp.cost_month_inputs(m.id) i on i.center_id = cc.id and i.month_id = m.id
         where cc.kind in ('production', 'finished', 'outside')
         group by cc.code, cc.name, cc.name_en, cc.kind, cc.sort) z;
   select coalesce(sum((x->>'fixed')::numeric) filter (where x->>'kind' <> 'outside'), 0),
@@ -77,7 +77,7 @@ begin
   --   materiales: real − norma × trabajo del mes × precio estándar (precio + cantidad de la capa 3);
   --   conversión variable: real − coste variable por unidad × actividad real.
   -- Los fijos no tienen desviación aquí: van enteros, con su subactividad dentro.
-  select coalesce(sum(i.amount), 0) into v_mat_real from erp.cost_inputs i where i.month_id = m.id and i.concept = 'material';
+  select coalesce(sum(i.amount), 0) into v_mat_real from erp.cost_month_inputs(m.id) i where i.month_id = m.id and i.concept = 'material';
   select coalesce(sum((l->>'standard')::numeric), 0) into v_mat_std
   from jsonb_array_elements(coalesce(c#>'{variances,lines}', '[]')) l where l->>'type' = 'price';
   select coalesce(sum(a.eu_conv * coalesce(r.variable_rate, 0)), 0) into v_conv_var_std

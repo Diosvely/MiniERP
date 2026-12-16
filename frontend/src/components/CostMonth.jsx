@@ -144,6 +144,10 @@ export default function CostMonth({ company, readOnly }) {
       <section className="tarjeta">
         <h2>{t('cost.inputsTitle')}</h2>
         <p className="ayuda">{t('cost.inputsIntro')}</p>
+        {calc.payroll?.source === 'payroll' && (   /* v0.80.0 · la mano de obra sale de la nómina (ADR 0091) */
+          <p className="nota-fuente">ⓘ {t('cost.lab.fromPayroll').replace('{list}', (calc.payroll.centers ?? [])
+            .map((c) => `${c.center} ${money(c.amount, language)} € (${quantity(c.hours, language)} h)`).join(' · '))}
+            {Number(calc.payroll.ignored) > 0 && ` ${t('cost.lab.ignored').replace('{a}', money(calc.payroll.ignored, language))}`}</p>)}
         <div className="tabla-ancha">
           <table className="tabla-costes parte-costes">
             <thead><tr><th>{t('cost.col.concept')}</th><th>{t('cost.col.product')}</th><th>{t('cost.col.account')}</th>

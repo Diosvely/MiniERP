@@ -190,6 +190,12 @@ La lista completa de funciones, por áreas. Antes estaba en el README. Volver al
   presupuestada de cada mes y del año) y pantalla **«Presupuesto frente a real»** (la cuenta de gestión del mes frente
   a la presupuestada, la diferencia repartida en precio, volumen, mezcla, costes y fijos con diferencia 0, una cascada
   en SVG a mano y el acumulado del año con los meses cerrados).
+  **Capa 6** (v0.80.0, ADR 0091), con **abril** en el caso: en los meses con nómina, la **mano de obra sale de la
+  nómina** repartida por las horas de cada centro (sin la indemnización ni las vacaciones de un finiquito, que van a lo
+  no incorporable); la **Ficha de costo** lleva las horas y el €/h estándar de cada centro; y el escandallo, la pestaña
+  **«Mano de obra»**: la desviación partida en **tarifa** (el precio de la hora) y **eficiencia** (las horas), con la
+  subactividad de la mano de obra restada una vez, un gráfico de dos barras por centro, el aviso de que las horas de la
+  nómina son las pagadas y el puente con la desviación de conversión.
 - **Caso completo** «Taller Atlántico SL»: un ejercicio entero de una SL canaria, de la constitución a las cuentas
   anuales, que el motor carga con cada módulo y compara al céntimo con el cálculo a mano (97 cifras). Desde la lista de
   empresas se carga **completo** o **hasta el cierre** (el cierre lo haces tú), y la pantalla «Caso» enseña cada

@@ -182,7 +182,8 @@ do $$ declare e uuid := (select v from public.ctx where k = 'E'); b uuid; r json
   b := erp.create_budget(jsonb_build_object('company_id', e, 'year', 2027));
   assert (select status from erp.budgets where id = b) = 'draft', 'nace en borrador';
   r := erp.budget_pyg(b, 1);
-  assert (r->>'boxes')::numeric = 0 and (r->>'fixed')::numeric = 14325, 'sin cajas y con los fijos del último mes (14.325)';
+  -- v0.80.0: el último mes es abril, con la mano de obra de la nómina (14.019,41) + 681 900 + 625 450 + 623 300
+  assert (r->>'boxes')::numeric = 0 and (r->>'fixed')::numeric = 15669.41, 'sin cajas y con los fijos del último mes (15.669,41): ' || (r->>'fixed');
   assert public.prod(r, 'P', 'price') = 70, 'a su precio de venta';
   assert public.falla(format('select erp.create_budget(%L::jsonb)', jsonb_build_object('company_id', e, 'year', 2027)), 'already exists'),
     'uno por año';

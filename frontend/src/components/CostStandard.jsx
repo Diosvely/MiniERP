@@ -118,9 +118,10 @@ export default function CostStandard({ company }) {
         <h2>{t('cost.std.ratesTitle')}</h2>
         <p className="ayuda">{t('cost.std.ratesIntro')}</p>
         <div className="tabla-ancha">
-          <table className="tabla-costes">
+          <table className="tabla-costes ficha-tasas">
             <thead><tr><th>{t('cost.col.center')}</th><th className="num">{t('cost.sub.capacity')}</th><th className="num">{t('cost.std.fixed')}</th>
-              <th className="num">{t('cost.std.fixedRate')}</th><th className="num">{t('cost.std.variable')}</th><th className="num">{t('cost.std.rate')}</th></tr></thead>
+              <th className="num">{t('cost.std.fixedRate')}</th><th className="num">{t('cost.std.variable')}</th><th className="num">{t('cost.std.rate')}</th>
+              <th className="num">{t('cost.std.labourHours')}</th><th className="num">{t('cost.std.labourRate')}</th><th className="num">{t('cost.std.labourStd')}</th></tr></thead>
             <tbody>
               {rates.map((r) => {
                 const u = t(`cost.unit.${r.unit}`)
@@ -130,11 +131,17 @@ export default function CostStandard({ company }) {
                     <td className="num">{m(r.fixed_cost)}</td>
                     <td className="num">{u4(r.fixed_rate)} € / {u}</td>
                     <td className="num">{Number(r.variable_rate) ? `${u4(r.variable_rate)} € / ${u}` : '—'}</td>
-                    <td className="num"><strong>{u4(r.rate)} € / {u}</strong></td></tr>)
+                    <td className="num"><strong>{u4(r.rate)} € / {u}</strong></td>
+                    <td className="num">{r.labour_hours != null ? `${quantity(r.labour_hours, language)} h / ${u}` : '—'}</td>
+                    <td className="num">{r.labour_rate != null ? `${unitMoney(r.labour_rate, language, 2)} € / h` : '—'}</td>
+                    <td className="num">{r.labour_std != null
+                      ? <>{m(r.labour_std)} <small className="nota-celda">{t('cost.std.labourStdHint').replace('{h}', quantity(r.hours_at_capacity, language))}</small></>
+                      : <small className="nota-celda">{t('cost.std.noLabour')}</small>}</td></tr>)
               })}
             </tbody>
           </table>
         </div>
+        <p className="ayuda">{t('cost.std.labourHelp')}</p>
       </section>
 
       {product && (

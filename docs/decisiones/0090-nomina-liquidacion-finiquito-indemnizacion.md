@@ -3,7 +3,8 @@
 - **Fecha:** 2026-12-13
 - **Versión:** v0.79.0 (migración 0118, pruebas fase 102)
 - **Estado:** aceptada (diseño v0.79.0 de 13-12-2026). Tercera y última de la serie de nómina a fondo (ADR 0088 y
-  0089). Amplía el ADR 0036 (nóminas).
+  0089). Amplía el ADR 0036 (nóminas). **Actualizada en la v0.80.0** (migración 0119, ADR 0091) con las correcciones
+  de Control AF-94, AF-95 y AF-97: las cifras de Luis no cambian.
 
 ## Contexto
 
@@ -22,7 +23,11 @@ el ERP no lo enseñaba.
 2. **Cinco causas** con su indemnización legal: baja voluntaria (0), despido disciplinario procedente (0), fin de
    contrato temporal (12 días por año, art. 49.1.c ET), despido objetivo (20 días por año, tope 12 mensualidades,
    art. 53 ET) y despido improcedente (33 días por año, tope 24 mensualidades, art. 56 ET; con la regla de 45 días
-   para el tiempo anterior al 12-02-2012, DT 11.ª ET).
+   para el tiempo anterior al 12-02-2012, DT 11.ª ET). **v0.80.0 · AF-95:** con antigüedad anterior al 12-02-2012,
+   el tope es de **720 días de salario** (no 24 mensualidades), salvo que el tramo anterior dé más días: entonces
+   manda ese tramo, con un máximo de 42 mensualidades (DT 11.ª ET). Desde el 12-02-2012, 24 mensualidades.
+   **v0.80.0 · AF-96:** la cantidad pactada solo existe en el despido improcedente y en el objetivo; con otra causa
+   se ignora.
 3. **El cálculo** (`erp.termination_calc`, todo en SQL, cada paso visible en la web):
    - **salario del mes** hasta el día del cese (días / 30);
    - **pagas pendientes** si no están prorrateadas (lo devengado y no cobrado);
@@ -32,10 +37,14 @@ el ERP no lo enseñaba.
      extra) / 365, y **antigüedad** en años con los meses incompletos como completos;
    - **indemnización** = salario de un día × días por año × años, con su tope;
    - **Seguridad Social**: el mes cotiza como siempre; las vacaciones no disfrutadas cotizan en una **liquidación
-     complementaria** (art. 147.2.c LGSS) con los mismos tipos. La indemnización legal **no cotiza**;
-   - **IRPF**: se recalcula la cuota del año con la fecha de cese (§4). La indemnización legal está **exenta** hasta
+     complementaria** (art. 147.1 LGSS) con los mismos tipos. La indemnización legal **no cotiza**;
+   - **IRPF**: se recalcula la cuota del año con la fecha de cese (§4): al cesar, el año se cierra en la fecha de baja,
+     sin prever los meses que faltan (art. 87.2.3.º y 87.3 RIRPF). La indemnización legal está **exenta** hasta
      180.000 € (art. 7.e LIRPF); lo que la pase tributa con la **reducción del 30 %** si la antigüedad pasa de dos
-     años (art. 18.2 LIRPF).
+     años (art. 18.2 LIRPF). **v0.80.0 · AF-94:** en el **despido objetivo**, la exención llega hasta lo que
+     correspondería por **improcedente** (33 días, con sus topes y el máximo de 180.000 €), no solo hasta los 20 días:
+     un objetivo pactado por encima de la legal puede quedar exento en todo o en parte. La cotización no cambia: solo
+     se excluye la legal de 20 días.
 4. **El asiento** (`erp.post_termination`): 640 (salario, pagas y vacaciones), **641 Indemnizaciones**, 642 (cuota de
    la empresa con la complementaria) a 476, 4751 y 465. Se guarda como una nómina de tipo «finiquito»: así el pago,
    el modelo 111, el control de la 465 y la 476 y el zoom de gastos de personal lo ven sin cambiar nada más.
@@ -49,7 +58,8 @@ el ERP no lo enseñaba.
    el **comparador de causas**, que calcula cuatro (el despido disciplinario procedente da lo mismo que la baja
    voluntaria) sin contabilizar nada.
 8. **Fuera** (§6 del diseño): despido colectivo, ERTE, salarios de tramitación, readmisión, afiliación a la Seguridad
-   Social, certificado de empresa e incapacidad temporal.
+   Social, certificado de empresa e incapacidad temporal. Y (v0.80.0, AF-97): el salario regulador no suma los
+   variables ni las horas extra habituales, y la liquidación complementaria no aplica la base máxima de cotización.
 
 ### Control (AF-89 y AF-90)
 - **AF-89:** el tipo mínimo del 2 % (contrato de menos de un año) o el 15 % (relación especial) se aplica también al
@@ -59,12 +69,14 @@ el ERP no lo enseñaba.
   DA 61.ª de la LGSS (RDL 3/2026).
 - **AF-91** no se toca: lo decide Diosvely.
 
+### Regularización del IRPF al cese (confirmada por Control, AF-97)
+- Al cesar, el año se cierra en la fecha de baja (art. 87.2.3.º y 87.3 RIRPF): se suman lo cobrado y lo que se cobra
+  en la liquidación, sin prever los meses que faltan, y se calcula la cuota del año. Si no pasa del límite excluyente,
+  la cuota es 0 y el IRPF del finiquito es 0. Lo ya retenido en enero a abril **no se devuelve** en la nómina: se
+  recupera en la declaración de la renta. Si la cuota sale positiva, el tipo nuevo es (cuota − retenido) / lo que se
+  cobra ahora, con los mínimos del AF-89.
+
 ### Pendiente de validar por Diosvely
-- **Regularización del IRPF al cese (§3.3 del diseño):** al cesar, el año se cierra en la fecha de baja: se suman lo
-  cobrado y lo que se cobra en la liquidación, sin prever los meses que faltan, y se calcula la cuota del año. Si no
-  pasa del límite excluyente, la cuota es 0 y el IRPF del finiquito es 0. Lo ya retenido en enero a abril **no se
-  devuelve** en la nómina: se recupera en la declaración de la renta. Si la cuota sale positiva, el tipo nuevo es
-  (cuota − retenido) / lo que se cobra ahora, con los mínimos del AF-89.
 - **Plus de transporte extrasalarial:** el diseño lo deja fuera del salario regulador (por eso sale 18.200 €). En el
   caso pasa de salarial a extrasalarial; sigue cotizando y tributando, y la nómina de abril no cambia.
 - **Antigüedad de Luis:** alta el 01-03-2024 (antes 07-01-2025), como pide el diseño. Sin trienios en ningún caso:

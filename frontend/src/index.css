@@ -2884,3 +2884,21 @@ fieldset.modelo-145 legend { font-weight: 650; padding: 0 6px; }
   body[data-imprimir] .recibo-finiquito .firmas span { font-size: 7pt; }
   body[data-imprimir] .recibo-finiquito .recibo-firma { padding: 4px 8px; }
 }
+
+/* v0.80.0 · Costes VI: la pestaña «Mano de obra» (ADR 0091). Una tarjeta por centro con sus dos barras */
+.mano-obra-centros { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin: 8px 0; }
+.mano-obra-centro { margin: 0; padding: 10px 12px; border: 1px solid var(--borde); border-radius: 8px; background: var(--tarjeta); }
+.mano-obra-centro figcaption { font-weight: 600; margin-bottom: 4px; }
+.mano-obra-centro p.ayuda { margin: 4px 0 0; }
+.mano-obra-barras { display: block; overflow: visible; }
+.mano-obra-barras .cero { stroke: var(--suave); stroke-width: 1; }
+.mano-obra-barras .etiqueta { fill: var(--texto); font-size: 12px; }
+.mano-obra-barras .valor { fill: var(--texto); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.aviso.horas-pagadas { margin: 8px 0; }
+
+/* v0.80.0 · Tasas de la ficha con horas y €/h estándar: cabeceras en dos líneas para que quepan las 9 columnas */
+.ficha-tasas th { white-space: normal; min-width: 64px; line-height: 1.25; vertical-align: bottom; }
+.ficha-tasas td:first-child { min-width: 150px; }
+.ficha-tasas td.num { white-space: nowrap; }
+/* v0.80.0 · Nota informativa (no es un error): de dónde sale la mano de obra del mes */
+.nota-fuente { margin: 8px 0 12px; padding: 8px 12px; border-left: 3px solid var(--primario, #2563eb); background: color-mix(in srgb, var(--primario, #2563eb) 6%, transparent); border-radius: 4px; }

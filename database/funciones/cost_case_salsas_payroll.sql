@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.cost_case_salsas_payroll · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0116_payroll_agreement 0117_payroll_irpf 0118_payroll_termination   →   la vigente es la de 0118_payroll_termination
+-- Definida en: 0116_payroll_agreement 0117_payroll_irpf 0118_payroll_termination 0119_labour_variance   →   la vigente es la de 0119_labour_variance
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.cost_case_salsas_payroll(e uuid)
@@ -51,5 +51,7 @@ begin
   perform erp.post_termination(jsonb_build_object('employee_id', (select id from erp.employees where company_id = e and name = 'Luis'),
     'date', '2026-05-31', 'cause', 'objective', 'vacation_days_taken', 0));
   perform erp.case_mark(e, 25);
+  -- v0.80.0 · 26 a 29. Abril en costes, con la mano de obra de la nómina (§3 del diseño v0.80.0), en borrador
+  perform erp.cost_case_salsas_april(e);
 end $function$
 ;

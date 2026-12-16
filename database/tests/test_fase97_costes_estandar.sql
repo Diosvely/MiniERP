@@ -71,7 +71,7 @@ do $$ declare r jsonb; e uuid; begin
     ('J', (select id from erp.cost_months where company_id = e and year = 2026 and month = 1)),
     ('F', (select id from erp.cost_months where company_id = e and year = 2026 and month = 2)),
     ('M', (select id from erp.cost_months where company_id = e and year = 2026 and month = 3));
-  assert (select count(*) from erp.cost_months where company_id = e and status = 'draft') = 3, 'enero, febrero y marzo, en borrador';
+  assert (select count(*) from erp.cost_months where company_id = e and status = 'draft') = 4, 'enero, febrero, marzo y abril, en borrador';   -- v0.80.0: + abril
   assert (select jsonb_object_agg(code, normal_capacity) from erp.cost_centers where company_id = e and normal_capacity is not null)
        = '{"01": 1000, "02": 2500, "03": 10000, "04": 850, "05": 850}'::jsonb, 'capacidades normales del §3.1';
   -- fijo o variable (§2.2): mano de obra, amortización, jefe de planta y seguro, fijos; agua, energía y otros, variables
@@ -254,7 +254,7 @@ do $$ declare r jsonb; e uuid; begin
   insert into public.ctx values ('C', e);
   assert (select status from erp.cost_months where company_id = e and month = 3) = 'draft', 'completo: marzo en borrador';
   assert (select count(*) from erp.cost_months where company_id = e and status = 'closed') = 2, 'completo: enero y febrero cerrados';
-  assert (select count(*) from erp.case_progress(e) where status = 'done') = 24, 'completo: 24 pasos hechos (falta cerrar marzo)'; -- v0.77.0: + nomina de abril; v0.79.0: + baja de Luis
+  assert (select count(*) from erp.case_progress(e) where status = 'done') = 27, 'completo: 27 pasos hechos (falta cerrar marzo; el parte de abril es analisis)'; -- v0.77.0: + nomina de abril; v0.79.0: + baja de Luis; v0.80.0: + compras, suministros y amortizacion de abril
   perform erp.close_cost_month((select id from erp.cost_months where company_id = e and month = 3));
   assert public.pyg(e, '2026-03-01', '2026-03-31') = 21034.51, 'completo: cerrar marzo da 21.034,51';
 end $$;

@@ -262,6 +262,14 @@ export const CAUSES = [
   { id: 'unfair', days: 33, cap: 24 },
 ]
 
+// v0.80.0 · AF-96: la indemnización pactada solo existe en el despido improcedente y en el objetivo; con otra causa no
+// se envía (y la base de datos la ignora)
+export const AGREED_CAUSES = ['unfair', 'objective']
+export function agreedToSend(form) {
+  if (!AGREED_CAUSES.includes(form?.cause) || form?.agreed == null || form.agreed === '') return null
+  return String(form.agreed).replace(',', '.')
+}
+
 // Las dos cosas distintas que se cobran al irse: el finiquito (lo que te deben, siempre) y la indemnización (solo en
 // algunos ceses), y lo que se descuenta. Para la barra «finiquito + indemnización − descuentos = líquido».
 export function settlementParts(c) {

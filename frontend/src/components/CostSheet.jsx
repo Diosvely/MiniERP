@@ -6,6 +6,7 @@ import { useCostMonth } from '../useCostMonth'
 import { CostEmpty } from './CostCenters'
 import CostBuildup from './CostBuildup'
 import CostDestination from './CostDestination'
+import CostLabourView from './CostLabourView'
 import CostVarianceView from './CostVarianceView'
 import ErrorBox from './ErrorBox'
 import Loading from './Loading'
@@ -15,11 +16,12 @@ import Loading from './Loading'
 // v0.73.0 (ADR 0084): la producción en curso y la merma anormal de cada centro, el coste medio del almacén y el gráfico
 // «Dónde ha ido el coste del mes».
 // v0.74.0 (ADR 0085): la pestaña «Desviaciones» (el mes frente a la ficha de costo) y la subactividad en «Dónde ha ido».
+// v0.80.0 (ADR 0091): la pestaña «Mano de obra» (tarifa y eficiencia por centro, con la nómina real).
 export default function CostSheet({ company }) {
   const { t, language } = useI18n()
   const { data, error, setMonthId } = useCostMonth(company)
   const [picked, setPicked] = useState(null)
-  const [view, setView] = useState('sheet')   // v0.74.0 · «sheet» (escandallo) o «variances» (desviaciones)
+  const [view, setView] = useState('sheet')   // «sheet» (escandallo), «variances» (desviaciones, v0.74.0) o «labour» (v0.80.0)
   if (error) return <section className="tarjeta"><h2>{t('cost.sheetTitle')}</h2>{error === 'dbMissing' ? <p>{t('cost.dbMissing')}</p> : <ErrorBox error={error} company={company} />}</section>
   if (!data) return <Loading />
   if (!data.month || !data.calc) return <CostEmpty title={t('cost.sheetTitle')} />
@@ -45,7 +47,7 @@ export default function CostSheet({ company }) {
 
   const tabs = (
     <div className="pestanas-acceso vistas-escandallo" role="tablist" aria-label={t('cost.sheetTitle')}>
-      {['sheet', 'variances'].map((v) => (
+      {['sheet', 'variances', 'labour'].map((v) => (
         <button key={v} type="button" role="tab" aria-selected={view === v} className={view === v ? 'activa' : ''} onClick={() => setView(v)}>
           {t(`cost.view.${v}`)}
         </button>))}
@@ -54,7 +56,7 @@ export default function CostSheet({ company }) {
     <div className="escandallo-cabecera">
       <div>
         <h2>{t('cost.sheetTitle')}</h2>
-        <p className="ayuda">{t(view === 'variances' ? 'cost.var.question' : 'cost.sheetQuestion')}</p>
+        <p className="ayuda">{t(view === 'variances' ? 'cost.var.question' : view === 'labour' ? 'cost.lab.question' : 'cost.sheetQuestion')}</p>
       </div>
       <div className="fila">
         {months.length > 1 && (
@@ -66,6 +68,12 @@ export default function CostSheet({ company }) {
         <span className={`insignia estado-mes ${month.status}`}>{when} · {t(`cost.status.${month.status}`)}</span>
       </div>
     </div>)
+  if (view === 'labour') return (
+    <section className="tarjeta escandallo">
+      {header}
+      {tabs}
+      <CostLabourView month={month} centers={centers} company={company} />
+    </section>)
   if (view === 'variances') return (
     <section className="tarjeta escandallo">
       {header}

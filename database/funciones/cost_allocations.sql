@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.cost_allocations · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0111_process_costing 0112_process_costing_wip 0113_standard_costing 0114_contribution_margin   →   la vigente es la de 0114_contribution_margin
+-- Definida en: 0111_process_costing 0112_process_costing_wip 0113_standard_costing 0114_contribution_margin 0119_labour_variance   →   la vigente es la de 0119_labour_variance
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.cost_allocations(p_month uuid)
@@ -12,7 +12,7 @@ AS $function$
   with sub as (select s.center_id, s.subactivity from erp.cost_subactivity(p_month) s where s.subactivity <> 0),
   fx as (   -- los costes fijos de cada centro: comunes (product_id nulo) y directos a cada producto
     select i.center_id, i.product_id, sum(i.amount) as fixed
-    from erp.cost_inputs i where i.month_id = p_month and i.concept <> 'material' and i.behavior = 'fixed'
+    from erp.cost_month_inputs(p_month) i where i.month_id = p_month and i.concept <> 'material' and i.behavior = 'fixed'
     group by i.center_id, i.product_id),
   fx_share as (
     select f.center_id, f.product_id, f.fixed, s.subactivity,
@@ -27,7 +27,7 @@ AS $function$
     select i.center_id, sum(i.amount) filter (where i.concept = 'material') as mat,
            sum(i.amount) filter (where i.concept <> 'material')
              - coalesce((select ss.sub from sub_split ss where ss.center_id = i.center_id and ss.product_id is null), 0) as conv
-    from erp.cost_inputs i where i.month_id = p_month and i.product_id is null group by i.center_id),
+    from erp.cost_month_inputs(p_month) i where i.month_id = p_month and i.product_id is null group by i.center_id),
   base as (
     select a.center_id, a.product_id, p.code, a.eu_mat as qm, a.eu_conv as qc
     from erp.cost_activity(p_month) a join erp.cost_products p on p.id = a.product_id),
@@ -48,7 +48,7 @@ AS $function$
     select i.center_id, i.product_id, sum(i.amount) filter (where i.concept = 'material') as m,
            sum(i.amount) filter (where i.concept <> 'material')
              - coalesce((select ss.sub from sub_split ss where ss.center_id = i.center_id and ss.product_id = i.product_id), 0) as c
-    from erp.cost_inputs i where i.month_id = p_month and i.product_id is not null group by i.center_id, i.product_id)
+    from erp.cost_month_inputs(p_month) i where i.month_id = p_month and i.product_id is not null group by i.center_id, i.product_id)
   select x.center_id, x.product_id, sum(coalesce(x.m, 0)), sum(coalesce(x.c, 0))
   from (select * from alloc union all select * from direct) x
   group by x.center_id, x.product_id;

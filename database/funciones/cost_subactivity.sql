@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.cost_subactivity · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0113_standard_costing   →   la vigente es la de 0113_standard_costing
+-- Definida en: 0113_standard_costing 0119_labour_variance   →   la vigente es la de 0119_labour_variance
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.cost_subactivity(p_month uuid)
@@ -13,7 +13,7 @@ AS $function$
   fx as (
     select i.center_id, coalesce(sum(i.amount) filter (where i.behavior = 'fixed'), 0) as fixed,
            coalesce(sum(i.amount) filter (where i.behavior is distinct from 'fixed'), 0) as variable
-    from erp.cost_inputs i where i.month_id = p_month and i.concept <> 'material' group by i.center_id)
+    from erp.cost_month_inputs(p_month) i where i.month_id = p_month and i.concept <> 'material' group by i.center_id)
   select c.id, c.normal_capacity, coalesce(act.a, 0), coalesce(fx.fixed, 0), coalesce(fx.variable, 0),
          case when c.normal_capacity > 0 and coalesce(act.a, 0) < c.normal_capacity
               then round(coalesce(fx.fixed, 0) * (1 - coalesce(act.a, 0) / c.normal_capacity), 2) else 0 end

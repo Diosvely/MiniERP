@@ -284,3 +284,42 @@ export function behaviourGroups(rows) {
   for (const k of Object.keys(by)) by[k].sort((a, b) => a.prefix.localeCompare(b.prefix))
   return by
 }
+
+// v0.80.0 · COSTES VI (ADR 0091): la desviación de mano de obra, partida en TARIFA (¿la hora costó más o menos?) y
+// EFICIENCIA (¿se usaron más o menos horas?). Las cifras del mes las calcula erp.labour_variance (0119); aquí, las mismas
+// fórmulas para la ayuda y las pruebas, y lo que dibuja la pestaña «Mano de obra».
+//   tarifa       = mano de obra real − €/h estándar × horas reales
+//   eficiencia   = (horas reales − horas estándar del trabajo) × €/h estándar
+//   subactividad = mano de obra real × (1 − actividad / capacidad normal), solo si la actividad es menor
+//   efecto       = tarifa + eficiencia − subactividad de la MO (lo que de verdad cambia el coste del producto)
+export function labourSplit({ labour, hours, stdHoursPerUnit, stdRate, activity, capacity }) {
+  const mo = Number(labour) || 0, h = Number(hours) || 0, sr = Number(stdRate) || 0, act = Number(activity) || 0
+  const cap = Number(capacity) || 0
+  const stdHours = Math.round(Number(stdHoursPerUnit) * act * 1000) / 1000
+  const rate = r2(mo - sr * h)
+  const efficiency = r2((h - stdHours) * sr)
+  const idle = cap > 0 && act < cap ? 1 - act / cap : 0
+  const subactivity = r2(mo * idle)
+  return { stdHours, actualRate: h > 0 ? mo / h : null, stdLabour: r2(stdHours * sr), rate, efficiency, subactivity,
+           effect: r2(rate + efficiency - subactivity) }
+}
+
+// Las barras de cada centro con análisis: tarifa y eficiencia (positiva = desfavorable, sube el coste), en una escala
+// común para que se comparen los centros
+export function labourBars(lv) {
+  const rows = (lv?.centers ?? []).filter((c) => c.analysed)
+    .map((c) => ({ center: c.center, rate: Number(c.rate_variance) || 0, efficiency: Number(c.efficiency_variance) || 0,
+                   effect: Number(c.effect) || 0, hours: Number(c.actual_hours) || 0, stdHours: Number(c.std_hours) || 0,
+                   actualRate: c.actual_rate == null ? null : Number(c.actual_rate), stdRate: Number(c.std_rate) || 0 }))
+  const max = Math.max(1, ...rows.flatMap((r) => [Math.abs(r.rate), Math.abs(r.efficiency)]))
+  return { rows, max }
+}
+
+// Qué le ha pasado a la mano de obra de un centro, para decirlo con palabras: la hora (cara, barata o igual) y las horas
+// (de más, de menos o justas). Devuelve las claves de los textos.
+export function labourStory(r) {
+  const hourKey = r.rate > 0 ? 'dearer' : r.rate < 0 ? 'cheaper' : 'same'
+  const diff = Math.round((r.hours - r.stdHours) * 1000) / 1000
+  const hoursKey = diff > 0 ? 'more' : diff < 0 ? 'fewer' : 'exact'
+  return { hourKey, hoursKey, diff: Math.abs(diff) }
+}

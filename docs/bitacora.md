@@ -2414,3 +2414,16 @@ portada; el glosario, el README y once ADR.
   y si van dos seguidos, uno hacia cada lado. La regla está en `flowLabels` (nomina.js), con su prueba.
 - **Lo aprendido:** un umbral en % no basta en el móvil: 9 % de una barra de 340 px son 30 px, menos que «574,41».
 
+## 2026-12-16 · v0.80.0 · Costes VI: la mano de obra de la nómina real, en tarifa y eficiencia
+- **Por qué:** la desviación de conversión decía cuánto se había desviado un centro, pero no si era por el precio de la
+  hora o por las horas. Marzo tenía costes sin nómina y abril, nómina sin costes. Es la primera versión del plan para
+  llegar a 9,5 en gestión (0.80 a 0.88).
+- **Qué se hizo:** la migración 0119 con las horas y el €/h estándar en la ficha, la mano de obra sacada de la nómina
+  en los meses con nómina (sin indemnización ni vacaciones de finiquito), `erp.labour_variance` con el puente, abril en
+  costes en el caso, la pestaña «Mano de obra» del escandallo y las correcciones de Control AF-92 y AF-94 a AF-97.
+- **Lo aprendido:** las cifras de abril solo salen con marzo cerrado: el mes toma la producción en curso del último mes
+  cerrado, y con marzo abierto era la de febrero. Y el coste por producto sale a 1 o 2 céntimos del diseño porque el
+  programa redondea en cada centro (cada centro pasa céntimos al siguiente) y el diseño al final; el total, la
+  subactividad y toda la mano de obra salen exactos, sin ajustar nada. Leer la mano de obra desde una función en vez
+  de copiarla al parte evita dos fuentes que se desincronicen si se anula una nómina.
+

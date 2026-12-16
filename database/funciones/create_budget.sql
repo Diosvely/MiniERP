@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.create_budget · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0115_budget   →   la vigente es la de 0115_budget
+-- Definida en: 0115_budget 0119_labour_variance   →   la vigente es la de 0119_labour_variance
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.create_budget(p jsonb)
@@ -25,7 +25,7 @@ begin
   insert into erp.budget_fixed (budget_id, company_id, month, scope, account, amount)
   select v_id, v_company, g.m, x.scope, x.account, x.amount
   from (select erp.expense_scope(c.kind) as scope, btrim(i.account) as account, sum(i.amount) as amount
-        from erp.cost_inputs i join erp.cost_centers c on c.id = i.center_id
+        from erp.cost_month_inputs(v_last) i join erp.cost_centers c on c.id = i.center_id
         where i.month_id = v_last and i.concept <> 'material' and coalesce(i.behavior, 'fixed') = 'fixed'
           and c.kind in ('production', 'finished', 'outside')
         group by 1, 2) x, generate_series(1, 12) g(m);

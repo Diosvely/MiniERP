@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.termination_compute · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0118_payroll_termination   →   la vigente es la de 0118_payroll_termination
+-- Definida en: 0118_payroll_termination 0119_labour_variance   →   la vigente es la de 0119_labour_variance
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.termination_compute(e erp.employees, p_date date, p_cause text, p_taken numeric, p_recognized boolean DEFAULT false, p_agreed numeric DEFAULT NULL::numeric)
@@ -25,7 +25,7 @@ declare
   v_start date; v_age interval; v_months int; v_annual numeric; v_daily numeric; v_monthly numeric; v_dpy int := 0; v_cap_m int;
   v_legal_raw numeric := 0; v_legal numeric := 0; v_cap numeric; v_capped boolean := false; v_mpre int := 0; v_mpost int; v_pre_amt numeric;
   v_paid numeric; v_exempt numeric := 0; v_excess numeric; v_tax_ind numeric; v_red_ind numeric := 0; v_ind_irpf numeric;
-  v_exempt_cause boolean; v_bonus numeric := 0;
+  v_exempt_cause boolean; v_bonus numeric := 0; v_unfair numeric := 0;
   -- liquidación complementaria
   v_comp_base numeric; v_cee numeric := 0; v_cer numeric := 0; v_cdet jsonb := '[]';
   -- IRPF
@@ -42,6 +42,8 @@ begin
   if p_cause = 'temporary_end' and e.contract_type <> 'temporary' then
     v_warn := v_warn || jsonb_build_object('code', 'not_temporary');   -- solo como simulación (comparador)
   end if;
+  -- v0.80.0 · AF-96: lo pactado solo existe en el improcedente y en el objetivo; con otra causa se ignora
+  if p_cause not in ('unfair', 'objective') then p_agreed := null; end if;
 
   -- ---------- §2.2 · el mes del cese: los días trabajados (mes comercial de 30 días) ----------
   c := erp.payslip_core(e.id, v_period, false);
@@ -131,7 +133,9 @@ begin
       v_mpost := v_months - v_mpre;
       v_pre_amt := round(v_daily * 45 * v_mpre / 12, 2);
       v_legal_raw := v_pre_amt + round(v_daily * 33 * v_mpost / 12, 2);
-      v_cap := case when v_pre_amt > round(24 * v_annual / 12, 2) then least(v_pre_amt, round(42 * v_annual / 12, 2)) else round(24 * v_annual / 12, 2) end;
+      -- v0.80.0 · AF-95: el tope es de 720 días de salario (DT 11.ª ET), salvo que lo anterior al 12-02-2012 dé más
+      --           días: entonces manda eso, con un máximo de 42 mensualidades
+      v_cap := case when v_pre_amt > round(720 * v_daily, 2) then least(v_pre_amt, round(42 * v_annual / 12, 2)) else round(720 * v_daily, 2) end;
     else
       v_legal_raw := round(v_daily * v_dpy * v_months / 12, 2);
       v_cap := case when v_cap_m is not null then round(v_cap_m * v_annual / 12, 2) end;   -- los topes, sobre el mismo salario
@@ -147,7 +151,12 @@ begin
   -- §2.5 · exenta solo la legal: despido objetivo (causas económicas, técnicas, organizativas o de producción) y el
   --        improcedente reconocido en conciliación o sentencia; el fin de contrato temporal NO está exento
   v_exempt_cause := p_cause = 'objective' or (p_cause = 'unfair' and coalesce(p_recognized, false));
-  if v_exempt_cause then v_exempt := least(v_legal, 180000); end if;
+  -- v0.80.0 · AF-94: en el despido objetivo, la exención llega hasta lo que correspondería por improcedente (con sus
+  --           topes), no solo hasta los 20 días (art. 7.e LIRPF); en el improcedente reconocido, hasta la legal.
+  --           El máximo exento, 180.000 €. La cotización no cambia: solo se excluye la legal de la causa.
+  if v_dpy > 0 then v_unfair := erp.termination_unfair_amount(v_start, v_months, v_daily, v_annual); end if;
+  if p_cause = 'objective' then v_exempt := least(v_paid, greatest(v_legal, v_unfair), 180000);
+  elsif v_exempt_cause then v_exempt := least(v_legal, 180000); end if;
   v_tax_ind := v_paid - v_exempt;
   -- lo que tributa, con la reducción del 30 % si se generó en más de dos años (art. 18.2 LIRPF)
   if v_tax_ind > 0 and v_months > 24 then v_red_ind := round(v_tax_ind * 0.30, 2); end if;
@@ -160,7 +169,8 @@ begin
     end if;
     if v_excess <> 0 then
       v_lines := v_lines || jsonb_build_object('section', 'indemnity', 'concept', 'indemnity_excess', 'amount', v_excess,
-        'salary_kind', 'non_salary', 'contributes', true, 'tax', 'taxable', 'unit', 'unit', 'variable', false);
+        'salary_kind', 'non_salary', 'contributes', true, 'tax', case when v_exempt >= v_paid then 'exempt' else 'taxable' end,
+        'unit', 'unit', 'variable', false);
     end if;
   end if;
 
@@ -220,6 +230,7 @@ begin
     'service', jsonb_build_object('start', v_start, 'months', v_months, 'years', round(v_months / 12.0, 4), 'months_pre_2012', v_mpre),
     'indemnity', jsonb_build_object('days_per_year', v_dpy, 'raw', v_legal_raw, 'cap_months', v_cap_m, 'cap', v_cap, 'capped', v_capped,
                                     'legal', v_legal, 'paid', v_paid, 'excess', v_excess, 'exempt_cause', v_exempt_cause, 'exempt', v_exempt,
+                                    'unfair_limit', v_unfair,
                                     'taxable', v_tax_ind, 'reduction', v_red_ind, 'no_contribution', v_legal, 'contributes', v_excess),
     'complementary', jsonb_build_object('base', v_comp_base, 'ss_employee', v_cee, 'ss_employer', v_cer, 'detail', v_cdet),
     'ss_detail', v_mdet || v_cdet,

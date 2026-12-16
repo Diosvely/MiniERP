@@ -7,7 +7,7 @@ import { useNotice } from '../notice'
 import { companyPath } from '../router'
 import { workDate } from '../workDate'
 import { monthEnd } from '../payroll'
-import { CAUSES, compareCauses, conceptTags, finiquitoBlocks, finiquitoLegend, lineFormula, qtyPrice, receiptCode, settlementParts, terminationSteps } from '../nomina'
+import { AGREED_CAUSES, CAUSES, agreedToSend, compareCauses, conceptTags, finiquitoBlocks, finiquitoLegend, lineFormula, qtyPrice, receiptCode, settlementParts, terminationSteps } from '../nomina'
 import Link from './Link'
 import Empty from './Empty'
 import ErrorBox from './ErrorBox'
@@ -70,7 +70,7 @@ export default function PayrollTermination({ company, readOnly }) {
     let alive = true
     if (!who || posted || !form.date) return undefined
     supabase.rpc('termination_calc', { p: { employee_id: who, date: form.date, cause: form.cause, vacation_days_taken: Number(String(form.taken).replace(',', '.')) || 0,
-      recognized: form.recognized, agreed_indemnity: form.agreed ? String(form.agreed).replace(',', '.') : null } })
+      recognized: form.recognized, agreed_indemnity: agreedToSend(form) } })
       .then(({ data, error: e }) => { if (alive) setLive({ key: calcKey, data: e ? null : data, error: e ? e.message : '' }) })
     return () => { alive = false }
   }, [calcKey, posted])   // eslint-disable-line react-hooks/exhaustive-deps
@@ -101,7 +101,7 @@ export default function PayrollTermination({ company, readOnly }) {
     setConfirm(null); setBusy(true)
     const { data, error: e } = await supabase.rpc('post_termination', { p: { employee_id: who, date: form.date, cause: form.cause,
       vacation_days_taken: Number(String(form.taken).replace(',', '.')) || 0, recognized: form.recognized,
-      agreed_indemnity: form.agreed ? String(form.agreed).replace(',', '.') : null } })
+      agreed_indemnity: agreedToSend(form) } })
     setBusy(false)
     if (e) return notice.error(e, { company })
     notice.success({ title: t('baja.postedTitle').replace('{n}', emp?.name ?? ''),
@@ -181,9 +181,9 @@ export default function PayrollTermination({ company, readOnly }) {
                   <i className={`fin-dias ${k.days ? '' : 'cero'}`}>{k.days ? t('baja.daysPerYear').replace('{d}', k.days) + (k.cap ? ` · ${t('baja.capMonths').replace('{m}', k.cap)}` : '') : t('baja.noIndemnity')}</i></span>
               </label>))}
           </div>
-          {form.cause === 'unfair' && (
+          {AGREED_CAUSES.includes(form.cause) && (
             <div className="rejilla-tres">
-              <label className="casilla"><input type="checkbox" checked={form.recognized} onChange={set('recognized')} /> {t('baja.recognized')}</label>
+              {form.cause === 'unfair' && <label className="casilla"><input type="checkbox" checked={form.recognized} onChange={set('recognized')} /> {t('baja.recognized')}</label>}
               <label>{t('baja.agreed')}<input type="number" min="0" step="0.01" value={form.agreed} onChange={set('agreed')} placeholder={c ? m(c.indemnity?.legal) : ''} />
                 <small className="ayuda">{t('baja.agreedHelp')}</small></label>
             </div>)}

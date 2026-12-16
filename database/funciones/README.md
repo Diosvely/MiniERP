@@ -1,6 +1,6 @@
 # Funciones del esquema erp (versión vigente)
 
-Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0118`.
+Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0119`.
 No se edita a mano: el código fuente son las migraciones. Esto es para **estudiar** cada función en su forma
 actual sin rastrear sus redefiniciones.
 
@@ -9,7 +9,7 @@ actual sin rastrear sus redefiniciones.
 - **Tipo:** *invoker* (se ejecuta con los permisos de quien llama: manda la RLS), *security definer* (con los del
   dueño: comprueba ella misma los permisos) o *trigger*.
 
-500 funciones.
+509 funciones.
 
 | Función | Versiones | Vigente en | Tipo |
 |---|---|---|---|
@@ -63,7 +63,7 @@ actual sin rastrear sus redefiniciones.
 | [`bills_risk`](bills_risk.sql) | 1 | 0107_bills_discount_factoring | security definer |
 | [`budget_get`](budget_get.sql) | 1 | 0115_budget | security definer |
 | [`budget_lines_guard`](budget_lines_guard.sql) | 1 | 0115_budget | trigger |
-| [`budget_month_variance`](budget_month_variance.sql) | 1 | 0115_budget | security definer |
+| [`budget_month_variance`](budget_month_variance.sql) | 2 | 0119_labour_variance | security definer |
 | [`budget_pyg`](budget_pyg.sql) | 1 | 0115_budget | security definer |
 | [`budget_sales_lines`](budget_sales_lines.sql) | 1 | 0115_budget | security definer |
 | [`budget_vs_actual`](budget_vs_actual.sql) | 1 | 0115_budget | security definer |
@@ -144,26 +144,32 @@ actual sin rastrear sus redefiniciones.
 | [`corporate_tax_regime_hint`](corporate_tax_regime_hint.sql) | 3 | 0100_regime_new_company_and_partner_guard | invoker |
 | [`corporate_tax_settings`](corporate_tax_settings.sql) | 1 | 0057_corporate_tax | security definer |
 | [`cost_activity`](cost_activity.sql) | 1 | 0113_standard_costing | security definer |
-| [`cost_allocations`](cost_allocations.sql) | 4 | 0114_contribution_margin | security definer |
+| [`cost_allocations`](cost_allocations.sql) | 5 | 0119_labour_variance | security definer |
 | [`cost_case_salsas`](cost_case_salsas.sql) | 5 | 0116_payroll_agreement | invoker |
+| [`cost_case_salsas_april`](cost_case_salsas_april.sql) | 1 | 0119_labour_variance | security definer |
 | [`cost_case_salsas_budget`](cost_case_salsas_budget.sql) | 1 | 0115_budget | security definer |
-| [`cost_case_salsas_payroll`](cost_case_salsas_payroll.sql) | 3 | 0118_payroll_termination | security definer |
+| [`cost_case_salsas_labour_standards`](cost_case_salsas_labour_standards.sql) | 1 | 0119_labour_variance | security definer |
+| [`cost_case_salsas_payroll`](cost_case_salsas_payroll.sql) | 4 | 0119_labour_variance | security definer |
 | [`cost_case_salsas_standards`](cost_case_salsas_standards.sql) | 1 | 0113_standard_costing | security definer |
 | [`cost_default_behavior`](cost_default_behavior.sql) | 1 | 0113_standard_costing | invoker |
-| [`cost_margin`](cost_margin.sql) | 1 | 0114_contribution_margin | security definer |
-| [`cost_month_calc`](cost_month_calc.sql) | 3 | 0113_standard_costing | security definer |
+| [`cost_has_payroll`](cost_has_payroll.sql) | 1 | 0119_labour_variance | security definer |
+| [`cost_margin`](cost_margin.sql) | 2 | 0119_labour_variance | security definer |
+| [`cost_month_calc`](cost_month_calc.sql) | 4 | 0119_labour_variance | security definer |
+| [`cost_month_inputs`](cost_month_inputs.sql) | 1 | 0119_labour_variance | security definer |
+| [`cost_payroll_labour`](cost_payroll_labour.sql) | 1 | 0119_labour_variance | security definer |
+| [`cost_payroll_summary`](cost_payroll_summary.sql) | 1 | 0119_labour_variance | security definer |
 | [`cost_prev_month`](cost_prev_month.sql) | 1 | 0112_process_costing_wip | security definer |
-| [`cost_put_standards`](cost_put_standards.sql) | 1 | 0113_standard_costing | security definer |
+| [`cost_put_standards`](cost_put_standards.sql) | 2 | 0119_labour_variance | security definer |
 | [`cost_standard_lines`](cost_standard_lines.sql) | 1 | 0113_standard_costing | security definer |
-| [`cost_standard_sheet`](cost_standard_sheet.sql) | 1 | 0113_standard_costing | security definer |
+| [`cost_standard_sheet`](cost_standard_sheet.sql) | 2 | 0119_labour_variance | security definer |
 | [`cost_step`](cost_step.sql) | 1 | 0112_process_costing_wip | invoker |
-| [`cost_subactivity`](cost_subactivity.sql) | 1 | 0113_standard_costing | security definer |
+| [`cost_subactivity`](cost_subactivity.sql) | 2 | 0119_labour_variance | security definer |
 | [`cost_variable_lines`](cost_variable_lines.sql) | 1 | 0114_contribution_margin | security definer |
 | [`cost_variation_entry`](cost_variation_entry.sql) | 1 | 0112_process_costing_wip | security definer |
 | [`counts_in_reports`](counts_in_reports.sql) | 1 | 0074_report_simulation | invoker |
 | [`create_accrual`](create_accrual.sql) | 1 | 0043_year_end_adjustments | security definer |
 | [`create_bill`](create_bill.sql) | 1 | 0106_bills_portfolio | security definer |
-| [`create_budget`](create_budget.sql) | 1 | 0115_budget | security definer |
+| [`create_budget`](create_budget.sql) | 2 | 0119_labour_variance | security definer |
 | [`create_case_company`](create_case_company.sql) | 1 | 0067_case_screen | invoker |
 | [`create_fiscal_year`](create_fiscal_year.sql) | 1 | 0001_core | invoker |
 | [`create_fixed_asset`](create_fixed_asset.sql) | 1 | 0041_fixed_assets | security definer |
@@ -299,6 +305,7 @@ actual sin rastrear sus redefiniciones.
 | [`is_settlement_entry`](is_settlement_entry.sql) | 2 | 0017_year_closing | invoker |
 | [`is_trusted`](is_trusted.sql) | 1 | 0072_temporary_companies | security definer |
 | [`is_year_closing_entry`](is_year_closing_entry.sql) | 1 | 0017_year_closing | invoker |
+| [`labour_variance`](labour_variance.sql) | 1 | 0119_labour_variance | security definer |
 | [`legal_form_from_tax_id`](legal_form_from_tax_id.sql) | 1 | 0033_withholding_rules | invoker |
 | [`link_payment`](link_payment.sql) | 2 | 0103_treasury_accounts_transfers_advances | security definer |
 | [`load_case`](load_case.sql) | 3 | 0111_process_costing | invoker |
@@ -338,6 +345,7 @@ actual sin rastrear sus redefiniciones.
 | [`partner_control_account`](partner_control_account.sql) | 1 | 0009_partners | invoker |
 | [`partner_payment_delay`](partner_payment_delay.sql) | 2 | 0106_bills_portfolio | security definer |
 | [`pay_payroll`](pay_payroll.sql) | 1 | 0049_payroll | security definer |
+| [`payroll_center_cost`](payroll_center_cost.sql) | 1 | 0119_labour_variance | security definer |
 | [`payroll_center_split`](payroll_center_split.sql) | 2 | 0118_payroll_termination | security definer |
 | [`payslip_calc`](payslip_calc.sql) | 3 | 0117_payroll_irpf | invoker |
 | [`payslip_core`](payslip_core.sql) | 1 | 0117_payroll_irpf | invoker |
@@ -356,7 +364,7 @@ actual sin rastrear sus redefiniciones.
 | [`post_payment`](post_payment.sql) | 2 | 0103_treasury_accounts_transfers_advances | security definer |
 | [`post_pro_rata_regularization`](post_pro_rata_regularization.sql) | 1 | 0020_pro_rata | invoker |
 | [`post_tax_settlement`](post_tax_settlement.sql) | 1 | 0012_tax_settlement | invoker |
-| [`post_termination`](post_termination.sql) | 1 | 0118_payroll_termination | security definer |
+| [`post_termination`](post_termination.sql) | 2 | 0119_labour_variance | security definer |
 | [`pre_tax_result`](pre_tax_result.sql) | 1 | 0057_corporate_tax | invoker |
 | [`preview_invoice`](preview_invoice.sql) | 1 | 0011_invoices | invoker |
 | [`pro_rata_calc`](pro_rata_calc.sql) | 2 | 0042_assets_integration | invoker |
@@ -449,7 +457,8 @@ actual sin rastrear sus redefiniciones.
 | [`template_parent`](template_parent.sql) | 1 | 0008_import_accounts | invoker |
 | [`termination_calc`](termination_calc.sql) | 1 | 0118_payroll_termination | security definer |
 | [`termination_compare`](termination_compare.sql) | 1 | 0118_payroll_termination | security definer |
-| [`termination_compute`](termination_compute.sql) | 1 | 0118_payroll_termination | invoker |
+| [`termination_compute`](termination_compute.sql) | 2 | 0119_labour_variance | invoker |
+| [`termination_unfair_amount`](termination_unfair_amount.sql) | 1 | 0119_labour_variance | invoker |
 | [`tf_row`](tf_row.sql) | 1 | 0051_tax_forms | invoker |
 | [`tg_cash_account_default`](tg_cash_account_default.sql) | 1 | 0103_treasury_accounts_transfers_advances | trigger |
 | [`tg_company_add_admin`](tg_company_add_admin.sql) | 1 | 0001_core | trigger |

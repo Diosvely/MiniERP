@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.cost_standard_sheet · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0113_standard_costing   →   la vigente es la de 0113_standard_costing
+-- Definida en: 0113_standard_costing 0119_labour_variance   →   la vigente es la de 0119_labour_variance
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.cost_standard_sheet(p_company uuid, p_year integer)
@@ -16,7 +16,11 @@ begin
   select jsonb_agg(jsonb_build_object('center', c.code, 'name', c.name, 'name_en', c.name_en, 'unit', c.out_unit, 'base', c.base,
            'capacity', c.normal_capacity, 'fixed_cost', r.fixed_cost, 'variable_rate', r.variable_rate,
            'fixed_rate', round(r.fixed_cost / nullif(c.normal_capacity, 0), 6),
-           'rate', round(r.fixed_cost / nullif(c.normal_capacity, 0) + r.variable_rate, 6)) order by c.sort, c.code)
+           'rate', round(r.fixed_cost / nullif(c.normal_capacity, 0) + r.variable_rate, 6),
+           'labour_hours', r.labour_hours, 'labour_rate', r.labour_rate,
+           'labour_per_unit', round(r.labour_hours * r.labour_rate, 6),
+           'labour_std', round(r.labour_hours * r.labour_rate * c.normal_capacity, 2),
+           'hours_at_capacity', round(r.labour_hours * c.normal_capacity, 3)) order by c.sort, c.code)
   into v_rates
   from erp.cost_standard_rates r join erp.cost_centers c on c.id = r.center_id
   where r.company_id = p_company and r.year = p_year;

@@ -2414,6 +2414,18 @@ portada; el glosario, el README y once ADR.
   y si van dos seguidos, uno hacia cada lado. La regla está en `flowLabels` (nomina.js), con su prueba.
 - **Lo aprendido:** un umbral en % no basta en el móvil: 9 % de una barra de 340 px son 30 px, menos que «574,41».
 
+## 2026-12-17 · v0.84.0 · Costes X: decisiones a corto plazo (simuladores)
+- **Por qué:** las versiones de costes miden; faltaba la gestión que decide. Con el coste completo un buen pedido parece
+  malo y cerrar una línea parece ahorrar. Hay que separar lo que cambia (diferencial), lo que se deja de ganar
+  (oportunidad) y lo que ya está gastado o se paga igual (no cuenta).
+- **Qué se hizo:** la migración 0123 (cinco funciones `erp.decide_*` de solo lectura y los datos del caso en
+  `erp.decide_case`), la pantalla «Decisiones» con cinco simuladores y los textos AF-111 y AF-112.
+- **Lo aprendido:** todas las cifras del diseño salen exactas sin ajustar ninguna. El recurso escaso necesita cajas
+  enteras y las horas del verde con la norma de la ficha (1,333333 kg × 0,16): con 0,2133 h redondeadas saldrían 159,83
+  horas en vez de 159,84. En JavaScript, 41,955 / 0,2 da 209,77499…: para redondear como `numeric` hay que quitar antes
+  el ruido de coma flotante. Y un único formato de respuesta para las cinco decisiones (líneas en tres columnas con signo
+  a favor o en contra) deja una sola tabla y una sola barra en la pantalla.
+
 ## 2026-12-17 · v0.83.0 · Costes IX: costes ABC (por actividades) en la imprenta
 - **Por qué:** con una sola tasa por hora de máquina, el pedido que da mucho trabajo de preparación y poco de máquina
   parece más rentable de lo que es. El ABC reparte los mismos gastos generales por actividades y lo enseña.

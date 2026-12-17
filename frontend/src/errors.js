@@ -293,6 +293,11 @@ const RULES = [
   [/^Include every stock account with a balance in the count: (.+)$/, 'invMissing'],
   [/^Account (\S+) is not a stock account/, 'invNotStock'],
   [/^The impairment of (\S+) cannot exceed its value \((.+)\)$/, 'invImpairment'],
+  // v0.84.0 · Decisiones a corto plazo (ADR 0095)
+  [/^Decision parameter (\S+): it cannot be negative$/, 'decNegative', 'decisions'],
+  [/^Decision parameter (\S+): it must be a number$/, 'decNumber', 'decisions'],
+  [/^Decision parameter products: give at least one product$/, 'decNoProducts', 'decisions'],
+  [/^Decision parameter products: the code (\S+) is repeated$/, 'decRepeated', 'decisions'],
   // v0.83.0 · Costes ABC (ADR 0094)
   [/^Activity (\S+): the normal quantity of the driver must be above zero$/, 'abcNormal', 'abc'],
   [/^Activity (\S+): the code (\S+) is repeated$/, 'abcRepeated', 'abc'],

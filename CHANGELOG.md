@@ -2,6 +2,27 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [0.84.0] - 2026-12-17
+### Añadido
+- **Costes X: decisiones a corto plazo (simuladores)** (ADR 0095, diseño v0.84.0; criterios de Control AF-113:
+  criterio de gestión sin norma contable propia). **Solo análisis: no crea asientos ni cambia el caso.**
+  - cinco funciones de solo lectura con parámetros en jsonb y los datos del caso por defecto (`erp.decide_case`):
+    `erp.decide_special_order`, `erp.decide_min_price`, `erp.decide_scarce_resource`, `erp.decide_drop_line` y
+    `erp.decide_make_or_buy`;
+  - cada una devuelve las tres columnas (diferencial, oportunidad y «no cuenta» con su motivo), el resultado y la
+    recomendación.
+- **Pantalla «Decisiones»** en Costes › Presupuesto y control: cinco tarjetas (pedido especial, precio mínimo, recurso
+  escaso, cerrar una línea y hacer o comprar), cada una con su simulador, la tabla de tres columnas, la barra de ganar o
+  perder, la frase-gancho, la recomendación en una frase y el botón «volver al caso». En las salsas, el aviso de la
+  cadena alimentaria (art. 12 ter de la Ley 12/2013); el precio mínimo solo está en la imprenta.
+- Migración **0123**; pruebas **fase 107** y `tests/decisions.test.js` (las cinco decisiones como funciones puras).
+### Cambiado
+- **AF-111 (textos):** en la nota del coste por inductor, en la de la norma del ABC y en el ADR 0094 (punto 3): «la norma
+  4.ª pide llevar a gasto la subactividad de los costes fijos; aquí, para simplificar, se aplica a todo el coste de la
+  actividad».
+- **AF-112 (textos):** la fila de la comparación del ABC dice «Gastos generales, tasa por hora de máquina» (la tasa no
+  siempre es 20 €/h).
+
 ## [0.83.0] - 2026-12-17
 ### Añadido
 - **Costes IX: costes ABC (por actividades) en la imprenta** (ADR 0094, diseño v0.83.0; criterios de Control AF-110:

@@ -1,5 +1,5 @@
 -- =====================================================================
--- DIAGNÓSTICO DE SUPABASE · migraciones 0001 … 0122 (GENERADO por scripts/generar-diagnostico.sh: no editar)
+-- DIAGNÓSTICO DE SUPABASE · migraciones 0001 … 0123 (GENERADO por scripts/generar-diagnostico.sh: no editar)
 -- ---------------------------------------------------------------------
 -- Pégalo en el SQL Editor de Supabase y pulsa Run. SOLO LEE: no cambia nada.
 -- Devuelve una fila por cada diferencia con el repositorio. Ninguna fila («No rows returned») = todo al día.
@@ -184,6 +184,18 @@ f(sig, hash) as (values
   ('erp.dash_ranking(uuid,integer,date,text)', 'b2bf8d883c1b1beca51d469ed40e7cde'),
   ('erp.dash_ranking_card(uuid,integer,date,date,boolean,text,integer,numeric,numeric)', '410a5dcd437d8831962aac07739554d7'),
   ('erp.dashboard_data(uuid,text,integer,date,boolean)', '625d6eabc1f3658da83bdbbe44345a97'),
+  ('erp.decide_case(text)', '898250f61de7f148ba37ce7f04e31e7b'),
+  ('erp.decide_drop_line(uuid,jsonb)', '4ec6e660a0f342d45b4eb60532782d92'),
+  ('erp.decide_line(text,text,numeric,text,jsonb)', '8c00275c8c519c5a7bd6c364d0dfe0e1'),
+  ('erp.decide_make_or_buy(uuid,jsonb)', '688ff23461b4c8931e6a83e2bcb1e405'),
+  ('erp.decide_min_price(uuid,jsonb)', 'a551f062670ac8d1759d660950634f0d'),
+  ('erp.decide_num(jsonb,text)', 'b0a0c9a0482eea665c9132874e1843ef'),
+  ('erp.decide_order_costs(jsonb)', '354e6e4b759831041b781843d5b83799'),
+  ('erp.decide_params(text,jsonb)', '1b05d01310679bcccead3a0c36e46134'),
+  ('erp.decide_scarce_plan(jsonb,numeric,text)', '5876470610df50f2e4f231dfcccfe788'),
+  ('erp.decide_scarce_resource(uuid,jsonb)', '94a26478b7793a06037b1754197dec2a'),
+  ('erp.decide_special_order(uuid,jsonb)', 'dd52f9f2217bc7f1917ffb3c30efd43d'),
+  ('erp.decide_totals(jsonb)', '2d66c89ffe0c14eb3e58721dd6770244'),
   ('erp.delete_company(uuid)', 'b8909d45c67d75b34080e784cb423291'),
   ('erp.delete_company_step(uuid,integer)', 'acac93b47ec194cc249ce6b60011e079'),
   ('erp.delete_draft(uuid)', 'c4b82bcb8f533c8c1072c4f2592a82c0'),
@@ -1178,6 +1190,18 @@ fg(sig, rol) as (values
   ('erp.dash_ranking(uuid,integer,date,text)', 'authenticated'),
   ('erp.dash_ranking_card(uuid,integer,date,date,boolean,text,integer,numeric,numeric)', 'authenticated'),
   ('erp.dashboard_data(uuid,text,integer,date,boolean)', 'authenticated'),
+  ('erp.decide_case(text)', 'authenticated'),
+  ('erp.decide_drop_line(uuid,jsonb)', 'authenticated'),
+  ('erp.decide_line(text,text,numeric,text,jsonb)', 'authenticated'),
+  ('erp.decide_make_or_buy(uuid,jsonb)', 'authenticated'),
+  ('erp.decide_min_price(uuid,jsonb)', 'authenticated'),
+  ('erp.decide_num(jsonb,text)', 'authenticated'),
+  ('erp.decide_order_costs(jsonb)', 'authenticated'),
+  ('erp.decide_params(text,jsonb)', 'authenticated'),
+  ('erp.decide_scarce_plan(jsonb,numeric,text)', 'authenticated'),
+  ('erp.decide_scarce_resource(uuid,jsonb)', 'authenticated'),
+  ('erp.decide_special_order(uuid,jsonb)', 'authenticated'),
+  ('erp.decide_totals(jsonb)', 'authenticated'),
   ('erp.delete_company(uuid)', 'authenticated'),
   ('erp.delete_company_step(uuid,integer)', 'authenticated'),
   ('erp.delete_draft(uuid)', 'authenticated'),

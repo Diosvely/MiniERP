@@ -2993,3 +2993,68 @@ fieldset.modelo-145 legend { font-weight: 650; padding: 0 6px; }
 .barra-capacidad .no-usada { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--aviso) 55%, transparent) 0 4px, transparent 4px 8px);
   border: 1px solid color-mix(in srgb, var(--aviso) 60%, transparent); border-radius: 0 4px 4px 0; }
 .aviso-texto { padding: 8px 12px; border-radius: 6px; background: color-mix(in srgb, var(--aviso) 14%, transparent); }
+
+/* v0.84.0 · Costes X · Decisiones a corto plazo (ADR 0095): cinco simuladores, tabla de tres columnas y barra de ganar o perder */
+.tres-costes { list-style: none; margin: 12px 0 8px; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
+.tres-costes li { padding: 8px 12px; border-radius: 8px; border: 1px solid var(--borde); color: var(--texto); font-size: .9rem; }
+.tres-costes li.coste-sunk { border-style: dashed; }
+.indice-decisiones { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: .9rem; margin-top: 4px; }
+.decision { scroll-margin-top: 72px; }
+.decision-cabecera { display: flex; justify-content: space-between; align-items: baseline; gap: 8px 16px; flex-wrap: wrap; }
+.decision-cabecera h3 { margin: 0; }
+.decision-n { display: inline-grid; place-items: center; width: 1.6em; height: 1.6em; border-radius: 50%; background: var(--primario); color: #fff;
+  font-size: .85em; margin-right: 4px; }
+.decision-caso { color: var(--suave); font-size: .85rem; }
+.decision-cuerpo { display: grid; grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 900px) { .decision-cuerpo { grid-template-columns: minmax(0, 1fr); } }
+.decision-controles { border: 1px solid var(--borde); border-radius: 8px; padding: 10px 12px; }
+.decision-controles h4 { margin: 0 0 8px; font-size: .95rem; }
+.decision-campos { display: grid; grid-template-columns: 1fr; gap: 6px; }
+.decision-campos label { display: grid; grid-template-columns: minmax(0, 1fr) 7.5em; align-items: center; gap: 8px; font-size: .85rem; }
+.decision-campos label.casilla { grid-template-columns: auto 1fr; }
+.decision-campos input[type="number"], .decision-productos input { width: 100%; text-align: right; font-variant-numeric: tabular-nums; }
+.decision-campos label.cambiado span, .decision-productos tr.cambiado td:first-child { font-weight: 700; }
+.decision-campos label.cambiado input, .decision-productos tr.cambiado input { outline: 2px solid color-mix(in srgb, var(--primario) 45%, transparent); }
+.decision-campos input[aria-invalid="true"], .decision-productos input[aria-invalid="true"] { outline: 2px solid var(--aviso); }
+.decision-productos { margin-top: 10px; width: 100%; font-size: .85rem; table-layout: fixed; }
+.decision-productos th:first-child, .decision-productos td:first-child { width: 2.2em; }
+.decision-productos th, .decision-productos td { padding-left: 4px; padding-right: 4px; }
+.decision-productos input { min-width: 0; padding: 6px 6px; -moz-appearance: textfield; }
+.decision-productos input::-webkit-outer-spin-button, .decision-productos input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.decision-productos th { white-space: normal; font-size: .78rem; line-height: 1.2; vertical-align: bottom; }
+.decision-volver { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; }
+.decision-volver button { align-self: flex-start; }
+.decision-recomienda { margin: 0 0 8px; padding: 8px 12px; border-left: 4px solid var(--primario); background: color-mix(in srgb, var(--primario) 8%, transparent); border-radius: 4px; }
+.decision[aria-busy="true"] .decision-resultado { opacity: .7; transition: opacity .15s; }
+.tabla-decision { min-width: 520px; }
+.tabla-decision caption { text-align: left; caption-side: top; padding-bottom: 4px; }
+.tabla-decision .motivo { display: block; color: var(--suave); font-size: .8rem; }
+.tabla-decision .no-cuenta, .tabla-decision tr.linea-no-cuenta td:first-child { color: var(--suave); }
+.tabla-decision .a-favor, .barras-decision .a-favor { color: var(--tablero-verde); font-weight: 600; }
+.tabla-decision .en-contra, .barras-decision .en-contra { color: var(--tablero-rojo); font-weight: 600; }
+.tabla-decision tfoot tr.total td { border-top: 2px solid var(--texto); font-weight: 700; }
+.tabla-decision tr.subtotal td { border-top: 1px solid var(--borde); }
+.tabla-escaso td.resalta, .tabla-escaso th.resalta { background: color-mix(in srgb, var(--primario) 8%, transparent); }
+.tabla-escaso td.cambia { font-weight: 700; text-decoration: underline; text-decoration-style: dotted; }
+.barras-decision { margin: 8px 0 14px; }
+.barras-decision ul { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.barras-decision li span { font-size: inherit; color: inherit; }
+.barras-decision li span.decision-etiqueta { color: var(--texto); }
+.barras-decision li.parecia span.decision-etiqueta { color: var(--suave); }
+.barras-decision li { display: grid; grid-template-columns: minmax(0, 13em) minmax(120px, 1fr) minmax(0, 9.5em); gap: 10px; align-items: center; font-size: .85rem; }
+.barras-decision li.total { font-weight: 700; border-top: 1px solid var(--borde); padding-top: 6px; }
+.barras-decision li.parecia { color: var(--suave); }
+.barras-decision .pista { display: grid; grid-template-columns: 1fr 1fr; height: 14px; }
+.barras-decision .mitad { display: flex; }
+.barras-decision .mitad.izquierda { justify-content: flex-end; border-right: 1px solid var(--texto); }
+.barras-decision .barra { height: 100%; border-radius: 3px; }
+.barras-decision .barra.gana { background: var(--tablero-verde); }
+.barras-decision .barra.pierde { background: var(--tablero-rojo); }
+.barras-decision .barra.gana.parecia { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--suave) 60%, transparent) 0 4px, transparent 4px 8px);
+  border: 1px solid var(--suave); }
+.barras-decision .valor { text-align: right; font-variant-numeric: tabular-nums; }
+@media (max-width: 560px) {
+  .barras-decision li { grid-template-columns: minmax(0, 1fr) auto; }
+  .barras-decision .pista { grid-column: 1 / -1; grid-row: 2; }
+}
+.aviso-alimentos { margin-top: 10px; }

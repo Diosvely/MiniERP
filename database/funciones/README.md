@@ -1,6 +1,6 @@
 # Funciones del esquema erp (versión vigente)
 
-Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0122`.
+Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0123`.
 No se edita a mano: el código fuente son las migraciones. Esto es para **estudiar** cada función en su forma
 actual sin rastrear sus redefiniciones.
 
@@ -9,7 +9,7 @@ actual sin rastrear sus redefiniciones.
 - **Tipo:** *invoker* (se ejecuta con los permisos de quien llama: manda la RLS), *security definer* (con los del
   dueño: comprueba ella misma los permisos) o *trigger*.
 
-555 funciones.
+567 funciones.
 
 | Función | Versiones | Vigente en | Tipo |
 |---|---|---|---|
@@ -188,6 +188,18 @@ actual sin rastrear sus redefiniciones.
 | [`dash_ranking`](dash_ranking.sql) | 2 | 0084_quality_dashboard | security definer |
 | [`dash_ranking_card`](dash_ranking_card.sql) | 2 | 0084_quality_dashboard | invoker |
 | [`dashboard_data`](dashboard_data.sql) | 6 | 0101_story_dashboards_and_ratio_cards | invoker |
+| [`decide_case`](decide_case.sql) | 1 | 0123_short_term_decisions | invoker |
+| [`decide_drop_line`](decide_drop_line.sql) | 1 | 0123_short_term_decisions | security definer |
+| [`decide_line`](decide_line.sql) | 1 | 0123_short_term_decisions | invoker |
+| [`decide_make_or_buy`](decide_make_or_buy.sql) | 1 | 0123_short_term_decisions | security definer |
+| [`decide_min_price`](decide_min_price.sql) | 1 | 0123_short_term_decisions | security definer |
+| [`decide_num`](decide_num.sql) | 1 | 0123_short_term_decisions | invoker |
+| [`decide_order_costs`](decide_order_costs.sql) | 1 | 0123_short_term_decisions | invoker |
+| [`decide_params`](decide_params.sql) | 1 | 0123_short_term_decisions | invoker |
+| [`decide_scarce_plan`](decide_scarce_plan.sql) | 1 | 0123_short_term_decisions | invoker |
+| [`decide_scarce_resource`](decide_scarce_resource.sql) | 1 | 0123_short_term_decisions | security definer |
+| [`decide_special_order`](decide_special_order.sql) | 1 | 0123_short_term_decisions | security definer |
+| [`decide_totals`](decide_totals.sql) | 1 | 0123_short_term_decisions | invoker |
 | [`delete_company`](delete_company.sql) | 1 | 0004_journal_entries | security definer |
 | [`delete_company_step`](delete_company_step.sql) | 12 | 0072_temporary_companies | security definer |
 | [`delete_draft`](delete_draft.sql) | 1 | 0070_entries_screen | security definer |

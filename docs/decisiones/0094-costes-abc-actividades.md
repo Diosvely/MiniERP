@@ -23,6 +23,8 @@ El ABC (costes por actividades) reparte los mismos 7.950 € de otra forma, sin 
    del pedido, con redondeo acumulado en orden de código (la suma es exacta).
 3. **Capacidad no usada** = coste por inductor × (normal − real), por actividad: **gasto del periodo**, no va a los
    pedidos. Si la real supera la normal, el coste por inductor se calcula sobre la real y no queda capacidad sin usar.
+   La norma 4.ª pide llevar a gasto la subactividad de los costes fijos; aquí, para simplificar, se aplica a todo el
+   coste de la actividad (AF-111, v0.84.0).
 4. **Cuadre:** Σ asignado + Σ no usada = coste de las actividades. Si las actividades no suman los indirectos reales
    del mes de pedidos, `erp.abc_month` lo avisa (`warning = not_real_overhead`) y la pantalla lo dice; no se bloquea:
    es análisis.

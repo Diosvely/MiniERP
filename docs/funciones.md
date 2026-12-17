@@ -218,6 +218,12 @@ La lista completa de funciones, por áreas. Antes estaba en el README. Volver al
   pedido; lo asignado y la **capacidad no usada** por actividad (a gasto); la comparación con la tasa por hora de
   máquina en **barras emparejadas** (quién estaba subcosteado o sobrecosteado y su margen con los dos métodos) y la
   conciliación de los dos métodos. El reparto se cambia a mano y avisa si no suma los gastos generales reales.
+  **Capa 10** (v0.84.0, ADR 0095): **decisiones a corto plazo**, solo análisis y sin asientos. Pantalla
+  **«Decisiones»** (Costes › Presupuesto y control) con cinco simuladores: **pedido especial** y **precio mínimo** (la
+  imprenta), **recurso escaso**, **cerrar una línea** y **hacer o comprar** (las salsas). Cada uno separa el coste
+  diferencial, el de oportunidad y lo que no cuenta (hundido o fijo que no se evita, con su motivo), dibuja una barra de
+  ganar o perder y termina con una recomendación en una frase. Los datos se cambian en pantalla y «volver al caso» trae
+  los del caso. En las salsas, el aviso de la cadena alimentaria (no se simula vender por debajo del coste).
 - **Caso completo** «Taller Atlántico SL»: un ejercicio entero de una SL canaria, de la constitución a las cuentas
   anuales, que el motor carga con cada módulo y compara al céntimo con el cálculo a mano (97 cifras). Desde la lista de
   empresas se carga **completo** o **hasta el cierre** (el cierre lo haces tú), y la pantalla «Caso» enseña cada

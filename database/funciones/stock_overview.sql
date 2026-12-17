@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.stock_overview · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0120_stock_kardex   →   la vigente es la de 0120_stock_kardex
+-- Definida en: 0120_stock_kardex 0121_job_order_costing   →   la vigente es la de 0121_job_order_costing
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.stock_overview(p_company uuid)
@@ -27,6 +27,10 @@ AS $function$
                          from erp.cost_centers c where c.company_id = p_company and c.kind = 'production'), '[]'),
     'months', coalesce((select jsonb_agg(jsonb_build_object('year', s.year, 'month', s.month, 'status', s.status) order by s.year, s.month)
                         from erp.stock_months s where s.company_id = p_company), '[]'),
-    'last_move', (select max(m.move_date) from erp.stock_moves m where m.company_id = p_company)) end;
+    'last_move', (select max(m.move_date) from erp.stock_moves m where m.company_id = p_company),
+    -- 0121: los pedidos abiertos (un vale puede ir a uno de ellos)
+    'orders', coalesce((select jsonb_agg(jsonb_build_object('code', w.code, 'description', w.description, 'description_en', w.description_en,
+                         'center', (select c.code from erp.cost_centers c where c.id = w.center_id)) order by w.code)
+                       from erp.work_orders w where w.company_id = p_company and w.status = 'open'), '[]')) end;
 $function$
 ;

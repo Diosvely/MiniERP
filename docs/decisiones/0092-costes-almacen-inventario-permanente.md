@@ -19,7 +19,8 @@ no hay hoja de costes de un pedido.
 1. **Materiales** (`materials`): código, unidad (kg, l, unidades), cuenta de existencias (310 o 320) y de compras (601 o
    602), emparejadas (31 con 601, 32 con 602).
 2. **Método por empresa y año** (`stock_methods`): precio medio ponderado por defecto, o FIFO. **No se cambia en un año
-   con movimientos**; un año sin fila sigue con el método anterior. Al cambiar de año a otro método, el saldo pasa
+   con movimientos**; un año sin fila sigue con el método anterior. **El método se mantiene en el tiempo** (AF-103,
+   v0.82.0): cambiarlo otro año es un cambio de criterio, que se justifica y se explica en la memoria. Al cambiar de año a otro método, el saldo pasa
    entero (a FIFO, como un lote al precio medio; a precio medio, saldo € / saldo en cantidad).
 3. **El kárdex** (`stock_moves`), con fecha y en orden: compra (solo desde la factura recibida, con material y cantidad
    en la línea, a su importe sin impuestos), vale a un centro de producción (`order_id` preparado y vacío para la 0.82),
@@ -35,9 +36,9 @@ no hay hoja de costes de un pedido.
    - **recuento:** lo contado sustituye a lo teórico; si falta, sale como una salida; si sobra, entra al precio medio
      (FIFO: al coste del lote más reciente).
    La comparación de métodos (`erp.stock_compare_methods`) llama a la misma función con el otro método: no guarda nada.
-5. **Diferencia de inventario** = (físico − teórico) × coste unitario. **Criterio del ERP:** es un **gasto del periodo**
-   (o un ingreso, si sobra), **no coste del producto**; en contabilidad queda dentro de la 61. **Pendiente de validar
-   por Control.**
+5. **Diferencia de inventario** = (físico − teórico) × coste unitario. **Criterio del ERP (AF-104, v0.82.0):** la
+   diferencia del recuento es **gasto del periodo** (o ingreso, si sobra); en contabilidad queda dentro de la 61. Una
+   merma propia del proceso de fabricación sí es coste del producto (ADR 0084).
 6. **Contabilidad** (método del PGC, inventario permanente extracontable): las compras van a la 601 / 602 como siempre;
    el **cierre de almacén del mes** (`erp.stock_close_month`) contabiliza el saldo final del kárdex contra la variación
    de existencias (31 D / 611 H por el aumento, al revés por la disminución). **Cuadre obligatorio:** compras de la
@@ -54,8 +55,13 @@ no hay hoja de costes de un pedido.
 - Con el almacén activo, **toda** compra a la 601 / 602 del mes tiene que ser de un material del almacén, o el cuadre
   no sale. Es lo que se quiere enseñar: el almacén lo explica todo.
 - Si una empresa lleva almacén, el inventario del cierre del ejercicio ya no hace falta para la 31 / 32: el cierre de
-  almacén de diciembre deja el saldo. Si se registran los dos, la variación se contaría dos veces (pendiente de un
-  aviso en el asistente de cierre).
+  almacén de diciembre deja el saldo. **AF-105 (v0.82.0):** `post_inventory` rechaza la 31 / 32 con el almacén activo
+  (y no las pide), y el paso 8 del asistente de cierre lo explica. **Activar el almacén solo con la 31 / 32 a cero:
+  su saldo anterior no se carga en el kárdex.**
+- **AF-102 (v0.82.0):** el impuesto no recuperable (prorrata o recargo de equivalencia) forma parte del precio de
+  compra (NRV 10.ª) y entra en el kárdex: importe de la entrada = base + cuota y recargo no deducibles, repartidos por
+  base entre las líneas de su tipo (redondeo acumulado). **Transportes, seguros y descuentos en factura aparte no
+  entran aún en el precio del kárdex (simplificación).**
 - Una rectificativa de compra con material todavía no mueve el almacén (se rechaza: se registra sin material).
 
 ## Cómo explicarlo

@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.stock_invoice_lines · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0120_stock_kardex   →   la vigente es la de 0120_stock_kardex
+-- Definida en: 0120_stock_kardex 0121_job_order_costing   →   la vigente es la de 0121_job_order_costing
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.stock_invoice_lines(p_invoice uuid, p jsonb)
@@ -33,7 +33,7 @@ begin
       raise exception 'Line %: material % is bought to account % (not %)', l.line_no, l.code, l.purchase_account, l.account_no;
     end if;
     perform erp.stock_post_move(jsonb_build_object('company_id', v_inv.company_id, 'material_id', l.material_id, 'kind', 'purchase',
-      'date', v_inv.posting_date, 'qty', l.quantity, 'amount', l.amount, 'invoice_id', p_invoice, 'invoice_line', l.line_no,
+      'date', v_inv.posting_date, 'qty', l.quantity, 'amount', l.amount + erp.stock_line_nondeductible(p_invoice, l.line_no), 'invoice_id', p_invoice, 'invoice_line', l.line_no,
       'note', coalesce(l.description, v_inv.description)));
     n := n + 1;
   end loop;

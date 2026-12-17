@@ -37,6 +37,7 @@ import CostMargin from './CostMargin'
 import CostBudget from './CostBudget'
 import CostBudgetVsActual from './CostBudgetVsActual'
 import Stock from './Stock'
+import Orders from './Orders'
 import MonthBar from './MonthBar'
 import TempBadge from './TempBadge'
 import SyntheticInfo from './SyntheticInfo'
@@ -336,6 +337,7 @@ export default function CompanyView({ company: base, readOnly, canPublish, isOwn
         {section === 'cost_centers' && <CostCenters company={company} readOnly={readOnly} />}
         {section === 'cost_month' && <CostMonth company={company} readOnly={readOnly} />}
         {section === 'stock' && <Stock company={company} readOnly={readOnly} />}
+        {section === 'orders' && <Orders company={company} readOnly={readOnly} />}
         {section === 'cost_sheet' && <CostSheet company={company} />}
         {section === 'cost_standard' && <CostStandard company={company} />}
         {section === 'cost_margin' && <CostMargin company={company} />}

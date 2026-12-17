@@ -2,6 +2,44 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [0.82.0] - 2026-12-17
+### Añadido
+- **Costes VIII: costes por pedidos en una imprenta** (ADR 0093, diseño v0.82.0; criterios de Control AF-106:
+  Resolución del ICAC de 14-04-2015, normas 2.ª, 4.ª y 6.ª):
+  - **pedidos** (`work_orders`) con cliente, precio pactado y estado (en curso, terminado, entregado); el ingreso se
+    reconoce a la entrega (NRV 14.ª) y un pedido con derecho de cobro por grado de avance se rechaza (fuera de esta
+    versión);
+  - **horas** de mano de obra y de máquina por pedido y día (`order_hours`); el `order_id` de los vales (0120) pasa a
+    ser clave del pedido; un pedido cerrado no admite vales ni horas;
+  - **tasa predeterminada anual** (`overhead_rates`) = indirectos presupuestados / horas de máquina a capacidad normal,
+    en parte fija y variable; no cambia con horas cargadas en el año;
+  - **hoja de costes** (`erp.order_sheet`): material (vales − devoluciones) + horas × coste de la hora del mes (MO
+    directa real / horas directas) + horas de máquina × tasa; margen analítico;
+  - **cierre del mes** (`erp.order_month_close`): subactividad = indirectos fijos × (1 − real / normal) a gasto; resto
+    al coste de ventas si es como mucho el 5 % de lo aplicado, o repartido entre los pedidos del mes en proporción a
+    lo aplicado; la producción en curso nunca por encima del coste real; asiento 330 / 710 (y 350 / 712 si hay
+    terminados sin entregar), que el mes siguiente se revierte; cuadre con el grupo 6; se reabre con contraasiento.
+- **Pantalla «Pedidos»** en Costes: lista con margen, hoja de costes imprimible con «Explicar», horas y estado del
+  pedido, cierre de indirectos con cascada en SVG, cuenta de gestión frente a PyG, costes reales del mes, tasa del año y
+  «¿Procesos o pedidos?». En «Almacén», el vale puede ir a un pedido. Diálogos de confirmación en todo lo que crea.
+- **Caso nuevo «Imprenta Tabaiba Azul, S. L. (ficticia)»**, mayo de 2026: tasa 20 €/h; P-101 7.050 y P-102 3.600
+  (márgenes 2.450 y 1.200), P-103 8.550 en curso; subactividad 610, resto 140 al coste de ventas; resultado de gestión
+  = PyG contable = 1.400. Diez pasos guiados.
+- Migración **0121**; pruebas **fase 105** y `tests/orders.test.js` (la hoja de costes y la regla del 5 % como funciones
+  puras).
+- La guardiana de permisos (fase 80) prueba también los pedidos (`p_order`, `order_id`); `docs/permisos.md` regenerado.
+### Corregido
+- **AF-102:** el impuesto no recuperable (prorrata o recargo de equivalencia) entra en el precio del kárdex, repartido
+  por base entre las líneas de su tipo; antes el kárdex recibía solo la base y compras y almacén no cuadraban. Prueba en
+  la fase 104.
+- **AF-105:** con el almacén activo, el inventario del cierre rechaza la 31 / 32 (ya las recoge el cierre de almacén de
+  cada mes) y no las pide; el paso 8 del asistente de cierre lo explica. Prueba en la fase 104.
+### Cambiado
+- **AF-103 (textos):** el método de valoración «se mantiene en el tiempo»; cambiarlo otro año es un cambio de criterio.
+- **AF-104 (textos):** sin «pendiente» en las diferencias de recuento: son gasto del periodo (criterio del ERP); una
+  merma propia del proceso sí es coste del producto.
+- **AF-99:** el ADR 0091 recoge la decisión de Diosvely (lectura A) y su razón, sin «pendiente».
+
 ## [0.81.0] - 2026-12-16
 ### Añadido
 - **Costes VII: almacén con inventario permanente (vales, precio medio y FIFO)** (ADR 0092, diseño v0.81.0):

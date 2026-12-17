@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.post_inventory · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0047_inventory_closing   →   la vigente es la de 0047_inventory_closing
+-- Definida en: 0047_inventory_closing 0121_job_order_costing   →   la vigente es la de 0121_job_order_costing
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.post_inventory(p jsonb)
@@ -33,8 +33,15 @@ begin
   end if;
   if jsonb_array_length(coalesce(p->'lines', '[]')) = 0 then raise exception 'The inventory needs at least one stock account'; end if;
   -- todas las cuentas con saldo tienen que estar en el recuento
+  -- 0121 · AF-105: con el almacén activo, la 31 y la 32 las recoge cada mes el cierre de almacén (desde el kárdex);
+  -- el inventario del cierre no las registra otra vez
+  if erp.stock_active(v_company, extract(year from v_date)::int, extract(month from v_date)::int)
+     and exists (select 1 from jsonb_array_elements(p->'lines') l where l->>'account_no' ~ '^3[12]') then
+    raise exception 'With the warehouse active, accounts 31 and 32 come from the monthly warehouse close (the kardex): leave them out of the year-end count';
+  end if;
   select string_agg(i.account_no, ', ') into v_missing from erp.inventory_preview(v_company, v_date) i
-  where i.initial_value <> 0 and i.account_no not in (select l->>'account_no' from jsonb_array_elements(p->'lines') l);
+  where i.initial_value <> 0 and i.account_no not in (select l->>'account_no' from jsonb_array_elements(p->'lines') l)
+    and not (i.account_no ~ '^3[12]' and erp.stock_active(v_company, extract(year from v_date)::int, extract(month from v_date)::int));
   if v_missing is not null then raise exception 'Include every stock account with a balance in the count: %', v_missing; end if;
 
   insert into erp.journal_entries (company_id, fiscal_year_id, posting_date, description)

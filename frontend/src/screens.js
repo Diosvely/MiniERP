@@ -56,6 +56,7 @@ export const SCREENS = [
   { id: 'cost_budget', group: 'menuCosts', basic: true },     // v0.76.0 · presupuesto anual (ADR 0087)
   { id: 'cost_budget_actual', group: 'menuCosts', basic: true },   // v0.76.0 · presupuesto frente a real (ADR 0087)
   { id: 'stock', group: 'menuCosts', basic: true },   // v0.81.0 · almacén: kárdex, vales, recuento y cierre (ADR 0092)
+  { id: 'orders', group: 'menuCosts', basic: true },   // v0.82.0 · costes por pedidos: hoja de costes, tasa y cierre (ADR 0093)
   // Ficha de un asiento: no sale en ningún menú, se llega desde el libro mayor (#/…/asiento/<año>/<nº>)
   { id: 'asiento', group: 'menuAccounting', basic: 'hidden', menu: false },
 ]

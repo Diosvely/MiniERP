@@ -13,6 +13,8 @@
 --   7. el enlace con costes: con el almacén activo el material sale de los vales; enero a abril no cambian;
 --   8. «hasta el cierre»: el cierre lo hace quien estudia (y se puede reabrir);
 --   9. RLS: otra empresa no ve ni mueve el almacén.
+--  10. AF-102 (v0.82.0): el impuesto no deducible (prorrata) entra en el kárdex, repartido por base.
+--  11. AF-105 (v0.82.0): con el almacén activo, el inventario del cierre rechaza la 31 / 32 y no la pide.
 -- =====================================================================
 \set ON_ERROR_STOP 1
 \set QUIET 1
@@ -203,6 +205,43 @@ do $$ declare r jsonb; e uuid; s jsonb; v_no int; begin
   -- junio no se cierra si falta mayo… aquí mayo está cerrado, así que junio sí (sin movimientos ni asiento)
   r := erp.stock_close_month(e, 2026, 6);
   assert r->>'entry_no' is null, 'junio sin variación: sin asiento';
+end $$;
+
+-- ---------- 10. AF-102 (v0.82.0): el impuesto no deducible es precio de compra y entra en el kárdex ----------
+do $$ declare e uuid := (select v from public.ctx where k = 'E'); dist uuid; f uuid; begin
+  select id into dist from erp.business_partners where company_id = e and name = 'Distribuciones Ficticias Atlánticas SL';
+  -- prorrata provisional del 80 %: de cada IGIC soportado se deduce el 80 %; el 20 % es más coste
+  perform erp.set_pro_rata(e, 'IGIC', 2026, 80);
+  f := erp.case_invoice(e, 'purchase', dist, '2026-06-20', 'DA-AF1', 'Aceite con prorrata',
+    '[{"account_no": "60100001", "amount": 1000, "tax_code": "IGIC7", "material": "ACEITE", "quantity": 200}]');
+  assert (select amount_input from erp.stock_moves where invoice_id = f) = 1014, 'base 1.000 + IGIC no deducible 14 (70 × 20 %)';
+  -- dos líneas del mismo tipo: los 14 € se reparten por base (600 y 400 → 8,40 y 5,60)
+  f := erp.case_invoice(e, 'purchase', dist, '2026-06-21', 'DA-AF2', 'Aceite en dos líneas',
+    '[{"account_no": "60100001", "amount": 600, "tax_code": "IGIC7", "material": "ACEITE", "quantity": 120},
+      {"account_no": "60100001", "amount": 400, "tax_code": "IGIC7", "material": "ACEITE", "quantity": 80}]');
+  assert (select array_agg(amount_input order by invoice_line) from erp.stock_moves where invoice_id = f) = array[608.40, 405.60]::numeric[], 'repartido por base: 608,40 y 405,60';
+  -- compras y almacén cuadran: la 601 recoge lo mismo que entra en el kárdex
+  assert (erp.stock_month(e, 2026, 6)#>>'{purchases_kardex}')::numeric = (erp.stock_month(e, 2026, 6)#>>'{purchases_financial}')::numeric, 'la 601 y el kárdex cuadran';
+  -- sin prorrata, nada cambia: el kárdex recibe la base
+  perform erp.set_pro_rata(e, 'IGIC', 2026, null);
+  f := erp.case_invoice(e, 'purchase', dist, '2026-06-22', 'DA-AF3', 'Aceite sin prorrata',
+    '[{"account_no": "60100001", "amount": 500, "tax_code": "IGIC7", "material": "ACEITE", "quantity": 100}]');
+  assert (select amount_input from erp.stock_moves where invoice_id = f) = 500, 'sin prorrata: la base';
+end $$;
+
+-- ---------- 11. AF-105 (v0.82.0): con el almacén activo, el inventario del cierre no toca la 31 / 32 ----------
+do $$ declare e uuid := (select v from public.ctx where k = 'E'); v_acc text; v_msg text; begin
+  select account_no into v_acc from erp.gl_accounts where company_id = e and account_type = 'posting' and account_no like '310%' order by 1 limit 1;
+  assert public.falla(format('select erp.post_inventory(%L::jsonb)', jsonb_build_object('company_id', e, 'count_date', '2026-12-31',
+    'lines', jsonb_build_array(jsonb_build_object('account_no', v_acc, 'final_value', 1000)))), 'warehouse close'),
+    'la 31 con el almacén activo: no (ya la recoge el cierre de almacén)';
+  -- y no se pide: el aviso de cuentas que faltan no nombra la 310
+  begin
+    perform erp.post_inventory(jsonb_build_object('company_id', e, 'count_date', '2026-12-31',
+      'lines', jsonb_build_array(jsonb_build_object('account_no', (select account_no from erp.gl_accounts where company_id = e and account_type = 'posting' and account_no like '350%' limit 1), 'final_value', 0))));
+  exception when others then v_msg := sqlerrm;
+  end;
+  assert v_msg is null or v_msg not like '%' || v_acc || '%', 'la 310 no se pide en el inventario: ' || coalesce(v_msg, '');
 end $$;
 
 -- ---------- 9. RLS: otra empresa no ve ni mueve el almacén ----------

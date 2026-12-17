@@ -47,6 +47,7 @@ export const AREAS = [
   { id: 'costs', groups: [
     { id: 'process', items: ['cost_centers', 'cost_month', 'cost_sheet', 'cost_standard', 'cost_margin'] },
     { id: 'budget', items: ['cost_budget', 'cost_budget_actual'] },   // v0.76.0 · Costes V (ADR 0087)
+    { id: 'warehouse', items: ['stock'] },   // v0.81.0 · Costes VII: almacén (ADR 0092)
   ] },
   { id: 'reports', groups: [
     { id: 'statements', items: ['balance', 'pyg', 'cashflow', 'ecpn', 'memory'] },

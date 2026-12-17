@@ -196,6 +196,13 @@ La lista completa de funciones, por áreas. Antes estaba en el README. Volver al
   **«Mano de obra»**: la desviación partida en **tarifa** (el precio de la hora) y **eficiencia** (las horas), con la
   subactividad de la mano de obra restada una vez, un gráfico de dos barras por centro, el aviso de que las horas de la
   nómina son las pagadas y el puente con la desviación de conversión.
+  **Capa 7** (v0.81.0, ADR 0092), con **mayo** en el caso: pantalla **«Almacén»** (grupo propio en Costes) con
+  inventario permanente: el **kárdex** de cada material (cada entrada y salida con su precio y el saldo después, y un
+  gráfico pequeño del saldo del mes), **vales** a un centro de coste y **devoluciones** al coste con el que salieron,
+  el **recuento** (lo contado sustituye a lo teórico; la diferencia es gasto del periodo), el **cierre de almacén del
+  mes** (asiento 31 / 611 con el cuadre «compras − variación = vales + diferencias» a la vista) y **«Comparar
+  métodos»** (precio medio ponderado frente a FIFO, sin guardar nada). Las compras entran desde la factura recibida
+  (material y cantidad en la línea). Con el almacén activo, el material de cada centro en los costes sale de los vales.
 - **Caso completo** «Taller Atlántico SL»: un ejercicio entero de una SL canaria, de la constitución a las cuentas
   anuales, que el motor carga con cada módulo y compara al céntimo con el cálculo a mano (97 cifras). Desde la lista de
   empresas se carga **completo** o **hasta el cierre** (el cierre lo haces tú), y la pantalla «Caso» enseña cada

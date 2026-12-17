@@ -2902,3 +2902,22 @@ fieldset.modelo-145 legend { font-weight: 650; padding: 0 6px; }
 .ficha-tasas td.num { white-space: nowrap; }
 /* v0.80.0 · Nota informativa (no es un error): de dónde sale la mano de obra del mes */
 .nota-fuente { margin: 8px 0 12px; padding: 8px 12px; border-left: 3px solid var(--primario, #2563eb); background: color-mix(in srgb, var(--primario, #2563eb) 6%, transparent); border-radius: 4px; }
+
+/* v0.81.0 · Costes VII · Almacén (ADR 0092): el saldo del mes en un gráfico pequeño, el kárdex y la lección */
+.grafico-saldo { margin: 8px 0 12px; }
+.grafico-saldo-caja { position: relative; height: 120px; margin: 18px 0 22px; }
+.grafico-saldo svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.grafico-saldo .eje { stroke: var(--borde); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.grafico-saldo .linea-saldo { stroke: var(--primario); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.grafico-saldo .etiqueta-saldo { position: absolute; transform: translate(-50%, -130%); font-size: .72rem; font-weight: 600;
+  color: var(--texto); background: var(--tarjeta); padding: 0 3px; border-radius: 3px; white-space: nowrap; }
+.grafico-saldo .eje-dia { position: absolute; bottom: -18px; transform: translateX(-50%); font-size: .7rem; color: var(--suave); }
+.grafico-saldo figcaption { margin-top: 4px; }
+.tabla-kardex .fila-inicial td { color: var(--suave); font-style: italic; }
+.tabla-kardex tr.mov-count td { background: color-mix(in srgb, var(--aviso) 7%, transparent); }
+.tabla-cuadre { max-width: 520px; }
+.leccion { margin: 12px 0 6px; padding: 10px 14px; border-radius: 8px; font-weight: 600;
+  background: color-mix(in srgb, var(--primario) 10%, transparent); }
+.formulario-almacen { align-items: flex-end; flex-wrap: wrap; margin: 8px 0; }
+.formulario-almacen label.ancho { flex: 1 1 220px; }
+.tabla-kardex { min-width: 760px; }

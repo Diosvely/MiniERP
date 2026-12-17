@@ -2414,6 +2414,17 @@ portada; el glosario, el README y once ADR.
   y si van dos seguidos, uno hacia cada lado. La regla está en `flowLabels` (nomina.js), con su prueba.
 - **Lo aprendido:** un umbral en % no basta en el móvil: 9 % de una barra de 340 px son 30 px, menos que «574,41».
 
+## 2026-12-16 · v0.81.0 · Costes VII: almacén con inventario permanente
+- **Por qué:** sin vales de almacén no hay hoja de costes de un pedido (0.82). Y la lección de los métodos de
+  valoración (precio medio o FIFO) se entiende mejor con el mismo mes valorado de las dos formas.
+- **Qué se hizo:** la migración 0120 (materiales, kárdex, lotes, cierres), el aceite de mayo en el caso, la pantalla
+  «Almacén» y los textos AF-101.
+- **Lo aprendido:** todas las cifras del diseño salen exactas sin ajustar nada. Para que el precio medio no cambie con
+  la devolución (5,285714), la media se recalcula con cantidades y precios, no dividiendo el saldo en € redondeado
+  (1.374,29 / 260 daría 5,285731). Valorar siempre de nuevo desde el primer movimiento, con una sola función, hace que
+  el kárdex guardado y la comparación de métodos no puedan contarse cosas distintas. El cuadre de costes por cuenta
+  pedía juntar la 611 con la 601: compras − variación es el consumo.
+
 ## 2026-12-16 · v0.80.0 · Costes VI: la mano de obra de la nómina real, en tarifa y eficiencia
 - **Por qué:** la desviación de conversión decía cuánto se había desviado un centro, pero no si era por el precio de la
   hora o por las horas. Marzo tenía costes sin nómina y abril, nómina sin costes. Es la primera versión del plan para

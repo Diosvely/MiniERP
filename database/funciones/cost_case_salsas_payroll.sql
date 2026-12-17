@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.cost_case_salsas_payroll · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0116_payroll_agreement 0117_payroll_irpf 0118_payroll_termination 0119_labour_variance   →   la vigente es la de 0119_labour_variance
+-- Definida en: 0116_payroll_agreement 0117_payroll_irpf 0118_payroll_termination 0119_labour_variance 0120_stock_kardex   →   la vigente es la de 0120_stock_kardex
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.cost_case_salsas_payroll(e uuid)
@@ -53,5 +53,7 @@ begin
   perform erp.case_mark(e, 25);
   -- v0.80.0 · 26 a 29. Abril en costes, con la mano de obra de la nómina (§3 del diseño v0.80.0), en borrador
   perform erp.cost_case_salsas_april(e);
+  -- v0.81.0 · 30 a 33. El aceite de mayo en el almacén (§3 del diseño v0.81.0)
+  perform erp.stock_case_salsas_may(e);
 end $function$
 ;

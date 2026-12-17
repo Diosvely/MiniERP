@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.stock_rows · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0120_stock_kardex   →   la vigente es la de 0120_stock_kardex
+-- Definida en: 0120_stock_kardex 0121_job_order_costing   →   la vigente es la de 0121_job_order_costing
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.stock_rows(p_material uuid, p_method text DEFAULT NULL::text)
@@ -14,7 +14,7 @@ AS $function$
            'qty_input', m.qty_input, 'qty', v.qty, 'unit_cost', v.unit_cost, 'amount', v.amount,
            'balance_qty', v.balance_qty, 'balance_value', v.balance_value, 'avg_cost', v.avg_cost,
            'lots', v.lots, 'state', v.state, 'center', c.code, 'center_name', c.name, 'center_name_en', c.name_en,
-           'return_of', m.return_of, 'return_of_date', ri.move_date, 'order_id', m.order_id, 'note', m.note,
+           'return_of', m.return_of, 'return_of_date', ri.move_date, 'order_id', m.order_id, 'order', (select w.code from erp.work_orders w where w.id = m.order_id), 'note', m.note,
            'invoice_id', m.invoice_id, 'invoice_no', i.invoice_no, 'invoice_ext', i.external_document_no,
            'returnable', case when m.kind = 'issue' then m.qty_input - coalesce((select sum(x.qty_input) from erp.stock_moves x where x.return_of = m.id), 0) end)
            order by v.n), '[]')

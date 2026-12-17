@@ -86,6 +86,10 @@ do $$ declare r record; c uuid; fy uuid; a uuid; begin
   where o.invoice_type = 'sale' and o.pending > 0 and bp.partner_type = 'customer' order by o.invoice_no limit 1;
   -- v0.72.0: el caso de costes, con su mes cerrado (nadie debe calculárselo, cerrárselo ni reabrírselo a otro)
   insert into public.ctx values ('S', (erp.create_case_company('salsas_laurisilva', 'full')->>'company_id')::uuid);
+  -- v0.82.0: un pedido en la empresa de costes (nadie debe imputarle horas, cambiarle el estado ni leer su hoja a otro).
+  -- La cuenta ya tiene el máximo de empresas: el pedido va en la de las salsas.
+  perform erp.save_work_order(jsonb_build_object('company_id', (select e from public.ctx where k = 'S'), 'code', 'P-1',
+    'description', 'Pedido de prueba', 'start_date', '2026-12-01', 'price', 1000));
   -- una importación empezada (la víctima es miembro: la importa en permanente)
   select * into r from erp.import_start('Importada', 8, 'mainland', 'services', 'sage', 'diario.csv');
   insert into public.ctx values ('I', r.company_id), ('LOTE', r.batch_id);
@@ -141,7 +145,8 @@ insert into public.mapa (param, tabla) values
   ('p_journal_lines', 'journal_lines'), ('p_match', 'bank_matches'),   -- v0.62.2
   ('p_bill', 'bills'), ('p_bills', 'bills'), ('p_remittance', 'bill_remittances'),   -- v0.64.0
   ('p_month', 'cost_months'),   -- v0.72.0
-  ('p_budget', 'budgets');   -- v0.76.0
+  ('p_budget', 'budgets'),   -- v0.76.0
+  ('p_order', 'work_orders');   -- v0.82.0
 -- v0.60.6 (H-079): un justificante de IA de la víctima (erp.ai_refund no debe devolvérselo a otro)
 insert into erp.ai_calls (user_id, used_on) values ('00000000-0000-0000-0000-0000000000b1', current_date);
 update public.mapa m set real = case
@@ -174,7 +179,7 @@ begin
                  ('fiscal_year_id', 'p_fy'), ('payment_id', 'p_payment'), ('loan_id', 'p_loan'),
                  ('employee_id', 'p_employee'), ('grant_id', 'p_grant'), ('provision_id', 'p_provision'),
                  ('batch_id', 'p_batch'), ('run_id', 'p_run'), ('accrual_id', 'p_accrual'),
-                 ('budget_id', 'p_budget')) v(k, param)
+                 ('budget_id', 'p_budget'), ('order_id', 'p_order')) v(k, param)
     join public.mapa using (param);
     return quote_literal((ids || jsonb_build_object('date', '2026-06-30', 'posting_date', '2026-06-30',
       'invoice_date', '2026-06-30', 'year', 2026, 'amount', 100, 'description', 'x', 'lines', '[]'::jsonb))::text) || '::jsonb';

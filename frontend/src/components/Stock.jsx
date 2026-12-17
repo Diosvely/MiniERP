@@ -155,6 +155,7 @@ const KIND_ICON = { purchase: '＋', issue: '−', return: '↩', count: '⚖' }
 
 // El nombre de un movimiento: «Compra», «Vale al centro 02», «Devolución del centro 02», «Recuento: 255 kg (−5 kg)»
 function moveLabel(x, t, language, unit) {
+  if (x.kind === 'issue' && x.order) return t('stock.issueOrder').replace('{o}', x.order).replace('{c}', x.center)   // v0.82.0
   if (x.kind === 'issue') return t('stock.mv.issue').replace('{c}', x.center)
   if (x.kind === 'return') return t('stock.mv.return').replace('{c}', x.center)
   if (x.kind === 'count') {
@@ -244,6 +245,7 @@ function Vouchers({ company, canWrite, material, mat, ov, refresh }) {
   const [qty, setQty] = useState('')
   const [center, setCenter] = useState(ov.centers?.[0]?.code ?? '')
   const [ret, setRet] = useState('')
+  const [order, setOrder] = useState('')   // v0.82.0 · el pedido del vale (costes por pedidos)
   const [note, setNote] = useState('')
   const [confirming, setConfirming] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -259,7 +261,7 @@ function Vouchers({ company, canWrite, material, mat, ov, refresh }) {
   async function save() {
     setBusy(true)
     const p = { company_id: company.id, material, kind, date, qty: q, note }
-    if (kind === 'issue') p.center = center; else p.return_of = ret
+    if (kind === 'issue') { p.center = center; if (order) p.order = order } else p.return_of = ret
     const { data, error } = await supabase.rpc('stock_post_move', { p })
     setBusy(false); setConfirming(false)
     if (error) return notice.error(error, { company })
@@ -299,8 +301,16 @@ function Vouchers({ company, canWrite, material, mat, ov, refresh }) {
                     .replace('{q}', quantity(x.qty_input, language)).replace('{r}', quantity(x.returnable, language)).replace(/\{u\}/g, unit)}</option>)}
                 </select>
               </label>)}
+            {kind === 'issue' && (ov.orders ?? []).length > 0 && (
+              <label>{t('stock.order')}
+                <select value={order} onChange={(e) => { setOrder(e.target.value); const o = ov.orders.find((x) => x.code === e.target.value); if (o?.center) setCenter(o.center) }}>
+                  <option value="">{t('stock.noOrder')}</option>
+                  {ov.orders.map((o) => <option key={o.code} value={o.code}>{o.code} · {nameOf({ name: o.description, name_en: o.description_en }, language)}</option>)}
+                </select>
+              </label>)}
             <label className="ancho">{t('stock.note')}<input value={note} maxLength={200} onChange={(e) => setNote(e.target.value)} /></label>
           </div>
+          {kind === 'issue' && (ov.orders ?? []).length > 0 && <p className="ayuda">{t('stock.orderHelp')}</p>}
           {over && <p className="aviso">⚠ {t('stock.overWarn').replace('{q}', quantity(mat.balance_qty, language)).replace('{u}', unit)}</p>}
           {kind === 'return' && <p className="ayuda">{t('stock.returnHelp')}</p>}
           {!confirming && <button type="button" disabled={!valid || busy} onClick={() => setConfirming(true)}>{t(kind === 'issue' ? 'stock.postIssue' : 'stock.postReturn')}</button>}

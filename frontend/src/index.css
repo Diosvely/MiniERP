@@ -2921,3 +2921,43 @@ fieldset.modelo-145 legend { font-weight: 650; padding: 0 6px; }
 .formulario-almacen { align-items: flex-end; flex-wrap: wrap; margin: 8px 0; }
 .formulario-almacen label.ancho { flex: 1 1 220px; }
 .tabla-kardex { min-width: 760px; }
+
+/* v0.82.0 · Costes VIII · Pedidos (ADR 0093): lista con margen, hoja de costes explicada, cierre de indirectos y comparación */
+.tabla-pedidos { min-width: 720px; }
+.tabla-pedidos td.negativo, .tabla-hoja td.negativo { color: var(--error, #b42318); }
+.estado-pedido { font-size: .78rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.estado-pedido.en-curso { background: color-mix(in srgb, var(--aviso) 18%, transparent); color: var(--texto); }
+.estado-pedido.terminado { background: color-mix(in srgb, var(--primario) 16%, transparent); color: var(--texto); }
+.estado-pedido.entregado { background: color-mix(in srgb, var(--exito) 18%, transparent); color: var(--texto); }
+.hoja-pedido > .estado-pedido { display: inline-block; align-self: flex-start; width: fit-content; margin: 4px 0 10px; }
+.hoja-pedido .escandallo-cabecera button { white-space: nowrap; }
+.hoja-con-leyenda { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+.hoja-con-leyenda.explicando { grid-template-columns: minmax(0, 3fr) minmax(220px, 2fr); }
+.tabla-hoja { width: 100%; max-width: 720px; }
+.tabla-hoja tr.bloque th { text-align: left; padding-top: 14px; font-size: .9rem; color: var(--suave); text-transform: uppercase; letter-spacing: .03em; }
+.tabla-hoja tr.subtotal td { border-top: 1px solid var(--borde); font-weight: 600; }
+.tabla-hoja tr.total td { border-top: 2px solid var(--texto); font-weight: 700; }
+.num-explica { display: inline-grid; place-items: center; width: 1.5em; height: 1.5em; margin-right: 4px; border-radius: 50%;
+  font-size: .75rem; font-weight: 700; background: var(--primario); color: var(--sobre-color, #fff); vertical-align: middle; }
+.leyenda-hoja { list-style: none; margin: 0; padding: 12px 14px; border-radius: 8px; line-height: 1.5; font-size: .9rem;
+  background: color-mix(in srgb, var(--primario) 6%, transparent); display: flex; flex-direction: column; gap: 8px; }
+.leyenda-hoja li { display: block; padding: 0 0 8px; }
+.leyenda-hoja li:last-child { padding-bottom: 0; border-bottom: 0; }
+.tabla-indirectos { max-width: 620px; }
+.cascada-indirectos { margin: 12px 0; max-width: 760px; }
+.cascada-indirectos svg { display: block; max-width: 100%; height: auto; overflow: visible; }
+.dos-columnas { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; align-items: start; }
+.dos-columnas .tabla-cuadre { max-width: none; }
+.asiento-lineas { margin: 6px 0; padding-left: 18px; font-family: ui-monospace, monospace; font-size: .88rem; line-height: 1.6; }
+.tabla-comparar { min-width: 640px; }
+.tabla-comparar th[scope="row"] { text-align: left; font-weight: 600; white-space: nowrap; }
+.tabla-comparar td { vertical-align: top; }
+@media (max-width: 760px) {
+  .hoja-con-leyenda.explicando { grid-template-columns: minmax(0, 1fr); }
+}
+@media print {
+  body[data-imprimir="hoja"] .hoja-con-leyenda.explicando { grid-template-columns: 1fr; }
+  body[data-imprimir="hoja"] .leyenda-hoja { background: none; border: 1px solid #999; }
+  body[data-imprimir="hoja"] .num-explica { background: none; color: #000; border: 1px solid #000; }
+  body[data-imprimir="hoja"] .estado-pedido { background: none; border: 1px solid #000; }
+}

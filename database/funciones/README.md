@@ -1,6 +1,6 @@
 # Funciones del esquema erp (versión vigente)
 
-Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0120`.
+Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0121`.
 No se edita a mano: el código fuente son las migraciones. Esto es para **estudiar** cada función en su forma
 actual sin rastrear sus redefiniciones.
 
@@ -9,7 +9,7 @@ actual sin rastrear sus redefiniciones.
 - **Tipo:** *invoker* (se ejecuta con los permisos de quien llama: manda la RLS), *security definer* (con los del
   dueño: comprueba ella misma los permisos) o *trigger*.
 
-529 funciones.
+549 funciones.
 
 | Función | Versiones | Vigente en | Tipo |
 |---|---|---|---|
@@ -197,7 +197,7 @@ actual sin rastrear sus redefiniciones.
 | [`ensure_tax_account`](ensure_tax_account.sql) | 1 | 0010_tax_setup | invoker |
 | [`entries_list`](entries_list.sql) | 1 | 0070_entries_screen | security definer |
 | [`entry_controlled_lines`](entry_controlled_lines.sql) | 1 | 0036_controlled_accounts | invoker |
-| [`entry_is_manual`](entry_is_manual.sql) | 15 | 0120_stock_kardex | security definer |
+| [`entry_is_manual`](entry_is_manual.sql) | 16 | 0121_job_order_costing | security definer |
 | [`entry_source`](entry_source.sql) | 3 | 0112_process_costing_wip | security definer |
 | [`entry_tutor_context`](entry_tutor_context.sql) | 3 | 0033_withholding_rules | security definer |
 | [`equity_bal`](equity_bal.sql) | 2 | 0061_equity_integration | invoker |
@@ -308,7 +308,7 @@ actual sin rastrear sus redefiniciones.
 | [`labour_variance`](labour_variance.sql) | 1 | 0119_labour_variance | security definer |
 | [`legal_form_from_tax_id`](legal_form_from_tax_id.sql) | 1 | 0033_withholding_rules | invoker |
 | [`link_payment`](link_payment.sql) | 2 | 0103_treasury_accounts_transfers_advances | security definer |
-| [`load_case`](load_case.sql) | 3 | 0111_process_costing | invoker |
+| [`load_case`](load_case.sql) | 4 | 0121_job_order_costing | invoker |
 | [`loan_account`](loan_account.sql) | 1 | 0062_loans | security definer |
 | [`loan_accrual_amount`](loan_accrual_amount.sql) | 1 | 0062_loans | security definer |
 | [`loan_calc`](loan_calc.sql) | 1 | 0062_loans | invoker |
@@ -342,6 +342,20 @@ actual sin rastrear sus redefiniciones.
 | [`open_statement`](open_statement.sql) | 1 | 0105_bank_reconciliation | security definer |
 | [`opening_only`](opening_only.sql) | 1 | 0108_opening_balance | invoker |
 | [`operation_for_lines`](operation_for_lines.sql) | 1 | 0054_operations_exercises | invoker |
+| [`order_activity_months`](order_activity_months.sql) | 1 | 0121_job_order_costing | security definer |
+| [`order_case_tabaiba`](order_case_tabaiba.sql) | 1 | 0121_job_order_costing | security definer |
+| [`order_check_move`](order_check_move.sql) | 1 | 0121_job_order_costing | security definer |
+| [`order_cost_to`](order_cost_to.sql) | 1 | 0121_job_order_costing | security definer |
+| [`order_idle_cost`](order_idle_cost.sql) | 1 | 0121_job_order_costing | invoker |
+| [`order_month`](order_month.sql) | 1 | 0121_job_order_costing | security definer |
+| [`order_month_close`](order_month_close.sql) | 1 | 0121_job_order_costing | security definer |
+| [`order_month_closed`](order_month_closed.sql) | 1 | 0121_job_order_costing | security definer |
+| [`order_month_lines`](order_month_lines.sql) | 1 | 0121_job_order_costing | security definer |
+| [`order_month_reopen`](order_month_reopen.sql) | 1 | 0121_job_order_costing | security definer |
+| [`order_remainder_small`](order_remainder_small.sql) | 1 | 0121_job_order_costing | invoker |
+| [`order_sheet`](order_sheet.sql) | 1 | 0121_job_order_costing | security definer |
+| [`order_sheet_by_code`](order_sheet_by_code.sql) | 1 | 0121_job_order_costing | security definer |
+| [`orders_overview`](orders_overview.sql) | 1 | 0121_job_order_costing | security definer |
 | [`partner_control_account`](partner_control_account.sql) | 1 | 0009_partners | invoker |
 | [`partner_payment_delay`](partner_payment_delay.sql) | 2 | 0106_bills_portfolio | security definer |
 | [`pay_payroll`](pay_payroll.sql) | 1 | 0049_payroll | security definer |
@@ -359,8 +373,9 @@ actual sin rastrear sus redefiniciones.
 | [`post_depreciation`](post_depreciation.sql) | 2 | 0046_asset_impairment | security definer |
 | [`post_entries`](post_entries.sql) | 1 | 0070_entries_screen | security definer |
 | [`post_entry`](post_entry.sql) | 1 | 0004_journal_entries | invoker |
-| [`post_inventory`](post_inventory.sql) | 1 | 0047_inventory_closing | security definer |
+| [`post_inventory`](post_inventory.sql) | 2 | 0121_job_order_costing | security definer |
 | [`post_invoice`](post_invoice.sql) | 7 | 0120_stock_kardex | invoker |
+| [`post_order_hours`](post_order_hours.sql) | 1 | 0121_job_order_costing | security definer |
 | [`post_payment`](post_payment.sql) | 2 | 0103_treasury_accounts_transfers_advances | security definer |
 | [`post_pro_rata_regularization`](post_pro_rata_regularization.sql) | 1 | 0020_pro_rata | invoker |
 | [`post_tax_settlement`](post_tax_settlement.sql) | 1 | 0012_tax_settlement | invoker |
@@ -413,15 +428,19 @@ actual sin rastrear sus redefiniciones.
 | [`save_irpf_opening`](save_irpf_opening.sql) | 1 | 0117_payroll_irpf | security definer |
 | [`save_material`](save_material.sql) | 1 | 0120_stock_kardex | security definer |
 | [`save_memory_note`](save_memory_note.sql) | 1 | 0110_annual_report_notes | security definer |
+| [`save_order_month_costs`](save_order_month_costs.sql) | 1 | 0121_job_order_costing | security definer |
+| [`save_overhead_rate`](save_overhead_rate.sql) | 1 | 0121_job_order_costing | security definer |
 | [`save_payroll_header`](save_payroll_header.sql) | 1 | 0117_payroll_irpf | security definer |
 | [`save_payroll_hours`](save_payroll_hours.sql) | 2 | 0118_payroll_termination | security definer |
 | [`save_statement`](save_statement.sql) | 1 | 0105_bank_reconciliation | security definer |
 | [`save_stock_settings`](save_stock_settings.sql) | 1 | 0120_stock_kardex | security definer |
+| [`save_work_order`](save_work_order.sql) | 1 | 0121_job_order_costing | security definer |
 | [`set_budget_status`](set_budget_status.sql) | 1 | 0115_budget | security definer |
 | [`set_company_demo`](set_company_demo.sql) | 3 | 0086_synthetic_companies | security definer |
 | [`set_control_mode`](set_control_mode.sql) | 1 | 0036_controlled_accounts | security definer |
 | [`set_entry_opening`](set_entry_opening.sql) | 1 | 0108_opening_balance | security definer |
 | [`set_legal_form`](set_legal_form.sql) | 1 | 0060_equity_operations | security definer |
+| [`set_order_status`](set_order_status.sql) | 1 | 0121_job_order_costing | security definer |
 | [`set_pro_rata`](set_pro_rata.sql) | 1 | 0020_pro_rata | invoker |
 | [`set_vat_regime`](set_vat_regime.sql) | 1 | 0019_reverse_charge_surcharge | invoker |
 | [`settle_bill`](settle_bill.sql) | 2 | 0107_bills_discount_factoring | security definer |
@@ -438,17 +457,18 @@ actual sin rastrear sus redefiniciones.
 | [`stock_close_month`](stock_close_month.sql) | 1 | 0120_stock_kardex | security definer |
 | [`stock_compare_methods`](stock_compare_methods.sql) | 1 | 0120_stock_kardex | security definer |
 | [`stock_count`](stock_count.sql) | 1 | 0120_stock_kardex | security definer |
-| [`stock_invoice_lines`](stock_invoice_lines.sql) | 1 | 0120_stock_kardex | security definer |
+| [`stock_invoice_lines`](stock_invoice_lines.sql) | 2 | 0121_job_order_costing | security definer |
 | [`stock_kardex`](stock_kardex.sql) | 1 | 0120_stock_kardex | security definer |
+| [`stock_line_nondeductible`](stock_line_nondeductible.sql) | 1 | 0121_job_order_costing | security definer |
 | [`stock_method`](stock_method.sql) | 1 | 0120_stock_kardex | security definer |
 | [`stock_month`](stock_month.sql) | 1 | 0120_stock_kardex | security definer |
 | [`stock_move_json`](stock_move_json.sql) | 1 | 0120_stock_kardex | security definer |
-| [`stock_overview`](stock_overview.sql) | 1 | 0120_stock_kardex | security definer |
+| [`stock_overview`](stock_overview.sql) | 2 | 0121_job_order_costing | security definer |
 | [`stock_period_totals`](stock_period_totals.sql) | 1 | 0120_stock_kardex | invoker |
-| [`stock_post_move`](stock_post_move.sql) | 1 | 0120_stock_kardex | security definer |
+| [`stock_post_move`](stock_post_move.sql) | 2 | 0121_job_order_costing | security definer |
 | [`stock_reopen_month`](stock_reopen_month.sql) | 1 | 0120_stock_kardex | security definer |
 | [`stock_revalue`](stock_revalue.sql) | 1 | 0120_stock_kardex | security definer |
-| [`stock_rows`](stock_rows.sql) | 1 | 0120_stock_kardex | security definer |
+| [`stock_rows`](stock_rows.sql) | 2 | 0121_job_order_costing | security definer |
 | [`stock_valuate`](stock_valuate.sql) | 1 | 0120_stock_kardex | security definer |
 | [`submit_exercise`](submit_exercise.sql) | 2 | 0055_practice_integration | security definer |
 | [`syn_amount`](syn_amount.sql) | 1 | 0086_synthetic_companies | invoker |

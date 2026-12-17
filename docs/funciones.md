@@ -203,6 +203,15 @@ La lista completa de funciones, por áreas. Antes estaba en el README. Volver al
   mes** (asiento 31 / 611 con el cuadre «compras − variación = vales + diferencias» a la vista) y **«Comparar
   métodos»** (precio medio ponderado frente a FIFO, sin guardar nada). Las compras entran desde la factura recibida
   (material y cantidad en la línea). Con el almacén activo, el material de cada centro en los costes sale de los vales.
+  **Capa 8** (v0.82.0, ADR 0093): **costes por pedidos**, con un caso nuevo, **«Imprenta Tabaiba Azul, S. L.
+  (ficticia)»** (mayo de 2026, con pasos guiados). Pantalla **«Pedidos»** (grupo propio en Costes): la **lista de
+  pedidos** con estado, coste y margen; la **hoja de costes** de cada pedido (material de sus vales, horas × coste de la
+  hora, horas de máquina × tasa predeterminada; imprimible y con el botón «Explicar»), donde se apuntan sus horas y se
+  termina o entrega; el **cierre de indirectos** del mes (reales frente a aplicados, subactividad a gasto, resto al
+  coste de ventas si es como mucho el 5 % de lo aplicado o repartido entre los pedidos si es mayor, una cascada en SVG,
+  la cuenta de gestión frente a la PyG contable y el asiento 330 / 710 de la producción en curso); la **tasa del año**
+  (fija + variable, que no cambia con horas cargadas) y **«¿Procesos o pedidos?»**. En «Almacén», el vale puede ir a un
+  pedido. El ingreso por grado de avance (NRV 14.ª) no está en esta versión.
 - **Caso completo** «Taller Atlántico SL»: un ejercicio entero de una SL canaria, de la constitución a las cuentas
   anuales, que el motor carga con cada módulo y compara al céntimo con el cálculo a mano (97 cifras). Desde la lista de
   empresas se carga **completo** o **hasta el cierre** (el cierre lo haces tú), y la pantalla «Caso» enseña cada

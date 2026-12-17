@@ -2414,6 +2414,20 @@ portada; el glosario, el README y once ADR.
   y si van dos seguidos, uno hacia cada lado. La regla está en `flowLabels` (nomina.js), con su prueba.
 - **Lo aprendido:** un umbral en % no basta en el móvil: 9 % de una barra de 340 px son 30 px, menos que «574,41».
 
+## 2026-12-17 · v0.82.0 · Costes VIII: costes por pedidos en una imprenta
+- **Por qué:** era el gran hueco de temario. Las salsas se fabrican por procesos (todo igual, en serie); una imprenta
+  trabaja por pedidos (cada encargo es distinto) y necesita la hoja de costes del pedido, la tasa predeterminada y el
+  tratamiento de lo aplicado de más o de menos.
+- **Qué se hizo:** la migración 0121 (pedidos, horas, tasa, costes del mes, cierres y repartos), el caso nuevo
+  «Imprenta Tabaiba Azul», la pantalla «Pedidos», el vale al pedido en «Almacén» y las correcciones de Control AF-102 a
+  AF-105, con AF-99 escrito en el ADR 0091.
+- **Lo aprendido:** todas las cifras del diseño salen exactas sin ajustar ninguna. Repartir con redondeo acumulado
+  (cada parte es la diferencia entre dos acumulados redondeados) hace que la suma sea siempre el total, sin «el último
+  se lleva los céntimos». La regla «el curso nunca por encima del coste real» solo muerde cuando se aplica de más: si
+  se aplica de menos y es poco, el curso queda un poco por debajo (prudente) y no hace falta tocarlo. Y para que la PyG
+  contable y la cuenta de gestión den lo mismo, el cierre de un mes tiene que sacar las existencias del anterior y
+  meter las nuevas: el coste de P-103 de mayo vuelve a la PyG en junio con la 710.
+
 ## 2026-12-16 · v0.81.0 · Costes VII: almacén con inventario permanente
 - **Por qué:** sin vales de almacén no hay hoja de costes de un pedido (0.82). Y la lección de los métodos de
   valoración (precio medio o FIFO) se entiende mejor con el mismo mes valorado de las dos formas.

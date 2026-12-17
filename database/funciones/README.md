@@ -1,6 +1,6 @@
 # Funciones del esquema erp (versión vigente)
 
-Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0121`.
+Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0122`.
 No se edita a mano: el código fuente son las migraciones. Esto es para **estudiar** cada función en su forma
 actual sin rastrear sus redefiniciones.
 
@@ -9,10 +9,14 @@ actual sin rastrear sus redefiniciones.
 - **Tipo:** *invoker* (se ejecuta con los permisos de quien llama: manda la RLS), *security definer* (con los del
   dueño: comprueba ella misma los permisos) o *trigger*.
 
-549 funciones.
+555 funciones.
 
 | Función | Versiones | Vigente en | Tipo |
 |---|---|---|---|
+| [`abc_case_tabaiba`](abc_case_tabaiba.sql) | 1 | 0122_activity_based_costing | security definer |
+| [`abc_month`](abc_month.sql) | 1 | 0122_activity_based_costing | security definer |
+| [`abc_rate`](abc_rate.sql) | 1 | 0122_activity_based_costing | invoker |
+| [`abc_unused`](abc_unused.sql) | 1 | 0122_activity_based_costing | invoker |
 | [`account_balance_in_year`](account_balance_in_year.sql) | 1 | 0047_inventory_closing | invoker |
 | [`account_matches`](account_matches.sql) | 1 | 0056_grader_fixes | invoker |
 | [`account_moves_at`](account_moves_at.sql) | 1 | 0082_tax_dashboard | security definer |
@@ -118,7 +122,7 @@ actual sin rastrear sus redefiniciones.
 | [`close_fiscal_year`](close_fiscal_year.sql) | 3 | 0097_closing_ecpn_and_fixes | invoker |
 | [`close_month`](close_month.sql) | 1 | 0069_monthly_accounting | security definer |
 | [`close_reconciliation`](close_reconciliation.sql) | 1 | 0105_bank_reconciliation | security definer |
-| [`closing_checklist`](closing_checklist.sql) | 5 | 0065_grants_integration | invoker |
+| [`closing_checklist`](closing_checklist.sql) | 6 | 0122_activity_based_costing | invoker |
 | [`closing_equity_name`](closing_equity_name.sql) | 1 | 0097_closing_ecpn_and_fixes | invoker |
 | [`closing_equity_target`](closing_equity_target.sql) | 1 | 0097_closing_ecpn_and_fixes | invoker |
 | [`company_access`](company_access.sql) | 2 | 0085_permissions_ownership | security definer |
@@ -343,7 +347,7 @@ actual sin rastrear sus redefiniciones.
 | [`opening_only`](opening_only.sql) | 1 | 0108_opening_balance | invoker |
 | [`operation_for_lines`](operation_for_lines.sql) | 1 | 0054_operations_exercises | invoker |
 | [`order_activity_months`](order_activity_months.sql) | 1 | 0121_job_order_costing | security definer |
-| [`order_case_tabaiba`](order_case_tabaiba.sql) | 1 | 0121_job_order_costing | security definer |
+| [`order_case_tabaiba`](order_case_tabaiba.sql) | 2 | 0122_activity_based_costing | security definer |
 | [`order_check_move`](order_check_move.sql) | 1 | 0121_job_order_costing | security definer |
 | [`order_cost_to`](order_cost_to.sql) | 1 | 0121_job_order_costing | security definer |
 | [`order_idle_cost`](order_idle_cost.sql) | 1 | 0121_job_order_costing | invoker |
@@ -415,6 +419,8 @@ actual sin rastrear sus redefiniciones.
 | [`revoke_company_access`](revoke_company_access.sql) | 2 | 0085_permissions_ownership | security definer |
 | [`run_audit_checks`](run_audit_checks.sql) | 18 | 0107_bills_discount_factoring | security definer |
 | [`run_payroll`](run_payroll.sql) | 4 | 0118_payroll_termination | security definer |
+| [`save_abc_activities`](save_abc_activities.sql) | 1 | 0122_activity_based_costing | security definer |
+| [`save_abc_usage`](save_abc_usage.sql) | 1 | 0122_activity_based_costing | security definer |
 | [`save_agreement`](save_agreement.sql) | 2 | 0117_payroll_irpf | security definer |
 | [`save_budget`](save_budget.sql) | 1 | 0115_budget | security definer |
 | [`save_cash_account`](save_cash_account.sql) | 1 | 0103_treasury_accounts_transfers_advances | security definer |

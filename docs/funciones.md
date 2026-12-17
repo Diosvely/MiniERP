@@ -212,6 +212,12 @@ La lista completa de funciones, por áreas. Antes estaba en el README. Volver al
   la cuenta de gestión frente a la PyG contable y el asiento 330 / 710 de la producción en curso); la **tasa del año**
   (fija + variable, que no cambia con horas cargadas) y **«¿Procesos o pedidos?»**. En «Almacén», el vale puede ir a un
   pedido. El ingreso por grado de avance (NRV 14.ª) no está en esta versión.
+  **Capa 9** (v0.83.0, ADR 0094): **costes ABC** (por actividades), solo análisis y sin asientos. Pantalla **«Costes
+  ABC»** junto a «Pedidos»: los gastos generales del mes repartidos entre actividades (preparar planchas, imprimir,
+  acabado, gestionar el pedido), cada una con su inductor y su cantidad normal; el coste por inductor; lo que usa cada
+  pedido; lo asignado y la **capacidad no usada** por actividad (a gasto); la comparación con la tasa por hora de
+  máquina en **barras emparejadas** (quién estaba subcosteado o sobrecosteado y su margen con los dos métodos) y la
+  conciliación de los dos métodos. El reparto se cambia a mano y avisa si no suma los gastos generales reales.
 - **Caso completo** «Taller Atlántico SL»: un ejercicio entero de una SL canaria, de la constitución a las cuentas
   anuales, que el motor carga con cada módulo y compara al céntimo con el cálculo a mano (97 cifras). Desde la lista de
   empresas se carga **completo** o **hasta el cierre** (el cierre lo haces tú), y la pantalla «Caso» enseña cada

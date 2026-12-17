@@ -2414,6 +2414,17 @@ portada; el glosario, el README y once ADR.
   y si van dos seguidos, uno hacia cada lado. La regla está en `flowLabels` (nomina.js), con su prueba.
 - **Lo aprendido:** un umbral en % no basta en el móvil: 9 % de una barra de 340 px son 30 px, menos que «574,41».
 
+## 2026-12-17 · v0.83.0 · Costes IX: costes ABC (por actividades) en la imprenta
+- **Por qué:** con una sola tasa por hora de máquina, el pedido que da mucho trabajo de preparación y poco de máquina
+  parece más rentable de lo que es. El ABC reparte los mismos gastos generales por actividades y lo enseña.
+- **Qué se hizo:** la migración 0122 (actividades, consumos y `erp.abc_month`), los datos del caso, la pantalla «Costes
+  ABC» con barras emparejadas en SVG, los textos AF-107 y AF-109 y el arreglo AF-108 en el asistente de cierre.
+- **Lo aprendido:** todas las cifras del diseño salen exactas sin ajustar ninguna. La conciliación cuadra (19.950 con los
+  dos métodos), pero el resultado solo es el mismo en la contabilidad (1.400): si el curso se valorara con ABC (8.100 en
+  vez de 8.550), el resultado analítico sería 950. Leer el reparto tradicional de `order_month` evita calcularlo dos
+  veces. Y el asistente de cierre no puede llamar a una función interna (corre con los permisos de quien lo usa): para
+  saber si el almacén está activo lee la tabla, que la RLS ya deja ver.
+
 ## 2026-12-17 · v0.82.0 · Costes VIII: costes por pedidos en una imprenta
 - **Por qué:** era el gran hueco de temario. Las salsas se fabrican por procesos (todo igual, en serie); una imprenta
   trabaja por pedidos (cada encargo es distinto) y necesita la hoja de costes del pedido, la tasa predeterminada y el

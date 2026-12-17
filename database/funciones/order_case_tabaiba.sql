@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.order_case_tabaiba · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0121_job_order_costing   →   la vigente es la de 0121_job_order_costing
+-- Definida en: 0121_job_order_costing 0122_activity_based_costing   →   la vigente es la de 0122_activity_based_costing
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.order_case_tabaiba(e uuid, p_mode text)
@@ -110,5 +110,7 @@ begin
   if p_mode = 'full' then
     perform erp.order_month_close(e, 2026, 5);
   end if;
+  -- 11. v0.83.0 · Costes ABC: las actividades y los consumos de mayo (solo análisis, sin asientos)
+  perform erp.abc_case_tabaiba(e);
 end $function$
 ;

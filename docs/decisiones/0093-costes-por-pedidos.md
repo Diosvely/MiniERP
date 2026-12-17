@@ -3,7 +3,8 @@
 - **Fecha:** 2026-12-17
 - **Versión:** v0.82.0 (migración 0121, pruebas fase 105)
 - **Estado:** aceptada (diseño v0.82.0 de 17-12-2026, tercera versión del plan de gestión). Criterios de Control
-  (AF-106): Resolución del ICAC de 14 de abril de 2015 (BOE-A-2015-4394), normas 2.ª, 4.ª y 6.ª.
+  (AF-106): Resolución del ICAC de 14 de abril de 2015 (BOE-A-2015-4394), normas 2.ª, 4.ª, 7.ª y 8.ª (AF-107,
+  corregido en la v0.83.0).
 
 ## Contexto
 
@@ -14,7 +15,8 @@ preparado el pedido de cada vale.
 
 **Norma:** Resolución del ICAC de 14-04-2015, normas 2.ª (coste de producción; 2.ª.4: las existencias nunca por encima
 del coste), 4.ª (costes indirectos: imputación con base en la capacidad normal, 4.ª.2.b la subactividad a gasto, 4.ª.5
-la tasa) y 6.ª (costes que no forman parte del coste de producción). NRV 14.ª del PGC para el ingreso.
+la tasa) y 7.ª y 8.ª (costes de comercialización y de administración, que no forman parte del coste de producción).
+NRV 14.ª del PGC para el ingreso.
 
 ## Decisión
 
@@ -22,7 +24,7 @@ la tasa) y 6.ª (costes que no forman parte del coste de producción). NRV 14.ª
    - material: vales al pedido, menos devoluciones, valorados con el kárdex de la v0.81;
    - mano de obra directa: horas del pedido × coste de la hora del mes (MO directa real / horas directas del mes);
    - costes indirectos aplicados: horas de máquina del pedido × **tasa predeterminada**;
-   - sin costes comerciales ni de administración (norma 4.ª): **el margen por pedido es analítico**.
+   - sin costes comerciales ni de administración (normas 7.ª y 8.ª): **el margen por pedido es analítico**.
 2. **Tasa predeterminada anual** (`overhead_rates`) = indirectos de fabricación presupuestados del año / horas de máquina
    a **capacidad normal**, guardada en parte fija y variable. Se fija antes de empezar el año y **no cambia si ya hay
    horas en ese año** (normas 2.ª.1 y 4.ª.5).

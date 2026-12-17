@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.closing_checklist · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0047_inventory_closing 0048_closing_integration 0059_corporate_tax_integration 0063_financing_integration 0065_grants_integration   →   la vigente es la de 0065_grants_integration
+-- Definida en: 0047_inventory_closing 0048_closing_integration 0059_corporate_tax_integration 0063_financing_integration 0065_grants_integration 0122_activity_based_costing   →   la vigente es la de 0122_activity_based_costing
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.closing_checklist(p_company uuid, p_year integer)
@@ -74,13 +74,19 @@ begin
   select count(*) into v_n from erp.inventory_counts c where c.fiscal_year_id = v_fy.id and c.status = 'posted';
   -- v0.37.0 (0048): con cuentas de existencias, falta; sin ellas pero con compras de aprovisionamientos, revisar
   select count(*) into v_m from erp.gl_accounts g where g.company_id = p_company and g.account_type = 'posting' and g.account_no ~ '^3[0-6]';
+  -- v0.83.0 (0122) · AF-108: con el almacén activo, la 31 / 32 la deja el cierre mensual del almacén (post_inventory la
+  -- rechaza, AF-105): no cuenta aquí. Sin otras existencias, el paso queda «revisar» (hay compras) o «no aplica».
+  if exists (select 1 from erp.stock_settings s where s.company_id = p_company and s.start_date <= v_fy.ending_date) then
+    select count(*) into v_m from erp.gl_accounts g where g.company_id = p_company and g.account_type = 'posting'
+      and g.account_no ~ '^3[0-6]' and g.account_no !~ '^3[12]';
+  end if;
   step := 8; code := 'inventory'; screen := 'adjustments';
   status := case when v_n > 0 then 'done' when v_m > 0 then 'pending'
                  when exists (select 1 from erp.journal_lines l join erp.journal_entries e on e.id = l.entry_id
                               join erp.gl_accounts g on g.id = l.gl_account_id
                               where e.fiscal_year_id = v_fy.id and e.status = 'posted' and g.account_no ~ '^60[0-2]') then 'review'
                  else 'na' end;
-  detail := jsonb_build_object('posted', v_n > 0); return next;
+  detail := jsonb_build_object('posted', v_n > 0, 'stock_active', exists (select 1 from erp.stock_settings s where s.company_id = p_company and s.start_date <= v_fy.ending_date)); return next;
 
   -- 9) v0.43.0 · Financiación: intereses devengados y reclasificación a corto de los préstamos vivos (y ninguna cuota
   --    vencida sin contabilizar)

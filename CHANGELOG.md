@@ -2,6 +2,33 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [0.83.0] - 2026-12-17
+### Añadido
+- **Costes IX: costes ABC (por actividades) en la imprenta** (ADR 0094, diseño v0.83.0; criterios de Control AF-110:
+  Resolución del ICAC de 14-04-2015, norma 4.ª). **Solo analítico: no crea asientos.**
+  - **actividades del mes** (`abc_activities`) con su coste (el reparto a mano de los indirectos reales), su inductor y
+    la cantidad normal al mes, y el **consumo de cada pedido** (`abc_driver_usage`);
+  - `erp.abc_month`: coste por inductor sobre la cantidad normal (sobre la real si la supera), asignado a cada pedido,
+    **capacidad no usada** a gasto por actividad, cuadre con los indirectos reales (aviso si no suman), comparación con
+    el reparto tradicional (`order_month`: sobrecosteado o subcosteado, coste y margen) y la conciliación de los dos
+    métodos;
+  - `erp.save_abc_activities` y `erp.save_abc_usage` (con permiso de escritura).
+- **Pantalla «Costes ABC»** en Costes › Costes por pedidos: actividades e inductores, consumo por pedido, reparto y
+  capacidad no usada, **barras emparejadas en SVG** (tasa frente a ABC, con el pedido subcosteado resaltado), capacidad
+  no usada por actividad, conciliación y la frase de la lección. Formulario para repartir con diálogo de confirmación.
+- Caso «Imprenta Tabaiba Azul»: las cuatro actividades y los consumos de mayo (§3) y un paso guiado nuevo (11). Las
+  empresas del caso que ya existían reciben los datos con la migración.
+- Migración **0122**; pruebas **fase 106** y `tests/abc.test.js` (el reparto ABC como función pura).
+### Corregido
+- **AF-108:** con el almacén activo, el paso 8 del asistente de cierre (inventario) ya no cuenta la 31 / 32 (las deja el
+  cierre mensual del almacén): queda «no aplica» o «revisar» si no hay otras existencias. Antes se quedaba «pendiente»
+  sin poder completarse. Prueba en la fase 104.
+### Cambiado
+- **AF-107 (textos):** la norma que deja fuera comercial y administración son las **7.ª y 8.ª** de la Resolución del
+  ICAC de 14-04-2015 (no la 4.ª): nota del margen, fuente de «¿Procesos o pedidos?» y ADR 0093.
+- **AF-109 (textos):** al entregar un pedido, «el ingreso es de la fecha de entrega: emite su factura con esa fecha antes
+  de cerrar el mes»; la nota de la NRV 14.ª cita el encargo sin otro uso con derecho de cobro (2.1.c y 2.2).
+
 ## [0.82.0] - 2026-12-17
 ### Añadido
 - **Costes VIII: costes por pedidos en una imprenta** (ADR 0093, diseño v0.82.0; criterios de Control AF-106:

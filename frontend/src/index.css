@@ -2961,3 +2961,35 @@ fieldset.modelo-145 legend { font-weight: 650; padding: 0 6px; }
   body[data-imprimir="hoja"] .num-explica { background: none; color: #000; border: 1px solid #000; }
   body[data-imprimir="hoja"] .estado-pedido { background: none; border: 1px solid #000; }
 }
+
+/* v0.83.0 · Costes IX · Costes ABC (ADR 0094): tablas, barras emparejadas tradicional frente a ABC y capacidad no usada */
+.solo-analisis { background: color-mix(in srgb, var(--primario) 12%, transparent); color: var(--texto); font-size: .78rem; font-weight: 600;
+  padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.tabla-abc { min-width: 560px; }
+.tabla-abc tfoot tr.total td { border-top: 2px solid var(--texto); font-weight: 700; }
+.tabla-abc td.resalta, .tabla-abc th.resalta { background: color-mix(in srgb, var(--aviso) 14%, transparent); }
+.tabla-abc tr.destacada td { font-weight: 650; }
+.tabla-abc tr.subtotal td { border-top: 1px solid var(--borde); }
+.tabla-abc-editar { min-width: 760px; }
+.tabla-abc-editar input { width: 100%; min-width: 4.5em; }
+.barras-emparejadas { margin: 12px 0; max-width: 760px; }
+.barras-emparejadas svg { display: block; max-width: 100%; height: auto; overflow: visible; }
+.barras-emparejadas .cero { stroke: var(--borde); stroke-width: 1; }
+.barras-emparejadas .barra.tradicional { fill: color-mix(in srgb, var(--suave) 55%, transparent); }
+.barras-emparejadas .barra.abc { fill: var(--primario); }
+.barras-emparejadas .par.subcosteado .banda { fill: color-mix(in srgb, var(--aviso) 14%, transparent); stroke: color-mix(in srgb, var(--aviso) 60%, transparent); stroke-dasharray: 4 3; }
+.barras-emparejadas .marca { font-size: 12px; font-weight: 700; fill: var(--texto); }
+.barras-emparejadas .valor { font-size: 12px; fill: var(--texto); font-variant-numeric: tabular-nums; }
+.barras-emparejadas .etiqueta { font-size: 12px; font-weight: 600; fill: var(--texto); }
+.barras-emparejadas .etiqueta.suave { font-weight: 400; fill: var(--suave); }
+.leyenda-barras { display: flex; gap: 16px; flex-wrap: wrap; font-size: .85rem; margin-bottom: 4px; }
+.leyenda-barras .muestra { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.leyenda-barras .muestra.tradicional { background: color-mix(in srgb, var(--suave) 55%, transparent); }
+.leyenda-barras .muestra.abc { background: var(--primario); }
+.capacidad-abc { list-style: none; margin: 8px 0; padding: 0; display: flex; flex-direction: column; gap: 12px; max-width: 760px; }
+.fila-capacidad { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 4px; }
+.barra-capacidad { display: flex; height: 14px; border-radius: 4px; overflow: hidden; gap: 2px; }
+.barra-capacidad .usada { background: var(--primario); }
+.barra-capacidad .no-usada { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--aviso) 55%, transparent) 0 4px, transparent 4px 8px);
+  border: 1px solid color-mix(in srgb, var(--aviso) 60%, transparent); border-radius: 0 4px 4px 0; }
+.aviso-texto { padding: 8px 12px; border-radius: 6px; background: color-mix(in srgb, var(--aviso) 14%, transparent); }

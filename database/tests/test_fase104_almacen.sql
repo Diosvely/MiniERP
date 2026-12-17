@@ -15,6 +15,8 @@
 --   9. RLS: otra empresa no ve ni mueve el almacén.
 --  10. AF-102 (v0.82.0): el impuesto no deducible (prorrata) entra en el kárdex, repartido por base.
 --  11. AF-105 (v0.82.0): con el almacén activo, el inventario del cierre rechaza la 31 / 32 y no la pide.
+--  12. AF-108 (v0.83.0): con el almacén activo, el paso 8 del cierre no cuenta la 31 / 32 (queda «no aplica» o
+--      «revisar»): antes se quedaba «pendiente» sin poder completarse.
 -- =====================================================================
 \set ON_ERROR_STOP 1
 \set QUIET 1
@@ -242,6 +244,29 @@ do $$ declare e uuid := (select v from public.ctx where k = 'E'); v_acc text; v_
   exception when others then v_msg := sqlerrm;
   end;
   assert v_msg is null or v_msg not like '%' || v_acc || '%', 'la 310 no se pide en el inventario: ' || coalesce(v_msg, '');
+end $$;
+
+-- ---------- 12. AF-108 (v0.83.0): con el almacén activo, el paso 8 del cierre no cuenta la 31 / 32 ----------
+do $$ declare o uuid; st text; begin
+  insert into erp.companies (name, industry, tax_territory, created_by)
+  values ('Almacén Sin Otras Existencias (ficticia)', 'manufacturing', 'canary_islands', auth.uid()) returning id into o;
+  perform erp.create_fiscal_year(o, 2026);
+  perform erp.create_posting_account(o, '31000001', 'Materias primas');
+  select status into st from erp.closing_checklist(o, 2026) where step = 8;
+  assert st = 'pending', 'sin almacén, la 31 se cuenta en el inventario del cierre: ' || st;
+  perform erp.save_stock_settings(jsonb_build_object('company_id', o, 'start_date', '2026-01-01', 'year', 2026, 'method', 'average'));
+  select status into st from erp.closing_checklist(o, 2026) where step = 8;
+  assert st = 'na', 'con el almacén activo y sin compras: no aplica (antes «pendiente» sin poder completarse): ' || st;
+  assert (select (detail->>'stock_active')::boolean from erp.closing_checklist(o, 2026) where step = 8), 'el detalle dice que el almacén está activo';
+  perform erp.create_posting_account(o, '60100001', 'Compras de materias primas');
+  perform erp.create_posting_account(o, '57200001', 'Banco');
+  perform erp.case_entry(o, '2026-03-01', 'Compra', '[["60100001", 100, 0], ["57200001", 0, 100]]');
+  select status into st from erp.closing_checklist(o, 2026) where step = 8;
+  assert st = 'review', 'con compras de aprovisionamientos: revisar: ' || st;
+  -- con otras existencias (33) sigue pendiente: esas sí van al inventario del cierre
+  perform erp.create_posting_account(o, '33000001', 'Productos en curso');
+  select status into st from erp.closing_checklist(o, 2026) where step = 8;
+  assert st = 'pending', 'con la 33, pendiente: ' || st;
 end $$;
 
 -- ---------- 9. RLS: otra empresa no ve ni mueve el almacén ----------

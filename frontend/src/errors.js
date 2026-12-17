@@ -293,6 +293,14 @@ const RULES = [
   [/^Include every stock account with a balance in the count: (.+)$/, 'invMissing'],
   [/^Account (\S+) is not a stock account/, 'invNotStock'],
   [/^The impairment of (\S+) cannot exceed its value \((.+)\)$/, 'invImpairment'],
+  // v0.83.0 · Costes ABC (ADR 0094)
+  [/^Activity (\S+): the normal quantity of the driver must be above zero$/, 'abcNormal', 'abc'],
+  [/^Activity (\S+): the code (\S+) is repeated$/, 'abcRepeated', 'abc'],
+  [/^Activity (\S+): a code of up to 12 letters/, 'abcCode', 'abc'],
+  [/^Activity (\S+): say its cost driver$/, 'abcDriver', 'abc'],
+  [/^Activity (\S+): give it a name$/, 'abcName', 'abc'],
+  [/^Activity (\S+): the cost cannot be negative$/, 'abcCost', 'abc'],
+  [/^Unknown activity in that month: (.*)$/, 'abcUnknown', 'abc'],
   // v0.82.0 · Costes por pedidos (ADR 0093)
   [/^Order (\S+) is already closed \(finished or delivered\)/, 'ordClosed', 'orders'],
   [/^Order (\S+) is already closed: it cannot change$/, 'ordClosed', 'orders'],

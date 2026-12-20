@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.forecast_case_salsas · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0125_management_forecast   →   la vigente es la de 0125_management_forecast
+-- Definida en: 0125_management_forecast 0126_forecast_accuracy   →   la vigente es la de 0126_forecast_accuracy
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.forecast_case_salsas(e uuid)
@@ -43,5 +43,7 @@ begin
     and not exists (select 1 from erp.payroll_hours x where x.company_id = e and x.period = date '2026-05-31');
   insert into erp.forecast_settings (company_id, cutoff_date) values (e, date '2026-05-15') on conflict (company_id) do nothing;
   perform erp.case_mark(e, 35);
+  -- v0.87.0 · 36 y 37. La foto del 15 de mayo y el cierre real de mayo (§3.1 del diseño v0.87.0)
+  perform erp.forecast_close_case_salsas(e);
 end $function$
 ;

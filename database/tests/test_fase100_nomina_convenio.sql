@@ -38,12 +38,13 @@ grant execute on function public.falla(text, text) to authenticated;
 -- La nómina de un empleado del caso, por su nombre
 create or replace function public.slip(e uuid, n text) returns erp.payslips language sql as $$
   select s.* from erp.payslips s join erp.employees em on em.id = s.employee_id
-  join erp.payroll_runs r on r.id = s.run_id and r.status = 'posted'
+  join erp.payroll_runs r on r.id = s.run_id and r.status = 'posted' and r.period = '2026-04-30'   -- v0.87.0: mayo también está contabilizada
   where em.company_id = e and em.name = n;
 $$;
 -- Una línea de la nómina (sección y concepto)
 create or replace function public.line(e uuid, n text, sec text, con text) returns numeric language sql as $$
   select pl.amount from erp.payslip_lines pl join erp.employees em on em.id = pl.employee_id
+  join erp.payroll_runs r on r.id = pl.run_id and r.period = '2026-04-30'   -- v0.87.0: la de abril (mayo también está contabilizada)
   where em.company_id = e and em.name = n and pl.section = sec and pl.concept = con;
 $$;
 grant execute on function public.slip(uuid, text), public.line(uuid, text, text, text) to authenticated;
@@ -57,7 +58,7 @@ do $$ declare r jsonb; e uuid; begin
   e := (r->>'company_id')::uuid;
   insert into public.ctx values ('E', e), ('R', (select id from erp.payroll_runs where company_id = e and period = '2026-04-30' and status = 'posted'));
   assert (select v from public.ctx where k = 'R') is not null, 'la nómina de abril, contabilizada';
-  assert (select count(*) from erp.payslips s join erp.payroll_runs pr on pr.id = s.run_id where pr.company_id = e and pr.kind = 'monthly') = 6, 'seis nóminas';   -- v0.79.0: la liquidación de Luis va aparte
+  assert (select count(*) from erp.payslips s join erp.payroll_runs pr on pr.id = s.run_id where pr.company_id = e and pr.kind = 'monthly' and pr.period = '2026-04-30') = 6, 'seis nóminas';   -- v0.79.0: la liquidación de Luis va aparte; v0.87.0: mayo también está contabilizada
   assert (select status from erp.case_progress(e) where n = 24) = 'done', 'el paso 24 del caso, hecho';
   -- marzo no se toca: sus nóminas siguen siendo el asiento simplificado (sin nómina detrás)
   assert not exists (select 1 from erp.payroll_runs where company_id = e and period < '2026-04-01'), 'sin nóminas antes de abril';
@@ -214,19 +215,20 @@ delete from erp.ss_limits where year = 2027;
 set role authenticated;
 
 -- ---------- 8. Las horas ----------
+-- v0.87.0: el caso ya trae mayo contabilizado (el cierre real del pronóstico); el mes abierto de la prueba pasa a junio
 do $$ declare e uuid := (select v from public.ctx where k = 'E'); m uuid; n int; begin
   m := (select id from erp.employees where company_id = e and name = 'Marta');
   assert public.falla(format('select erp.save_payroll_hours(%L::jsonb)', jsonb_build_object('company_id', e, 'period', '2026-04-30',
     'rows', jsonb_build_array(jsonb_build_object('employee_id', m, 'center_code', '02', 'normal_hours', 160)))), 'already posted'),
     'con la nómina contabilizada no se cambian las horas';
-  n := erp.save_payroll_hours(jsonb_build_object('company_id', e, 'period', '2026-05-15',
+  n := erp.save_payroll_hours(jsonb_build_object('company_id', e, 'period', '2026-06-15',
     'rows', jsonb_build_array(jsonb_build_object('employee_id', m, 'center_code', '02', 'normal_hours', 150, 'extra_hours', 4),
                               jsonb_build_object('employee_id', m, 'center_code', '03', 'normal_hours', 10),
                               jsonb_build_object('employee_id', m, 'center_code', '04', 'normal_hours', 0))));
   assert n = 2, 'dos filas (la vacía no cuenta)';
-  assert (select count(*) from erp.payroll_hours where employee_id = m and period = '2026-05-31') = 2, 'guardadas en el último día del mes';
-  assert ((erp.payslip_calc(m, '2026-05-31'))->>'overtime')::numeric = 60, 'mayo: 4 horas extra × 15';
-  assert public.falla(format('select erp.save_payroll_hours(%L::jsonb)', jsonb_build_object('company_id', e, 'period', '2026-05-31',
+  assert (select count(*) from erp.payroll_hours where employee_id = m and period = '2026-06-30') = 2, 'guardadas en el último día del mes';
+  assert ((erp.payslip_calc(m, '2026-06-30'))->>'overtime')::numeric = 60, 'junio: 4 horas extra × 15';
+  assert public.falla(format('select erp.save_payroll_hours(%L::jsonb)', jsonb_build_object('company_id', e, 'period', '2026-06-30',
     'rows', jsonb_build_array(jsonb_build_object('employee_id', m, 'center_code', 'ZZ', 'normal_hours', 1)))), 'not found'), 'centro que no existe';
   assert public.falla(format('select erp.save_agreement(%L::jsonb)', jsonb_build_object('company_id', e, 'year', 2026,
     'groups', '[{"code": "X", "name": "X", "ss_group": 1, "base_salary": 1}]'::jsonb)), 'payrolls posted'), 'convenio con nóminas: no se cambia';

@@ -122,12 +122,13 @@ end $$;
 -- ---------- 2. Zoom, modelo 111 y comprobaciones ----------
 do $$ declare e uuid := (select v from public.ctx where k = 'E'); z jsonb; run jsonb; p jsonb; begin
   z := erp.personnel_drilldown(e, '2026-05-01', '2026-05-31');
-  assert (z->'pyg'->>'amount')::numeric = 5047.60, 'partida 6 de mayo: 5.047,60';
+  -- v0.87.0: el caso ya trae la nómina de mayo contabilizada (11.928,74, los otros cinco); la liquidación sigue igual
+  assert (z->'pyg'->>'amount')::numeric = 5047.60 + 11928.74, 'partida 6 de mayo: 5.047,60 de Luis + 11.928,74 de los demás';
   assert (select (a->>'amount')::numeric from jsonb_array_elements(z->'accounts'->'items') a where a->>'account' = '641') = 2243.84, 'la 641 en el zoom';
   assert (z->'accounts'->>'diff')::numeric = 0 and (z->'entries'->>'diff')::numeric = 0, 'cuentas y asientos cuadran';
-  assert (select (x->'by_account'->>'641')::numeric from jsonb_array_elements(z->'entries'->'items') x) = 2243.84, 'el asiento lleva la 641';
-  run := z->'runs'->0;
-  assert jsonb_array_length(z->'runs') = 1 and run->>'kind' = 'termination' and run->'termination'->>'cause' = 'objective', 'baja a la liquidación';
+  assert (select sum((x->'by_account'->>'641')::numeric) from jsonb_array_elements(z->'entries'->'items') x) = 2243.84, 'el asiento lleva la 641';
+  run := (select x from jsonb_array_elements(z->'runs') x where x->>'kind' = 'termination');
+  assert jsonb_array_length(z->'runs') = 2 and run->>'kind' = 'termination' and run->'termination'->>'cause' = 'objective', 'baja a la liquidación';
   assert (run->>'diff')::numeric = 0 and (run->>'centers_diff')::numeric = 0, 'la liquidación cuadra con el asiento';
   p := run->'payslips'->0;
   assert p->>'name' = 'Luis' and (p->>'gross')::numeric = 4358.28 and (p->>'indemnity')::numeric = 2243.84 and (p->>'cost')::numeric = 5047.60, 'Luis: 5.047,60';
@@ -137,8 +138,8 @@ do $$ declare e uuid := (select v from public.ctx where k = 'E'); z jsonb; run j
   -- abril no cambia en el zoom
   assert (erp.personnel_drilldown(e, '2026-04-01', '2026-04-30')->'pyg'->>'amount')::numeric = 14019.41, 'abril: 14.019,41';
   -- modelo 111 del 2T: Luis entra con su base de IRPF (la indemnización exenta no) y 0 de retención
-  assert (select base from erp.withholding_summary(e, 2026, 2) where withholding_code = 'payroll') = 12679.44, 'percepciones 10.565,00 + 2.114,44';
-  assert (select amount from erp.withholding_summary(e, 2026, 2) where withholding_code = 'payroll') = 855.18, 'retenciones 855,18';
+  assert (select base from erp.withholding_summary(e, 2026, 2) where withholding_code = 'payroll') = 12679.44 + 8988.33, 'percepciones 10.565,00 + 2.114,44 (+ mayo 8.988,33 desde la v0.87.0)';
+  assert (select amount from erp.withholding_summary(e, 2026, 2) where withholding_code = 'payroll') = 855.18 + 750.15, 'retenciones 855,18 (+ mayo 750,15 desde la v0.87.0)';
   -- la 465 y la 476 siguen saliendo de Nóminas
   assert (select status from erp.run_audit_checks(e, 2026) where code = 'payroll_ledger') = 'ok', 'comprobación de la 465 / 476';
 end $$;
@@ -161,7 +162,9 @@ end $$;
 -- ---------- 4. La baja: Luis no entra en mayo ni en junio ----------
 do $$ declare e uuid := (select v from public.ctx where k = 'E'); l uuid := (select v from public.ctx where k = 'L'); r record; begin
   -- la liquidación de otro en mayo, ya no (no hay nómina de mayo, pero sí puede hacerse la de mayo de los demás)
-  select * into r from erp.run_payroll(jsonb_build_object('company_id', e, 'period', '2026-05-31'));
+  -- v0.87.0: la nómina de mayo ya viene contabilizada en el caso (el cierre real del pronóstico)
+  select pr.id as run_id, (select count(*) from erp.payslips ps where ps.run_id = pr.id) as employees into r
+  from erp.payroll_runs pr where pr.company_id = e and pr.period = '2026-05-31' and pr.kind = 'monthly' and pr.status = 'posted';
   assert r.employees = 5 and not exists (select 1 from erp.payslips where run_id = r.run_id and employee_id = l), 'mayo: los otros cinco';
   select * into r from erp.run_payroll(jsonb_build_object('company_id', e, 'period', '2026-06-30'));
   assert r.employees = 5 and not exists (select 1 from erp.payslips where run_id = r.run_id and employee_id = l), 'junio: Luis no entra';

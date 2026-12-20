@@ -1,6 +1,6 @@
 # Funciones del esquema erp (versión vigente)
 
-Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0125`.
+Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0126`.
 No se edita a mano: el código fuente son las migraciones. Esto es para **estudiar** cada función en su forma
 actual sin rastrear sus redefiniciones.
 
@@ -9,7 +9,7 @@ actual sin rastrear sus redefiniciones.
 - **Tipo:** *invoker* (se ejecuta con los permisos de quien llama: manda la RLS), *security definer* (con los del
   dueño: comprueba ella misma los permisos) o *trigger*.
 
-590 funciones.
+598 funciones.
 
 | Función | Versiones | Vigente en | Tipo |
 |---|---|---|---|
@@ -68,7 +68,7 @@ actual sin rastrear sus redefiniciones.
 | [`budget_cash`](budget_cash.sql) | 1 | 0124_master_budget | security definer |
 | [`budget_cash_at`](budget_cash_at.sql) | 1 | 0124_master_budget | security definer |
 | [`budget_cash_build`](budget_cash_build.sql) | 2 | 0125_management_forecast | security definer |
-| [`budget_cash_case_salsas`](budget_cash_case_salsas.sql) | 2 | 0125_management_forecast | security definer |
+| [`budget_cash_case_salsas`](budget_cash_case_salsas.sql) | 3 | 0126_forecast_accuracy | security definer |
 | [`budget_cash_date`](budget_cash_date.sql) | 1 | 0124_master_budget | invoker |
 | [`budget_cash_follow_standards`](budget_cash_follow_standards.sql) | 1 | 0124_master_budget | trigger |
 | [`budget_cash_row`](budget_cash_row.sql) | 1 | 0124_master_budget | invoker |
@@ -261,10 +261,16 @@ actual sin rastrear sus redefiniciones.
 | [`financial_ratios`](financial_ratios.sql) | 2 | 0074_report_simulation | security definer |
 | [`financial_statement`](financial_statement.sql) | 4 | 0089_balance_models | invoker |
 | [`fiscal_year_company`](fiscal_year_company.sql) | 2 | 0085_permissions_ownership | security definer |
-| [`forecast_case_salsas`](forecast_case_salsas.sql) | 1 | 0125_management_forecast | security definer |
+| [`forecast_accuracy_calc`](forecast_accuracy_calc.sql) | 1 | 0126_forecast_accuracy | security definer |
+| [`forecast_case_salsas`](forecast_case_salsas.sql) | 2 | 0126_forecast_accuracy | security definer |
+| [`forecast_close_case_salsas`](forecast_close_case_salsas.sql) | 1 | 0126_forecast_accuracy | security definer |
 | [`forecast_depreciation`](forecast_depreciation.sql) | 1 | 0125_management_forecast | security definer |
 | [`forecast_month`](forecast_month.sql) | 1 | 0125_management_forecast | security definer |
-| [`forecast_snapshots`](forecast_snapshots.sql) | 1 | 0125_management_forecast | security definer |
+| [`forecast_month_state`](forecast_month_state.sql) | 1 | 0126_forecast_accuracy | security definer |
+| [`forecast_scenario_apply`](forecast_scenario_apply.sql) | 1 | 0126_forecast_accuracy | invoker |
+| [`forecast_scenario_params`](forecast_scenario_params.sql) | 1 | 0126_forecast_accuracy | invoker |
+| [`forecast_scenarios`](forecast_scenarios.sql) | 1 | 0126_forecast_accuracy | security definer |
+| [`forecast_snapshots`](forecast_snapshots.sql) | 2 | 0126_forecast_accuracy | security definer |
 | [`forecast_split`](forecast_split.sql) | 1 | 0104_treasury_forecast | security definer |
 | [`forecast_zoom`](forecast_zoom.sql) | 1 | 0125_management_forecast | security definer |
 | [`form_347`](form_347.sql) | 1 | 0052_forms_347_349 | invoker |
@@ -361,7 +367,9 @@ actual sin rastrear sus redefiniciones.
 | [`loan_status`](loan_status.sql) | 1 | 0062_loans | security definer |
 | [`loan_year_end`](loan_year_end.sql) | 1 | 0062_loans | security definer |
 | [`loan_year_end_preview`](loan_year_end_preview.sql) | 1 | 0062_loans | security definer |
+| [`management_close`](management_close.sql) | 1 | 0126_forecast_accuracy | security definer |
 | [`match_lines`](match_lines.sql) | 1 | 0105_bank_reconciliation | security definer |
+| [`measure_forecast`](measure_forecast.sql) | 1 | 0126_forecast_accuracy | security definer |
 | [`memory_data`](memory_data.sql) | 1 | 0110_annual_report_notes | security definer |
 | [`memory_moves`](memory_moves.sql) | 1 | 0110_annual_report_notes | security definer |
 | [`month_close_preview`](month_close_preview.sql) | 2 | 0118_payroll_termination | security definer |
@@ -464,7 +472,7 @@ actual sin rastrear sus redefiniciones.
 | [`save_employee`](save_employee.sql) | 3 | 0117_payroll_irpf | security definer |
 | [`save_expense_behaviour`](save_expense_behaviour.sql) | 2 | 0115_budget | security definer |
 | [`save_fixed_contract`](save_fixed_contract.sql) | 1 | 0125_management_forecast | security definer |
-| [`save_forecast`](save_forecast.sql) | 1 | 0125_management_forecast | security definer |
+| [`save_forecast`](save_forecast.sql) | 2 | 0126_forecast_accuracy | security definer |
 | [`save_forecast_item`](save_forecast_item.sql) | 1 | 0104_treasury_forecast | security definer |
 | [`save_irpf_opening`](save_irpf_opening.sql) | 1 | 0117_payroll_irpf | security definer |
 | [`save_material`](save_material.sql) | 1 | 0120_stock_kardex | security definer |

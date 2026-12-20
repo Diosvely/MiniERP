@@ -216,8 +216,11 @@ do $$ declare e uuid := (select v from public.ctx where k = 'E'); my uuid; begin
 end $$;
 reset role;
 do $$ declare my uuid := (select v from public.ctx where k = 'MY'); begin
-  assert (select amount from erp.cost_month_inputs(my) where source = 'payroll') = 2090.67, 'mayo: a la fábrica, 2.090,67';
-  assert (select quantity from erp.cost_month_inputs(my) where source = 'payroll') = 160, 'con sus 160 horas';
+  -- v0.87.0: el caso ya trae la nómina de mayo contabilizada; en el centro 01 están Luis (2.090,67, 160 h) y Sara (80 h)
+  assert (select amount from erp.cost_month_inputs(my) i join erp.cost_centers c on c.id = i.center_id where i.source = 'payroll' and c.code = '01')
+         = 2090.67 + 1054.80, 'mayo: a la fábrica, 2.090,67 de Luis + 1.054,80 de Sara';
+  assert (select quantity from erp.cost_month_inputs(my) i join erp.cost_centers c on c.id = i.center_id where i.source = 'payroll' and c.code = '01')
+         = 160 + 80, 'con sus 160 horas (+ las 80 de Sara)';
   assert (select account || ' ' || amount from erp.cost_month_inputs(my) where source = 'payroll_indemnity') = '641 2243.84', 'la indemnización, no incorporable (641)';
   assert (select amount from erp.cost_month_inputs(my) where source = 'payroll_holidays') = 713.09, 'las vacaciones del finiquito, no incorporables';
   assert (select c.kind from erp.cost_month_inputs(my) i join erp.cost_centers c on c.id = i.center_id where i.source = 'payroll_indemnity') = 'outside', 'en administración';

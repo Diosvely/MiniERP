@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.post_payment · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0035_payments 0103_treasury_accounts_transfers_advances   →   la vigente es la de 0103_treasury_accounts_transfers_advances
+-- Definida en: 0035_payments 0103_treasury_accounts_transfers_advances 0130_foreign_currency   →   la vigente es la de 0130_foreign_currency
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.post_payment(p jsonb)
@@ -24,6 +24,14 @@ declare
   v_docs    text;
   v_desc    text;
 begin
+  -- 0130 · v0.91.0: en divisa, con su diferencia de cambio (erp.post_payment_fx). En euros, como siempre (tipo 1).
+  if upper(coalesce(nullif(btrim(p->>'currency_code'), ''), 'EUR')) <> 'EUR' then
+    return query select f.payment_id, f.entry_no from erp.post_payment_fx(p) f;
+    return;
+  end if;
+  if coalesce(nullif(btrim(p->>'fx_rate'), '')::numeric, 1) <> 1 then
+    raise exception 'A payment in euros has exchange rate 1';
+  end if;
   if not erp.can_write(v_company) then raise exception 'No permission to register payments in this company'; end if;
   if v_type is null or v_type not in ('payment', 'collection') then raise exception 'Invalid payment type: %', v_type; end if;
   if v_date is null then raise exception 'The payment date is required'; end if;

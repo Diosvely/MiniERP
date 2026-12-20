@@ -6,6 +6,7 @@ import ErrorBox from './ErrorBox'
 import Link from './Link'
 import { companyPath } from '../router'
 import { checklistSummary } from '../adjustments'
+import FxYearEnd from './FxYearEnd'
 
 const WIZ_ICON = { done: '✓', pending: '✕', review: '👁', na: '–' }
 const WIZ_CLASS = { done: 'ok', pending: 'warning', review: 'info', na: 'na' }
@@ -140,11 +141,17 @@ export default function YearClosing({ company, readOnly }) {
                     .replace('{s}', x.detail?.settled ?? '').replace('{tax}', x.detail?.tax === 'IGIC' ? 'IGIC' : 'IVA')
                     .replace('{c}', x.detail?.collected ?? '')}</small>
                 </span>
-                {x.status !== 'done' && x.status !== 'na' && x.code !== 'close' && (
+                {x.status !== 'done' && x.status !== 'na' && x.code !== 'close' && x.screen !== 'closing' && (
                   <Link to={companyPath(company.id, x.screen)} className="enlace">{t('err.goTo')} {t(`nav.${x.screen}.label`).replace('{tax}', x.detail?.tax === 'IGIC' ? 'IGIC' : 'IVA')} →</Link>)}
               </li>))}
           </ol>
         </section>
+      )}
+
+      {/* v0.91.0 · paso 12: los tipos de cambio al 31-12, aquí mismo (con vista previa) */}
+      {steps.some((x) => x.code === 'fx_differences' && x.status !== 'na') && (
+        <FxYearEnd company={company} endDate={`${year}-12-31`} closed={data?.closed} readOnly={readOnly}
+                   onDone={load} />
       )}
 
       {data && (

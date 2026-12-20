@@ -224,10 +224,12 @@ do $$ declare e uuid := (select v from public.ctx where k = 'E'); d numeric; b n
   assert public.saldo(e, '680') = 100.00, '680: 100';
   assert public.saldo(e, '671') = 1250.00, '671: 1.250';
   assert public.saldo(e, '6623') + d + public.saldo(e, '680') + public.saldo(e, '671') = 5457.29, 'gastos nuevos: 5.457,29';
-  select sum(p.amount) into b from erp.payments p where p.company_id = e and p.partner_id = (select partner_id from erp.business_partners
-    where company_id = e and name = 'Arrendamientos Financieros Ficticios SA');
+  -- v0.91.0: la subconsulta pedía partner_id (que no existe en business_partners) y sumaba todos los pagos de la empresa;
+  -- hasta ahora solo había los del leasing. Con los cobros y pagos en dólares del caso, se filtra de verdad por la entidad
+  select sum(p.amount) into b from erp.payments p where p.company_id = e and p.partner_id = (select bp.id from erp.business_partners bp
+    where bp.company_id = e and bp.name = 'Arrendamientos Financieros Ficticios SA');
   assert b = 4314.36, 'banco: solo salen las cuotas del leasing (−4.314,36)';
-  assert public.saldo(e, '57200001') = 19750 - 12717.80 - 4314.36, 'el banco del caso no queda en negativo (2.717,84)';
+  assert public.saldo(e, '57200001') = 19750 - 12717.80 - 4314.36 - 962.56, 'el banco del caso no queda en negativo (v0.91.0: − 962,56 de los dólares = 1.755,28)';
   assert public.saldo(e, '523') = -15000, 'la compra del negocio, a pagar en 2027 (523)';
   assert (select count(*) from erp.run_audit_checks(e, 2026, '2026-12-31') c where c.code in ('tax_quota') and c.status in ('warning', 'error')) = 0,
     'las dos operaciones de IGIC cuadran (el auditor no avisa)';

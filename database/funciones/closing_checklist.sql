@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.closing_checklist · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0047_inventory_closing 0048_closing_integration 0059_corporate_tax_integration 0063_financing_integration 0065_grants_integration 0122_activity_based_costing 0128_financial_assets   →   la vigente es la de 0128_financial_assets
+-- Definida en: 0047_inventory_closing 0048_closing_integration 0059_corporate_tax_integration 0063_financing_integration 0065_grants_integration 0122_activity_based_costing 0128_financial_assets 0130_foreign_currency   →   la vigente es la de 0130_foreign_currency
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.closing_checklist(p_company uuid, p_year integer)
@@ -128,20 +128,31 @@ begin
   status := case when v_m = 0 then 'na' when v_n = 0 then 'done' else 'pending' end;
   detail := jsonb_build_object('assets', v_m, 'pending', v_n); return next;
 
-  -- 12) Comprobaciones del auditor sin avisos ni errores
+  -- 12) v0.91.0 · Diferencias de cambio: las partidas monetarias vivas en divisa (clientes y proveedores), al tipo del
+  --     31-12. Pide el tipo de cierre de cada divisa viva; las no monetarias (anticipos 407, inmovilizado) no entran.
+  select coalesce(jsonb_agg(distinct x.currency_code), '[]'::jsonb), count(*),
+         count(*) filter (where not exists (select 1 from erp.invoice_fx_revaluations r
+                                            where r.invoice_id = x.invoice_id and r.revaluation_date = v_fy.ending_date))
+    into detail, v_m, v_n
+  from erp.fx_open_items(p_company, v_fy.ending_date) x where x.pending_fc <> 0;
+  step := 12; code := 'fx_differences'; screen := 'closing';
+  status := case when v_m = 0 then 'na' when v_n = 0 then 'done' else 'pending' end;
+  detail := jsonb_build_object('currencies', detail, 'invoices', v_m, 'pending', v_n); return next;
+
+  -- 13) Comprobaciones del auditor sin avisos ni errores
   select count(*), string_agg(c.code, ', ' order by c.sort) into v_n, v_txt
   from erp.run_audit_checks(p_company, p_year, v_fy.ending_date) c where c.status in ('warning', 'error');
-  step := 12; code := 'audit_checks'; screen := 'checks';
+  step := 13; code := 'audit_checks'; screen := 'checks';
   status := case when v_n = 0 then 'done' else 'pending' end; detail := jsonb_build_object('open', v_n, 'codes', v_txt); return next;
 
-  -- 13) v0.41.0 · Impuesto sobre Sociedades (antes de la regularización)
-  step := 13; code := 'corporate_tax'; screen := 'corporate_tax';
+  -- 14) v0.41.0 · Impuesto sobre Sociedades (antes de la regularización)
+  step := 14; code := 'corporate_tax'; screen := 'corporate_tax';
   status := case when exists (select 1 from erp.corporate_tax_returns r where r.fiscal_year_id = v_fy.id and r.status = 'posted') then 'done'
                  when erp.pre_tax_result(p_company, v_fy.id) = 0 then 'na' else 'pending' end;
   detail := jsonb_build_object('pre_tax_result', erp.pre_tax_result(p_company, v_fy.id)); return next;
 
-  -- 14) Cierre del ejercicio (regularización, cierre y apertura)
-  step := 14; code := 'close'; screen := 'closing';
+  -- 15) Cierre del ejercicio (regularización, cierre y apertura)
+  step := 15; code := 'close'; screen := 'closing';
   status := case when v_fy.status = 'closed' then 'done' else 'pending' end;
   detail := jsonb_build_object('fiscal_year_status', v_fy.status); return next;
 end $function$

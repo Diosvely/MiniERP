@@ -7,6 +7,8 @@ import Link from './Link'
 import InvoiceForm from './InvoiceForm'
 import Empty from './Empty'
 import ErrorBox from './ErrorBox'
+import InvoiceFx from './InvoiceFx'
+import { fcText, rateText } from '../fx'
 
 // Facturas recibidas y emitidas: formulario de registro + libro registro
 export default function Invoices({ company, readOnly }) {
@@ -14,6 +16,8 @@ export default function Invoices({ company, readOnly }) {
   const [invoiceType, setInvoiceType] = useState('purchase')
   const [invoices, setInvoices] = useState([])
   const [open, setOpen] = useState({})   // estado de cobro / pago de cada factura (partidas abiertas, 0035)
+  const [fx, setFx] = useState({})       // v0.91.0 · las facturas en divisa: divisa, tipo inicial y en libros, pendiente
+  const [fxOpen, setFxOpen] = useState(null)   // la ficha de divisa abierta
   const [error, setError] = useState('')
 
   // v0.88.0 · leer (sin tocar el estado) y enseñar, por separado: el efecto solo pone en marcha la lectura
@@ -26,6 +30,10 @@ export default function Invoices({ company, readOnly }) {
     // Si la 0035 aún no está en Supabase, la lista se ve igual, solo que sin el estado
     const o = await supabase.rpc('open_items', { p_company: company.id })
     if (!o.error) setOpen(Object.fromEntries((o.data ?? []).map((x) => [x.invoice_id, x])))
+    // v0.91.0 · si la 0130 aún no está en Supabase, la lista se ve igual, solo que sin la divisa
+    const f = await supabase.from('invoices').select('id, currency_code, fx_rate, book_fx_rate, total_amount_fc')
+      .eq('company_id', company.id).eq('invoice_type', invoiceType).neq('currency_code', 'EUR')
+    if (!f.error) setFx(Object.fromEntries((f.data ?? []).map((x) => [x.id, x])))
   }
   const load = () => read().then(show)
 
@@ -65,6 +73,16 @@ export default function Invoices({ company, readOnly }) {
                 {i.document_kind === 'credit_memo' && ` · ${t('corrects')} ${i.corrected_reference ?? i.corrected_invoice_no ?? '—'}`}
               </span>
               {open[i.id] && <InvoiceStatus item={open[i.id]} type={invoiceType} company={company} t={t} language={language} />}
+              {fx[i.id] && (
+                <span className="divisa-linea">
+                  <span className="insignia divisa">{fx[i.id].currency_code}</span>{' '}
+                  {t('fx.badge').replace('{a}', fcText(fx[i.id].total_amount_fc, fx[i.id].currency_code, language)).replace('{r}', rateText(fx[i.id].fx_rate, language))}
+                  {Number(fx[i.id].book_fx_rate) !== Number(fx[i.id].fx_rate) && ` · ${t('fx.bookRate').replace('{r}', rateText(fx[i.id].book_fx_rate, language))}`}
+                  {' · '}<button type="button" className="enlace pequeno" aria-expanded={fxOpen === i.id}
+                                 onClick={() => setFxOpen(fxOpen === i.id ? null : i.id)}>{t(fxOpen === i.id ? 'fx.hideHistory' : 'fx.history')}</button>
+                </span>
+              )}
+              {fxOpen === i.id && fx[i.id] && <InvoiceFx invoice={{ ...i, ...fx[i.id] }} company={company} />}
             </li>
           ))}
         </ul>

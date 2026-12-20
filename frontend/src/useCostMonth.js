@@ -6,7 +6,8 @@ import { defaultMonth } from './costs'
 // del mes elegido (erp.cost_month_calc). Sin la migración 0111, «dbMissing».
 // v0.75.0: con margin, también erp.cost_margin (el margen de contribución y el punto muerto del mes)
 // v0.76.0: con budget, también erp.budget_vs_actual (el presupuesto frente a real del mes)
-export function useCostMonth(company, { withInputs = false, margin = false, budget = false } = {}) {
+// v0.85.0: con flexible, erp.budget_flexible en lugar del frente a real (el presupuesto flexible del mes)
+export function useCostMonth(company, { withInputs = false, margin = false, budget = false, flexible = false } = {}) {
   const [data, setData] = useState(null)   // { centers, products, months, month, calc, inputs, flows }
   const [monthId, setMonthId] = useState(null)
   const [error, setError] = useState('')
@@ -31,20 +32,21 @@ export function useCostMonth(company, { withInputs = false, margin = false, budg
           withInputs ? supabase.from('cost_inputs').select('*').eq('month_id', month.id).order('sort') : Promise.resolve({ data: [] }),
           withInputs ? supabase.from('cost_flows').select('*').eq('month_id', month.id) : Promise.resolve({ data: [] }),
           margin ? supabase.rpc('cost_margin', { p_month: month.id }) : Promise.resolve({ data: null }),
-          budget ? supabase.rpc('budget_vs_actual', { p_month: month.id }) : Promise.resolve({ data: null }),
+          flexible ? supabase.rpc('budget_flexible', { p_month: month.id })
+            : budget ? supabase.rpc('budget_vs_actual', { p_month: month.id }) : Promise.resolve({ data: null }),
         ])
         if (!alive) return
         const e2 = k.error ?? i.error ?? f.error
         if (e2) return setError(e2.message)
         if (g.error) return setError(g.error.code === 'PGRST202' || g.error.code === '42883' ? 'dbMissing4' : g.error.message)
-        if (bv.error) return setError(bv.error.code === 'PGRST202' || bv.error.code === '42883' ? 'dbMissing5' : bv.error.message)
+        if (bv.error) return setError(bv.error.code === 'PGRST202' || bv.error.code === '42883' ? (flexible ? 'dbMissing11' : 'dbMissing5') : bv.error.message)
         calc = k.data; inputs = i.data ?? []; flows = f.data ?? []; marginData = g.data; budgetData = bv.data
       }
       setError('')
       setData({ centers: c.data ?? [], products: p.data ?? [], months, month, calc, inputs, flows, margin: marginData, budget: budgetData })
     })
     return () => { alive = false }
-  }, [company.id, monthId, reload, withInputs, margin, budget])
+  }, [company.id, monthId, reload, withInputs, margin, budget, flexible])
 
   const refresh = useCallback(() => setReload((n) => n + 1), [])
   return { data, error, monthId, setMonthId, refresh }

@@ -1,6 +1,6 @@
 # Funciones del esquema erp (versión vigente)
 
-Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0123`.
+Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0124`.
 No se edita a mano: el código fuente son las migraciones. Esto es para **estudiar** cada función en su forma
 actual sin rastrear sus redefiniciones.
 
@@ -9,7 +9,7 @@ actual sin rastrear sus redefiniciones.
 - **Tipo:** *invoker* (se ejecuta con los permisos de quien llama: manda la RLS), *security definer* (con los del
   dueño: comprueba ella misma los permisos) o *trigger*.
 
-567 funciones.
+580 funciones.
 
 | Función | Versiones | Vigente en | Tipo |
 |---|---|---|---|
@@ -65,12 +65,23 @@ actual sin rastrear sus redefiniciones.
 | [`bill_state_account`](bill_state_account.sql) | 1 | 0107_bills_discount_factoring | security definer |
 | [`bill_unpaid`](bill_unpaid.sql) | 2 | 0107_bills_discount_factoring | security definer |
 | [`bills_risk`](bills_risk.sql) | 1 | 0107_bills_discount_factoring | security definer |
+| [`budget_cash`](budget_cash.sql) | 1 | 0124_master_budget | security definer |
+| [`budget_cash_at`](budget_cash_at.sql) | 1 | 0124_master_budget | security definer |
+| [`budget_cash_build`](budget_cash_build.sql) | 1 | 0124_master_budget | security definer |
+| [`budget_cash_case_salsas`](budget_cash_case_salsas.sql) | 1 | 0124_master_budget | security definer |
+| [`budget_cash_date`](budget_cash_date.sql) | 1 | 0124_master_budget | invoker |
+| [`budget_cash_follow_standards`](budget_cash_follow_standards.sql) | 1 | 0124_master_budget | trigger |
+| [`budget_cash_row`](budget_cash_row.sql) | 1 | 0124_master_budget | invoker |
+| [`budget_cash_rule_defaults`](budget_cash_rule_defaults.sql) | 1 | 0124_master_budget | invoker |
+| [`budget_cash_rules_of`](budget_cash_rules_of.sql) | 1 | 0124_master_budget | security definer |
+| [`budget_flexible`](budget_flexible.sql) | 1 | 0124_master_budget | security definer |
 | [`budget_get`](budget_get.sql) | 1 | 0115_budget | security definer |
 | [`budget_lines_guard`](budget_lines_guard.sql) | 1 | 0115_budget | trigger |
 | [`budget_month_variance`](budget_month_variance.sql) | 2 | 0119_labour_variance | security definer |
 | [`budget_pyg`](budget_pyg.sql) | 1 | 0115_budget | security definer |
 | [`budget_sales_lines`](budget_sales_lines.sql) | 1 | 0115_budget | security definer |
 | [`budget_vs_actual`](budget_vs_actual.sql) | 1 | 0115_budget | security definer |
+| [`budget_working_capital`](budget_working_capital.sql) | 1 | 0124_master_budget | security definer |
 | [`can_manage_access`](can_manage_access.sql) | 1 | 0085_permissions_ownership | security definer |
 | [`can_read`](can_read.sql) | 2 | 0007_demo_and_limits | security definer |
 | [`can_report`](can_report.sql) | 1 | 0077_large_companies | security definer |
@@ -151,7 +162,7 @@ actual sin rastrear sus redefiniciones.
 | [`cost_allocations`](cost_allocations.sql) | 5 | 0119_labour_variance | security definer |
 | [`cost_case_salsas`](cost_case_salsas.sql) | 5 | 0116_payroll_agreement | invoker |
 | [`cost_case_salsas_april`](cost_case_salsas_april.sql) | 1 | 0119_labour_variance | security definer |
-| [`cost_case_salsas_budget`](cost_case_salsas_budget.sql) | 1 | 0115_budget | security definer |
+| [`cost_case_salsas_budget`](cost_case_salsas_budget.sql) | 2 | 0124_master_budget | security definer |
 | [`cost_case_salsas_labour_standards`](cost_case_salsas_labour_standards.sql) | 1 | 0119_labour_variance | security definer |
 | [`cost_case_salsas_payroll`](cost_case_salsas_payroll.sql) | 5 | 0120_stock_kardex | security definer |
 | [`cost_case_salsas_standards`](cost_case_salsas_standards.sql) | 1 | 0113_standard_costing | security definer |
@@ -435,6 +446,8 @@ actual sin rastrear sus redefiniciones.
 | [`save_abc_usage`](save_abc_usage.sql) | 1 | 0122_activity_based_costing | security definer |
 | [`save_agreement`](save_agreement.sql) | 2 | 0117_payroll_irpf | security definer |
 | [`save_budget`](save_budget.sql) | 1 | 0115_budget | security definer |
+| [`save_budget_cash_opening`](save_budget_cash_opening.sql) | 1 | 0124_master_budget | security definer |
+| [`save_budget_cash_rules`](save_budget_cash_rules.sql) | 1 | 0124_master_budget | security definer |
 | [`save_cash_account`](save_cash_account.sql) | 1 | 0103_treasury_accounts_transfers_advances | security definer |
 | [`save_cost_month`](save_cost_month.sql) | 4 | 0114_contribution_margin | security definer |
 | [`save_cost_setup`](save_cost_setup.sql) | 3 | 0113_standard_costing | security definer |
@@ -453,7 +466,7 @@ actual sin rastrear sus redefiniciones.
 | [`save_statement`](save_statement.sql) | 1 | 0105_bank_reconciliation | security definer |
 | [`save_stock_settings`](save_stock_settings.sql) | 1 | 0120_stock_kardex | security definer |
 | [`save_work_order`](save_work_order.sql) | 1 | 0121_job_order_costing | security definer |
-| [`set_budget_status`](set_budget_status.sql) | 1 | 0115_budget | security definer |
+| [`set_budget_status`](set_budget_status.sql) | 2 | 0124_master_budget | security definer |
 | [`set_company_demo`](set_company_demo.sql) | 3 | 0086_synthetic_companies | security definer |
 | [`set_control_mode`](set_control_mode.sql) | 1 | 0036_controlled_accounts | security definer |
 | [`set_entry_opening`](set_entry_opening.sql) | 1 | 0108_opening_balance | security definer |

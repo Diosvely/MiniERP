@@ -110,6 +110,7 @@ function DecisionCard({ n, decision, company }) {
       </div>
       {decision.kind === 'min_price' && <p className="nota-fuente">ⓘ {t('dec.min_price.shortTerm')}</p>}
       {decision.kind === 'scarce_resource' && <p className="nota-fuente">ⓘ {t('dec.scarce_resource.limit')}</p>}
+      {['drop_line', 'make_or_buy'].includes(decision.kind) && <p className="nota-fuente">ⓘ {t('dec.capacityNote')}</p>}
       {data.food_chain && <p className="aviso-texto aviso-alimentos">⚠ {t('dec.foodChain')}</p>}
     </section>
   )

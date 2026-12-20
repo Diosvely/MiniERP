@@ -224,6 +224,13 @@ La lista completa de funciones, por áreas. Antes estaba en el README. Volver al
   diferencial, el de oportunidad y lo que no cuenta (hundido o fijo que no se evita, con su motivo), dibuja una barra de
   ganar o perder y termina con una recomendación en una frase. Los datos se cambian en pantalla y «volver al caso» trae
   los del caso. En las salsas, el aviso de la cadena alimentaria (no se simula vender por debajo del coste).
+  **Capa 11** (v0.85.0, ADR 0096): **presupuesto maestro**, en pestañas de la pantalla «Presupuesto». **«Flexible»**:
+  el presupuesto con las cajas reales y el puente estático → flexible → real (volumen y mezcla; costes, precio y fijos),
+  que cuadra con «Presupuesto frente a real». **«Tesorería»**: cobros y pagos de cada mes desde el presupuesto aprobado,
+  con la tesorería final, los meses de impuestos marcados y un gráfico de barras con la línea de la tesorería; si sale
+  negativa, se enseña como necesidad de financiación. La tesorería de partida y las reglas de cobro y pago (plazos,
+  IGIC, % de la nómina) se cambian en pantalla. **«Circulante previsto»**: lo que deberán los clientes y lo que se deberá
+  a proveedores, acreedores, Hacienda y Seguridad Social a una fecha, y la tesorería.
 - **Caso completo** «Taller Atlántico SL»: un ejercicio entero de una SL canaria, de la constitución a las cuentas
   anuales, que el motor carga con cada módulo y compara al céntimo con el cálculo a mano (97 cifras). Desde la lista de
   empresas se carga **completo** o **hasta el cierre** (el cierre lo haces tú), y la pantalla «Caso» enseña cada

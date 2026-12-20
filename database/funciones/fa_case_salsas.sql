@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.fa_case_salsas · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0128_financial_assets   →   la vigente es la de 0128_financial_assets
+-- Definida en: 0128_financial_assets 0129_fixed_assets_leasing   →   la vigente es la de 0129_fixed_assets_leasing
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.fa_case_salsas(e uuid)
@@ -31,5 +31,7 @@ begin
     'name', 'Acciones de Puertos Ficticios de Canarias, S. A. (cotizan)',
     'purchase_date', '2026-10-01', 'quantity', 500, 'unit_price', 10, 'costs', 15, 'cash_account_no', '57200001'));
   perform erp.case_mark(e, 41);
+  -- v0.90.0 · 43 a 47. El inmovilizado del segundo semestre (§3 del diseño v0.90.0)
+  perform erp.af2_case_salsas(e);
 end $function$
 ;

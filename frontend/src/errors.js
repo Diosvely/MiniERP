@@ -293,6 +293,17 @@ const RULES = [
   [/^Include every stock account with a balance in the count: (.+)$/, 'invMissing'],
   [/^Account (\S+) is not a stock account/, 'invNotStock'],
   [/^The impairment of (\S+) cannot exceed its value \((.+)\)$/, 'invImpairment'],
+  // v0.90.0 · Financiera II: leasing, permuta y compra de un negocio (ADR 0101)
+  [/^This lease is operating/, 'aopOperating', 'assets'],
+  [/^Answer the 3 questions of the lease/, 'aopAnswers', 'assets'],
+  [/^The contract rate only fits when the present value \((.+)\) equals the fair value \((.+)\)/, 'aopContractRate', 'assets'],
+  [/^The price \((.+)\) is lower than the fair value of the assets \((.+)\)/, 'aopGoodwillNegative', 'assets'],
+  [/^Goodwill impairment is never reversed$/, 'aopGoodwillReversal', 'assets'],
+  [/^Asset (\S+) was exchanged/, 'aopExchangedUndo', 'assets'],
+  [/^Say whether the exchange is commercial/, 'aopCommercial', 'assets'],
+  [/^Choose the tax code of the exchange/, 'aopTax', 'assets'],
+  [/^Give the fair value of the asset you hand over$/, 'aopFairValue', 'assets'],
+  [/^(?:Choose the account of the asset received|The asset received needs its own account)/, 'aopAccount', 'assets'],
   // v0.89.0 · Financiera I: inversiones financieras (ADR 0100)
   [/^Financial assets? not found \(or no permission\)$/, 'faNotFound', 'investments'],
   [/^The financial asset (\S+) has already been sold$/, 'faSold', 'investments'],

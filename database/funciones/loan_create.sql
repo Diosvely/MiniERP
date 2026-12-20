@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.loan_create · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0062_loans 0063_financing_integration   →   la vigente es la de 0063_financing_integration
+-- Definida en: 0062_loans 0063_financing_integration 0129_fixed_assets_leasing   →   la vigente es la de 0129_fixed_assets_leasing
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.loan_create(p jsonb)
@@ -13,7 +13,7 @@ AS $function$
 declare
   v_company uuid := (p->>'company_id')::uuid; c jsonb; v_code text; v_id uuid; v_type text := coalesce(p->>'lender_type', 'bank');
   v_desc text := nullif(btrim(p->>'description'), ''); a_long uuid; a_short uuid; a_int uuid; a_acc uuid; a_bank uuid; a_asset uuid;
-  v_short numeric; v_long numeric; v_entry uuid; v_asset uuid; v_asset_code text; v_warn jsonb;
+  v_short numeric; v_long numeric; v_entry uuid; v_asset uuid; v_asset_code text; v_warn jsonb; v_class jsonb;
 begin
   c := erp.loan_calc(p);
   perform erp.loan_check(v_company, (c->>'start_date')::date);
@@ -22,6 +22,13 @@ begin
   -- v0.43.0 (0063): el leasing da de alta también la ficha del activo, con su vida útil
   if c->>'kind' = 'leasing' and coalesce((p->>'useful_life_months')::int, 0) <= 0 then
     raise exception 'The useful life of the leased asset is required (months)';
+  end if;
+  -- v0.90.0 (0129): con las 3 preguntas, solo se da de alta un arrendamiento FINANCIERO (el operativo es un gasto, 621)
+  if c->>'kind' = 'leasing' and p ? 'classification' then
+    v_class := erp.lease_classify(p->'classification');
+    if v_class->>'kind' <> 'finance' then
+      raise exception 'This lease is operating (no question is yes): its instalment is an expense (621), register the invoice';
+    end if;
   end if;
   if c->>'kind' = 'loan' then
     a_long  := erp.loan_account(v_company, p->>'long_account_no', case v_type when 'bank' then '1700' else '1710' end,
@@ -68,7 +75,7 @@ begin
            'acquisition_date', c->>'start_date', 'start_date', coalesce(nullif(p->>'asset_start_date', ''), c->>'start_date'),
            'cost', c->>'net_amount', 'residual_value', coalesce((p->>'residual_value')::numeric, 0),
            'useful_life_months', (p->>'useful_life_months')::int)) f;
-    update erp.loans set asset_id = v_asset where id = v_id;
+    update erp.loans set asset_id = v_asset, rate_basis = c->>'rate_basis', classification = v_class where id = v_id;
   end if;
   return (c - 'schedule') || jsonb_build_object('loan_id', v_id, 'code', v_code,
     'entry_no', (select entry_no from erp.journal_entries where id = v_entry), 'asset_code', v_asset_code, 'asset_warnings', v_warn);

@@ -111,6 +111,10 @@ La lista completa de funciones, por áreas. Antes estaba en el README. Volver al
 - **Inmovilizado**: ficha de cada activo (desde la factura recibida), cuadro de amortización lineal, asiento
   68x/28x hasta la fecha que elijas, baja o venta con su factura y resultado en 671/771, y aviso si se supera el
   máximo fiscal de la tabla del Impuesto sobre Sociedades (art. 12.1.a LIS). Las rectificativas de compra ajustan la ficha.
+  Desde la v0.90.0, tres operaciones más con su explicación y su diálogo: **leasing** con tres preguntas (¿financiero u
+  operativo?) y su tabla de cuotas al tipo del contrato o al implícito; **permuta** que enseña antes de confirmar el
+  resultado comercial (671 / 771) y el no comercial (sin resultado, con tope), con sus dos facturas; y **compra de un
+  negocio**, con el fondo de comercio (204) por diferencia, amortizado en 10 años y con deterioro que no se revierte.
 - **Ajustes de cierre**: periodificaciones (480 / 485 / 4009 / 4309) con su reversión, deterioro de clientes
   (694 / 490 / 794 y 650), provisiones (141 / 142 / 529 / 499 y 795), deterioro del inmovilizado (69x / 29x / 79x, con la
   amortización recalculada), inventario del cierre (61x / 71x y 39x) y un **asistente de cierre** con los once pasos en

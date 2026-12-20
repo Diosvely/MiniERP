@@ -1,6 +1,6 @@
 # Funciones del esquema erp (versión vigente)
 
-Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0128`.
+Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0129`.
 No se edita a mano: el código fuente son las migraciones. Esto es para **estudiar** cada función en su forma
 actual sin rastrear sus redefiniciones.
 
@@ -9,7 +9,7 @@ actual sin rastrear sus redefiniciones.
 - **Tipo:** *invoker* (se ejecuta con los permisos de quien llama: manda la RLS), *security definer* (con los del
   dueño: comprueba ella misma los permisos) o *trigger*.
 
-617 funciones.
+624 funciones.
 
 | Función | Versiones | Vigente en | Tipo |
 |---|---|---|---|
@@ -28,6 +28,7 @@ actual sin rastrear sus redefiniciones.
 | [`adjust_reverse`](adjust_reverse.sql) | 1 | 0043_year_end_adjustments | security definer |
 | [`advance_account_ok`](advance_account_ok.sql) | 1 | 0105_bank_reconciliation | invoker |
 | [`advance_pending`](advance_pending.sql) | 1 | 0103_treasury_accounts_transfers_advances | invoker |
+| [`af2_case_salsas`](af2_case_salsas.sql) | 1 | 0129_fixed_assets_leasing | security definer |
 | [`aging`](aging.sql) | 2 | 0078_company_isolation | invoker |
 | [`ai_allowed`](ai_allowed.sql) | 3 | 0085_permissions_ownership | security definer |
 | [`ai_consume`](ai_consume.sql) | 3 | 0095_equity_and_company_rules | security definer |
@@ -42,10 +43,13 @@ actual sin rastrear sus redefiniciones.
 | [`asset_cost_at`](asset_cost_at.sql) | 1 | 0046_asset_impairment | invoker |
 | [`asset_depr_at`](asset_depr_at.sql) | 1 | 0046_asset_impairment | invoker |
 | [`asset_event_check`](asset_event_check.sql) | 1 | 0046_asset_impairment | invoker |
+| [`asset_exchange`](asset_exchange.sql) | 1 | 0129_fixed_assets_leasing | security definer |
+| [`asset_exchange_preview`](asset_exchange_preview.sql) | 1 | 0129_fixed_assets_leasing | security definer |
 | [`asset_impairment_account`](asset_impairment_account.sql) | 1 | 0046_asset_impairment | security definer |
 | [`asset_impairment_at`](asset_impairment_at.sql) | 1 | 0046_asset_impairment | invoker |
 | [`asset_months_at`](asset_months_at.sql) | 1 | 0046_asset_impairment | invoker |
 | [`asset_net_value_at`](asset_net_value_at.sql) | 1 | 0046_asset_impairment | invoker |
+| [`asset_operations_list`](asset_operations_list.sql) | 1 | 0129_fixed_assets_leasing | security definer |
 | [`asset_posted`](asset_posted.sql) | 1 | 0041_fixed_assets | invoker |
 | [`asset_result_account`](asset_result_account.sql) | 1 | 0041_fixed_assets | security definer |
 | [`asset_tranche_at`](asset_tranche_at.sql) | 1 | 0046_asset_impairment | invoker |
@@ -83,6 +87,8 @@ actual sin rastrear sus redefiniciones.
 | [`budget_sales_lines`](budget_sales_lines.sql) | 1 | 0115_budget | security definer |
 | [`budget_vs_actual`](budget_vs_actual.sql) | 1 | 0115_budget | security definer |
 | [`budget_working_capital`](budget_working_capital.sql) | 1 | 0124_master_budget | security definer |
+| [`business_combination`](business_combination.sql) | 1 | 0129_fixed_assets_leasing | security definer |
+| [`business_combination_preview`](business_combination_preview.sql) | 1 | 0129_fixed_assets_leasing | security definer |
 | [`can_manage_access`](can_manage_access.sql) | 1 | 0085_permissions_ownership | security definer |
 | [`can_read`](can_read.sql) | 2 | 0007_demo_and_limits | security definer |
 | [`can_report`](can_report.sql) | 1 | 0077_large_companies | security definer |
@@ -92,7 +98,7 @@ actual sin rastrear sus redefiniciones.
 | [`cancel_asset_impairment`](cancel_asset_impairment.sql) | 1 | 0046_asset_impairment | security definer |
 | [`cancel_cash_transfer`](cancel_cash_transfer.sql) | 1 | 0103_treasury_accounts_transfers_advances | security definer |
 | [`cancel_depreciation`](cancel_depreciation.sql) | 1 | 0041_fixed_assets | security definer |
-| [`cancel_disposal`](cancel_disposal.sql) | 2 | 0065_grants_integration | security definer |
+| [`cancel_disposal`](cancel_disposal.sql) | 3 | 0129_fixed_assets_leasing | security definer |
 | [`cancel_impairment`](cancel_impairment.sql) | 1 | 0043_year_end_adjustments | security definer |
 | [`cancel_inventory`](cancel_inventory.sql) | 1 | 0047_inventory_closing | security definer |
 | [`cancel_payment`](cancel_payment.sql) | 3 | 0106_bills_portfolio | security definer |
@@ -225,7 +231,7 @@ actual sin rastrear sus redefiniciones.
 | [`ensure_tax_account`](ensure_tax_account.sql) | 1 | 0010_tax_setup | invoker |
 | [`entries_list`](entries_list.sql) | 1 | 0070_entries_screen | security definer |
 | [`entry_controlled_lines`](entry_controlled_lines.sql) | 1 | 0036_controlled_accounts | invoker |
-| [`entry_is_manual`](entry_is_manual.sql) | 16 | 0121_job_order_costing | security definer |
+| [`entry_is_manual`](entry_is_manual.sql) | 17 | 0129_fixed_assets_leasing | security definer |
 | [`entry_source`](entry_source.sql) | 3 | 0112_process_costing_wip | security definer |
 | [`entry_tutor_context`](entry_tutor_context.sql) | 3 | 0033_withholding_rules | security definer |
 | [`equity_bal`](equity_bal.sql) | 2 | 0061_equity_integration | invoker |
@@ -259,7 +265,7 @@ actual sin rastrear sus redefiniciones.
 | [`expense_label`](expense_label.sql) | 1 | 0115_budget | security definer |
 | [`expense_scope`](expense_scope.sql) | 1 | 0114_contribution_margin | invoker |
 | [`fa_account`](fa_account.sql) | 1 | 0128_financial_assets | security definer |
-| [`fa_case_salsas`](fa_case_salsas.sql) | 1 | 0128_financial_assets | security definer |
+| [`fa_case_salsas`](fa_case_salsas.sql) | 2 | 0129_fixed_assets_leasing | security definer |
 | [`fa_effective_rate`](fa_effective_rate.sql) | 1 | 0128_financial_assets | invoker |
 | [`fa_impairment_accounts`](fa_impairment_accounts.sql) | 1 | 0128_financial_assets | security definer |
 | [`fa_interest_calc`](fa_interest_calc.sql) | 1 | 0128_financial_assets | security definer |
@@ -363,15 +369,16 @@ actual sin rastrear sus redefiniciones.
 | [`is_trusted`](is_trusted.sql) | 1 | 0072_temporary_companies | security definer |
 | [`is_year_closing_entry`](is_year_closing_entry.sql) | 1 | 0017_year_closing | invoker |
 | [`labour_variance`](labour_variance.sql) | 1 | 0119_labour_variance | security definer |
+| [`lease_classify`](lease_classify.sql) | 1 | 0129_fixed_assets_leasing | invoker |
 | [`legal_form_from_tax_id`](legal_form_from_tax_id.sql) | 1 | 0033_withholding_rules | invoker |
 | [`link_payment`](link_payment.sql) | 2 | 0103_treasury_accounts_transfers_advances | security definer |
 | [`load_case`](load_case.sql) | 4 | 0121_job_order_costing | invoker |
 | [`loan_account`](loan_account.sql) | 1 | 0062_loans | security definer |
 | [`loan_accrual_amount`](loan_accrual_amount.sql) | 1 | 0062_loans | security definer |
-| [`loan_calc`](loan_calc.sql) | 1 | 0062_loans | invoker |
+| [`loan_calc`](loan_calc.sql) | 2 | 0129_fixed_assets_leasing | invoker |
 | [`loan_cancel`](loan_cancel.sql) | 2 | 0063_financing_integration | security definer |
 | [`loan_check`](loan_check.sql) | 1 | 0062_loans | security definer |
-| [`loan_create`](loan_create.sql) | 2 | 0063_financing_integration | security definer |
+| [`loan_create`](loan_create.sql) | 3 | 0129_fixed_assets_leasing | security definer |
 | [`loan_days360`](loan_days360.sql) | 1 | 0062_loans | invoker |
 | [`loan_effective_rate`](loan_effective_rate.sql) | 1 | 0062_loans | invoker |
 | [`loan_french_payments`](loan_french_payments.sql) | 1 | 0062_loans | invoker |
@@ -382,7 +389,7 @@ actual sin rastrear sus redefiniciones.
 | [`loan_present_value`](loan_present_value.sql) | 1 | 0062_loans | invoker |
 | [`loan_rows`](loan_rows.sql) | 1 | 0062_loans | invoker |
 | [`loan_short_target`](loan_short_target.sql) | 1 | 0062_loans | security definer |
-| [`loan_status`](loan_status.sql) | 1 | 0062_loans | security definer |
+| [`loan_status`](loan_status.sql) | 2 | 0129_fixed_assets_leasing | security definer |
 | [`loan_year_end`](loan_year_end.sql) | 1 | 0062_loans | security definer |
 | [`loan_year_end_preview`](loan_year_end_preview.sql) | 1 | 0062_loans | security definer |
 | [`management_close`](management_close.sql) | 1 | 0126_forecast_accuracy | security definer |
@@ -467,7 +474,7 @@ actual sin rastrear sus redefiniciones.
 | [`result_account_no`](result_account_no.sql) | 1 | 0017_year_closing | invoker |
 | [`reverse_accrual`](reverse_accrual.sql) | 1 | 0043_year_end_adjustments | security definer |
 | [`reverse_accruals`](reverse_accruals.sql) | 1 | 0043_year_end_adjustments | security definer |
-| [`reverse_asset_impairment`](reverse_asset_impairment.sql) | 1 | 0046_asset_impairment | security definer |
+| [`reverse_asset_impairment`](reverse_asset_impairment.sql) | 2 | 0129_fixed_assets_leasing | security definer |
 | [`reverse_cards`](reverse_cards.sql) | 1 | 0096_compensated_balance_and_audits | invoker |
 | [`reverse_entry`](reverse_entry.sql) | 3 | 0017_year_closing | invoker |
 | [`reverse_impairment`](reverse_impairment.sql) | 1 | 0043_year_end_adjustments | security definer |

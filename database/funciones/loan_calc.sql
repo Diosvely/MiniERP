@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.loan_calc · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0062_loans   →   la vigente es la de 0062_loans
+-- Definida en: 0062_loans 0129_fixed_assets_leasing   →   la vigente es la de 0129_fixed_assets_leasing
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.loan_calc(p jsonb)
@@ -15,6 +15,8 @@ declare
   v_months int; v_pays numeric[]; v_principal numeric; v_costs numeric := round(coalesce((p->>'costs')::numeric, 0), 2);
   v_net numeric; v_inst numeric; v_opt numeric := round(coalesce((p->>'purchase_option')::numeric, 0), 2);
   v_fv numeric; v_pv numeric; v_eff numeric; v_rows jsonb;
+  -- v0.90.0 (0129): leasing al tipo del contrato (contract) o al tipo implícito (implicit, el de siempre)
+  v_basis text := coalesce(nullif(p->>'rate_basis', ''), 'implicit');
 begin
   if v_kind not in ('loan', 'leasing') then raise exception 'Invalid kind: %', v_kind; end if;
   if v_freq not in (1, 2, 4, 12) then raise exception 'The frequency must be 1, 2, 4 or 12 instalments a year'; end if;
@@ -42,14 +44,25 @@ begin
     if p ? 'rate' and v_rate > 0 then v_pv := round(erp.loan_present_value(v_pays, v_rate / 100 / v_freq), 2); end if;
     v_net := least(v_fv, coalesce(v_pv, v_fv));   -- NRV 8.ª: el menor
     v_principal := v_net;
-    v_eff := erp.loan_effective_rate(v_pays, v_net);
+    if v_basis not in ('implicit', 'contract') then raise exception 'Invalid rate basis: %', v_basis; end if;
+    if v_basis = 'contract' then
+      -- v0.90.0 · el tipo del contrato solo vale si el valor actual de los pagos y el valor razonable coinciden salvo
+      -- el redondeo de la cuota al céntimo (como mucho 1 céntimo por cuota): la última cuota absorbe esa diferencia
+      if v_pv is null then raise exception 'The contract rate basis needs the interest rate of the contract'; end if;
+      if abs(v_pv - v_fv) > 0.01 * v_n then
+        raise exception 'The contract rate only fits when the present value (%) equals the fair value (%): use the implicit rate', v_pv, v_fv;
+      end if;
+      v_eff := v_rate / 100 / v_freq;
+    else
+      v_eff := erp.loan_effective_rate(v_pays, v_net);
+    end if;
   end if;
   select jsonb_agg(jsonb_build_object('n', r.n, 'due_date', (v_first + make_interval(months => v_months * (r.n - 1)))::date,
                                       'payment', r.payment, 'interest', r.interest, 'reduction', r.reduction, 'balance', r.balance) order by r.n)
   into v_rows from erp.loan_rows(v_pays, v_net, v_eff) r;
   return jsonb_build_object(
     'kind', v_kind, 'frequency', v_freq, 'periods', v_n, 'start_date', v_start, 'first_due_date', v_first,
-    'nominal_rate', v_rate, 'principal', v_principal, 'costs', v_costs, 'net_amount', v_net, 'instalment', v_inst,
+    'nominal_rate', v_rate, 'rate_basis', case when v_kind = 'leasing' then v_basis else 'implicit' end, 'principal', v_principal, 'costs', v_costs, 'net_amount', v_net, 'instalment', v_inst,
     'purchase_option', v_opt, 'fair_value', v_fv, 'present_value', v_pv,
     'effective_rate', v_eff, 'effective_rate_year', round((power(1 + v_eff, v_freq) - 1) * 100, 6),
     'total_interest', (select sum((x->>'interest')::numeric) from jsonb_array_elements(v_rows) x),

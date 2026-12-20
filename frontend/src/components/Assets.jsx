@@ -7,6 +7,7 @@ import { workDate } from '../workDate'
 import { companyPath } from '../router'
 import { accumulatedAt, annualPct, assetTotals, classesFor, endOfMonth, invoiceAssetLines, isAssetAccount, taxWarnings } from '../assets'
 import Link from './Link'
+import AssetOperations from './AssetOperations'
 import Empty from './Empty'
 import Term from './Term'
 import ErrorBox from './ErrorBox'
@@ -19,6 +20,7 @@ const emptyForm = (date) => ({ lineKey: '', name: '', account_no: '', class_code
 //   · Alta desde la línea de una factura recibida a una cuenta 2x (o a mano, para lo que ya existía)
 //   · «Amortizar hasta…»: un asiento 68x / 28x con todos los activos · se deshace la última
 //   · Ficha: cuadro de amortización por años · baja (siniestro, obsolescencia) o venta con su factura emitida
+//   · v0.90.0: leasing, permuta y compra de un negocio (AssetOperations.jsx)
 export default function Assets({ company, readOnly }) {
   const { t, language } = useI18n()
   const [assets, setAssets] = useState([])
@@ -171,6 +173,9 @@ export default function Assets({ company, readOnly }) {
         {message && <p className="exito" role="status">✓ {message}</p>}
         {warnings.map((w) => <p key={w.code} className="aviso">⚠ {warningText(w)}</p>)}
       </section>
+
+      {/* v0.90.0 · leasing, permuta y compra de un negocio (ADR 0101) */}
+      <AssetOperations company={company} readOnly={readOnly} assets={assets} accounts={accounts} onDone={load} />
 
       <section className="tarjeta">
         <h2>{t('fa.list')}</h2>

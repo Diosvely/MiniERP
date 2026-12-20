@@ -3256,3 +3256,22 @@ button.importe-tipo { position: relative; }
   .tabla-cierre-inv td[data-label]::before { content: attr(data-label); display: block; font-size: .75rem; color: var(--suave); }
   .tabla-cierre-inv td.num { text-align: left; }
 }
+
+/* v0.90.0 · Leasing, permuta y compra de un negocio (ADR 0101) */
+.botones-operacion { flex-wrap: wrap; gap: 8px; }
+.panel-operacion { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--borde); display: grid; gap: 10px; }
+.panel-operacion h3 { margin: 0; }
+.panel-operacion h4 { margin: 4px 0 0; }
+.preguntas-leasing { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+.pregunta-sino .fila { gap: 8px; }
+.pregunta-sino .opcion-modo { flex: 1; min-width: 90px; }
+.pregunta-sino .ayuda { margin: 0 0 6px; }
+.tabla-cuotas { max-height: 360px; overflow: auto; }
+.tabla-cuotas thead th { position: sticky; top: 0; background: var(--tarjeta); }
+.resultados-permuta .caja-inversion { --caja: var(--borde); }
+.resultados-permuta .caja-permuta-commercial { --caja: var(--tablero-azul); }
+.resultados-permuta .caja-permuta-nonCommercial { --caja: var(--tablero-verde); }
+.resultados-permuta .elegida { box-shadow: 0 0 0 2px var(--caja); }
+.fila-activo-negocio { align-items: end; }
+.operaciones-inmovilizado .sucesos-activo li { display: block; }
+.operaciones-inmovilizado .sucesos-activo li span { color: inherit; font-size: inherit; }

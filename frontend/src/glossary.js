@@ -1,5 +1,6 @@
 // GLOSARIO DE LA APP (versión corta de docs/glosario.md): término, definición de 1-2 frases, ejemplo opcional
-// y cómo lo llaman Business Central (bc) y SAP (sap); pgc: cuentas del PGC con las que se relaciona (prefijos).
+// y cómo lo llaman dos ERP profesionales, uno de pymes (bc) y otro de gran empresa (sap): solo el concepto; pgc: cuentas
+// del PGC con las que se relaciona (prefijos). v0.90.0 (AF-126): sin nombres comerciales en los textos.
 // La base de datos tiene una copia (erp.concepts, migración 0038) para el Tutor y el chat: tests/glossary.test.js
 // avisa si se separan. Lo usan <Term id="…"> (el ⓘ con globo) y la página Glosario.
 export const GLOSSARY = {
@@ -167,7 +168,7 @@ export const GLOSSARY = {
     es: { term: 'Modelo 347 (operaciones con terceros)', def: 'Declaración anual de los clientes y proveedores con los que se han superado 3.005,06 € en el año, IVA incluido, por trimestres. Hacienda la cruza con el 347 del otro: si no coinciden, pide explicaciones. No incluye lo que ya va en otros modelos (349, retenciones).', ex: 'Cliente con 2.420 en el 1T y 1.210 en el 3T: total 3.630 > 3.005,06 → se declara con la clave B.' },
     en: { term: 'Form 347 (third-party operations)', def: 'Annual return listing customers and suppliers with more than €3,005.06 in the year, VAT included, by quarter. The tax agency cross-checks it with the other party\'s 347. It excludes what other returns already cover (349, withholdings).', ex: 'Customer with 2,420 in Q1 and 1,210 in Q3: total 3,630 > 3,005.06 → declared with key B.' } },
   // v0.40.0 · Practicar
-  exercise: { bc: 'Training scenario (sandbox company)', sap: 'Training exercise (IDES / SAP Learning)',
+  exercise: { bc: 'Training scenario (sandbox company)', sap: 'Training exercise (demo company)',
     es: { term: 'Supuesto práctico', def: 'Enunciado de una operación real que hay que contabilizar, como en los manuales y exámenes de contabilidad. El ERP corrige el asiento línea a línea: la cuenta por su grupo o subgrupo del PGC (vale cualquier subcuenta), el lado y el importe, y explica los errores frecuentes.', ex: 'Compra de mercaderías por 2.000 + IVA 21 %: 600 D 2.000 · 472 D 420 / 400 H 2.420.' },
     en: { term: 'Practice case', def: 'The statement of a real operation to be recorded, as in accounting textbooks and exams. The ERP grades the entry line by line: the account by its PGC group or subgroup (any sub-account is accepted), the side and the amount, and explains frequent mistakes.', ex: 'Purchase of goods for 2,000 + 21 % VAT: 600 Dr 2,000 · 472 Dr 420 / 400 Cr 2,420.' } },
   operationCatalog: { bc: 'Posting groups (posting setup)', sap: 'Automatic account determination (OBYC)',

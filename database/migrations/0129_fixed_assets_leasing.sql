@@ -231,6 +231,28 @@ begin
 end $function$
 ;
 
+-- La lista de Financiación enseña con qué tipo se calculó y las 3 respuestas (versión de la 0062)
+
+CREATE OR REPLACE FUNCTION erp.loan_status(p_company uuid)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'erp', 'public'
+ SET jit TO 'off'
+AS $function$
+begin
+  if not erp.can_read(p_company) then raise exception 'No permission to read this company'; end if;
+  return coalesce((select jsonb_agg(jsonb_build_object('loan_id', l.id, 'code', l.code, 'kind', l.kind, 'description', l.description,
+      'lender', l.lender, 'status', l.status, 'start_date', l.start_date, 'periods', l.periods, 'frequency', l.frequency,
+      'instalment', l.instalment, 'net_amount', l.net_amount, 'effective_rate_year', l.effective_rate_year,
+      'rate_basis', l.rate_basis, 'classification', l.classification, 'nominal_rate', l.nominal_rate,   -- v0.90.0
+      'paid', (pos->>'paid')::int, 'short', (pos->>'short')::numeric, 'long', (pos->>'long')::numeric, 'accrued', (pos->>'accrued')::numeric,
+      'next', erp.loan_next_instalment(l.id)) order by l.code)
+    from erp.loans l cross join lateral (select erp.loan_position(l.id) pos) z
+    where l.company_id = p_company and l.status <> 'cancelled'), '[]');
+end $function$
+;
+
 -- ---------------------------------------------------------------------
 -- 2) Operaciones del inmovilizado: permuta y compra de un negocio
 -- ---------------------------------------------------------------------
@@ -831,3 +853,13 @@ do $$ declare e uuid; v_admin uuid; begin
     end if;
   end loop;
 end $$;
+
+-- ---------------------------------------------------------------------
+-- 7) Control AF-126: sin nombres comerciales en el glosario (la copia de la base de datos, igual que src/glossary.js)
+-- ---------------------------------------------------------------------
+insert into erp.concepts (key, sort, term, definition, example, term_en, definition_en, example_en, bc, sap, pgc) values
+('exercise', 530, 'Supuesto práctico', 'Enunciado de una operación real que hay que contabilizar, como en los manuales y exámenes de contabilidad. El ERP corrige el asiento línea a línea: la cuenta por su grupo o subgrupo del PGC (vale cualquier subcuenta), el lado y el importe, y explica los errores frecuentes.', 'Compra de mercaderías por 2.000 + IVA 21 %: 600 D 2.000 · 472 D 420 / 400 H 2.420.', 'Practice case', 'The statement of a real operation to be recorded, as in accounting textbooks and exams. The ERP grades the entry line by line: the account by its PGC group or subgroup (any sub-account is accepted), the side and the amount, and explains frequent mistakes.', 'Purchase of goods for 2,000 + 21 % VAT: 600 Dr 2,000 · 472 Dr 420 / 400 Cr 2,420.', 'Training scenario (sandbox company)', 'Training exercise (demo company)', '{}')
+on conflict (key) do update set
+  sort = excluded.sort, term = excluded.term, definition = excluded.definition, example = excluded.example,
+  term_en = excluded.term_en, definition_en = excluded.definition_en, example_en = excluded.example_en,
+  bc = excluded.bc, sap = excluded.sap, pgc = excluded.pgc;

@@ -297,6 +297,7 @@ function AssetCard({ a, company, canWrite, m, pct, op, setOp, confirming, setCon
               </div>
               <label className="opcion"><input type="checkbox" checked={op.pre} onChange={(e) => setOp({ ...op, pre: e.target.checked })} /> {t('ifin.f.pre')}</label>
               <p className="ayuda">{t(op.pre ? 'ifin.dividendPreHelp' : 'ifin.dividendHelp')}</p>
+              <p className="nota-fuente">ⓘ {t('ifin.dividendExemptNote')}</p>
               {confirming !== 'dividend'
                 ? <button type="button" className="secundario" disabled={busy || !(Number(String(op.amount).replace(',', '.')) > 0)} onClick={() => setConfirming('dividend')}>{t('ifin.dividend')}</button>
                 : confirmBox('dividend', t('ifin.confirmDividend').replace('{m}', m(Number(String(op.amount).replace(',', '.')))).replace('{d}', shortDate(op.date)), dividend, t('ifin.dividend'))}

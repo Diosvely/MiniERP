@@ -210,7 +210,7 @@ export default function Financing({ company, readOnly }) {
       {loan && (
         <section className="tarjeta">
           <h3>{loan.code} · {loan.description}</h3>
-          <p className="ayuda">{t(`fin.detailHelp.${loan.kind}`).replace('{r}', pct(loan.effective_rate_year)).replace('{m}', m(loan.net_amount))}</p>
+          <p className="ayuda">{t(`fin.detailHelp.${loan.kind === 'leasing' && loan.rate_basis === 'contract' ? 'leasingContract' : loan.kind}`).replace('{r}', pct(loan.effective_rate_year)).replace('{m}', m(loan.net_amount)).replace('{n}', pct(loan.nominal_rate))}</p>
           <div className="tabla-ancha" tabIndex={0} role="region" aria-label={t('fin.scheduleTitle')}>
             <table className="informe">
               <caption>{t('fin.scheduleTitle')}</caption>

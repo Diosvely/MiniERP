@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.reverse_asset_impairment · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0046_asset_impairment   →   la vigente es la de 0046_asset_impairment
+-- Definida en: 0046_asset_impairment 0129_fixed_assets_leasing   →   la vigente es la de 0129_fixed_assets_leasing
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.reverse_asset_impairment(p jsonb)
@@ -24,6 +24,10 @@ begin
   select * into a from erp.fixed_assets where id = (p->>'asset_id')::uuid;
   if not found then raise exception 'Asset not found'; end if;
   if not erp.can_write(a.company_id) then raise exception 'No permission to register fixed assets in this company'; end if;
+  -- v0.90.0 (0129): el deterioro del fondo de comercio no se revierte nunca (PGC, NRV 6.ª, apartado 2)
+  if (select account_no from erp.gl_accounts where id = a.asset_account_id) like '204%' then
+    raise exception 'Goodwill impairment is never reversed';
+  end if;
   perform erp.asset_event_check(a, v_date);
   if erp.asset_impairment_at(a.id, v_date) <= 0 then raise exception 'Asset % has no impairment to reverse', a.code; end if;
   if v_rec is null or v_rec < 0 then raise exception 'Give the new recoverable value'; end if;

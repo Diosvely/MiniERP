@@ -2414,6 +2414,19 @@ portada; el glosario, el README y once ADR.
   y si van dos seguidos, uno hacia cada lado. La regla está en `flowLabels` (nomina.js), con su prueba.
 - **Lo aprendido:** un umbral en % no basta en el móvil: 9 % de una barra de 340 px son 30 px, menos que «574,41».
 
+## 2026-12-20 · v0.90.0 · Financiera II: inmovilizado completo y leasing (plan PYMES)
+- **Por qué:** faltaban tres operaciones del temario del inmovilizado: decidir si un leasing es financiero u operativo,
+  la permuta y la compra de un negocio con su fondo de comercio.
+- **Qué se hizo:** la migración 0129 (tres preguntas y tipo del contrato en el leasing de Financiación, permuta, compra
+  de un negocio, bloqueo de la reversión del deterioro del 204), el segundo semestre del inmovilizado en el caso de las
+  salsas, la fase 113, los tres botones en «Inmovilizado» y las correcciones de Control AF-125 y AF-126.
+- **Lo aprendido:** con la cuota redondeada (672,02) el valor actual de los pagos es 30.000,17, así que el tipo
+  implícito da 125,01 de interés en la primera cuota. El diseño (125,00) calcula al tipo del contrato: interés = deuda
+  × 5 % ÷ 12 y la última cuota absorbe el redondeo. Con eso salen exactas todas las cifras (3.486,18 a corto, 19.797,04
+  a largo). La permuta, hecha con dos facturas en vez de un asiento contra la 523, suma lo mismo que el asiento del
+  diseño y deja el IGIC en el libro registro. Y al purgar una empresa, la tabla nueva tenía que borrarse en cascada con
+  sus fichas y facturas: sin eso fallaban 11 pruebas anteriores.
+
 ## 2026-12-20 · v0.89.0 · Financiera I: instrumentos financieros de activo (plan PYMES)
 - **Por qué:** era el mayor hueco de contabilidad financiera. El ERP tenía préstamos con TIE y la baja de créditos por
   descuento y factoring, pero ninguna inversión: ni acciones, ni bonos, ni participaciones.

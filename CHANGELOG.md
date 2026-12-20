@@ -2,6 +2,33 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [0.90.0] - 2026-12-20
+### Añadido
+- **Financiera II: inmovilizado completo y leasing, plan PYMES** (ADR 0101, diseño v0.90.0; criterios de Control
+  AF-127a, pendientes de validar):
+  - **leasing con tres preguntas** (`erp.lease_classify`): con un «sí» es financiero; con tres «no», operativo (la cuota
+    es un gasto en la 621 y no se da de alta nada). Se amplía el arrendamiento financiero de Financiación (decisión de
+    Diosvely) con el cálculo **al tipo del contrato** (`loans.rate_basis`): la última cuota ajusta el redondeo para que
+    la deuda quede en la opción de compra;
+  - **permuta** (`erp.asset_exchange` y su vista previa): comercial (771 / 671) o no comercial (sin resultado, con el
+    valor razonable del recibido como tope), con la amortización hasta el día anterior y dos facturas (entrega y
+    compra) para que el IGIC esté en el libro registro;
+  - **compra de un negocio** (`erp.business_combination`): activos a valor razonable y fondo de comercio (204) por
+    diferencia, amortizado en 10 años; error si el precio es menor que los activos;
+  - el **deterioro del fondo de comercio no se revierte** (`reverse_asset_impairment` lo rechaza);
+  - tabla `asset_operations` y `erp.asset_operations_list`.
+- Pantalla **«Inmovilizado»**: botones Leasing (asistente de tres preguntas y tabla completa de cuotas), Permuta (los
+  dos resultados antes de confirmar) y Comprar un negocio, todos con diálogo de confirmación; lista de operaciones
+  hechas. Financiación explica el leasing al tipo del contrato.
+- Caso «Salsas Laurisilva» (pasos 43 a 49): carretilla de gasoil (01-06), leasing de la furgoneta (01-07) con 6 cuotas,
+  compra de «Salsas del Barranco (ficticia)» (01-10) y permuta de la carretilla (01-11). El 31-12 lo hace quien estudia.
+- Migración **0129**; pruebas **fase 113** (fases 97 y 112 ajustadas: 5 pasos más del caso, y el banco y el 31-12 con
+  las cuotas del leasing) y `tests/leasing.test.js`.
+### Cambiado
+- **AF-125 (opción A):** nota en el ADR 0100 y en la pantalla de inversiones sobre la exención del dividendo de una
+  participación de al menos el 5 % con más de un año (pendiente de validar).
+- **AF-126:** sin nombres comerciales en los textos (es.js, en.js) ni en el glosario: «los ERP profesionales».
+
 ## [0.89.0] - 2026-12-20
 ### Añadido
 - **Financiera I: instrumentos financieros de activo, plan PYMES** (ADR 0100, diseño v0.89.0; criterios de Control

@@ -106,6 +106,9 @@ hacer a mano.
   la PyG ya las colocaban (0016 y 0089).
 - Que la categoría «coste» sea la de una participación del 5 % que no cotiza, y que el dividendo de beneficios
   anteriores a la compra se reste de la inversión (NRV 8.ª, apartado 3), leído en la fuente original.
+- **Dividendo con exención (AF-125, opción A, v0.90.0):** una participación de al menos el 5 % con más de un año en
+  cartera puede estar exenta y sin retención (pendiente de validar). El caso retiene porque se compró en junio: al
+  cobrar el dividendo no lleva un año. La pantalla de inversiones lo dice en una nota; el ERP no calcula la exención.
 
 ## Lo que queda
 

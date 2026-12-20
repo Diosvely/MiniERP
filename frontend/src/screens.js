@@ -59,6 +59,7 @@ export const SCREENS = [
   { id: 'orders', group: 'menuCosts', basic: true },   // v0.82.0 · costes por pedidos: hoja de costes, tasa y cierre (ADR 0093)
   { id: 'abc', group: 'menuCosts', basic: true },   // v0.83.0 · costes ABC: los indirectos por actividades (ADR 0094)
   { id: 'decisions', group: 'menuCosts', basic: true },   // v0.84.0 · decisiones a corto plazo: cinco simuladores (ADR 0095)
+  { id: 'forecast', group: 'menuCosts', basic: true },   // v0.86.0 · previsión de gestión del cierre de mes (ADR 0097)
   // Ficha de un asiento: no sale en ningún menú, se llega desde el libro mayor (#/…/asiento/<año>/<nº>)
   { id: 'asiento', group: 'menuAccounting', basic: 'hidden', menu: false },
 ]

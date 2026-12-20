@@ -1,6 +1,6 @@
 # Funciones del esquema erp (versión vigente)
 
-Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0124`.
+Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0125`.
 No se edita a mano: el código fuente son las migraciones. Esto es para **estudiar** cada función en su forma
 actual sin rastrear sus redefiniciones.
 
@@ -9,7 +9,7 @@ actual sin rastrear sus redefiniciones.
 - **Tipo:** *invoker* (se ejecuta con los permisos de quien llama: manda la RLS), *security definer* (con los del
   dueño: comprueba ella misma los permisos) o *trigger*.
 
-580 funciones.
+590 funciones.
 
 | Función | Versiones | Vigente en | Tipo |
 |---|---|---|---|
@@ -67,12 +67,12 @@ actual sin rastrear sus redefiniciones.
 | [`bills_risk`](bills_risk.sql) | 1 | 0107_bills_discount_factoring | security definer |
 | [`budget_cash`](budget_cash.sql) | 1 | 0124_master_budget | security definer |
 | [`budget_cash_at`](budget_cash_at.sql) | 1 | 0124_master_budget | security definer |
-| [`budget_cash_build`](budget_cash_build.sql) | 1 | 0124_master_budget | security definer |
-| [`budget_cash_case_salsas`](budget_cash_case_salsas.sql) | 1 | 0124_master_budget | security definer |
+| [`budget_cash_build`](budget_cash_build.sql) | 2 | 0125_management_forecast | security definer |
+| [`budget_cash_case_salsas`](budget_cash_case_salsas.sql) | 2 | 0125_management_forecast | security definer |
 | [`budget_cash_date`](budget_cash_date.sql) | 1 | 0124_master_budget | invoker |
 | [`budget_cash_follow_standards`](budget_cash_follow_standards.sql) | 1 | 0124_master_budget | trigger |
 | [`budget_cash_row`](budget_cash_row.sql) | 1 | 0124_master_budget | invoker |
-| [`budget_cash_rule_defaults`](budget_cash_rule_defaults.sql) | 1 | 0124_master_budget | invoker |
+| [`budget_cash_rule_defaults`](budget_cash_rule_defaults.sql) | 2 | 0125_management_forecast | invoker |
 | [`budget_cash_rules_of`](budget_cash_rules_of.sql) | 1 | 0124_master_budget | security definer |
 | [`budget_flexible`](budget_flexible.sql) | 1 | 0124_master_budget | security definer |
 | [`budget_get`](budget_get.sql) | 1 | 0115_budget | security definer |
@@ -164,7 +164,7 @@ actual sin rastrear sus redefiniciones.
 | [`cost_case_salsas_april`](cost_case_salsas_april.sql) | 1 | 0119_labour_variance | security definer |
 | [`cost_case_salsas_budget`](cost_case_salsas_budget.sql) | 2 | 0124_master_budget | security definer |
 | [`cost_case_salsas_labour_standards`](cost_case_salsas_labour_standards.sql) | 1 | 0119_labour_variance | security definer |
-| [`cost_case_salsas_payroll`](cost_case_salsas_payroll.sql) | 5 | 0120_stock_kardex | security definer |
+| [`cost_case_salsas_payroll`](cost_case_salsas_payroll.sql) | 6 | 0125_management_forecast | security definer |
 | [`cost_case_salsas_standards`](cost_case_salsas_standards.sql) | 1 | 0113_standard_costing | security definer |
 | [`cost_default_behavior`](cost_default_behavior.sql) | 1 | 0113_standard_costing | invoker |
 | [`cost_has_payroll`](cost_has_payroll.sql) | 1 | 0119_labour_variance | security definer |
@@ -261,7 +261,12 @@ actual sin rastrear sus redefiniciones.
 | [`financial_ratios`](financial_ratios.sql) | 2 | 0074_report_simulation | security definer |
 | [`financial_statement`](financial_statement.sql) | 4 | 0089_balance_models | invoker |
 | [`fiscal_year_company`](fiscal_year_company.sql) | 2 | 0085_permissions_ownership | security definer |
+| [`forecast_case_salsas`](forecast_case_salsas.sql) | 1 | 0125_management_forecast | security definer |
+| [`forecast_depreciation`](forecast_depreciation.sql) | 1 | 0125_management_forecast | security definer |
+| [`forecast_month`](forecast_month.sql) | 1 | 0125_management_forecast | security definer |
+| [`forecast_snapshots`](forecast_snapshots.sql) | 1 | 0125_management_forecast | security definer |
 | [`forecast_split`](forecast_split.sql) | 1 | 0104_treasury_forecast | security definer |
+| [`forecast_zoom`](forecast_zoom.sql) | 1 | 0125_management_forecast | security definer |
 | [`form_347`](form_347.sql) | 1 | 0052_forms_347_349 | invoker |
 | [`form_349`](form_349.sql) | 1 | 0052_forms_347_349 | invoker |
 | [`form_349_period`](form_349_period.sql) | 1 | 0052_forms_347_349 | invoker |
@@ -317,6 +322,7 @@ actual sin rastrear sus redefiniciones.
 | [`invoice_entry_lines`](invoice_entry_lines.sql) | 9 | 0105_bank_reconciliation | invoker |
 | [`invoice_is_advance`](invoice_is_advance.sql) | 1 | 0103_treasury_accounts_transfers_advances | invoker |
 | [`invoice_pending`](invoice_pending.sql) | 1 | 0035_payments | invoker |
+| [`invoice_product_check`](invoice_product_check.sql) | 1 | 0125_management_forecast | invoker |
 | [`irpf_active_months`](irpf_active_months.sql) | 1 | 0117_payroll_irpf | invoker |
 | [`irpf_calc`](irpf_calc.sql) | 1 | 0117_payroll_irpf | security definer |
 | [`irpf_compute`](irpf_compute.sql) | 2 | 0118_payroll_termination | invoker |
@@ -388,6 +394,7 @@ actual sin rastrear sus redefiniciones.
 | [`pay_payroll`](pay_payroll.sql) | 1 | 0049_payroll | security definer |
 | [`payroll_center_cost`](payroll_center_cost.sql) | 1 | 0119_labour_variance | security definer |
 | [`payroll_center_split`](payroll_center_split.sql) | 2 | 0118_payroll_termination | security definer |
+| [`payroll_preview`](payroll_preview.sql) | 1 | 0125_management_forecast | security definer |
 | [`payslip_calc`](payslip_calc.sql) | 3 | 0117_payroll_irpf | invoker |
 | [`payslip_core`](payslip_core.sql) | 1 | 0117_payroll_irpf | invoker |
 | [`pct_text`](pct_text.sql) | 1 | 0051_tax_forms | invoker |
@@ -401,7 +408,7 @@ actual sin rastrear sus redefiniciones.
 | [`post_entries`](post_entries.sql) | 1 | 0070_entries_screen | security definer |
 | [`post_entry`](post_entry.sql) | 1 | 0004_journal_entries | invoker |
 | [`post_inventory`](post_inventory.sql) | 2 | 0121_job_order_costing | security definer |
-| [`post_invoice`](post_invoice.sql) | 7 | 0120_stock_kardex | invoker |
+| [`post_invoice`](post_invoice.sql) | 8 | 0125_management_forecast | invoker |
 | [`post_order_hours`](post_order_hours.sql) | 1 | 0121_job_order_costing | security definer |
 | [`post_payment`](post_payment.sql) | 2 | 0103_treasury_accounts_transfers_advances | security definer |
 | [`post_pro_rata_regularization`](post_pro_rata_regularization.sql) | 1 | 0020_pro_rata | invoker |
@@ -447,14 +454,17 @@ actual sin rastrear sus redefiniciones.
 | [`save_agreement`](save_agreement.sql) | 2 | 0117_payroll_irpf | security definer |
 | [`save_budget`](save_budget.sql) | 1 | 0115_budget | security definer |
 | [`save_budget_cash_opening`](save_budget_cash_opening.sql) | 1 | 0124_master_budget | security definer |
-| [`save_budget_cash_rules`](save_budget_cash_rules.sql) | 1 | 0124_master_budget | security definer |
+| [`save_budget_cash_rules`](save_budget_cash_rules.sql) | 2 | 0125_management_forecast | security definer |
 | [`save_cash_account`](save_cash_account.sql) | 1 | 0103_treasury_accounts_transfers_advances | security definer |
 | [`save_cost_month`](save_cost_month.sql) | 4 | 0114_contribution_margin | security definer |
 | [`save_cost_setup`](save_cost_setup.sql) | 3 | 0113_standard_costing | security definer |
 | [`save_cost_standards`](save_cost_standards.sql) | 1 | 0113_standard_costing | security definer |
+| [`save_customer_order`](save_customer_order.sql) | 1 | 0125_management_forecast | security definer |
 | [`save_draft`](save_draft.sql) | 1 | 0070_entries_screen | security definer |
 | [`save_employee`](save_employee.sql) | 3 | 0117_payroll_irpf | security definer |
 | [`save_expense_behaviour`](save_expense_behaviour.sql) | 2 | 0115_budget | security definer |
+| [`save_fixed_contract`](save_fixed_contract.sql) | 1 | 0125_management_forecast | security definer |
+| [`save_forecast`](save_forecast.sql) | 1 | 0125_management_forecast | security definer |
 | [`save_forecast_item`](save_forecast_item.sql) | 1 | 0104_treasury_forecast | security definer |
 | [`save_irpf_opening`](save_irpf_opening.sql) | 1 | 0117_payroll_irpf | security definer |
 | [`save_material`](save_material.sql) | 1 | 0120_stock_kardex | security definer |

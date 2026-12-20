@@ -2,6 +2,31 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [0.86.0] - 2026-12-20
+### Añadido
+- **Pronóstico I: previsión de gestión del cierre de mes** (ADR 0097, diseño v0.86.0; criterios de Control AF-82: lo
+  real va por devengo, también lo no facturado; lo comprometido y lo estimado no generan asientos; cada importe dice de
+  qué tipo es; se llama previsión de gestión, no PyG; incluye los costes variables de venta).
+  - `erp.forecast_month`: real hasta la fecha de corte (ventas facturadas por producto y fijos prorrateados por días),
+    comprometido (pedidos confirmados, nómina en borrador, amortización, contratos fijos y finiquitos) y estimado (ritmo
+    de ventas en cajas enteras hacia abajo y nunca negativo), frente al presupuesto (margen con precio, volumen, mezcla
+    y costes de venta; fijos; extraordinarios);
+  - `erp.payroll_preview`: la nómina del mes calculada, sin recibos ni asiento;
+  - `customer_orders` y `erp.save_customer_order` (pedidos confirmados), `fixed_contracts` y `erp.save_fixed_contract`
+    (seguro, gestoría…);
+  - `erp.save_forecast` (la foto, en `forecast_runs` y `forecast_lines`), `erp.forecast_snapshots` y `erp.forecast_zoom`
+    (de cada importe a su origen);
+  - la línea de la factura emitida guarda el producto vendido y sus cajas.
+- **Pantalla «Previsión»** (Costes › Presupuesto y control): fecha de corte, la tabla con los tres tipos en color y con
+  texto, la barra apilada del resultado previsto frente al presupuesto (SVG), la explicación de la diferencia, las cajas
+  de cada producto, el zoom de cada importe y «Guardar foto» con diálogo de confirmación.
+- Caso «Salsas Laurisilva» a 15-05-2026: ventas del 1 al 15 de mayo, pedidos confirmados, horas de mayo y contratos.
+- Migración **0125**; pruebas **fase 109** y `tests/forecast.test.js` (el reparto real, comprometido y estimado).
+### Cambiado
+- **AF-116 (decidido por Diosvely):** la verdura, fresca y perecedera, se paga a 30 días desde la entrega (regla nueva
+  `purchases_fresh`); el aceite y los envases, a 60. Cita corregida: Ley 12/2013, art. 9.1.d y 14 bis.1.a, que remiten a
+  la disposición adicional primera de la Ley 15/2010. Proveedores a 30-09-2026: 27.272,06 (fase 108 ajustada).
+
 ## [0.85.0] - 2026-12-20
 ### Añadido
 - **Costes XI: presupuesto maestro** (ADR 0096, diseño v0.85.0; criterios de Control AF-115: el flexible es gestión,

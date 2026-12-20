@@ -46,7 +46,7 @@ export const AREAS = [
   // v0.72.0 · Costes por procesos (ADR 0083): la analítica, entre la gestión de la empresa y los informes
   { id: 'costs', groups: [
     { id: 'process', items: ['cost_centers', 'cost_month', 'cost_sheet', 'cost_standard', 'cost_margin'] },
-    { id: 'budget', items: ['cost_budget', 'cost_budget_actual', 'decisions'] },   // v0.76.0 · Costes V (ADR 0087) · v0.84.0 decisiones (ADR 0095)
+    { id: 'budget', items: ['cost_budget', 'cost_budget_actual', 'decisions', 'forecast'] },   // v0.76.0 · Costes V (ADR 0087) · v0.84.0 decisiones (ADR 0095) · v0.86.0 previsión (ADR 0097)
     { id: 'warehouse', items: ['stock'] },   // v0.81.0 · Costes VII: almacén (ADR 0092)
     { id: 'jobs', items: ['orders', 'abc'] },   // v0.82.0 · Costes VIII: costes por pedidos (ADR 0093) · v0.83.0 ABC (ADR 0094)
   ] },

@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.cost_case_salsas_payroll · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0116_payroll_agreement 0117_payroll_irpf 0118_payroll_termination 0119_labour_variance 0120_stock_kardex   →   la vigente es la de 0120_stock_kardex
+-- Definida en: 0116_payroll_agreement 0117_payroll_irpf 0118_payroll_termination 0119_labour_variance 0120_stock_kardex 0125_management_forecast   →   la vigente es la de 0125_management_forecast
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.cost_case_salsas_payroll(e uuid)
@@ -55,5 +55,7 @@ begin
   perform erp.cost_case_salsas_april(e);
   -- v0.81.0 · 30 a 33. El aceite de mayo en el almacén (§3 del diseño v0.81.0)
   perform erp.stock_case_salsas_may(e);
+  -- v0.86.0 · 34 y 35. Ventas del 1 al 15 de mayo, pedidos confirmados y contratos fijos (§3 del diseño v0.86.0)
+  perform erp.forecast_case_salsas(e);
 end $function$
 ;

@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.save_budget_cash_rules · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0124_master_budget   →   la vigente es la de 0124_master_budget
+-- Definida en: 0124_master_budget 0125_management_forecast   →   la vigente es la de 0125_management_forecast
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.save_budget_cash_rules(p jsonb)
@@ -21,7 +21,7 @@ begin
     if v_days is not null and v_days not between 0 and 365 then raise exception 'Cash rule %: the days go from 0 to 365 (not %)', d.concept, v_days; end if;
     if v_day is not null and v_day not between 1 and 31 then raise exception 'Cash rule %: the payment day goes from 1 to 31 (not %)', d.concept, v_day; end if;
     if v_rate not between 0 and 100 then raise exception 'Cash rule %: the rate goes from 0 to 100 (not %)', d.concept, v_rate; end if;
-    v_mat := case when d.concept in ('purchases_food', 'purchases_packaging')
+    v_mat := case when d.concept in ('purchases_fresh', 'purchases_food', 'purchases_packaging')
                   then coalesce((select array_agg(distinct btrim(x)) from jsonb_array_elements_text(c->'materials') x where btrim(x) <> ''), d.materials)
                   else '{}' end;
     insert into erp.budget_cash_rules (company_id, concept, days, pay_day, rate, materials)

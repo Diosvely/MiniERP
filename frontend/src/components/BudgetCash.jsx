@@ -3,7 +3,7 @@ import { useI18n } from '../i18n'
 import { money, shortDate } from '../format'
 import { supabase } from '../supabase'
 import { useNotice } from '../notice'
-import { CASH_ROWS, cashDate, invalidRule, rateKind, rulesPayload, usesRate } from '../budgetCash'
+import { CASH_ROWS, MATERIAL_RULES, cashDate, invalidRule, rateKind, rulesPayload, usesRate } from '../budgetCash'
 import { useBudgets } from '../useBudgets'
 import BudgetCashChart from './BudgetCashChart'
 import ErrorBox from './ErrorBox'
@@ -207,7 +207,7 @@ export default function BudgetCash({ company, readOnly }) {
               {rules.map((r) => (
                 <tr key={r.concept} className={invalidRule(r) ? 'invalida' : ''}>
                   <td><strong>{t(`cost.mb.rule.${r.concept}`)}</strong> <span className="codigo">{r.concept === 'services' ? '62x' : r.account}</span>
-                    {['purchases_food', 'purchases_packaging'].includes(r.concept) && (
+                    {MATERIAL_RULES.includes(r.concept) && (
                       <div className="materiales-regla">
                         {(data.materials ?? []).filter((x) => (r.materials ?? []).includes(x) || otherMaterials.includes(x)).map((x) => (
                           <label key={x} className="casilla">

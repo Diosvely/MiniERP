@@ -231,6 +231,16 @@ La lista completa de funciones, por áreas. Antes estaba en el README. Volver al
   negativa, se enseña como necesidad de financiación. La tesorería de partida y las reglas de cobro y pago (plazos,
   IGIC, % de la nómina) se cambian en pantalla. **«Circulante previsto»**: lo que deberán los clientes y lo que se deberá
   a proveedores, acreedores, Hacienda y Seguridad Social a una fecha, y la tesorería.
+  **Capa 12** (v0.86.0, ADR 0097): **previsión de gestión del cierre de mes**, sin asientos. Pantalla **«Previsión»**
+  (Costes › Presupuesto y control): se elige la fecha de corte («hoy») y se ve cómo cerrará el mes, con cada importe
+  de uno de tres tipos, en color y con su nombre: **real** (ventas facturadas y fijos devengados por días, aunque no haya
+  factura), **comprometido** (pedidos confirmados, la nómina del mes calculada en borrador, amortización, contratos
+  fijos y finiquitos) y **estimado** (el ritmo de ventas del mes, en cajas enteras). Tabla frente al presupuesto, barra
+  apilada del resultado previsto, la explicación de por qué se separa del presupuesto (margen, fijos y finiquitos),
+  las cajas de cada producto y el **zoom** de cada importe a su origen (facturas, pedidos, ritmo, nómina en borrador,
+  cuadro de amortización, contratos). **«Guardar foto»** guarda la previsión con todas sus líneas, con un diálogo antes.
+  Las facturas emitidas pueden guardar el producto y sus cajas. AF-116: la verdura (fresca y perecedera) se paga a
+  30 días; el aceite y los envases, a 60.
 - **Caso completo** «Taller Atlántico SL»: un ejercicio entero de una SL canaria, de la constitución a las cuentas
   anuales, que el motor carga con cada módulo y compara al céntimo con el cálculo a mano (97 cifras). Desde la lista de
   empresas se carga **completo** o **hasta el cierre** (el cierre lo haces tú), y la pantalla «Caso» enseña cada

@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.post_invoice · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0011_invoices 0018_withholding_exempt 0019_reverse_charge_surcharge 0020_pro_rata 0103_treasury_accounts_transfers_advances 0105_bank_reconciliation 0120_stock_kardex   →   la vigente es la de 0120_stock_kardex
+-- Definida en: 0011_invoices 0018_withholding_exempt 0019_reverse_charge_surcharge 0020_pro_rata 0103_treasury_accounts_transfers_advances 0105_bank_reconciliation 0120_stock_kardex 0125_management_forecast   →   la vigente es la de 0125_management_forecast
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.post_invoice(p jsonb)
@@ -141,13 +141,15 @@ begin
   returning id into v_inv;
 
   insert into erp.invoice_lines (invoice_id, company_id, line_no, gl_account_id, description, amount, tax_code, sign,
-                                 advance_invoice_id, material_id, quantity)
+                                 advance_invoice_id, material_id, quantity, product_id)
   select v_inv, v_company, e.src_line, e.gl_account_id, e.description, e.amount, e.tax_code, e.sign,
          case when erp.invoice_is_advance(p) then null   -- 0105 · SEG-34: la factura de anticipo no descuenta nada
               else nullif(p->'lines'->(e.src_line - 1)->>'advance_invoice_id', '')::uuid end,   -- 0103: la línea que descuenta un anticipo
          (select m.id from erp.materials m where m.company_id = v_company
            and m.code = upper(btrim(p->'lines'->(e.src_line - 1)->>'material'))),   -- 0120: material del almacén
-         nullif(p->'lines'->(e.src_line - 1)->>'quantity', '')::numeric
+         nullif(p->'lines'->(e.src_line - 1)->>'quantity', '')::numeric,
+         (select cp.id from erp.cost_products cp where cp.company_id = v_company
+           and cp.code = upper(btrim(p->'lines'->(e.src_line - 1)->>'product')))   -- 0125: producto vendido (cajas)
   from jsonb_to_recordset(v_lines) as e(src_line int, gl_account_id uuid, description text, amount numeric,
                                         tax_code text, sign int, line_role text)
   where e.line_role = 'base';
@@ -161,6 +163,10 @@ begin
   -- 0120 · la factura de compra con material crea su entrada en el kárdex
   if exists (select 1 from jsonb_array_elements(coalesce(p->'lines', '[]')) x where nullif(btrim(x->>'material'), '') is not null) then
     perform erp.stock_invoice_lines(v_inv, p);
+  end if;
+  -- 0125 · la factura emitida con producto guarda las cajas vendidas (el pronóstico las lee)
+  if exists (select 1 from jsonb_array_elements(coalesce(p->'lines', '[]')) x where nullif(btrim(x->>'product'), '') is not null) then
+    perform erp.invoice_product_check(v_inv, p);
   end if;
   perform set_config('erp.invoice_engine', 'off', true);
 

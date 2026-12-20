@@ -99,3 +99,15 @@ necesidad de financiación, una deuda.
   A mitad de mes cada plazo cae siempre en el mes que toca.
 - **Una 57 negativa:** confunde un saldo con una deuda. La necesidad de financiación es pasivo.
 - **Calcular la nómina presupuestada empleado a empleado:** sería la nómina real; el presupuesto usa porcentajes.
+
+## Actualización v0.86.0 · AF-116: la verdura, a 30 días (decidido por Diosvely el 20-12-2026)
+
+- **La cita corregida:** el plazo de pago de los productos agroalimentarios no sale del art. 4 de la Ley 3/2004, sino
+  del **art. 9.1.d y 14 bis.1.a de la Ley 12/2013** (cadena alimentaria), que remiten a la **disposición adicional
+  primera de la Ley 15/2010**: como mucho **30 días desde la entrega** para los productos frescos y perecederos y **60**
+  para el resto. Perecedero: art. 5.k de la Ley 12/2013.
+- **La verdura es fresca y perecedera:** nueva regla `purchases_fresh` (pimiento rojo, pimiento verde y cilantro,
+  pimienta picona), a 30 días e IGIC 0 %. El aceite sigue en `purchases_food` a 60; los envases, a 60.
+- **Efecto:** la tesorería de cada mes no cambia (cada mes se paga una compra de verdura). A 30-09-2026 se deben a
+  proveedores **27.272,06** (verdura de septiembre 4.000 + resto de agosto y septiembre 23.272,06), no 31.272,06; el total
+  del pasivo previsto pasa de 48.080,59 a 44.080,59. La tesorería sigue en 90.276,50. Fase 108 ajustada en esas cifras.

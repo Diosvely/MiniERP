@@ -2,6 +2,29 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [0.87.0] - 2026-12-20
+### Añadido
+- **Pronóstico II: ¿acertó la previsión? Acierto y escenarios** (ADR 0098, diseño v0.87.0; criterios de Control AF-117:
+  la foto guardada se compara sin recalcular con el cierre real, por partida y por tipo; AF-119: los escenarios son
+  supuestos y solo mueven lo estimado).
+  - `erp.management_close`: el cierre real del mes en formato de gestión (ventas − coste variable estándar − fijos
+    reales − extraordinarios reales), con las desviaciones de coste aparte;
+  - `erp.forecast_accuracy_calc`: el acierto de una foto por partida, por tipo (real, comprometido, estimado, fijos) y
+    por producto: error, error absoluto y error %; solo de un mes cerrado;
+  - `forecast_accuracy` y `erp.measure_forecast`: el historial de mediciones (medir no cambia la foto; dos veces da lo
+    mismo);
+  - `erp.forecast_scenarios`: pesimista, base y optimista con el ritmo y el precio medio de lo estimado ± %; lo real y
+    lo comprometido no cambian; un escenario se puede guardar como foto (`erp.save_forecast` con `scenario`).
+- **Pantalla «Previsión»** con pestañas: «¿Acertó?» (la tabla de previsión frente a cierre real, el error por tipo con
+  barra y el detalle por producto, «Guardar la medición» con diálogo) y «Escenarios» (tres columnas, controles de ritmo
+  y precio, el abanico en SVG con el cierre real marcado y «Guardar como foto» con diálogo).
+- Caso «Salsas Laurisilva»: la foto del 15-05-2026, las ventas del 16 al 31 de mayo y la nómina de mayo contabilizada.
+- Migración **0126**; pruebas **fase 110** y `tests/forecastAccuracy.test.js` (el error por tipo y el escenario).
+### Cambiado
+- **AF-118 (decidido por Diosvely):** la pimienta picona del mojo picón es seca: se paga a 60 días con el aceite. La
+  tesorería mensual no cambia; proveedores a 30-09-2026: 28.172,06 (fase 108 y ADR 0096 ajustados).
+- Fases 100 a 103 y 109: con mayo contabilizado en el caso, cuentan también la nómina y las ventas de mayo.
+
 ## [0.86.0] - 2026-12-20
 ### Añadido
 - **Pronóstico I: previsión de gestión del cierre de mes** (ADR 0097, diseño v0.86.0; criterios de Control AF-82: lo

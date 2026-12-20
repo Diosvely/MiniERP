@@ -240,7 +240,15 @@ La lista completa de funciones, por áreas. Antes estaba en el README. Volver al
   las cajas de cada producto y el **zoom** de cada importe a su origen (facturas, pedidos, ritmo, nómina en borrador,
   cuadro de amortización, contratos). **«Guardar foto»** guarda la previsión con todas sus líneas, con un diálogo antes.
   Las facturas emitidas pueden guardar el producto y sus cajas. AF-116: la verdura (fresca y perecedera) se paga a
-  30 días; el aceite y los envases, a 60.
+  30 días; el aceite y los envases, a 60 (AF-118, v0.87.0: la pimienta picona, seca, también a 60).
+  **Capa 13** (v0.87.0, ADR 0098): **¿acertó la previsión? y escenarios**, en dos pestañas nuevas de «Previsión».
+  **«¿Acertó?»**: se elige una foto guardada y se compara tal como se guardó (sin recalcular) con el **cierre real** del
+  mes en formato de gestión: la tabla previsión, cierre real, error y error % por partida; de dónde viene el error por
+  tipo (real, comprometido, estimado y fijos), con una barra; y el estimado producto a producto. Solo se mide una foto de
+  un mes cerrado (terminado y con la nómina contabilizada). «Guardar la medición» la deja en el historial, con un
+  diálogo antes. **«Escenarios»**: pesimista, base y optimista con el ritmo de ventas y el precio medio de lo estimado
+  ± %; lo real y lo comprometido no cambian. Tres columnas, un abanico del resultado con el cierre real marcado y
+  «Guardar como foto» para medir un escenario después. Sin asientos.
 - **Caso completo** «Taller Atlántico SL»: un ejercicio entero de una SL canaria, de la constitución a las cuentas
   anuales, que el motor carga con cada módulo y compara al céntimo con el cálculo a mano (97 cifras). Desde la lista de
   empresas se carga **completo** o **hasta el cierre** (el cierre lo haces tú), y la pantalla «Caso» enseña cada

@@ -3171,3 +3171,50 @@ button.importe-tipo:focus-visible { outline: 2px solid var(--primario); outline-
 button.importe-tipo { position: relative; }
 .tabla-prevision td:first-child { white-space: normal; min-width: 170px; }
 .barra-prevision .total-prevision { fill: var(--texto); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* v0.87.0 · Pronóstico II (ADR 0098): ¿acertó? y escenarios */
+.tabla-acierto td.error-optimista strong { color: var(--tablero-ambar); }
+.tabla-acierto td.error-pesimista strong { color: var(--tablero-azul); }
+.tabla-acierto td:first-child { white-space: normal; min-width: 190px; }
+.tabla-acierto small.bloque { display: block; margin-top: 2px; }
+.tabla-acierto .col-barra { width: 170px; }
+.barra-error { display: block; overflow: visible; }
+.barra-error .cero { stroke: var(--suave); stroke-width: 1; }
+.barra-error .tramo { fill: var(--suave); }
+.barra-error .tramo.actual { fill: var(--tablero-azul); }
+.barra-error .tramo.committed { fill: var(--tablero-verde); }
+.barra-error .tramo.estimated { fill: var(--tablero-ambar); }
+.barra-error .tramo.fixed { fill: color-mix(in srgb, var(--suave) 60%, var(--tarjeta)); }
+.controles-escenario { align-items: flex-end; flex-wrap: wrap; gap: 12px; margin: 4px 0 12px; }
+.controles-escenario input[type="number"] { width: 90px; }
+.controles-escenario input[type="range"] { flex: 0 0 180px; width: 180px; }
+.tabla-escenarios th small.bloque { display: block; font-weight: 400; }
+.tabla-escenarios td:first-child { white-space: normal; min-width: 200px; }
+.abanico svg { display: block; max-width: 100%; height: auto; overflow: visible; }
+.abanico .pauta line { stroke: var(--borde); stroke-width: 1; }
+.abanico .pauta line.cero { stroke: var(--suave); }
+.abanico .pauta text, .abanico .dia { fill: var(--suave); font-size: 12px; font-variant-numeric: tabular-nums; }
+.abanico .corte { stroke: var(--suave); stroke-dasharray: 3 3; }
+.abanico .zona-abanico { fill: color-mix(in srgb, var(--tablero-ambar) 18%, transparent); }
+.abanico .hasta-hoy { stroke: var(--tablero-azul); stroke-width: 3; stroke-linecap: round; }
+.abanico .punto-hoy { fill: var(--tablero-azul); stroke: var(--tarjeta); stroke-width: 2; }
+.abanico .etiqueta-hoy { fill: var(--texto); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.abanico .rama line { stroke-width: 2; }
+.abanico .rama.pessimistic line { stroke: var(--tablero-rojo); stroke-dasharray: 6 4; }
+.abanico .rama.base line { stroke: var(--texto); stroke-width: 2.5; }
+.abanico .rama.optimistic line { stroke: var(--tablero-verde); stroke-dasharray: 6 4; }
+.abanico .rama.pessimistic circle { fill: var(--tablero-rojo); }
+.abanico .rama.base circle { fill: var(--texto); }
+.abanico .rama.optimistic circle { fill: var(--tablero-verde); }
+.abanico .cierre-real path { fill: var(--tablero-ambar); stroke: var(--texto); stroke-width: 1.5; }
+.abanico .etiqueta-rama { font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; fill: var(--texto); }
+.abanico .etiqueta-rama.real { fill: var(--texto); font-weight: 700; }
+.leyenda-costes .muestra.hasta-hoy { background: var(--tablero-azul); border-radius: 50%; }
+.leyenda-costes .muestra.rama-pessimistic { background: none; border-top: 2px dashed var(--tablero-rojo); height: 0; border-radius: 0; }
+.leyenda-costes .muestra.rama-base { background: var(--texto); height: 3px; border-radius: 0; }
+.leyenda-costes .muestra.rama-optimistic { background: none; border-top: 2px dashed var(--tablero-verde); height: 0; border-radius: 0; }
+.leyenda-costes .muestra.cierre-real { background: var(--tablero-ambar); transform: rotate(45deg) scale(.8); border: 1px solid var(--texto); border-radius: 1px; }
+@media (max-width: 600px) {
+  .tabla-acierto td:first-child, .tabla-escenarios td:first-child { min-width: 120px; }
+  .tabla-acierto .col-barra, .tabla-acierto small.bloque { display: none; }
+}

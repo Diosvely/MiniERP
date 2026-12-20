@@ -2414,6 +2414,20 @@ portada; el glosario, el README y once ADR.
   y si van dos seguidos, uno hacia cada lado. La regla está en `flowLabels` (nomina.js), con su prueba.
 - **Lo aprendido:** un umbral en % no basta en el móvil: 9 % de una barra de 340 px son 30 px, menos que «574,41».
 
+## 2026-12-20 · v0.87.0 · Pronóstico II: ¿acertó la previsión? Acierto y escenarios
+- **Por qué:** prever no basta: hay que medir si se acertó y saber de dónde vienen los fallos. Y una sola cifra engaña:
+  hace falta ver qué pasa si el mes va mejor o peor.
+- **Qué se hizo:** la migración 0126 (el cierre real en formato de gestión, el acierto de una foto sin recalcularla, el
+  historial de mediciones y los escenarios), el cierre real de mayo en el caso (la foto del 15, las ventas del 16 al 31
+  y la nómina de mayo contabilizada), las pestañas «¿Acertó?» y «Escenarios» con un abanico en SVG y AF-118 (la pimienta
+  picona a 60 días).
+- **Lo aprendido:** todas las cifras del diseño salen exactas sin ajustar ninguna. La clave del acierto es repartir lo
+  real igual que la foto: lo comprometido son los pedidos que ya existían al guardarla (por su fecha de alta), hasta las
+  cajas facturadas después del corte; el resto de lo vendido es lo que no se conocía. Y la nómina «real» del mes no es
+  solo la mensual: el sueldo de mayo de Luis va en su finiquito, así que hay que sumarlo y quitar lo extraordinario
+  (11.928,74 + 5.047,60 − 2.956,93 = 14.019,41, igual que el borrador). Contabilizar mayo en el caso cambia lo que
+  cuentan las fases 100 a 103 y 109 (recuentos, el modelo 111 del 2T y el zoom de mayo): se ajustaron y se anotaron.
+
 ## 2026-12-20 · v0.86.0 · Pronóstico I: previsión del cierre de mes (real + comprometido + estimado)
 - **Por qué:** el presupuesto y la cuenta de gestión solo hablan del mes cuando ya ha cerrado. La pregunta de verdad es
   otra: «si hoy es día 15, ¿cómo terminará el mes?», y saber qué parte de la respuesta es segura.

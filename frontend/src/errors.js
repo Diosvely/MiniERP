@@ -293,6 +293,13 @@ const RULES = [
   [/^Include every stock account with a balance in the count: (.+)$/, 'invMissing'],
   [/^Account (\S+) is not a stock account/, 'invNotStock'],
   [/^The impairment of (\S+) cannot exceed its value \((.+)\)$/, 'invImpairment'],
+  // v0.87.0 · Pronóstico II: acierto y escenarios (ADR 0098)
+  [/^The month of this snapshot is not over yet/, 'accOpen', 'forecast'],
+  [/^The month of this snapshot is not closed: post its monthly payroll/, 'accPayroll', 'payroll'],
+  [/^Forecast snapshot not found \(or no permission\)$/, 'accNotFound', 'forecast'],
+  [/^The pace change must be between 0 % and 100 %$/, 'scPace', 'forecast'],
+  [/^The price change must be between 0 % and 50 %$/, 'scPrice', 'forecast'],
+  [/^Unknown scenario: (.+)$/, 'scUnknown', 'forecast'],
   // v0.84.0 · Decisiones a corto plazo (ADR 0095)
   [/^Decision parameter (\S+): it cannot be negative$/, 'decNegative', 'decisions'],
   [/^Decision parameter (\S+): it must be a number$/, 'decNumber', 'decisions'],

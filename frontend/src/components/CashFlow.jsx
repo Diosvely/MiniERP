@@ -26,7 +26,7 @@ export default function CashFlow({ company }) {
   const [rows, setRows] = useState([])
   const [check, setCheck] = useState(null)
   const [open, setOpen] = useState({})           // línea → cuentas que la forman (drill-down)
-  const [loading, setLoading] = useState(false)
+  const [loading, setLoading] = useState(true)   // v0.88.0 · empieza cargando (antes lo ponía el efecto al montar)
   const [error, setError] = useState('')
 
   useEffect(() => {
@@ -36,10 +36,19 @@ export default function CashFlow({ company }) {
         setYears(data.map((r) => r.year))
         if (data.length && !data.some((r) => r.year === Number(year))) setYear(data[data.length - 1].year)
       })
-  }, [company.id])
+  }, [company.id])   // eslint-disable-line react-hooks/exhaustive-deps -- solo al cambiar de empresa: elegir otro año no vuelve a pedir la lista
+
+  // v0.88.0 · al cambiar lo que se pide, se pliega el detalle y se marca «cargando» al pintar (estado derivado)
+  //   el cuadre no depende del método: solo se borra si cambian la empresa, el año o la simulación
+  const checked = `${company.id}/${year}/${sim}`
+  const asked = `${checked}/${method}`
+  const [before, setBefore] = useState({ asked, checked })
+  if (asked !== before.asked) {
+    setBefore({ asked, checked }); setOpen({}); setLoading(true)
+    if (checked !== before.checked) setCheck(null)
+  }
 
   useEffect(() => {
-    setOpen({}); setLoading(true)
     supabase.rpc('cash_flow_statement', { p_company: company.id, p_year: Number(year), p_method: method, p_drafts: sim })
       .then(({ data, error }) => {
         setLoading(false)
@@ -50,7 +59,6 @@ export default function CashFlow({ company }) {
 
   // El cuadre no depende del método: solo cambia con el año
   useEffect(() => {
-    setCheck(null)
     supabase.rpc('cash_flow_check', { p_company: company.id, p_year: Number(year), p_drafts: sim })
       .then(({ data, error }) => (error ? setError(error.message) : setCheck(data)))
   }, [company.id, year, sim])

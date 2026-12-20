@@ -26,7 +26,7 @@ export default function EntryTutor({ company, onLoad }) {
   // ¿Puede usar la IA en ESTA empresa? El owner, o el titular de los datos (Miembro) con su cuota diaria
   const loadStatus = () => supabase.rpc('ai_status', { p_company: company.id })
     .then(({ data }) => { setStatus(data); setAllowed(data?.allowed === true) })
-  useEffect(() => { loadStatus() }, [company.id])
+  useEffect(() => { loadStatus() }, [company.id])   // eslint-disable-line react-hooks/exhaustive-deps -- loadStatus solo depende de la empresa
   const remaining = status?.limit == null ? null : Math.max(0, status.limit - status.used)
   useEffect(() => { setMsgs([]) }, [company.id])   // otra empresa: otra conversación
   useEffect(() => { endRef.current?.scrollIntoView?.({ block: 'end' }) }, [msgs.length, busy])

@@ -26,8 +26,7 @@ impagado. El Mini ERP cobraba y pagaba facturas, pero no tenía efectos, y el PG
 4. **Cobro y pago** (`erp.settle_bill`): en cartera, 57 D / 4310 H en la caja o el banco que se elija; en gestión, el
    banco de la remesa abona el neto y cobra su comisión: 572 D + 626 D / 4312 H. A pagar: 401 D / 57 H.
 5. **Impagado (D5)** (`erp.bill_unpaid`), desde el vencimiento: 4315 D / 4310 o 4312 H. La comisión de devolución, si el
-   efecto estaba en el banco, va a la 626 o, si se repercute al cliente, se suma a su deuda (4315 D / 572 H). *Pendiente
-   de validar por Diosvely (A3): que los gastos de devolución se puedan repercutir al cliente y cómo se contabilizan.*
+   efecto estaba en el banco, va a la 626 o, si se repercute al cliente, se suma a su deuda (4315 D / 572 H), sin IVA (v0.88.0, AF-60: ver abajo).
    `erp.recover_bill` cobra después el impagado (57 D / 4315 H). Si no se cobra, el deterioro de créditos de Ajustes de
    cierre (D6); no se construye nada nuevo.
 6. **Historia y deshacer.** `erp.bill_events` guarda cada paso con su asiento. `erp.undo_bill_step` deshace el último
@@ -45,8 +44,7 @@ impagado. El Mini ERP cobraba y pagaba facturas, pero no tenía efectos, y el PG
 - La deuda del cliente se ve en dos sitios: lo que debe por facturas (430) y lo que debe por efectos (431). El Balance
   las suma en «Clientes por ventas y prestaciones de servicios».
 - Quedan para la v0.64.1: la remesa al descuento (4311 y 5208, intereses a la 665), el factoring con y sin recurso (432,
-  5209), un aviso del auditor y el riesgo vivo de lo descontado en la previsión. *Pendiente de validar por Diosvely
-  (A3): las subcuentas de la 665 que se usarán (descuento de efectos frente a factoring).*
+  5209), un aviso del auditor y el riesgo vivo de lo descontado en la previsión. Subcuentas de la 665: 6653 y 6657 (v0.88.0, AF-59: ver abajo).
 
 ## Cómo explicarlo
 
@@ -58,3 +56,12 @@ impagado. El Mini ERP cobraba y pagaba facturas, pero no tenía efectos, y el PG
 - **El impagado vuelve a mí:** la deuda pasa a la 4315 y, si el banco me cobra la devolución, decido si se la paso al
   cliente.
 - **Practicamos con remesas inventadas:** el método es el mismo que con las de verdad, sin ficheros bancarios.
+
+## Actualización v0.88.0 (ADR 0099, 20-12-2026)
+
+- **AF-60 · la comisión de devolución repercutida no lleva IVA.** Lo que se cobra al cliente por los gastos de su
+  impagado es una indemnización, no una operación sujeta (art. 78.Tres.1.º LIVA): se suma a su deuda sin cuota. En el
+  IGIC no está comprobado todavía: queda pendiente de validar por Diosvely.
+- **AF-59 · las subcuentas de la 665.** 6653 «Intereses por descuento de efectos en otras entidades de crédito» y 6657
+  «Intereses por operaciones de factoring con otras entidades de crédito» son las del cuadro de cuentas del PGC
+  (4.ª parte). Se quita el «pendiente».

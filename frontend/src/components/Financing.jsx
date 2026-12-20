@@ -88,8 +88,11 @@ export default function Financing({ company, readOnly }) {
   }, [selected, refresh])
 
   // Cuadro de amortización antes de dar de alta (lo calcula la base de datos: erp.loan_calc)
+  // v0.88.0 · con el formulario incompleto no hay cuadro: se borra al pintar (estado derivado, sin efecto)
+  const formReady = ready(form)
+  if (!formReady && (calc !== null || calcError !== '')) { setCalc(null); setCalcError('') }
   useEffect(() => {
-    if (!ready(form)) { setCalc(null); setCalcError(''); return undefined }
+    if (!formReady) return undefined
     let alive = true
     const timer = setTimeout(() => {
       supabase.rpc('loan_calc', { p: payload(form, company.id) }).then(({ data, error }) => {
@@ -98,7 +101,7 @@ export default function Financing({ company, readOnly }) {
       })
     }, 300)
     return () => { alive = false; clearTimeout(timer) }
-  }, [form, company.id])
+  }, [form, company.id, formReady])
 
   // Cierre: intereses devengados y reclasificación a corto de todos los préstamos vivos
   useEffect(() => {
@@ -110,7 +113,9 @@ export default function Financing({ company, readOnly }) {
 
   const loan = (loans ?? []).find((l) => l.loan_id === selected)
   const anyAccrued = (loans ?? []).some((l) => Number(l.accrued) !== 0)
-  useEffect(() => { if (!inv.tax && taxes.length) setInv((v) => ({ ...v, tax: defaultTax(taxes) })) }, [taxes, inv.tax])
+  // v0.88.0 · el IVA o IGIC propuesto de la factura del gasto, en cuanto llegan los tipos (al pintar, sin efecto)
+  const proposedTax = taxes.length ? defaultTax(taxes) : ''
+  if (!inv.tax && proposedTax) setInv((v) => ({ ...v, tax: proposedTax }))
 
   async function run(fn, args, ok) {
     setBusy(true); setError(''); setDone('')

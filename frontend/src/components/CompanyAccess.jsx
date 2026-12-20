@@ -17,16 +17,18 @@ export default function CompanyAccess({ company }) {
   const [message, setMessage] = useState('')
   const [open, setOpen] = useState({})
 
-  async function load() {
-    const [a, f] = await Promise.all([
-      supabase.rpc('company_access', { p_company: company.id }),
-      supabase.from('ai_feedback').select('*').eq('company_id', company.id).order('created_at', { ascending: false }),
-    ])
+  // v0.88.0 · leer (sin tocar el estado) y enseñar, por separado: el efecto solo pone en marcha la lectura
+  const read = () => Promise.all([
+    supabase.rpc('company_access', { p_company: company.id }),
+    supabase.from('ai_feedback').select('*').eq('company_id', company.id).order('created_at', { ascending: false }),
+  ])
+  function show([a, f]) {
     if (a.error) return setError(a.error.message)
     setRows(a.data)
     setFeedback(f.data ?? [])
   }
-  useEffect(() => { load() }, [company.id])
+  const load = () => read().then(show)
+  useEffect(() => { load() }, [company.id])   // eslint-disable-line react-hooks/exhaustive-deps -- load solo depende de la empresa
 
   async function add(e) {
     e.preventDefault()

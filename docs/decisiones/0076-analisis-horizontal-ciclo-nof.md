@@ -24,9 +24,9 @@ la misma fecha del año anterior.
    periodo. Almacenamiento (mercaderías, o materias primas si la empresa fabrica), fabricación (en curso / coste de
    producción), venta (terminados / coste de ventas), cobro (clientes / ventas) y pago (proveedores / compras).
    Económico = almacenamiento + fabricación + venta + cobro; financiero = económico − pago. Sin apertura, los saldos a la
-   fecha. *Pendiente de validar por Diosvely: el coste de producción se aproxima sin contabilidad analítica (consumo de
-   materias primas + trabajos de otras empresas + servicios + personal + amortizaciones), y el cobro se mide sobre las
-   ventas sin IVA, como el ratio de periodo medio de cobro.*
+   fecha. El coste de producción se aproxima sin contabilidad analítica (consumo de materias primas + trabajos de otras
+   empresas + servicios + personal + amortizaciones), y el cobro se mide sobre las ventas sin IVA, como el ratio de
+   periodo medio de cobro (fórmulas de manual, aprobadas en la v0.88.0, AF-62).
 4. **H3 · NOF** = existencias + clientes y deudores comerciales + anticipos a proveedores + Hacienda deudora −
    (proveedores + acreedores + anticipos de clientes + remuneraciones + Hacienda y Seguridad Social acreedoras), sin
    tesorería. Se compara con el fondo de maniobra: FM − NOF.
@@ -48,3 +48,8 @@ la misma fecha del año anterior.
   proveedores te lo financian ellos; el resto lo tienes que poner tú.
 - **Las NOF son el dinero que el día a día tiene inmovilizado.** Si el fondo de maniobra no las cubre, la diferencia se
   está pagando con deuda a corto.
+
+## Actualización v0.88.0 (ADR 0099, 20-12-2026)
+
+- **AF-62 · las fórmulas del ciclo del dinero, aprobadas.** Son las de los manuales de análisis de estados financieros
+  y ya se avisan en la pantalla (aproximación sin contabilidad analítica). Se quita el «pendiente».

@@ -41,24 +41,26 @@ export default function Assets({ company, readOnly }) {
   const en = language === 'en'
   const pct = (v) => Number(v).toLocaleString(en ? 'en-GB' : 'es-ES', { maximumFractionDigits: 2 })
 
-  async function load() {
-    const [a, c, g, l, i, d] = await Promise.all([
-      supabase.from('v_fixed_assets').select('*').eq('company_id', company.id).order('code'),
-      supabase.from('depreciation_classes').select('*').order('sort'),
-      fetchAll(() => supabase.from('gl_accounts').select('id, account_no, name, name_en').eq('company_id', company.id)
-        .eq('account_type', 'posting').like('account_no', '2%').order('account_no')),
-      fetchAll(() => supabase.from('invoice_lines').select('invoice_id, line_no, amount, sign, gl_account_id, description')
-        .eq('company_id', company.id)),
-      supabase.from('v_invoices').select('id, invoice_type, document_kind, invoice_no, external_document_no, partner_name, invoice_date, description, entry_no, fiscal_year')
-        .eq('company_id', company.id),
-      supabase.from('asset_depreciations').select('entry_id, period_end').eq('company_id', company.id)
-        .order('period_end', { ascending: false }).limit(1),
-    ])
+  // v0.88.0 · leer (sin tocar el estado) y enseñar, por separado: el efecto solo pone en marcha la lectura
+  const read = () => Promise.all([
+    supabase.from('v_fixed_assets').select('*').eq('company_id', company.id).order('code'),
+    supabase.from('depreciation_classes').select('*').order('sort'),
+    fetchAll(() => supabase.from('gl_accounts').select('id, account_no, name, name_en').eq('company_id', company.id)
+      .eq('account_type', 'posting').like('account_no', '2%').order('account_no')),
+    fetchAll(() => supabase.from('invoice_lines').select('invoice_id, line_no, amount, sign, gl_account_id, description')
+      .eq('company_id', company.id)),
+    supabase.from('v_invoices').select('id, invoice_type, document_kind, invoice_no, external_document_no, partner_name, invoice_date, description, entry_no, fiscal_year')
+      .eq('company_id', company.id),
+    supabase.from('asset_depreciations').select('entry_id, period_end').eq('company_id', company.id)
+      .order('period_end', { ascending: false }).limit(1),
+  ])
+  function show([a, c, g, l, i, d]) {
     const failed = a.error || c.error || g.error || l.error || i.error || d.error
     if (failed) return setError(failed.code === 'PGRST205' || failed.code === '42P01' ? t('fa.dbMissing') : failed.message)
     setAssets(a.data ?? []); setClasses(c.data ?? []); setAccounts(g.data ?? []); setLines(l.data ?? [])
     setInvoices(i.data ?? []); setLast(d.data?.[0] ?? null)
   }
+  const load = () => read().then(show)
   useEffect(() => { load() }, [company.id])   // eslint-disable-line react-hooks/exhaustive-deps
 
   const selected = assets.find((a) => a.id === selectedId)

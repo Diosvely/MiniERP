@@ -39,14 +39,15 @@ export default function Payments({ company, readOnly }) {
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
 
-  async function load() {
-    const [o, p, c] = await Promise.all([
-      supabase.rpc('open_items', { p_company: company.id }),
-      supabase.from('v_payments').select('*').eq('company_id', company.id)
-        .order('payment_date', { ascending: false }).order('entry_no', { ascending: false }),
-      fetchAll(() => supabase.from('gl_accounts').select('account_no, name, blocked, cash_accounts(active)')
-        .eq('company_id', company.id).eq('account_type', 'posting').like('account_no', '57%').order('account_no')),
-    ])
+  // v0.88.0 · leer (sin tocar el estado) y enseñar, por separado: el efecto solo pone en marcha la lectura
+  const read = () => Promise.all([
+    supabase.rpc('open_items', { p_company: company.id }),
+    supabase.from('v_payments').select('*').eq('company_id', company.id)
+      .order('payment_date', { ascending: false }).order('entry_no', { ascending: false }),
+    fetchAll(() => supabase.from('gl_accounts').select('account_no, name, blocked, cash_accounts(active)')
+      .eq('company_id', company.id).eq('account_type', 'posting').like('account_no', '57%').order('account_no')),
+  ])
+  function show([o, p, c]) {
     const failed = o.error || p.error || c.error
     if (failed) return setError(failed.code === 'PGRST202' ? t('pay.dbMissing') : failed.message)
     setItems(o.data ?? [])
@@ -56,6 +57,7 @@ export default function Payments({ company, readOnly }) {
     setCashAccounts(cash)
     setForm((f) => ({ ...f, cash: f.cash || cash.find((a) => a.account_no.startsWith('572'))?.account_no || cash[0]?.account_no || '' }))
   }
+  const load = () => read().then(show)
   useEffect(() => { load() }, [company.id])   // eslint-disable-line react-hooks/exhaustive-deps
 
   const partners = partnersWithPending(items, invoiceType)

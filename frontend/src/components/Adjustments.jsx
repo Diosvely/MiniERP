@@ -46,29 +46,30 @@ export default function Adjustments({ company, readOnly }) {
   const pct = (v) => Number(v).toLocaleString(language === 'en' ? 'en-GB' : 'es-ES', { maximumFractionDigits: 2 })
   const digits = company.posting_account_digits ?? 8
 
-  async function load() {
-    const [a, i, w, g, v] = await Promise.all([
-      supabase.from('v_accruals').select('*').eq('company_id', company.id).order('code', { ascending: false }),
-      supabase.from('v_receivable_impairments').select('*').eq('company_id', company.id).order('code', { ascending: false }),
-      supabase.from('v_receivable_writeoffs').select('*').eq('company_id', company.id).order('writeoff_date', { ascending: false }),
-      fetchAll(() => supabase.from('gl_accounts').select('id, account_no, name').eq('company_id', company.id)
-        .eq('account_type', 'posting').or('account_no.like.6%,account_no.like.7%').order('account_no')),
-      supabase.from('v_invoices').select('id, invoice_type, document_kind, invoice_no, external_document_no, partner_name, invoice_date, total_base')
-        .eq('company_id', company.id).eq('document_kind', 'invoice').order('invoice_date', { ascending: false }),
-    ])
+  // v0.88.0 · leer (sin tocar el estado) y enseñar, por separado: el efecto solo pone en marcha la lectura
+  const read = () => Promise.all([
+    supabase.from('v_accruals').select('*').eq('company_id', company.id).order('code', { ascending: false }),
+    supabase.from('v_receivable_impairments').select('*').eq('company_id', company.id).order('code', { ascending: false }),
+    supabase.from('v_receivable_writeoffs').select('*').eq('company_id', company.id).order('writeoff_date', { ascending: false }),
+    fetchAll(() => supabase.from('gl_accounts').select('id, account_no, name').eq('company_id', company.id)
+      .eq('account_type', 'posting').or('account_no.like.6%,account_no.like.7%').order('account_no')),
+    supabase.from('v_invoices').select('id, invoice_type, document_kind, invoice_no, external_document_no, partner_name, invoice_date, total_base')
+      .eq('company_id', company.id).eq('document_kind', 'invoice').order('invoice_date', { ascending: false }),
+  ])
+  function show([a, i, w, g, v]) {
     const failed = a.error || i.error || w.error || g.error || v.error
     if (failed) return setError(failed.code === 'PGRST205' || failed.code === '42P01' ? t('adj.dbMissing') : failed.message)
     setAccruals(a.data ?? []); setImpairments(i.data ?? []); setWriteoffs(w.data ?? []); setAccounts(g.data ?? []); setInvoices(v.data ?? [])
   }
+  const load = () => read().then(show)
   useEffect(() => { load() }, [company.id])   // eslint-disable-line react-hooks/exhaustive-deps
 
   // Facturas emitidas pendientes a la fecha (la antigüedad de saldos, como base del deterioro)
-  async function loadItems() {
-    if (!date) return
-    const { data, error } = await supabase.rpc('open_items', { p_company: company.id, p_date: date })
+  function showItems({ data, error }) {
     if (error) return setError(error.message)
     setItems((data ?? []).filter((x) => x.invoice_type === 'sale' && Number(x.pending) > 0))
   }
+  const loadItems = () => (date ? supabase.rpc('open_items', { p_company: company.id, p_date: date }).then(showItems) : Promise.resolve())
   useEffect(() => { loadItems() }, [company.id, date, impairments, writeoffs])   // eslint-disable-line react-hooks/exhaustive-deps
   const revDate = revOverride ?? (date ? nextDay(date) : '')
 

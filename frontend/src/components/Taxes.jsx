@@ -18,20 +18,22 @@ export default function Taxes({ company, readOnly, onChanged }) {
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
 
-  async function load() {
-    const [s, l, a] = await Promise.all([
-      supabase.from('v_tax_setup').select('*').eq('company_id', company.id).order('tax_type').order('rate_pct'),
-      supabase.from('v_tax_settlement_setup').select('*').eq('company_id', company.id).order('tax_type'),
-      // Solo subcuentas del grupo 47: son las únicas que admite la configuración
-      supabase.from('gl_accounts').select('id, account_no, name, name_en')
-        .eq('company_id', company.id).eq('account_type', 'posting').like('account_no', '47%').order('account_no'),
-    ])
+  // v0.88.0 · leer (sin tocar el estado) y enseñar, por separado: el efecto solo pone en marcha la lectura
+  const read = () => Promise.all([
+    supabase.from('v_tax_setup').select('*').eq('company_id', company.id).order('tax_type').order('rate_pct'),
+    supabase.from('v_tax_settlement_setup').select('*').eq('company_id', company.id).order('tax_type'),
+    // Solo subcuentas del grupo 47: son las únicas que admite la configuración
+    supabase.from('gl_accounts').select('id, account_no, name, name_en')
+      .eq('company_id', company.id).eq('account_type', 'posting').like('account_no', '47%').order('account_no'),
+  ])
+  function show([s, l, a]) {
     const failed = s.error || l.error || a.error
     if (failed) return setError(failed.message)
     setSetup(s.data); setSettlement(l.data); setAccounts(a.data)
   }
+  const load = () => read().then(show)
 
-  useEffect(() => { load() }, [company.id])
+  useEffect(() => { load() }, [company.id])   // eslint-disable-line react-hooks/exhaustive-deps -- load solo depende de la empresa
 
   // Asistente: crea las subcuentas 472/477 de cada tipo y las de la liquidación (4750/4700)
   async function runAssistant(taxType) {

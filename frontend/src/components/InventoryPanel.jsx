@@ -23,17 +23,18 @@ export default function InventoryPanel({ company, readOnly, date }) {
   const m = (v) => money(v, language)
   const digits = company.posting_account_digits ?? 8
 
-  async function load() {
-    if (!date) return
-    const [p, c] = await Promise.all([
-      supabase.rpc('inventory_preview', { p_company: company.id, p_date: date }),
-      supabase.from('inventory_counts').select('id, count_date, status, entry_id, fiscal_year_id').eq('company_id', company.id)
-        .eq('status', 'posted').order('count_date', { ascending: false }),
-    ])
+  // v0.88.0 · leer (sin tocar el estado) y enseñar, por separado: el efecto solo pone en marcha la lectura
+  const read = () => Promise.all([
+    supabase.rpc('inventory_preview', { p_company: company.id, p_date: date }),
+    supabase.from('inventory_counts').select('id, count_date, status, entry_id, fiscal_year_id').eq('company_id', company.id)
+      .eq('status', 'posted').order('count_date', { ascending: false }),
+  ])
+  function show([p, c]) {
     if (p.error || c.error) return setError((p.error || c.error).code === 'PGRST202' ? t('inv.dbMissing') : (p.error || c.error).message)
     setRows(p.data ?? [])
     setPosted((c.data ?? []).find((x) => x.count_date.slice(0, 4) === date.slice(0, 4)) ?? null)
   }
+  const load = () => (date ? read().then(show) : Promise.resolve())
   useEffect(() => { load() }, [company.id, date])   // eslint-disable-line react-hooks/exhaustive-deps
 
   const set = (no, k, v) => setCounts((c) => ({ ...c, [no]: { ...c[no], [k]: v } }))

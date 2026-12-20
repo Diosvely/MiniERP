@@ -80,7 +80,8 @@ El impuesto se calcula con dos normas:
 - **Limitaciones conocidas:**
   - Las diferencias temporarias y el crédito se valoran al **tipo marginal del propio ejercicio**. La NRV 13.ª pide
     el tipo esperado cuando reviertan. Es lo mismo mientras el tipo no cambie, pero el tipo baja cada año: en
-    reducida dimensión hasta 2029 y en microempresa hasta 2027. Ahí la cifra es aproximada.
+    reducida dimensión hasta 2029 y en microempresa hasta 2027. Ahí la cifra es aproximada (AF-42: se mantiene y se
+    avisa en la pantalla, v0.88.0).
   - No hay deducciones en cuota (I+D, empleo…), ni pagos fraccionados calculados (modelo 202), ni la reserva de
     capitalización (art. 25), ni la RIC o la ZEC.
   - Las diferencias permanentes que el ERP no conoce se añaden a mano.
@@ -151,3 +152,10 @@ la cifra de negocios elevada al año (AF-24 a AF-27 de auditoría fiscal); el ti
 decisión no cambia.*
 
 *Revisión ética (v0.60.8, 2026-11-17): se quitan una comparación con programas comerciales y una frase sin fuente (H-64, H-65).*
+
+## Actualización v0.88.0 (ADR 0099, 20-12-2026)
+
+- **AF-42 · el diferido, al tipo del ejercicio.** Se mantiene, y ahora se dice en la pantalla del Impuesto sobre
+  Sociedades. En una pyme con el tipo estable la diferencia es mínima; calcular el tipo de cada reversión (año a año,
+  según cuándo revierte cada diferencia) complicaría mucho el cálculo para una cifra casi igual. Cuando el tipo baja
+  (reducida dimensión hasta 2029, microempresa hasta 2027), el diferido sale algo mayor de lo que pide la NRV 13.ª.

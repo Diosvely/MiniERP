@@ -18,7 +18,8 @@ export default defineConfig([
       parserOptions: { ecmaFeatures: { jsx: true } },
     },
     rules: {
-      // Regla nueva de React 19: carga de datos en useEffect. Funciona; se refactoriza por pantallas (v0.25+)
+      // Regla nueva de React 19: nada de setState síncrono dentro de un efecto. v0.88.0: 0 avisos (leer y enseñar por
+      // separado, estado derivado al pintar); «npm run lint» falla con cualquier aviso (--max-warnings 0)
       'react-hooks/set-state-in-effect': 'warn',
       // El proveedor de idioma exporta también su hook useI18n (patrón habitual)
       'react-refresh/only-export-components': ['warn', { allowExportNames: ['useI18n'] }],

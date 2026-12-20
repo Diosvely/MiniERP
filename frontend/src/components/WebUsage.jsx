@@ -24,7 +24,7 @@ export default function WebUsage() {
       if (error) setError(error.code === 'PGRST202' ? 'db_missing' : error.message)
       else setU(data)
     })
-  }, [])   // eslint-disable-line react-hooks/exhaustive-deps
+  }, [])
 
   useEffect(() => {
     const el = box.current

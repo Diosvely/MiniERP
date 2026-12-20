@@ -40,13 +40,15 @@ export default function Entries({ company, readOnly, refreshKey }) {
   const monthLabel = `${monthName(Number(cur.slice(5, 7)), language)} ${cur.slice(0, 4)}`
   const q = rangeDates(range, { workDate: wd, workMonth: company.work_month, ...dates })
 
-  async function fetchPage(offset) {
-    const { data, error: e } = await supabase.rpc('entries_list', { p_company: company.id, p_from: q.from, p_to: q.to, p_limit: PAGE, p_offset: offset })
+  // v0.88.0 · leer una página (sin tocar el estado) y apuntar el total, por separado: el efecto solo pone en marcha la lectura
+  const readPage = (offset) => supabase.rpc('entries_list', { p_company: company.id, p_from: q.from, p_to: q.to, p_limit: PAGE, p_offset: offset })
+  function page({ data, error: e }) {
     if (e) { setError(e.code === 'PGRST202' ? t('ent.dbMissing') : e.message); return null }
     setError('')
     setTotal(data?.[0]?.total_count ?? 0)
     return data ?? []
   }
+  const fetchPage = (offset) => readPage(offset).then(page)
   useEffect(() => {
     let alive = true
     fetchPage(0).then((d) => { if (alive && d) { setRows(d); setChecked([]) } })

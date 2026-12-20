@@ -69,10 +69,14 @@ export default function FinancialStatements({ company, statement }) {
         setYears(data.map((r) => r.year))
         if (data.length && !data.some((r) => r.year === Number(year))) setYear(data[data.length - 1].year)
       })
-  }, [company.id])
+  }, [company.id])   // eslint-disable-line react-hooks/exhaustive-deps -- solo al cambiar de empresa: elegir otro año no vuelve a pedir la lista
+
+  // v0.88.0 · si cambia lo que se pide, el detalle desplegado se pliega al pintar (estado derivado, sin efecto)
+  const asked = [company.id, year, toDate, statement, sim, model, comp, opening, compare].join('/')
+  const [askedBefore, setAskedBefore] = useState(asked)
+  if (asked !== askedBefore) { setAskedBefore(asked); setOpen({}) }
 
   useEffect(() => {
-    setOpen({})
     if (opening) {
       supabase.rpc('fs_opening', { p_company: company.id, p_year: Number(year), p_to_date: toDate || null, p_drafts: sim, p_model: model })
         .then(({ data, error }) => (error ? setError(error.message)

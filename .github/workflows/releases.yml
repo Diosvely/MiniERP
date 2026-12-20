@@ -1,0 +1,33 @@
+# =====================================================================
+# Releases (v0.88.0, MP-C2): crea la etiqueta y la Release de GitHub de cada versión del CHANGELOG que aún no la
+# tenga, sobre su commit de fusión en main y con su apartado del CHANGELOG (scripts/crear-releases.sh).
+# Se lanza a mano: pestaña Actions → «Releases» → Run workflow (sin comandos en el PC). Se puede repetir: salta las que
+# ya existen. Es el único flujo con permiso de escritura, y solo sobre el contenido (etiquetas y Releases).
+# =====================================================================
+name: Releases
+
+on:
+  workflow_dispatch:
+    inputs:
+      desde:
+        description: 'Desde qué versión (por ejemplo 0.45.0)'
+        required: true
+        default: '0.45.0'
+
+permissions:
+  contents: write
+
+jobs:
+  releases:
+    name: Etiquetas y Releases
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0   # toda la historia: cada versión busca su commit de fusión
+      - name: Crear las que falten
+        run: bash scripts/crear-releases.sh "$DESDE"
+        env:
+          DESDE: ${{ inputs.desde }}   # por variable, no pegado en el guion
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}

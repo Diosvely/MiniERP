@@ -26,16 +26,18 @@ export default function ProvisionsPanel({ company, readOnly, date }) {
   const m = (v) => money(v, language)
   const digits = company.posting_account_digits ?? 8
 
-  async function load() {
-    const [p, g] = await Promise.all([
-      supabase.from('v_provisions').select('*').eq('company_id', company.id).order('code', { ascending: false }),
-      fetchAll(() => supabase.from('gl_accounts').select('id, account_no, name').eq('company_id', company.id)
-        .eq('account_type', 'posting').or('account_no.like.6%,account_no.like.57%').order('account_no')),
-    ])
+  // v0.88.0 · leer (sin tocar el estado) y enseñar, por separado: el efecto solo pone en marcha la lectura
+  const read = () => Promise.all([
+    supabase.from('v_provisions').select('*').eq('company_id', company.id).order('code', { ascending: false }),
+    fetchAll(() => supabase.from('gl_accounts').select('id, account_no, name').eq('company_id', company.id)
+      .eq('account_type', 'posting').or('account_no.like.6%,account_no.like.57%').order('account_no')),
+  ])
+  function show([p, g]) {
     const failed = p.error || g.error
     if (failed) return setError(failed.code === 'PGRST205' || failed.code === '42P01' ? t('prv.dbMissing') : failed.message)
     setRows(p.data ?? []); setAccounts(g.data ?? [])
   }
+  const load = () => read().then(show)
   useEffect(() => { load() }, [company.id])   // eslint-disable-line react-hooks/exhaustive-deps
 
   async function run(fn, args, ok) {

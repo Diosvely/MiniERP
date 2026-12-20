@@ -41,9 +41,10 @@ export default function Companies({ session }) {
   const [panel, setPanel] = useState(null)   // v0.69.0 · la acción abierta en el panel (create, synthetic, case…)
   const [synProfiles, setSynProfiles] = useState(null)   // v0.69.0 · perfiles de la empresa sintética (sin la 0086, la acción no sale)
 
-  async function load() {
-    // v_my_companies devuelve también mi rol en cada empresa (null = demo ajena → solo lectura)
-    const { data, error } = await supabase.from('v_my_companies').select('*').order('name')
+  // v_my_companies devuelve también mi rol en cada empresa (null = demo ajena → solo lectura)
+  // v0.88.0 · leer (sin tocar el estado) y enseñar, por separado: el efecto solo pone en marcha la lectura
+  const read = () => supabase.from('v_my_companies').select('*').order('name')
+  async function show({ data, error }) {
     if (error) return setError(error.message)
     setCompanies(data)
     setLoaded(true)
@@ -57,6 +58,7 @@ export default function Companies({ session }) {
     setSynProfiles(se ? [] : sp ?? [])
     return data
   }
+  const load = () => read().then(show)
 
   // La empresa abierta sale de la dirección: #/empresa/<id>/<pantalla>
   const route = useHashRoute()
@@ -91,7 +93,7 @@ export default function Companies({ session }) {
   // Cambios hechos dentro de la empresa (publicar demo, impuestos…): se actualiza su fila de la lista
   const changed = (c) => setCompanies((list) => list.map((x) => (x.id === c.id ? { ...x, ...c } : x)))
 
-  useEffect(() => { load() }, [])
+  useEffect(() => { load() }, [])   // eslint-disable-line react-hooks/exhaustive-deps -- una vez al entrar: después, cada acción vuelve a llamar a load
 
   async function create(e) {
     e.preventDefault()

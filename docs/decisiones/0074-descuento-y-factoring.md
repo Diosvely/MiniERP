@@ -27,12 +27,12 @@ cliente no pague.
      financieros): 572 D + 6657 D + 626 D / 430 H. La operación termina ahí.
    - **Con recurso:** el riesgo sigue en la empresa, así que el crédito no se da de baja: 432 D / 430 H y lo adelantado es
      una deuda, 572 D + 6657 D + 626 D / 5209 H. Al vencer, si el cliente paga al factor: 5209 D / 432 H. Si no paga, el
-     factor devuelve la factura y nos carga lo adelantado: 4315 D / 432 H y 5209 D / 572 H. *Pendiente de validar por
-     Diosvely: llevar a la 4315 la factura cedida que se devuelve.*
+     factor devuelve la factura y nos carga lo adelantado: 430 D / 432 H y 5209 D / 572 H (v0.88.0, AF-61; antes, la
+     4315: ver abajo).
    - Las facturas quedan cobradas «con factoring» (un cobro, como la aceptación de un efecto); anular la operación las
      devuelve a pendientes.
 4. **Subcuentas de la 665:** 6653 para los intereses del descuento y 6657 para los del factoring, en los dos casos con
-   «otras entidades de crédito». *Pendiente de validar por Diosvely (AF-59).*
+   «otras entidades de crédito»: son las del cuadro de cuentas del PGC (v0.88.0, AF-59).
 5. **Riesgo vivo (D8):** `erp.bills_risk` suma lo descontado y lo cedido con recurso que aún no ha vencido o no se ha
    atendido. Sale en la Cartera de efectos y en la Previsión de tesorería: no trae dinero, pero si el cliente no paga,
    el banco lo cargará.
@@ -55,3 +55,12 @@ cliente no pague.
 - **Factoring sin recurso es vender la factura de verdad:** el riesgo se va con ella y el crédito desaparece del Balance.
   **Con recurso es un préstamo con la factura de garantía:** el crédito se queda y aparece una deuda.
 - **Los intereses del descuento se calculan sobre 360 días** (año comercial): nominal × tipo × días / 360.
+
+## Actualización v0.88.0 (ADR 0099, 20-12-2026)
+
+- **AF-61 · el factoring con recurso devuelto va a la 430, no a la 4315.** Una factura cedida no es un efecto
+  comercial: cuando el factor la devuelve, la deuda vuelve a ser del cliente (430 D / 432 H, y 5209 D / 572 H por lo que
+  nos carga). Si el cobro se vuelve dudoso, pasa después a la 436 con el deterioro de clientes, como cualquier otra
+  factura. La comisión repercutida va también a la 430, y el cobro posterior sale de ella (57 D / 430 H). Lo hace la
+  migración 0127; la fase 91 cambia solo en esa cifra.
+- **AF-59.** Las subcuentas 6653 y 6657 son las del cuadro de cuentas del PGC (4.ª parte): se quita el «pendiente».

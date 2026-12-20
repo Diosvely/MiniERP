@@ -41,13 +41,15 @@ export default function TreasuryReconciliation({ company, readOnly }) {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
-  async function loadList(keep) {
-    const [b, s, a] = await Promise.all([
-      supabase.from('cash_accounts').select('id, active, kind, bank_name, gl_accounts(account_no, name)').eq('company_id', company.id).eq('kind', 'bank'),
-      supabase.from('bank_statements').select('id, period_from, period_to, opening_balance, closing_balance, source, seed, status, hidden_differences, closed_at, reopen_reason, gl_accounts(account_no, name)')
-        .eq('company_id', company.id).order('period_to', { ascending: false }),
-      supabase.from('gl_accounts').select('account_no, name').eq('company_id', company.id).eq('account_type', 'posting').order('account_no'),
-    ])
+  // v0.88.0 · leer (sin tocar el estado) y enseñar, por separado: el efecto solo pone en marcha la lectura
+  const readList = () => Promise.all([
+    supabase.from('cash_accounts').select('id, active, kind, bank_name, gl_accounts(account_no, name)').eq('company_id', company.id).eq('kind', 'bank'),
+    supabase.from('bank_statements').select('id, period_from, period_to, opening_balance, closing_balance, source, seed, status, hidden_differences, closed_at, reopen_reason, gl_accounts(account_no, name)')
+      .eq('company_id', company.id).order('period_to', { ascending: false }),
+    supabase.from('gl_accounts').select('account_no, name').eq('company_id', company.id).eq('account_type', 'posting').order('account_no'),
+  ])
+  const loadList = (keep) => readList().then((r) => showList(r, keep))
+  function showList([b, s, a], keep) {
     const failed = b.error || s.error || a.error
     if (failed) return setError(failed.message)
     setBanks((b.data ?? []).filter((x) => x.active).map((x) => ({ account_no: x.gl_accounts?.account_no, name: x.bank_name || x.gl_accounts?.name }))

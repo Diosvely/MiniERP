@@ -1,6 +1,6 @@
 # Funciones del esquema erp (versión vigente)
 
-Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0126`.
+Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0127`.
 No se edita a mano: el código fuente son las migraciones. Esto es para **estudiar** cada función en su forma
 actual sin rastrear sus redefiniciones.
 
@@ -9,7 +9,7 @@ actual sin rastrear sus redefiniciones.
 - **Tipo:** *invoker* (se ejecuta con los permisos de quien llama: manda la RLS), *security definer* (con los del
   dueño: comprueba ella misma los permisos) o *trigger*.
 
-598 funciones.
+599 funciones.
 
 | Función | Versiones | Vigente en | Tipo |
 |---|---|---|---|
@@ -63,7 +63,8 @@ actual sin rastrear sus redefiniciones.
 | [`bill_post`](bill_post.sql) | 1 | 0106_bills_portfolio | security definer |
 | [`bill_root`](bill_root.sql) | 1 | 0106_bills_portfolio | invoker |
 | [`bill_state_account`](bill_state_account.sql) | 1 | 0107_bills_discount_factoring | security definer |
-| [`bill_unpaid`](bill_unpaid.sql) | 2 | 0107_bills_discount_factoring | security definer |
+| [`bill_unpaid`](bill_unpaid.sql) | 3 | 0127_closing_cleanup | security definer |
+| [`bill_unpaid_account`](bill_unpaid_account.sql) | 1 | 0127_closing_cleanup | security definer |
 | [`bills_risk`](bills_risk.sql) | 1 | 0107_bills_discount_factoring | security definer |
 | [`budget_cash`](budget_cash.sql) | 1 | 0124_master_budget | security definer |
 | [`budget_cash_at`](budget_cash_at.sql) | 1 | 0124_master_budget | security definer |
@@ -439,7 +440,7 @@ actual sin rastrear sus redefiniciones.
 | [`ratio_parts`](ratio_parts.sql) | 2 | 0024_ai_context | security definer |
 | [`reclassify_provision`](reclassify_provision.sql) | 1 | 0045_provisions | security definer |
 | [`reconciliation_report`](reconciliation_report.sql) | 1 | 0105_bank_reconciliation | security definer |
-| [`recover_bill`](recover_bill.sql) | 1 | 0106_bills_portfolio | security definer |
+| [`recover_bill`](recover_bill.sql) | 2 | 0127_closing_cleanup | security definer |
 | [`remit_bills`](remit_bills.sql) | 1 | 0106_bills_portfolio | security definer |
 | [`reopen_cost_month`](reopen_cost_month.sql) | 2 | 0112_process_costing_wip | security definer |
 | [`reopen_fiscal_year`](reopen_fiscal_year.sql) | 1 | 0017_year_closing | invoker |
@@ -610,4 +611,4 @@ actual sin rastrear sus redefiniciones.
 | [`work_period`](work_period.sql) | 1 | 0069_monthly_accounting | security definer |
 | [`write_off_receivable`](write_off_receivable.sql) | 1 | 0043_year_end_adjustments | security definer |
 | [`year_account_balances`](year_account_balances.sql) | 1 | 0017_year_closing | invoker |
-| [`year_closing_preview`](year_closing_preview.sql) | 9 | 0097_closing_ecpn_and_fixes | invoker |
+| [`year_closing_preview`](year_closing_preview.sql) | 10 | 0127_closing_cleanup | invoker |

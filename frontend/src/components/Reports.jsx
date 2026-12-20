@@ -53,7 +53,7 @@ export default function Reports({ company, params = [] }) {
       if (y.data.length && !y.data.some((r) => r.year === Number(year))) setYear(y.data[y.data.length - 1].year)
       setAccounts(a.data)
     })
-  }, [company.id])
+  }, [company.id])   // eslint-disable-line react-hooks/exhaustive-deps -- solo al cambiar de empresa: elegir otro año no vuelve a pedir la lista
 
   // Sumas y saldos + anomalías del mismo nivel y fecha
   useEffect(() => {
@@ -67,8 +67,10 @@ export default function Reports({ company, params = [] }) {
 
   // Libro mayor de una subcuenta: la función filtra primero y calcula el saldo después (0029),
   // y se lee por páginas porque una cuenta puede tener más de 1.000 apuntes en un año
+  //   v0.88.0 · sin subcuenta elegida no hay mayor: se vacía al pintar (estado derivado, sin efecto)
+  if (!ledgerAccount && ledger.length > 0) setLedger([])
   useEffect(() => {
-    if (!ledgerAccount) return setLedger([])
+    if (!ledgerAccount) return undefined
     let alive = true
     fetchAll(() => supabase.rpc('general_ledger', {
       p_company: company.id, p_year: Number(year), p_account: ledgerAccount, p_to_date: toDate || null, p_drafts: sim,

@@ -81,7 +81,7 @@ export default function JournalEntryForm({ company, onPosted, draft, editId }) {
       .eq('company_id', company.id)
       .then(({ data }) => setFiscalYears(data ?? []))
     supabase.from('control_rules').select('account_prefix, modules, side').then(({ data }) => setRules(data ?? []))
-  }, [company.id])
+  }, [company.id])   // eslint-disable-line react-hooks/exhaustive-deps -- loadAccounts solo depende de la empresa
 
   // Asiento propuesto por el Tutor: se recargan las cuentas (puede haber subcuentas nuevas) y se rellenan las líneas.
   // Queda en pantalla para revisarlo: se guarda o contabiliza con los botones de siempre.
@@ -97,7 +97,7 @@ export default function JournalEntryForm({ company, onPosted, draft, editId }) {
       })))
       setError(''); setMessage(t('tutorLoaded'))
     })
-  }, [draft?.id])
+  }, [draft?.id])   // eslint-disable-line react-hooks/exhaustive-deps -- solo cuando llega otra propuesta del Tutor (su id), no al cambiar el idioma
 
   // v0.47.0 · Seguir un borrador: su cabecera y sus líneas, tal como se guardaron (aunque estén a medias)
   useEffect(() => {
@@ -118,13 +118,15 @@ export default function JournalEntryForm({ company, onPosted, draft, editId }) {
   }, [editId])   // eslint-disable-line react-hooks/exhaustive-deps
 
   // Mover el cursor cuando React ya ha dibujado la línea (por ejemplo, una línea nueva)
+  //   v0.88.0 · cada destino se enfoca una sola vez: se recuerda cuál fue (una ref) en lugar de borrarlo con otro render
+  const focusedTarget = useRef(null)
   useEffect(() => {
-    if (!focusTarget) return
+    if (!focusTarget || focusedTarget.current === focusTarget) return
+    focusedTarget.current = focusTarget
     const el = focusTarget.field === 'post' ? postRef.current : linesRef.current?.querySelector(
       `[data-line="${focusTarget.line}"][data-field="${focusTarget.field}"]`)
     el?.focus()
     el?.select?.()
-    setFocusTarget(null)
   }, [focusTarget, lines])
 
   // Totales en céntimos para evitar errores de decimales (0.1 + 0.2 ≠ 0.3 en JavaScript): cents() de entryKeys.js

@@ -1,4 +1,4 @@
-# Qué hace MiniERP hoy (v0.77.0)
+# Qué hace MiniERP hoy (v0.88.0)
 
 La lista completa de funciones, por áreas. Antes estaba en el README. Volver al [README](../README.md) · capturas en la
 [galería](capturas/README.md) · cambios de cada versión en el [CHANGELOG](../CHANGELOG.md).
@@ -65,7 +65,8 @@ La lista completa de funciones, por áreas. Antes estaba en el README. Volver al
   cuentas por nombre** ("caja", "bancos").
 - **Inmutabilidad:** un asiento contabilizado no se edita ni se borra; se **anula con contraasiento** (con fecha y
   motivo), como *Reverse Transaction* de BC o la FB08 de SAP.
-- **Cierre del ejercicio:** regularización a la 129, cierre, apertura y reapertura, con confirmación en dos pasos.
+- **Cierre del ejercicio:** regularización a la 129, cierre, apertura y reapertura, con confirmación en dos pasos. Avisa
+  si la financiación del cierre sigue pendiente (intereses, reclasificación a corto o cuotas vencidas; v0.88.0).
 
 **Terceros, IVA/IGIC y facturas** (modelo gestoría)
 - **Terceros** (clientes 430, proveedores 400, acreedores 410, deudores 440) con su propia subcuenta y
@@ -97,6 +98,7 @@ La lista completa de funciones, por áreas. Antes estaba en el README. Volver al
   cobrar y a pagar desde las facturas pendientes, remesas al cobro de práctica, cobro con comisión, impagados (con la
   devolución repercutida o no) y su cobro. **Descuento y factoring** (v0.64.1): remesas al descuento con su liquidación
   (4311, 5208, intereses a la 6653), factoring con y sin recurso (432, 5209, 6657) y el riesgo vivo en la previsión.
+  Una factura cedida que el factor devuelve vuelve al cliente (430), no a la 4315 (v0.88.0).
 - **Cuentas controladas** con un interruptor por empresa: **estricto** como SAP o Business Central (un asiento
   manual sobre la 410, la 430 o la 472 no se contabiliza: se registra desde su pantalla) o **guiado** como los ERP
   españoles (avisa antes y lo lista después). **Comprobaciones del auditor** a una fecha: IVA/IGIC frente al libro

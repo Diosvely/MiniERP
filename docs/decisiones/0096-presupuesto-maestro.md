@@ -67,7 +67,8 @@ El presupuesto de la v0.76.0 dice cuánto se piensa ganar y por qué se ganó ot
   → real), «Tesorería» (tabla, barras de cobros y pagos con la línea de la tesorería en SVG a mano, los meses de
   impuestos marcados, la tesorería de partida y las reglas editables) y «Circulante previsto».
 - Fase 108. Las fases 95 a 107 no cambian.
-- Pendientes: AF-68 (IGIC de las salsas), AF-53 (plazo del IGIC del 4.º trimestre, aquí el día 20 de enero) y AF-91.
+- Pendientes: AF-68 (IGIC de las salsas), AF-53 (plazo del IGIC del 4.º trimestre, aquí el día 20 de enero) y AF-91
+  (cerrado en la v0.88.0 con su duda escrita en el ADR 0089).
 
 ## Cómo explicarlo
 
@@ -123,3 +124,10 @@ necesidad de financiación, una deuda.
   también la pimienta de agosto (150 cajas × 1 kg × 6 € = 900): proveedores **28.172,06** (antes 27.272,06) y pasivo
   previsto 44.980,59 (antes 44.080,59). En julio, la verdura a 30 días es 3.100 y el aceite con la pimienta, 6.750. Fase
   108 ajustada en esas cifras. Las empresas del caso ya creadas lo reciben al ejecutar la migración 0126.
+
+## Actualización v0.88.0 (ADR 0099, 20-12-2026)
+
+- **AF-54 · límite.** El presupuesto de tesorería tampoco incluye los pagos fraccionados del Impuesto sobre Sociedades
+  (modelo 202): se dice como límite, sin inventar una estimación.
+- **AF-68.** El IGIC de las salsas sigue como parámetro al 7 %: el anexo de la Ley 4/2012 sin comprobar no cambia ni
+  los costes ni la PyG.

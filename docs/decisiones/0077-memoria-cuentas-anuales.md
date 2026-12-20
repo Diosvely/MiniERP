@@ -23,8 +23,9 @@ contabilidad; otra parte solo la sabe la empresa.
    apertura, entradas, salidas y saldo final), activos y pasivos financieros (a largo y a corto), fondos propios,
    situación fiscal, consumos y gastos de personal, subvenciones, la plantilla media (días de alta de los empleados
    ficticios / días del ejercicio) y el **periodo medio de pago a proveedores**: la media de los días de las facturas
-   pagadas en el año y de las pendientes al cierre, ponderada por su importe. *Pendiente de validar por Diosvely: la
-   fórmula oficial cuenta los días desde la recepción de la mercancía o el servicio; el ERP usa la fecha de la factura.*
+   pagadas en el año y de las pendientes al cierre, ponderada por su importe. Es el criterio del ERP (v0.88.0, AF-64): la fórmula oficial cuenta
+   los días desde la recepción de la mercancía o el servicio, y en PYMES la Resolución del ICAC usa otra; el ERP usa la
+   fecha de la factura y lo dice al pie de la nota.
 3. **Lo que escribe el alumno** (`erp.memory_notes` y `erp.save_memory_note`): un texto por nota y ejercicio, con una
    pista de lo que suele llevar. Vacío, se borra. Solo quien puede escribir en la empresa.
 4. **Se imprime o se guarda en PDF** desde el navegador: la hoja impresa quita menús y botones.
@@ -42,3 +43,9 @@ contabilidad; otra parte solo la sabe la empresa.
 - **La mitad la escribe la contabilidad sola:** cada movimiento del inmovilizado o de los fondos propios ya está en el
   diario; la memoria lo ordena.
 - **La otra mitad solo la sabe la empresa:** a qué se dedica, qué criterios sigue y qué ha pasado después del cierre.
+
+## Actualización v0.88.0 (ADR 0099, 20-12-2026)
+
+- **AF-64 · periodo medio de pago: criterio del ERP.** Se mantiene la media ponderada de los días de las facturas
+  pagadas y pendientes, como criterio propio, y se dice al pie de la memoria que en el modelo PYMES la Resolución del
+  ICAC usa otra fórmula. Explicar la diferencia enseña más que cambiar la cifra.

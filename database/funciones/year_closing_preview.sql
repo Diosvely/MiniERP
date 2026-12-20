@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.year_closing_preview · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0017_year_closing 0042_assets_integration 0044_adjustments_integration 0046_asset_impairment 0048_closing_integration 0059_corporate_tax_integration 0061_equity_integration 0065_grants_integration 0097_closing_ecpn_and_fixes   →   la vigente es la de 0097_closing_ecpn_and_fixes
+-- Definida en: 0017_year_closing 0042_assets_integration 0044_adjustments_integration 0046_asset_impairment 0048_closing_integration 0059_corporate_tax_integration 0061_equity_integration 0065_grants_integration 0097_closing_ecpn_and_fixes 0127_closing_cleanup   →   la vigente es la de 0127_closing_cleanup
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.year_closing_preview(p_company uuid, p_year integer)
@@ -124,6 +124,19 @@ begin
     begin
       if (gy->>'imputation_total')::numeric > 0 or (gy->>'tax_total')::numeric > 0 then
         v_checks := v_checks || jsonb_build_object('code', 'grants_not_imputed', 'severity', 'warning', 'detail', gy->>'imputation_total');
+      end if;
+    end;
+  end if;
+
+  -- v0.88.0 (AF-45) · el paso 9 del checklist («financiación») sigue pendiente: intereses sin devengar, préstamos sin
+  --    reclasificar a corto o cuotas vencidas sin contabilizar. Es un aviso: se puede cerrar aceptándolo
+  --    El detalle es el número de préstamos vivos (los mismos que cuenta el paso 9)
+  select count(*) into v_n from erp.loans l where l.company_id = p_company and l.status = 'active' and l.start_date <= v_fy.ending_date;
+  if v_fy.status = 'open' and v_n > 0 then
+    declare pv jsonb := erp.loan_year_end_preview(p_company, v_fy.ending_date);
+    begin
+      if (pv->>'overdue')::int > 0 or (pv->>'accrual_total')::numeric <> 0 or (pv->>'reclassification_total')::numeric <> 0 then
+        v_checks := v_checks || jsonb_build_object('code', 'financing_pending', 'severity', 'warning', 'detail', v_n);
       end if;
     end;
   end if;

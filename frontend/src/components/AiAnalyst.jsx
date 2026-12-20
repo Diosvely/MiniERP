@@ -18,11 +18,13 @@ export default function AiAnalyst({ company, year, inPanel = false }) {
   // ¿Puede usar la IA en ESTA empresa? El owner, o el titular de los datos (Miembro) con su cuota diaria
   const loadStatus = () => supabase.rpc('ai_status', { p_company: company.id })
     .then(({ data }) => { setStatus(data); setAllowed(data?.allowed === true) })
-  useEffect(() => { loadStatus() }, [company.id])
+  useEffect(() => { loadStatus() }, [company.id])   // eslint-disable-line react-hooks/exhaustive-deps -- loadStatus solo depende de la empresa
   const remaining = status?.limit == null ? null : Math.max(0, status.limit - status.used)
 
-  // Otro año u otra empresa: el análisis anterior ya no vale
-  useEffect(() => { setResult(null); setError('') }, [company.id, year])
+  // Otro año u otra empresa: el análisis anterior ya no vale (v0.88.0: se borra al pintar, estado derivado sin efecto)
+  const asked = `${company.id}/${year}`
+  const [askedBefore, setAskedBefore] = useState(asked)
+  if (asked !== askedBefore) { setAskedBefore(asked); setResult(null); setError('') }
 
   async function analyse() {
     setBusy(true); setError(''); setResult(null)

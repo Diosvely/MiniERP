@@ -39,17 +39,18 @@ function TreasuryAccounts({ company, readOnly }) {
   const [warn, setWarn] = useState(null)
   const [busy, setBusy] = useState(false)
 
-  async function load() {
-    const [a, g, x, rc] = await Promise.all([
-      supabase.from('cash_accounts').select('id, kind, bank_name, iban, limit_amount, active, gl_account_id, gl_accounts(account_no, name)')
-        .eq('company_id', company.id),
-      supabase.from('gl_accounts').select('id, account_no, name').eq('company_id', company.id).eq('account_type', 'posting')
-        .like('account_no', '5201%'),
-      supabase.from('cash_transfers').select('id, transfer_date, amount, description, cancel_entry_id, from_account_id, to_account_id')
-        .eq('company_id', company.id).order('transfer_date', { ascending: false }).limit(100),
-      // v0.62.2: la última conciliación cerrada de cada banco
-      supabase.from('bank_statements').select('gl_account_id, period_to').eq('company_id', company.id).eq('status', 'closed'),
-    ])
+  // v0.88.0 · leer (sin tocar el estado) y enseñar, por separado: el efecto solo pone en marcha la lectura
+  const read = () => Promise.all([
+    supabase.from('cash_accounts').select('id, kind, bank_name, iban, limit_amount, active, gl_account_id, gl_accounts(account_no, name)')
+      .eq('company_id', company.id),
+    supabase.from('gl_accounts').select('id, account_no, name').eq('company_id', company.id).eq('account_type', 'posting')
+      .like('account_no', '5201%'),
+    supabase.from('cash_transfers').select('id, transfer_date, amount, description, cancel_entry_id, from_account_id, to_account_id')
+      .eq('company_id', company.id).order('transfer_date', { ascending: false }).limit(100),
+    // v0.62.2: la última conciliación cerrada de cada banco
+    supabase.from('bank_statements').select('gl_account_id, period_to').eq('company_id', company.id).eq('status', 'closed'),
+  ])
+  async function show([a, g, x, rc]) {
     const failed = a.error || g.error || x.error
     if (failed) return setError(failed.message)
     const rows = (a.data ?? []).map((r) => ({ ...r, account_no: r.gl_accounts?.account_no, name: r.gl_accounts?.name }))
@@ -64,6 +65,7 @@ function TreasuryAccounts({ company, readOnly }) {
     setGlCandidates((g.data ?? []).filter((c) => !rows.some((r) => r.account_no === c.account_no)))
     setTransfers(x.data ?? [])
   }
+  const load = () => read().then(show)
   useEffect(() => { load() }, [company.id])   // eslint-disable-line react-hooks/exhaustive-deps
 
   // El aviso antes de traspasar: la caja no puede quedar en negativo; una cuenta corriente, por debajo de su límite

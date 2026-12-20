@@ -30,7 +30,7 @@ empresas reales (docs/decisiones/0010). Todo en español, explicado en sencillo 
 - No cambiar el nombre del trabajo de CI «Web (lint y build)»: lo exige la protección de `main`.
 
 ## Comprobar antes de abrir la PR
-- Web: `cd frontend && npm run lint` (base: 57 avisos, 0 errores) · `npm test` · `npm run build`.
+- Web: `cd frontend && npm run lint` (0 avisos: falla con cualquiera, v0.88.0) · `npm test` · `npm run build`.
 - BD: `bash scripts/test-db.sh` (PostgreSQL 16) con las fases afectadas; el CI pasa todas. Al cambiar funciones o
   permisos: `scripts/volcar-funciones.sh` y `scripts/generar-diagnostico.sh`, y comprobar con
   `scripts/test-diagnostico.sh`.

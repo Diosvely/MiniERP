@@ -74,3 +74,13 @@ describe('la escala del gráfico', () => {
     expect(s.hi).toBe(100000)
   })
 })
+
+// v0.86.0 · AF-116: la verdura (fresca y perecedera) tiene su propia regla, a 30 días, y también elige sus materiales
+describe('AF-116 · la verdura, a 30 días', () => {
+  it('la regla de la verdura manda sus materiales y se paga a los 30 días del día 15', () => {
+    expect(rulesPayload([{ concept: 'purchases_fresh', pay_rule: 'days', days: '30', rate: '0', materials: ['Pimiento rojo'] }]))
+      .toEqual([{ concept: 'purchases_fresh', days: 30, rate: 0, materials: ['Pimiento rojo'] }])
+    expect(cashDate(2026, 7, { pay_rule: 'days', days: 30 })).toBe('2026-08-14')
+    expect(cashDate(2026, 7, { pay_rule: 'days', days: 60 })).toBe('2026-09-13')
+  })
+})

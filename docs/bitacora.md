@@ -2414,6 +2414,18 @@ portada; el glosario, el README y once ADR.
   y si van dos seguidos, uno hacia cada lado. La regla está en `flowLabels` (nomina.js), con su prueba.
 - **Lo aprendido:** un umbral en % no basta en el móvil: 9 % de una barra de 340 px son 30 px, menos que «574,41».
 
+## 2026-12-20 · v0.86.0 · Pronóstico I: previsión del cierre de mes (real + comprometido + estimado)
+- **Por qué:** el presupuesto y la cuenta de gestión solo hablan del mes cuando ya ha cerrado. La pregunta de verdad es
+  otra: «si hoy es día 15, ¿cómo terminará el mes?», y saber qué parte de la respuesta es segura.
+- **Qué se hizo:** la migración 0125 (producto en la factura emitida, pedidos confirmados, contratos fijos, nómina en
+  borrador, `erp.forecast_month`, el zoom y las fotos), el caso a 15 de mayo, la pantalla «Previsión» con la barra
+  apilada en SVG y AF-116 (la verdura a 30 días).
+- **Lo aprendido:** todas las cifras del diseño salen exactas sin ajustar ninguna, con un detalle: si cada fijo se
+  prorratea y redondea por separado, la amortización (dos máquinas) da 7.581,98; el criterio del diseño es «fijos del
+  mes × días / días del mes», así que el total se redondea una vez y la nómina absorbe el céntimo. La nómina de mayo en
+  borrador solo sale 14.019,41 con las horas de abril (Marta tiene 6 horas extra): sin horas del mes serían 13.900,75.
+  Y del finiquito solo cuenta lo que añade a un mes normal; si no, el sueldo de mayo de Luis estaría dos veces.
+
 ## 2026-12-20 · v0.85.0 · Costes XI: presupuesto maestro (flexible, tesorería y circulante previsto)
 - **Por qué:** comparar marzo con un presupuesto de 850 cajas mezclaba vender menos con gastar mal. Y el resultado no
   dice si habrá dinero: en julio se pagan el IGIC y el IRPF del trimestre. El pronóstico del cierre (v0.86) necesita

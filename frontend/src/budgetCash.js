@@ -3,6 +3,9 @@
 // de cobros y pagos (las mismas reglas que erp.budget_cash_date, para enseñar «lo de julio se cobra el…»), las reglas
 // que se editan y la escala del gráfico de barras.
 
+// Las reglas de compras que dicen qué materiales de la ficha van con ellas (v0.86.0 · AF-116: la verdura, aparte)
+export const MATERIAL_RULES = ['purchases_fresh', 'purchases_food', 'purchases_packaging']
+
 // Las filas del presupuesto de tesorería, en el orden del diseño (§3.3)
 export const CASH_ROWS = ['suppliers', 'utilities', 'services', 'payroll_net', 'social_security', 'igic', 'irpf']
 
@@ -44,7 +47,7 @@ export function rulesPayload(rules) {
     ...(r.pay_rule === 'days' ? { days: Number(r.days) } : {}),
     ...(r.pay_rule === 'quarter' ? { pay_day: Number(r.pay_day) } : {}),
     rate: Number(r.rate),
-    ...(['purchases_food', 'purchases_packaging'].includes(r.concept) ? { materials: r.materials ?? [] } : {}),
+    ...(MATERIAL_RULES.includes(r.concept) ? { materials: r.materials ?? [] } : {}),
   }))
 }
 

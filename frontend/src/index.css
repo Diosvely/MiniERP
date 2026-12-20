@@ -3113,3 +3113,61 @@ fieldset.modelo-145 legend { font-weight: 650; padding: 0 6px; }
   .reglas-tabla td:first-child, .reglas-tabla td:last-child { grid-column: 1 / -1; }
   .reglas-tabla td.num { text-align: right; }
 }
+
+/* v0.86.0 · PRONÓSTICO I · Previsión de gestión del cierre de mes (ADR 0097). Tres tipos, tres colores y siempre su
+   nombre: real (azul, ya pasó), comprometido (verde, ya se sabe) y estimado (ámbar con rayas, el ritmo del mes). */
+.prevision { --tipo-actual: var(--tablero-azul); --tipo-committed: var(--tablero-verde); --tipo-estimated: var(--tablero-ambar); }
+.tipos-prevision { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 0; margin: 8px 0 12px; }
+.tipos-prevision li { display: block; border: 1px solid var(--borde); border-left: 6px solid var(--tipo); border-radius: 8px; padding: 8px 10px; margin: 0; font-size: .88rem; }
+.tipos-prevision li.actual { --tipo: var(--tablero-azul); }
+.tipos-prevision li.committed { --tipo: var(--tablero-verde); }
+.tipos-prevision li.estimated { --tipo: var(--tablero-ambar); border-left-style: dashed; }
+.tipos-prevision .muestra { display: none; }
+@media (max-width: 700px) { .tipos-prevision { grid-template-columns: 1fr; } }
+.chip-tipo { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: .8rem; font-weight: 600; color: var(--tarjeta); }
+.chip-tipo.actual { background: var(--tablero-azul); }
+.chip-tipo.committed { background: var(--tablero-verde); }
+.chip-tipo.estimated { background: repeating-linear-gradient(45deg, var(--tablero-ambar) 0 6px, color-mix(in srgb, var(--tablero-ambar) 75%, var(--tarjeta)) 6px 9px); color: var(--texto); }
+.tabla-prevision td.col-actual { background: color-mix(in srgb, var(--tablero-azul) 7%, transparent); }
+.tabla-prevision td.col-committed { background: color-mix(in srgb, var(--tablero-verde) 7%, transparent); }
+.tabla-prevision td.col-estimated { background: color-mix(in srgb, var(--tablero-ambar) 9%, transparent); }
+.importe-tipo { font: inherit; font-variant-numeric: tabular-nums; color: inherit; background: none; border: 0; padding: 0; }
+button.importe-tipo { cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; border-radius: 4px; padding: 1px 4px; margin: -1px -4px; }
+button.importe-tipo.actual { text-decoration-color: var(--tablero-azul); }
+button.importe-tipo.committed { text-decoration-color: var(--tablero-verde); }
+button.importe-tipo.estimated { text-decoration-color: var(--tablero-ambar); }
+button.importe-tipo:hover, button.importe-tipo.activo { background: color-mix(in srgb, var(--primario) 14%, transparent); text-decoration-style: solid; }
+button.importe-tipo:focus-visible { outline: 2px solid var(--primario); outline-offset: 1px; }
+.zoom-prevision { border-left: 4px solid var(--primario); }
+.zoom-prevision h4 { margin: 12px 0 4px; font-size: .95rem; }
+.lineas-zoom { margin: 6px 0; padding-left: 18px; }
+.lineas-zoom li { margin: 4px 0; font-variant-numeric: tabular-nums; }
+.explicacion-prevision .gancho { font-size: 1.05rem; font-weight: 600; }
+.barra-prevision svg { display: block; max-width: 100%; height: auto; overflow: visible; }
+.barra-prevision .pauta line { stroke: var(--borde); stroke-width: 1; }
+.barra-prevision .pauta line.cero { stroke: var(--suave); }
+.barra-prevision .pauta text, .barra-prevision .etiqueta-barra { fill: var(--suave); font-size: 12px; font-variant-numeric: tabular-nums; }
+.barra-prevision .etiqueta-barra { fill: var(--texto); font-weight: 600; font-size: 13px; }
+.barra-prevision .tramo-prevision text, .barra-prevision .tramo-presupuesto text { font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.barra-prevision .tramo-prevision.actual rect { fill: var(--tablero-azul); }
+.barra-prevision .tramo-prevision.committed rect { fill: var(--tablero-verde); }
+.barra-prevision .tramo-prevision.actual text, .barra-prevision .tramo-prevision.committed text { fill: var(--tarjeta); }
+.barra-prevision .tramo-prevision.estimated text { fill: var(--texto); paint-order: stroke; stroke: color-mix(in srgb, var(--tarjeta) 85%, transparent); stroke-width: 3px; }
+.barra-prevision .tramo-prevision.negativo rect { fill-opacity: .45; stroke: var(--texto); stroke-dasharray: 4 3; stroke-width: 1; }
+.barra-prevision .fondo-estimado { fill: color-mix(in srgb, var(--tablero-ambar) 55%, var(--tarjeta)); }
+.barra-prevision .raya-estimado { stroke: var(--tablero-ambar); }
+.barra-prevision .tramo-presupuesto rect { fill: color-mix(in srgb, var(--suave) 28%, var(--tarjeta)); stroke: var(--suave); stroke-width: 1; }
+.barra-prevision .tramo-presupuesto text { fill: var(--texto); }
+.barra-prevision .guia-presupuesto { stroke: var(--suave); stroke-dasharray: 3 3; }
+.barra-prevision .fin-prevision { stroke: var(--texto); stroke-width: 2; }
+.leyenda-costes .muestra.actual { background: var(--tablero-azul); }
+.leyenda-costes .muestra.committed { background: var(--tablero-verde); }
+.leyenda-costes .muestra.estimated { background: repeating-linear-gradient(45deg, var(--tablero-ambar) 0 3px, color-mix(in srgb, var(--tablero-ambar) 55%, var(--tarjeta)) 3px 6px); }
+.leyenda-costes .muestra.presupuesto { background: color-mix(in srgb, var(--suave) 28%, var(--tarjeta)); border: 1px solid var(--suave); }
+.lineas-zoom li { display: list-item; border: 0; padding: 0; }
+.tabla-prevision small.bloque, .explicacion-prevision small.bloque, .tipos-prevision small.bloque { display: block; margin-top: 2px; }
+.tipos-prevision strong { display: block; }
+.chip-tipo.estimated { background: color-mix(in srgb, var(--tablero-ambar) 30%, var(--tarjeta)); color: var(--texto); outline: 1.5px dashed var(--tablero-ambar); outline-offset: -1.5px; }
+button.importe-tipo { position: relative; }
+.tabla-prevision td:first-child { white-space: normal; min-width: 170px; }
+.barra-prevision .total-prevision { fill: var(--texto); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }

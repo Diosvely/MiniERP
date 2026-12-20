@@ -194,9 +194,11 @@ reset role;
 do $$ declare e uuid := (select v from public.ctx where k = 'E'); run uuid; l uuid; x record; s numeric; begin
   l := (select id from erp.employees where company_id = e and name = 'Luis');
   run := (select r.id from erp.payroll_runs r where r.company_id = e and r.kind = 'termination' and r.status = 'posted');
-  -- las horas de Luis en mayo (las pagadas, en el centro 01)
+  -- las horas de Luis en mayo (las pagadas, en el centro 01). v0.86.0: el caso ya trae las horas de mayo (las de abril,
+  -- para la nómina en borrador del pronóstico), con estas mismas 160 h de Luis en el centro 01
   insert into erp.payroll_hours (company_id, employee_id, period, center_id, normal_hours, extra_hours)
-  select e, l, '2026-05-31', c.id, 160, 0 from erp.cost_centers c where c.company_id = e and c.code = '01';
+  select e, l, '2026-05-31', c.id, 160, 0 from erp.cost_centers c where c.company_id = e and c.code = '01'
+  on conflict (employee_id, period, center_id) do nothing;
   select * into x from erp.payroll_center_cost(run);
   assert x.hours = 160 and x.amount = 2090.67, 'para el coste: 2.114,44 − 537,77 + 689,32 − 175,32 = 2.090,67: ' || x.amount;
   assert x.indemnity = 2243.84 and x.holidays = 713.09, 'aparte: indemnización 2.243,84 y vacaciones con su SS 537,77 + 175,32';

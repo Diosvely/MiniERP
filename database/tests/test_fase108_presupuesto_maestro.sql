@@ -53,7 +53,7 @@ do $$ declare r jsonb; e uuid; begin
   assert (select cash_opening from erp.budgets where company_id = e and year = 2026) = 20000
      and (select cash_opening_date from erp.budgets where company_id = e and year = 2026) = date '2026-07-01',
     'tesorería de partida: 20.000 a 1 de julio';
-  assert (select count(*) from erp.budget_cash_rules where company_id = e) = 12, 'las 12 reglas del caso';
+  assert (select count(*) from erp.budget_cash_rules where company_id = e) = 13, 'las 13 reglas del caso (v0.86.0, AF-116: la verdura aparte)';
 end $$;
 
 -- ---------- 1. El presupuesto flexible de marzo (§3.1) ----------
@@ -153,8 +153,13 @@ do $$ declare b uuid := (select v from public.ctx where k = 'B'); begin
   assert (select cash_date from erp.budget_cash_lines where budget_id = b and accrual_month = 12 and concept = 'irpf') = date '2027-01-20',
     'el IRPF del 4.º trimestre, el 20-01-2027 (AF-53 pendiente)';
   -- la verdura y el aceite, sin IGIC (AF-67); envases y condimentos al 7 %
-  assert (select sum(amount) from erp.budget_cash_lines where budget_id = b and accrual_month = 7 and concept = 'purchases_food') = 9850,
-    'verdura 4.000 + aceite 5.850, sin IGIC';
+  -- v0.86.0 · AF-116: la verdura (fresca y perecedera) va en su propia regla, a 30 días; el aceite sigue a 60
+  assert (select sum(amount) from erp.budget_cash_lines where budget_id = b and accrual_month = 7 and concept = 'purchases_fresh') = 4000
+     and (select cash_date from erp.budget_cash_lines where budget_id = b and accrual_month = 7 and concept = 'purchases_fresh') = date '2026-08-14',
+    'verdura 4.000, sin IGIC, a 30 días (14-08)';
+  assert (select sum(amount) from erp.budget_cash_lines where budget_id = b and accrual_month = 7 and concept = 'purchases_food') = 5850
+     and (select cash_date from erp.budget_cash_lines where budget_id = b and accrual_month = 7 and concept = 'purchases_food') = date '2026-09-13',
+    'aceite 5.850, sin IGIC, a 60 días (13-09)';
   assert (select sum(amount) from erp.budget_cash_lines where budget_id = b and accrual_month = 7 and concept like 'purchases%') = 15636.03,
     'compras con IGIC 15.636,03';
 end $$;
@@ -164,13 +169,14 @@ do $$ declare b uuid := (select v from public.ctx where k = 'B'); r jsonb; begin
   r := erp.budget_working_capital(b, '2026-09-30');
   assert (r#>>'{assets,customers}')::numeric = 56817, 'clientes (ventas de septiembre con IGIC) 56.817';
   assert (r#>>'{assets,cash}')::numeric = 90276.50, 'tesorería 90.276,50';
-  assert (r#>>'{liabilities,suppliers}')::numeric = 31272.06, 'proveedores (agosto y septiembre) 31.272,06';
+  -- v0.86.0 · AF-116: verdura de septiembre 4.000 + resto de agosto y septiembre 23.272,06 (antes 31.272,06)
+  assert (r#>>'{liabilities,suppliers}')::numeric = 27272.06, 'proveedores 27.272,06';
   assert (r#>>'{liabilities,creditors}')::numeric = 1061.44, 'acreedores de suministros 1.061,44';
   assert (r#>>'{liabilities,tax_igic}')::numeric = 9744.09, 'Hacienda, IGIC del 3.er trimestre 9.744,09';
   assert (r#>>'{liabilities,tax_irpf}')::numeric = 2304, 'Hacienda, IRPF del 3.er trimestre 2.304';
   assert (r#>>'{liabilities,social_security}')::numeric = 3699, 'Seguridad Social de septiembre 3.699';
   assert (r#>>'{liabilities,financing_need}')::numeric = 0 and (r#>>'{liabilities,staff}')::numeric = 0, 'sin deuda con el banco ni con la plantilla';
-  assert (r->>'total_assets')::numeric = 147093.50 and (r->>'total_liabilities')::numeric = 48080.59, 'totales';
+  assert (r->>'total_assets')::numeric = 147093.50 and (r->>'total_liabilities')::numeric = 44080.59, 'totales (AF-116: 4.000 menos de proveedores)';
   -- en octubre saldrán 12.048,09 de Hacienda
   assert (r#>>'{liabilities,tax_igic}')::numeric + (r#>>'{liabilities,tax_irpf}')::numeric = 12048.09, 'en octubre, 12.048,09 a Hacienda';
 end $$;

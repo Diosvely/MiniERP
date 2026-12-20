@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.budget_cash_build · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0124_master_budget   →   la vigente es la de 0124_master_budget
+-- Definida en: 0124_master_budget 0125_management_forecast   →   la vigente es la de 0125_management_forecast
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.budget_cash_build(p_budget uuid)
@@ -28,7 +28,7 @@ begin
     from erp.budget_sales s
     join erp.cost_variable_lines(b.company_id, b.year) v on v.product_id = s.product_id
     cross join lateral (select case when v.kind = 'material' then coalesce(
-        (select r.concept from r where r.concept in ('purchases_food', 'purchases_packaging') and v.concept = any (r.materials)
+        (select r.concept from r where r.concept in ('purchases_fresh', 'purchases_food', 'purchases_packaging') and v.concept = any (r.materials)
          order by r.sort limit 1), 'purchases_other') else 'utilities' end as concept) x
     where s.budget_id = b.id
     group by s.month, x.concept

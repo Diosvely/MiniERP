@@ -3058,3 +3058,58 @@ fieldset.modelo-145 legend { font-weight: 650; padding: 0 6px; }
   .barras-decision .pista { grid-column: 1 / -1; grid-row: 2; }
 }
 .aviso-alimentos { margin-top: 10px; }
+
+/* v0.85.0 · Costes XI: presupuesto maestro (flexible, tesorería y circulante previsto; ADR 0096) */
+.pestanas-presupuesto { margin-bottom: 12px; }
+.kpis-margen.kpis-tres { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 900px) { .kpis-margen.kpis-tres { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.flexible-tabla th.destacada, .flexible-tabla td.destacada { background: color-mix(in srgb, var(--primario) 7%, transparent); }
+.flexible-tabla small.bloque, .tesoreria-tabla small.bloque, .reglas-tabla small.bloque { display: block; font-weight: 400; }
+.preguntas-flexible { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 12px 0; }
+.preguntas-flexible > div { border: 1px solid var(--borde); border-radius: 10px; padding: 10px 12px; }
+.preguntas-flexible h3 { margin: 0 0 4px; font-size: .95rem; }
+.preguntas-flexible p { margin: 0; }
+@media (max-width: 700px) { .preguntas-flexible { grid-template-columns: 1fr; } }
+.tesoreria-tabla th.mes-impuestos { box-shadow: inset 0 -3px 0 var(--serie-2); }
+.tesoreria-tabla .marca-impuestos { display: block; font-weight: 600; font-size: .72rem; color: var(--suave); }
+.tesoreria-tabla tr.fila-impuesto th { font-weight: 600; }
+.necesidad, td.necesidad { color: var(--tablero-rojo); }
+.lista-ayuda { margin: 10px 0 0; padding-left: 18px; color: var(--suave); font-size: .9rem; }
+.lista-ayuda li { border: 0; padding: 2px 0; }
+.reglas-tabla td { vertical-align: top; }
+.reglas-tabla tr.invalida td { background: color-mix(in srgb, var(--tablero-rojo) 8%, transparent); }
+.reglas-tabla input.corto { width: 6.5em; }
+.reglas-tabla label.en-linea { display: inline-flex; flex-direction: row; align-items: center; gap: 6px; flex-wrap: wrap; }
+.materiales-regla { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 4px; font-size: .85rem; }
+.materiales-regla label.casilla { display: inline-flex; flex-direction: row; align-items: center; gap: 4px; }
+.partida-tesoreria { align-items: flex-end; flex-wrap: wrap; }
+.partida-tesoreria > button { flex: 0 0 auto; width: auto; }
+/* El gráfico de cobros y pagos: los dos primeros colores de la paleta categórica validada (azul y naranja) */
+.grafico-tesoreria { --serie-1: light-dark(#257de0, #338ced); --serie-2: light-dark(#f47230, #e76624); width: 100%; margin-top: 12px; }
+.tesoreria-presupuesto { --serie-2: light-dark(#f47230, #e76624); }
+.grafico-tesoreria svg { display: block; max-width: 100%; height: auto; overflow: visible; }
+.grafico-tesoreria .pauta line { stroke: var(--borde); stroke-width: 1; }
+.grafico-tesoreria .pauta line.cero { stroke: var(--suave); }
+.grafico-tesoreria .pauta text, .grafico-tesoreria .mes { fill: var(--suave); font-size: 12px; font-variant-numeric: tabular-nums; }
+.grafico-tesoreria .zona { fill: transparent; }
+.grafico-tesoreria .mes-tesoreria:hover .zona { fill: color-mix(in srgb, var(--suave) 8%, transparent); }
+.grafico-tesoreria .fondo-impuestos { fill: color-mix(in srgb, var(--serie-2) 10%, transparent); }
+.grafico-tesoreria .texto-impuestos { fill: var(--texto); font-size: 12px; font-weight: 600; }
+.grafico-tesoreria .cobro { fill: var(--serie-1); }
+.grafico-tesoreria .pago { fill: var(--serie-2); }
+.grafico-tesoreria .linea-tesoreria { fill: none; stroke: var(--texto); stroke-width: 2; }
+.grafico-tesoreria .punto-tesoreria circle { fill: var(--texto); stroke: var(--tarjeta); stroke-width: 2; }
+.grafico-tesoreria .punto-tesoreria.necesidad circle { fill: var(--tablero-rojo); }
+.grafico-tesoreria .punto-tesoreria text { fill: var(--texto); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.leyenda-costes .muestra.cobro { background: var(--serie-1); }
+.leyenda-costes .muestra.pago { background: var(--serie-2); }
+.leyenda-costes .muestra.linea { height: 2px; background: var(--texto); }
+.leyenda-costes .muestra.impuestos { background: color-mix(in srgb, var(--serie-2) 18%, transparent); border: 1px solid var(--serie-2); }
+.circulante-tabla td.necesidad { font-weight: 600; }
+@media (max-width: 700px) {
+  .reglas-tabla thead { display: none; }
+  .reglas-tabla tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; padding: 8px 0; border-bottom: 1px solid var(--borde); }
+  .reglas-tabla td { border: 0; padding: 0; }
+  .reglas-tabla td:first-child, .reglas-tabla td:last-child { grid-column: 1 / -1; }
+  .reglas-tabla td.num { text-align: right; }
+}

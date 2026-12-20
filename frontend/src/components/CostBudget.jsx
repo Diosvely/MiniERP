@@ -7,13 +7,40 @@ import { nameOf, quantity, unitMoney } from '../costs'
 import { MONTHS, budgetGrid, budgetPayload, copyMonthToAll, invalidCell, setFixed, setSale } from '../budget'
 import ErrorBox from './ErrorBox'
 import Loading from './Loading'
+import BudgetFlexible from './BudgetFlexible'
+import BudgetCash from './BudgetCash'
+import BudgetWorkingCapital from './BudgetWorkingCapital'
+
+// v0.85.0 · PRESUPUESTO MAESTRO (ADR 0096): cuatro pestañas. «Presupuesto» (la rejilla de la v0.76.0), «Flexible»
+// (¿con qué comparo?), «Tesorería» (ganar dinero no es tener dinero) y «Circulante previsto» (lo que se deberá y nos
+// deberán a una fecha).
+const TABS = ['plan', 'flexible', 'cash', 'working']
+
+export default function CostBudget({ company, readOnly }) {
+  const { t } = useI18n()
+  const [tab, setTab] = useState('plan')
+  return (
+    <>
+      <div className="pestanas pestanas-presupuesto" role="tablist" aria-label={t('cost.bu.title')}>
+        {TABS.map((k) => (
+          <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? 'activa' : ''} onClick={() => setTab(k)}>
+            {t(`cost.mb.tab_${k}`)}
+          </button>))}
+      </div>
+      {tab === 'plan' && <BudgetPlan company={company} readOnly={readOnly} />}
+      {tab === 'flexible' && <BudgetFlexible company={company} />}
+      {tab === 'cash' && <BudgetCash company={company} readOnly={readOnly} />}
+      {tab === 'working' && <BudgetWorkingCapital company={company} />}
+    </>
+  )
+}
 
 // v0.76.0 · PRESUPUESTO (ADR 0087): «cómo hacer un presupuesto anual a partir del coste estándar». Ventas previstas
 // (cajas y precio por mes y producto) × la ficha de costo = la PyG de cada mes del año. Se guarda por mes, producto y
 // cuenta (no un total anual) porque será la base del pronóstico del cierre. Se aprueba una vez al año, como la ficha;
 // aprobado, no se edita sin volverlo a borrador. Lee erp.budget_get; guarda erp.save_budget; aprueba
 // erp.set_budget_status; crea erp.create_budget. La PyG la calcula SQL (erp.budget_pyg).
-export default function CostBudget({ company, readOnly }) {
+function BudgetPlan({ company, readOnly }) {
   const { t, language } = useI18n()
   const notice = useNotice()
   const [year, setYear] = useState(null)

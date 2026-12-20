@@ -83,6 +83,9 @@ propios; la planta, el jefe y la amortización se quedan. Cerrar costaría 10.32
 costes variables y 2.400 de fijos propios (8.271). Comprar cuesta 729 € más. Si las horas que quedan libres sirvieran
 para vender más rojo, ese margen contaría a favor de comprar.
 
+**Ojo con la capacidad (AF-114, v0.85.0).** En «Cerrar una línea» y en «Hacer o comprar» se supone un mes con horas
+para las 300 cajas. Con las 160 h de junio y todo el rojo y el picón solo caben 243 (tarjeta 3).
+
 **En alimentos, cuidado con el precio.** La Ley de la cadena alimentaria pide pagar al menos el coste de producción a
 quien te vende. Por eso en las salsas no se simula vender por debajo del coste.
 

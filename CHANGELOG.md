@@ -2,6 +2,29 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [0.85.0] - 2026-12-20
+### Añadido
+- **Costes XI: presupuesto maestro** (ADR 0096, diseño v0.85.0; criterios de Control AF-115: el flexible es gestión,
+  sin norma contable; plazos de pago, art. 4 de la Ley 3/2004; Seguridad Social, art. 56.1 del RD 1415/2004; IGIC e IRPF
+  trimestrales).
+  - `erp.budget_flexible`: el presupuesto con las cajas reales; estático − flexible = volumen + mezcla y flexible −
+    real = precio, costes y fijos; cuadra con `erp.budget_vs_actual`;
+  - reglas de cobro y pago por empresa (`budget_cash_rules`) y **líneas de caja** del presupuesto aprobado
+    (`budget_cash_lines`, cada importe con su mes de devengo, su cuenta y su fecha de cobro o pago: la base del
+    pronóstico de la v0.86);
+  - `erp.budget_cash` (los meses con cobros, pagos, saldo y tesorería final; los impuestos marcados; la tesorería
+    negativa como necesidad de financiación) y `erp.budget_working_capital` (clientes, proveedores, acreedores, Hacienda,
+    Seguridad Social y tesorería a una fecha);
+  - `erp.save_budget_cash_rules` y `erp.save_budget_cash_opening`.
+- **Pestañas nuevas en Costes › Presupuesto:** «Flexible» (tabla y puente estático → flexible → real), «Tesorería»
+  (tabla, barras de cobros y pagos con la línea de la tesorería en SVG, meses de impuestos marcados, tesorería de partida
+  y reglas editables con diálogo de confirmación) y «Circulante previsto».
+- Caso «Salsas Laurisilva»: los supuestos del §3.2 y 20.000 € de tesorería a 1 de julio de 2026.
+- Migración **0124**; pruebas **fase 108** y `tests/budgetCash.test.js` (el calendario de cobros y pagos).
+### Cambiado
+- `erp.set_budget_status` genera las líneas de caja al aprobar y las quita al volver a borrador.
+- **AF-114 (textos):** nota de capacidad en las tarjetas «Cerrar una línea» y «Hacer o comprar» y en el ADR 0095.
+
 ## [0.84.0] - 2026-12-17
 ### Añadido
 - **Costes X: decisiones a corto plazo (simuladores)** (ADR 0095, diseño v0.84.0; criterios de Control AF-113:

@@ -16,18 +16,20 @@ export default function Invoices({ company, readOnly }) {
   const [open, setOpen] = useState({})   // estado de cobro / pago de cada factura (partidas abiertas, 0035)
   const [error, setError] = useState('')
 
-  async function load() {
-    const { data, error } = await supabase.from('v_invoices').select('*')
-      .eq('company_id', company.id).eq('invoice_type', invoiceType)
-      .order('posting_date', { ascending: false }).order('invoice_no', { ascending: false })
+  // v0.88.0 · leer (sin tocar el estado) y enseñar, por separado: el efecto solo pone en marcha la lectura
+  const read = () => supabase.from('v_invoices').select('*')
+    .eq('company_id', company.id).eq('invoice_type', invoiceType)
+    .order('posting_date', { ascending: false }).order('invoice_no', { ascending: false })
+  async function show({ data, error }) {
     if (error) setError(error.message)
     else { setError(''); setInvoices(data) }
     // Si la 0035 aún no está en Supabase, la lista se ve igual, solo que sin el estado
     const o = await supabase.rpc('open_items', { p_company: company.id })
     if (!o.error) setOpen(Object.fromEntries((o.data ?? []).map((x) => [x.invoice_id, x])))
   }
+  const load = () => read().then(show)
 
-  useEffect(() => { load() }, [company.id, invoiceType])
+  useEffect(() => { load() }, [company.id, invoiceType])   // eslint-disable-line react-hooks/exhaustive-deps -- load solo depende de la empresa y del tipo de factura
 
   return (
     <>

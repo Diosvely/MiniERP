@@ -143,7 +143,7 @@ export default {
   fc: {
     risk: { discount: 'Riesgo vivo del descuento: {a} en {n} efectos (el primero vence el {d}).', factoring: 'Factoring con recurso: {a} en {n} operaciones (la primera vence el {d}).', help: 'No traen dinero (el banco ya lo adelantó), pero si el cliente no paga, el banco te lo cargará.' },
     title: 'Previsión de tesorería a 13 semanas', sheet: 'Previsión', from: 'Desde', week: 'Sem.',
-    intro: 'Lo que ya está en el ERP, en la semana en la que se cobrará o pagará: partidas abiertas, cuotas de préstamos, IVA/IGIC, retenciones, Seguridad Social, nóminas e Impuesto sobre Sociedades, más las partidas que añadas a mano. No contabiliza nada. Datos ficticios.',
+    intro: 'Lo que ya está en el ERP, en la semana en la que se cobrará o pagará: partidas abiertas, cuotas de préstamos, IVA/IGIC, retenciones, Seguridad Social, nóminas e Impuesto sobre Sociedades, más las partidas que añadas a mano. No contabiliza nada. Límite: no incluye los pagos fraccionados del Impuesto sobre Sociedades (modelo 202); si te tocan, añádelos a mano. Datos ficticios.',
     modeLabel: 'Cuándo cobran los clientes', mode: { delay: 'Con el retraso real de cada cliente', due: 'A su vencimiento' },
     opening: 'Saldo inicial (caja y bancos)', inflow: 'Total entradas', outflow: 'Total salidas', closing: 'Saldo final', available: 'Disponible (con crédito)',
     line: {
@@ -973,7 +973,7 @@ export default {
         purchases_other: 'Los materiales de la ficha que no van en otra regla.',
         utilities: 'La conversión variable de la ficha.', services: 'En el mes.', insurance: 'En el mes.',
         payroll_net: 'Las extras están prorrateadas.', ss_employer: 'El último día del mes siguiente (RD 1415/2004, art. 56.1). Divide la 64 en 640 y 642.',
-        ss_worker: 'Se retiene del bruto y se paga con la de la empresa.', irpf: 'Liquidación trimestral. AF-91 pendiente (contratos cortos).',
+        ss_worker: 'Se retiene del bruto y se paga con la de la empresa.', irpf: 'Liquidación trimestral. Un contrato corto que no llega al mínimo para retener va al 0 % (pendiente de validar con el simulador de la AEAT).',
         igic: 'Liquidación trimestral. AF-53: el plazo del 4.º trimestre, pendiente.',
       },
       wc: {
@@ -1191,13 +1191,13 @@ export default {
     help: {
       collect: 'En cartera: entra el dinero en la caja o el banco que elijas (57 D / 4310 H). En gestión de cobro: el banco de la remesa abona el importe menos su comisión (572 D + 626 D / 4312 H).',
       pay: 'Pagas el efecto al vencimiento: 401 D / 572 H (y la comisión del banco a la 626, si la hay).',
-      unpaid: 'El efecto vence y no se paga: la deuda pasa a la 4315, efectos impagados. Si estaba en el banco, el banco te cobra la devolución: a la 626, o a la deuda del cliente si se la repercutes.',
+      unpaid: 'El efecto vence y no se paga: la deuda pasa a la 4315, efectos impagados. Si estaba en el banco, el banco te cobra la devolución: a la 626, o a la deuda del cliente si se la repercutes (sin IVA: es una indemnización).',
       unpaidNext: 'Si al final no se cobra, se reconoce el deterioro desde Ajustes de cierre.',
-      recover: 'El cliente paga el impagado (con los gastos repercutidos, si los hay): 57 D / 4315 H.',
+      recover: 'El cliente paga el impagado (con los gastos repercutidos, si los hay): 57 D / 4315 H; si era una factura cedida devuelta por el factor, 57 D / 430 H.',
       collect_discounted: 'El cliente pagó al banco: se cancela la deuda con el banco contra el efecto (5208 D / 4311 H). No entra dinero: el banco ya lo adelantó.',
       unpaid_discounted: 'El cliente no pagó: el efecto pasa a la 4315 y el banco te carga el nominal (5208 D / 572 H) y su comisión de devolución, a la 626 o repercutida al cliente.',
       collect_factored: 'El cliente pagó al factor: se cancela la deuda con el factor contra el crédito cedido (5209 D / 432 H). No entra dinero.',
-      unpaid_factored: 'El cliente no pagó: el factor te devuelve la factura y te carga lo adelantado (5209 D / 572 H); la deuda del cliente pasa a la 4315.',
+      unpaid_factored: 'El cliente no pagó: el factor te devuelve la factura y te carga lo adelantado (5209 D / 572 H); la deuda vuelve al cliente (430 D / 432 H): una factura cedida no es un efecto. Si el cobro se vuelve dudoso, pasa después a la 436 con el deterioro de clientes.',
       undo: 'Se hace el asiento inverso del último paso. Si el efecto está en cartera, se anula y la factura vuelve a estar pendiente.',
     },
     remTitle: 'Remesas', remIntro: 'Una remesa junta varios efectos a cobrar en cartera y los manda a un banco para que los cobre al vencimiento: un solo asiento, 4312 D / 4310 H. Son remesas de práctica: no se genera ningún fichero bancario real. Datos ficticios.',
@@ -1584,6 +1584,8 @@ export default {
     provisions_not_reviewed: 'Provisiones sin revisar este ejercicio: {d}. Revísalas en Ajustes de cierre con la estimación del cierre.',
     corporate_tax_missing: 'Falta el Impuesto sobre Sociedades de {d}: va antes de la regularización (el gasto por impuesto es parte del resultado). Calcúlalo y contabilízalo en Impuesto sobre Sociedades.',
     result_not_distributed: 'El resultado del año anterior ({d}) sigue en la 129: la junta aún no lo ha repartido. Regístralo en Operaciones societarias (reserva legal, dividendos y reservas) antes de cerrar este año.',
+    financing_pending: 'La financiación del cierre sigue pendiente en {d} préstamo(s): faltan los intereses devengados, la reclasificación a corto plazo o una cuota vencida. Hazlo en Financiación antes de cerrar o acepta el aviso.',
+    grants_not_imputed: 'Subvenciones de capital sin imputar este año ({d}): esa parte iría al año siguiente. Impútalas en Subvenciones antes de cerrar.',
     withholdings_left: 'La {d} (retenciones y pagos a cuenta) no ha quedado a cero después del impuesto: hay un pago a cuenta registrado después de contabilizarlo. Deshazlo y vuelve a contabilizarlo.',
     result_account_created: 'Se creará la subcuenta {d} Resultado del ejercicio.',
     next_year_created: 'Se creará el ejercicio {d}.',
@@ -2922,7 +2924,7 @@ export default {
     lossesInfo: 'pendientes {a}; límite del año {l} (70 % de la base previa; 1 millón siempre)',
     outcome: { pay: 'A ingresar: {m} (4752)', refund: 'A devolver: {m} (4709)', zero: 'Ni a ingresar ni a devolver' },
     expenseTitle: 'Gasto por impuesto y resultado',
-    expenseHelp: 'Las diferencias temporarias y el crédito fiscal se valoran al {r} (el tipo marginal de este ejercicio). Cambian cuándo se paga el impuesto, no cuánto cuesta el año.',
+    expenseHelp: 'Las diferencias temporarias y el crédito fiscal se valoran al {r} (el tipo marginal de este ejercicio). Cambian cuándo se paga el impuesto, no cuánto cuesta el año. La NRV 13.ª pide el tipo que habrá cuando reviertan: con un tipo estable es lo mismo; si el tipo baja (reducida dimensión hasta 2029, microempresa hasta 2027), la cifra es aproximada.',
     warn: {
       regime_mismatch: 'Por la cifra de negocios ({m}) correspondería: {r}.',
       regime_not_allowed: 'Con una cifra de negocios de {m} no es empresa de reducida dimensión.',
@@ -3027,7 +3029,7 @@ export default {
   mem: {   // v0.65.1 · la memoria (ADR 0077)
     title: 'Memoria', save: 'Guardar la nota', edit: 'Cambiar el texto', write: 'Escribir', saved: 'Nota «{n}» guardada',
     intro: 'La memoria completa la información del Balance, la cuenta de resultados y los cambios en el patrimonio neto. El ERP rellena las cifras de cada nota; tú escribes lo que solo sabe la empresa. Modelo PYMES. Datos ficticios. Se imprime o se guarda en PDF con «Imprimir».',
-    footer: 'Las notas y su orden siguen el modelo de memoria PYMES del PGC (RD 1515/2007); pendiente de validar la lista exacta. El periodo medio de pago a proveedores se calcula como la media ponderada de los días de las facturas pagadas y de las pendientes al cierre.',
+    footer: 'Las notas y su orden siguen el modelo de memoria PYMES del PGC (RD 1515/2007); pendiente de validar la lista exacta. El periodo medio de pago a proveedores es un criterio del ERP: la media ponderada de los días de las facturas pagadas y de las pendientes al cierre, contados desde la fecha de la factura. En el modelo PYMES, la Resolución del ICAC lo calcula con otra fórmula.',
     note: { activity: 'Actividad de la empresa', basis: 'Bases de presentación de las cuentas anuales', result: 'Aplicación de resultados',
       policies: 'Normas de registro y valoración', fixed_assets: 'Inmovilizado material, intangible e inversiones inmobiliarias',
       fin_assets: 'Activos financieros', fin_liabilities: 'Pasivos financieros', equity: 'Fondos propios', tax: 'Situación fiscal',

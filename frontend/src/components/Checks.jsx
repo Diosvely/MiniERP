@@ -43,10 +43,14 @@ export default function Checks({ company, readOnly, onChanged }) {
   const fy = years.find((y) => date >= y.starting_date && date <= y.ending_date)
   const year = fy?.year ?? Number(String(date).slice(0, 4))
 
+  // v0.88.0 · otra empresa, otro año u otra fecha: la lista vuelve a «cargando» al pintar (estado derivado, sin efecto)
+  const asked = `${company.id}/${year}/${date}`
+  const [askedBefore, setAskedBefore] = useState(asked)
+  if (asked !== askedBefore) { setAskedBefore(asked); if (date) setRows(null) }
+
   useEffect(() => {
     if (!date) return
     let alive = true
-    setRows(null)
     supabase.rpc('run_audit_checks', { p_company: company.id, p_year: year, p_to_date: date }).then(({ data, error }) => {
       if (!alive) return
       if (error) { setError(error.message); setRows([]) } else { setError(''); setRows(data ?? []) }

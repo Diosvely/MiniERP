@@ -1,10 +1,10 @@
 import { useEffect, useRef } from 'react'
+import { CAPTCHA_KEY } from '../captcha'
 
 // CAPTCHA de Cloudflare Turnstile (gratis y sin "pasos de semáforos": casi siempre se resuelve solo).
 // Supabase lo exige, una vez activado, para entrar como invitado, registrarse e iniciar sesión.
 // Cada token vale UNA vez: tras cada intento se cambia resetKey y el widget pide otro.
 // Sin VITE_TURNSTILE_SITE_KEY (desarrollo, o antes de configurarlo) no se pinta nada y la web funciona igual.
-export const CAPTCHA_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY || ''
 const SRC = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
 
 let loading = null

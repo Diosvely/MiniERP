@@ -70,3 +70,9 @@ los dos modos por una regla de la v0.13.0.
 - **Estimado no es seguro.** La nómina repetida y el IVA del trimestre llevan un asterisco: son lo más probable, no un
   documento.
 - **Guiado deja hacer y avisa; estricto no deja.** Una caja en negativo es un error que en guiado se corrige después.
+
+## Actualización v0.88.0 (ADR 0099, 20-12-2026)
+
+- **AF-54 · límite: sin pagos fraccionados del IS.** La previsión no incluye los pagos fraccionados del Impuesto sobre
+  Sociedades (modelo 202, en abril, octubre y diciembre). Se dice en la introducción de la pantalla en lugar de inventar
+  una estimación: quien tenga que pagarlos los añade como partida manual.

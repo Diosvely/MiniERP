@@ -29,7 +29,7 @@ export default function Ratios({ company }) {
   const [rows, setRows] = useState([])
   const [sim, setSim] = useState(false)          // v0.51.0 · simulación: incluir los asientos en edición (ADR 0051)
   const [open, setOpen] = useState({})
-  const [loading, setLoading] = useState(false)
+  const [loading, setLoading] = useState(true)   // v0.88.0 · empieza cargando (antes lo ponía el efecto al montar)
   const [error, setError] = useState('')
   // Evolución de todos los ejercicios: se pide la primera vez que se despliega un ratio ({ año: { código: valor } })
   const [history, setHistory] = useState(null)
@@ -46,7 +46,7 @@ export default function Ratios({ company }) {
         setYears(data.map((r) => r.year))
         if (data.length && !data.some((r) => r.year === Number(year))) setYear(data[data.length - 1].year)
       })
-  }, [company.id])
+  }, [company.id])   // eslint-disable-line react-hooks/exhaustive-deps -- solo al cambiar de empresa: elegir otro año no vuelve a pedir la lista
 
   useEffect(() => {
     supabase.from('ratio_defs')
@@ -54,8 +54,12 @@ export default function Ratios({ company }) {
       .then(({ data }) => setDefs(Object.fromEntries((data ?? []).map((d) => [d.code, d]))))
   }, [])
 
+  // v0.88.0 · al pedir otra empresa, otro año u otra simulación, «cargando» se marca al pintar (estado derivado, sin efecto)
+  const asked = `${company.id}/${year}/${sim}`
+  const [askedBefore, setAskedBefore] = useState(asked)
+  if (asked !== askedBefore) { setAskedBefore(asked); setLoading(true) }
+
   useEffect(() => {
-    setLoading(true)
     supabase.rpc('financial_ratios', { p_company: company.id, p_year: Number(year), p_drafts: sim })
       .then(({ data, error }) => {
         setLoading(false)

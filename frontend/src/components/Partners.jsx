@@ -23,14 +23,16 @@ export default function Partners({ company, readOnly }) {
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
 
-  async function load() {
-    const { data, error } = await supabase.from('v_partners').select('*')
-      .eq('company_id', company.id).order('account_no')
+  // v0.88.0 · leer (sin tocar el estado) y enseñar, por separado: el efecto solo pone en marcha la lectura
+  const read = () => supabase.from('v_partners').select('*')
+    .eq('company_id', company.id).order('account_no')
+  function show({ data, error }) {
     if (error) setError(error.message)
     else setPartners(data)
   }
+  const load = () => read().then(show)
 
-  useEffect(() => { load() }, [company.id])
+  useEffect(() => { load() }, [company.id])   // eslint-disable-line react-hooks/exhaustive-deps -- load solo depende de la empresa
   // Catálogo de retenciones (IRPF15, IRPF7, IRPF19), común a todas las empresas
   useEffect(() => {
     supabase.from('withholding_codes').select('code, kind, rate_pct, description, description_en').order('code')

@@ -15,18 +15,20 @@ export default function Accounts({ company, readOnly }) {
   const [form, setForm] = useState({ account_no: '', name: '', name_en: '' })
   const [error, setError] = useState('')
 
-  async function load() {
-    // Por páginas: una empresa importada puede pasar de 1.000 cuentas (352 del PGC + sus subcuentas)
-    const { data, error } = await fetchAll(() => supabase
-      .from('gl_accounts')
-      .select('id, account_no, name, name_en, account_type, account_category')
-      .eq('company_id', company.id)
-      .order('account_no'))
+  // v0.88.0 · leer (sin tocar el estado) y enseñar, por separado: el efecto solo pone en marcha la lectura
+  // Por páginas: una empresa importada puede pasar de 1.000 cuentas (352 del PGC + sus subcuentas)
+  const read = () => fetchAll(() => supabase
+    .from('gl_accounts')
+    .select('id, account_no, name, name_en, account_type, account_category')
+    .eq('company_id', company.id)
+    .order('account_no'))
+  function show({ data, error }) {
     if (error) setError(error.message)
     else setAccounts(data)
   }
+  const load = () => read().then(show)
 
-  useEffect(() => { load() }, [company.id])
+  useEffect(() => { load() }, [company.id])   // eslint-disable-line react-hooks/exhaustive-deps -- load solo depende de la empresa
 
   async function create(e) {
     e.preventDefault()

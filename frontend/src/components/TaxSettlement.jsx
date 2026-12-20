@@ -46,23 +46,28 @@ export default function TaxSettlement({ company, readOnly }) {
       setYears(y.data.map((r) => r.year))
       setCodes(Object.fromEntries(k.data.map((c) => [c.code, c])))
     })
-  }, [company.id])
+  }, [company.id])   // eslint-disable-line react-hooks/exhaustive-deps -- solo al cambiar de empresa: elegir otro año no vuelve a pedir la lista
 
-  async function load() {
-    if (!taxType) return
-    setError('')
-    const [c, h] = await Promise.all([
-      supabase.rpc('tax_settlement_calc', {
-        p_company: company.id, p_tax_type: taxType, p_year: Number(year), p_quarter: Number(quarter), p_refund: refund,
-      }),
-      supabase.from('v_tax_settlements').select('*').eq('company_id', company.id).eq('tax_type', taxType)
-        .order('year', { ascending: false }).order('quarter', { ascending: false }),
-    ])
+  // v0.88.0 · leer (sin tocar el estado) y enseñar, por separado: el efecto solo pone en marcha la lectura
+  const read = () => Promise.all([
+    supabase.rpc('tax_settlement_calc', {
+      p_company: company.id, p_tax_type: taxType, p_year: Number(year), p_quarter: Number(quarter), p_refund: refund,
+    }),
+    supabase.from('v_tax_settlements').select('*').eq('company_id', company.id).eq('tax_type', taxType)
+      .order('year', { ascending: false }).order('quarter', { ascending: false }),
+  ])
+  function show([c, h]) {
     if (c.error) { setCalc(null); setError(c.error.message) } else setCalc(c.data)
     if (!h.error) setHistory(h.data)
   }
+  const load = () => (taxType ? read().then(show) : Promise.resolve())
 
-  useEffect(() => { setAcceptDiff(false); load() }, [taxType, year, quarter, refund])
+  // v0.88.0 · otro impuesto, año, trimestre o devolución: se quita la aceptación de la diferencia y el error anterior al
+  //   pintar (estado derivado, sin efecto). Al contabilizar o anular, el error ya se borra en el botón
+  const asked = `${taxType}/${year}/${quarter}/${refund}`
+  const [askedBefore, setAskedBefore] = useState(asked)
+  if (asked !== askedBefore) { setAskedBefore(asked); setAcceptDiff(false); if (taxType) setError('') }
+  useEffect(() => { load() }, [taxType, year, quarter, refund])   // eslint-disable-line react-hooks/exhaustive-deps -- load lee lo elegido en esos cuatro
 
   async function post() {
     setError(''); setMessage(''); setBusy(true)

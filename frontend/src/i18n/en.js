@@ -144,7 +144,7 @@ export default {
   fc: {
     risk: { discount: 'Live discount risk: {a} in {n} bills (the first matures on {d}).', factoring: 'Factoring with recourse: {a} in {n} operations (the first matures on {d}).', help: 'They bring no money (the bank already advanced it), but if the customer does not pay, the bank will charge you.' },
     title: '13-week cash forecast', sheet: 'Forecast', from: 'From', week: 'Wk',
-    intro: 'What is already in the ERP, in the week it will be collected or paid: open items, loan instalments, VAT/IGIC, withholdings, Social Security, payroll and corporate tax, plus the items you add by hand. Nothing is posted. Fictitious data.',
+    intro: 'What is already in the ERP, in the week it will be collected or paid: open items, loan instalments, VAT/IGIC, withholdings, Social Security, payroll and corporate tax, plus the items you add by hand. Nothing is posted. Limit: corporate tax payments on account (form 202) are not included; add them by hand if they apply. Fictitious data.',
     modeLabel: 'When customers pay', mode: { delay: 'With each customer\'s real delay', due: 'On the due date' },
     opening: 'Opening balance (cash and banks)', inflow: 'Total inflows', outflow: 'Total outflows', closing: 'Closing balance', available: 'Available (with credit)',
     line: {
@@ -974,7 +974,7 @@ export default {
         purchases_other: 'The cost sheet materials not in another rule.',
         utilities: 'The variable conversion cost of the cost sheet.', services: 'In the month.', insurance: 'In the month.',
         payroll_net: 'Extra payments are prorated.', ss_employer: 'Last day of the following month (RD 1415/2004, art. 56.1). Splits 64 into 640 and 642.',
-        ss_worker: 'Withheld from gross pay and paid with the employer share.', irpf: 'Quarterly return. AF-91 pending (short contracts).',
+        ss_worker: 'Withheld from gross pay and paid with the employer share.', irpf: 'Quarterly return. A short contract that does not reach the withholding minimum goes at 0 % (pending validation with the tax agency simulator).',
         igic: 'Quarterly return. AF-53: the 4th quarter deadline, pending.',
       },
       wc: {
@@ -1192,13 +1192,13 @@ export default {
     help: {
       collect: 'In portfolio: the money goes into the cash or bank you choose (57 Dr / 4310 Cr). In collection: the remittance bank pays the amount less its fee (572 Dr + 626 Dr / 4312 Cr).',
       pay: 'You pay the bill at maturity: 401 Dr / 572 Cr (and the bank fee to 626, if any).',
-      unpaid: 'The bill matures and is not paid: the debt moves to 4315, unpaid bills. If it was at the bank, the bank charges a return fee: to 626, or to the customer debt if you pass it on.',
+      unpaid: 'The bill matures and is not paid: the debt moves to 4315, unpaid bills. If it was at the bank, the bank charges a return fee: to 626, or to the customer debt if you pass it on (no VAT: it is compensation).',
       unpaidNext: 'If it is finally not collected, the impairment is recognised from Closing adjustments.',
-      recover: 'The customer pays the unpaid bill (with the charged fees, if any): 57 Dr / 4315 Cr.',
+      recover: 'The customer pays the unpaid bill (with the charged fees, if any): 57 Dr / 4315 Cr; for an assigned invoice returned by the factor, 57 Dr / 430 Cr.',
       collect_discounted: 'The customer paid the bank: the debt with the bank is cancelled against the bill (5208 Dr / 4311 Cr). No money comes in: the bank already advanced it.',
       unpaid_discounted: 'The customer did not pay: the bill moves to 4315 and the bank charges you the nominal (5208 Dr / 572 Cr) and its return fee, to 626 or charged to the customer.',
       collect_factored: 'The customer paid the factor: the debt with the factor is cancelled against the assigned receivable (5209 Dr / 432 Cr). No money comes in.',
-      unpaid_factored: 'The customer did not pay: the factor returns the invoice and charges you the advance (5209 Dr / 572 Cr); the customer debt moves to 4315.',
+      unpaid_factored: 'The customer did not pay: the factor returns the invoice and charges you the advance (5209 Dr / 572 Cr); the debt goes back to the customer (430 Dr / 432 Cr): an assigned invoice is not a bill. If collection becomes doubtful, it later moves to 436 with the customer impairment.',
       undo: 'The reverse entry of the last step is posted. If the bill is in portfolio, it is cancelled and the invoice is pending again.',
     },
     remTitle: 'Remittances', remIntro: 'A remittance groups several receivable bills in portfolio and sends them to a bank to collect at maturity: one entry, 4312 Dr / 4310 Cr. These are practice remittances: no real bank file is generated. Fictitious data.',
@@ -1586,6 +1586,8 @@ export default {
     next_year_closed: 'Fiscal year {d} is closed.',
     corporate_tax_missing: 'The corporate income tax of {d} is missing: it goes before closing the income statement (the tax expense is part of the result). Calculate and post it in Corporate tax.',
     result_not_distributed: 'Last year\'s result ({d}) is still in 129: the general meeting has not distributed it yet. Record it in Equity operations (legal reserve, dividends and reserves) before closing this year.',
+    financing_pending: 'Year-end financing is still pending for {d} loan(s): accrued interest, the short-term reclassification or an overdue instalment is missing. Do it in Financing before closing or accept the warning.',
+    grants_not_imputed: 'Capital grants not taken to income this year ({d}): that part would move to next year. Take them to income in Grants before closing.',
     withholdings_left: '{d} (withholdings and payments on account) is not zero after the tax: a payment on account was recorded after posting it. Undo it and post it again.',
   },
   closingPlHelp: 'Each expense (6) and income (7) account is closed on the opposite side; the difference goes to 129: credit for a profit, debit for a loss.',
@@ -2923,7 +2925,7 @@ export default {
     lossesInfo: 'pending {a}; limit of the year {l} (70 % of the base; always 1 million)',
     outcome: { pay: 'To pay: {m} (4752)', refund: 'To be refunded: {m} (4709)', zero: 'Nothing to pay or refund' },
     expenseTitle: 'Tax expense and result',
-    expenseHelp: 'Temporary differences and the tax credit are measured at {r} (the marginal rate of this year). They change when the tax is paid, not how much the year costs.',
+    expenseHelp: 'Temporary differences and the tax credit are measured at {r} (the marginal rate of this year). They change when the tax is paid, not how much the year costs. NRV 13 asks for the rate expected when they reverse: with a stable rate it is the same; if the rate falls (small companies until 2029, micro-companies until 2027), the figure is approximate.',
     warn: {
       regime_mismatch: 'From the turnover ({m}) it would be: {r}.',
       regime_not_allowed: 'With a turnover of {m} it is not a reduced-size company.',
@@ -3028,7 +3030,7 @@ export default {
   mem: {   // v0.65.1 · notes to the annual accounts (ADR 0077)
     title: 'Notes to the accounts', save: 'Save the note', edit: 'Change the text', write: 'Write', saved: 'Note «{n}» saved',
     intro: 'The notes complete the information of the balance sheet, the income statement and the changes in equity. The ERP fills in the figures of each note; you write what only the company knows. SME model. Fictitious data. Print it or save it as PDF with «Print».',
-    footer: 'The notes and their order follow the SME notes model of the Spanish chart of accounts (RD 1515/2007); the exact list is pending validation. The average payment period to suppliers is the weighted average of the days of the invoices paid and of those pending at year end.',
+    footer: 'The notes and their order follow the SME notes model of the Spanish chart of accounts (RD 1515/2007); the exact list is pending validation. The average payment period to suppliers is an ERP criterion: the weighted average of the days of the invoices paid and of those pending at year end, counted from the invoice date. In the SME model, the ICAC Resolution uses a different formula.',
     note: { activity: 'Activity of the company', basis: 'Basis of presentation', result: 'Appropriation of profit',
       policies: 'Accounting policies', fixed_assets: 'Property, plant and equipment, intangible assets and investment property',
       fin_assets: 'Financial assets', fin_liabilities: 'Financial liabilities', equity: 'Equity', tax: 'Tax situation',

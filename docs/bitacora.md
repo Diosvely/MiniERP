@@ -2414,6 +2414,20 @@ portada; el glosario, el README y once ADR.
   y si van dos seguidos, uno hacia cada lado. La regla está en `flowLabels` (nomina.js), con su prueba.
 - **Lo aprendido:** un umbral en % no basta en el móvil: 9 % de una barra de 340 px son 30 px, menos que «574,41».
 
+## 2026-12-20 · v0.88.0 · Cierre y limpieza: pendientes resueltos, código sin avisos y Releases
+- **Por qué:** antes de los últimos módulos (0.89 a 0.91) había que pagar tres deudas: pendientes de criterio abiertos
+  en los ADR, 57 avisos del lint que se arrastraban desde React 19 y etiquetas de versión paradas en la v0.44.0. La
+  tesorería del mes (AF-120) sale del plan: con todas las facturas del caso sin cobrar ni pagar saldría absurda.
+- **Qué se hizo:** la migración 0127 con AF-45 (aviso `financing_pending` al cerrar con la financiación pendiente) y
+  AF-61 (el factoring con recurso devuelto, a la 430), la fase 111 y la fase 91 ajustada en esa cifra; los textos de
+  AF-42, 54, 55, 59, 60, 62, 64 y 91 en la web y en nueve ADR; el lint de 57 a 0 con la CI exigiéndolo; el guion y el
+  flujo «Releases» para las etiquetas de la v0.45.0 en adelante; el README con el estado actual.
+- **Lo aprendido:** la regla de React no mira dentro de una función asíncrona: si el efecto llama a `load()` y `load`
+  pone el estado después de un `await`, avisa igual. Separar leer (sin estado) de enseñar (con estado) lo resuelve de
+  verdad y deja cada carga más clara. Los reinicios al cambiar algo («borra el mensaje si cambia el año») no necesitan
+  efecto: se guarda lo que se pidió la última vez y se reinicia en el mismo render. Y en el guion de Releases,
+  `git log | head -1` con `pipefail` cortaba el guion a la mitad (SIGPIPE): sin `head`, se toma la primera línea en bash.
+
 ## 2026-12-20 · v0.87.0 · Pronóstico II: ¿acertó la previsión? Acierto y escenarios
 - **Por qué:** prever no basta: hay que medir si se acertó y saber de dónde vienen los fallos. Y una sola cifra engaña:
   hace falta ver qué pasa si el mes va mejor o peor.

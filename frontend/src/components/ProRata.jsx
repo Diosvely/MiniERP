@@ -42,12 +42,12 @@ export default function ProRata({ company, readOnly }) {
       setYears(y.data.map((r) => r.year))
       if (y.data.length && !y.data.some((r) => r.year === Number(year))) setYear(y.data[y.data.length - 1].year)
     })
-  }, [company.id])
+  }, [company.id])   // eslint-disable-line react-hooks/exhaustive-deps -- solo al cambiar de empresa: elegir otro año no vuelve a pedir la lista
 
-  async function load() {
-    if (!taxType) return
-    const { data, error } = await supabase.from('v_pro_rata').select('*')
-      .eq('company_id', company.id).eq('tax_type', taxType).order('year', { ascending: false })
+  // v0.88.0 · leer (sin tocar el estado) y enseñar, por separado: el efecto solo pone en marcha la lectura
+  const read = () => supabase.from('v_pro_rata').select('*')
+    .eq('company_id', company.id).eq('tax_type', taxType).order('year', { ascending: false })
+  async function show({ data, error }) {
     if (error) return setError(error.message)
     setRows(data)
     const current = data.find((r) => r.year === Number(year))
@@ -57,8 +57,13 @@ export default function ProRata({ company, readOnly }) {
       if (c.error) { setCalc(null); setError(c.error.message) } else setCalc(c.data)
     } else setCalc(null)
   }
+  const load = () => (taxType ? read().then(show) : Promise.resolve())
 
-  useEffect(() => { setMessage(''); load() }, [taxType, year])
+  // v0.88.0 · otro impuesto u otro año: el mensaje anterior se borra al pintar (estado derivado, sin efecto)
+  const shown = `${taxType}/${year}`
+  const [shownBefore, setShownBefore] = useState(shown)
+  if (shown !== shownBefore) { setShownBefore(shown); setMessage('') }
+  useEffect(() => { load() }, [taxType, year])   // eslint-disable-line react-hooks/exhaustive-deps -- load lee el impuesto y el año elegidos
 
   async function run(fn, args, ok) {
     setError(''); setMessage(''); setBusy(true)

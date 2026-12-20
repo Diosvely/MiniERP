@@ -54,14 +54,15 @@ export default function Payroll({ company, readOnly }) {
   const name = (x) => (language === 'en' ? x.name_en || x.name : x.name)
   const ym = (d) => `${String(d).slice(5, 7)}/${String(d).slice(0, 4)}`
 
-  async function load() {
-    const [e, r, l, g] = await Promise.all([
-      supabase.from('employees').select('*').eq('company_id', company.id).order('code'),
-      supabase.from('v_payroll_runs').select('*').eq('company_id', company.id).order('period', { ascending: false }),
-      supabase.from('ss_limits').select('*').order('year'),
-      fetchAll(() => supabase.from('gl_accounts').select('id, account_no, name').eq('company_id', company.id)
-        .eq('account_type', 'posting').like('account_no', '57%').order('account_no')),
-    ])
+  // v0.88.0 · leer (sin tocar el estado) y enseñar, por separado: el efecto solo pone en marcha la lectura
+  const read = () => Promise.all([
+    supabase.from('employees').select('*').eq('company_id', company.id).order('code'),
+    supabase.from('v_payroll_runs').select('*').eq('company_id', company.id).order('period', { ascending: false }),
+    supabase.from('ss_limits').select('*').order('year'),
+    fetchAll(() => supabase.from('gl_accounts').select('id, account_no, name').eq('company_id', company.id)
+      .eq('account_type', 'posting').like('account_no', '57%').order('account_no')),
+  ])
+  async function show([e, r, l, g]) {
     const failed = e.error || r.error || l.error || g.error
     if (failed) return setError(failed.code === 'PGRST205' || failed.code === '42P01' ? t('nom.dbMissing') : failed.message)
     setEmployees(e.data ?? []); setRuns(r.data ?? []); setLimits(l.data ?? []); setCash(g.data ?? [])
@@ -73,6 +74,7 @@ export default function Payroll({ company, readOnly }) {
     const last = (r.data ?? []).find((x) => x.status === 'posted' && x.kind !== 'termination')
     if (last) setMonth(nextMonth(last.period))
   }
+  const load = () => read().then(show)
   useEffect(() => { load() }, [company.id])   // eslint-disable-line react-hooks/exhaustive-deps
 
   // Vista previa del mes: el cálculo de cada recibo lo hace la base de datos (erp.payslip_calc)
@@ -81,9 +83,12 @@ export default function Payroll({ company, readOnly }) {
   // v0.79.0 · quien tiene su liquidación contabilizada ya cobró su último mes en el finiquito
   const gone = new Set(runs.filter((r) => r.status === 'posted' && r.kind === 'termination').map((r) => r.termination_of))
   const active = employees.filter((e) => month && activeIn(e, month) && !gone.has(`${e.code} · ${e.name}`))
+  // v0.88.0 · sin mes, con el mes ya contabilizado o sin nadie de alta, no hay vista previa: se vacía al pintar (sin efecto)
+  const noPreview = !month || posted || active.length === 0
+  if (noPreview && preview.length > 0) setPreview([])
   useEffect(() => {
     let alive = true
-    if (!month || posted || active.length === 0) { setPreview([]); return undefined }
+    if (noPreview) return undefined
     Promise.all(active.map((e) => supabase.rpc('payslip_calc', { p_employee: e.id, p_period: period })))
       .then((rs) => {
         if (!alive) return

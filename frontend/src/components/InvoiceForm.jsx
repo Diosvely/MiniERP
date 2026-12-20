@@ -35,6 +35,14 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
 
   const purchase = invoiceType === 'purchase'
 
+  // v0.88.0 · otra empresa u otro tipo de factura: el formulario se vacía al pintar (estado derivado, sin efecto)
+  const formFor = `${company.id}/${invoiceType}`
+  const [formForBefore, setFormForBefore] = useState(formFor)
+  if (formFor !== formForBefore) {
+    setFormForBefore(formFor)
+    setHeader(emptyHeader()); setLines([emptyLine()]); setPreview(null); setError(''); setMessage('')
+  }
+
   useEffect(() => {
     const types = purchase ? ['vendor', 'creditor'] : ['customer', 'debtor']
     // Compras: cuentas de gastos (6) e inmovilizado (2) · Ventas: ingresos (7)
@@ -60,8 +68,7 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
       setTaxes(x.data.map((r) => ({ ...r, exemption_key: keys[r.tax_code] })))
       setWithholdings(w.data)
     })
-    setHeader(emptyHeader()); setLines([emptyLine()]); setPreview(null); setError(''); setMessage('')
-  }, [company.id, invoiceType])
+  }, [company.id, invoiceType, purchase])
 
   useEffect(() => {
     if (!header.partner_id) return

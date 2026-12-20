@@ -30,7 +30,7 @@ export default function Withholdings({ company }) {
         setYears(data.map((r) => r.year))
         if (data.length && !data.some((r) => r.year === Number(year))) setYear(data[data.length - 1].year)
       })
-  }, [company.id])
+  }, [company.id])   // eslint-disable-line react-hooks/exhaustive-deps -- solo al cambiar de empresa: elegir otro año no vuelve a pedir la lista
 
   useEffect(() => {
     Promise.all([

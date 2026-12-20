@@ -8,7 +8,7 @@
 --      nominal (5208 D / 572 H) y la devolución; se deshace y se repite repercutiendo la comisión;
 --   3. factoring sin recurso: baja del crédito (572 + 6657 + 626 / 430), la factura cobrada; se anula y vuelve;
 --   4. factoring con recurso: 432 y 5209; el factor cobra (5209 D / 432 H); se deshace; el factor devuelve la factura
---      (4315 D / 432 H y 5209 D / 572 H);
+--      (430 D / 432 H y 5209 D / 572 H; v0.88.0, AF-61);
 --   5. el auditor avisa de los efectos vencidos sin su paso; SEG-35: la conciliación no registra contra la 5208/5209;
 --   6. otro usuario no descuenta ni cede nada.
 -- =====================================================================
@@ -146,7 +146,7 @@ end $$;
 do $$
 declare e uuid := (select v from public.ctx where k = 'empresa'); cli uuid := (select v from public.ctx where k = 'cliente');
         f3 uuid := (select v from public.ctx where k = 'f3'); f4 uuid := (select v from public.ctx where k = 'f4');
-        fs uuid; fc uuid; c430 text; b572 numeric;
+        fs uuid; fc uuid; c430 text; b572 numeric; b430 numeric;
 begin
   c430 := (select g.account_no from erp.gl_accounts g join erp.business_partners b on b.gl_account_id = g.id where b.id = cli);
   b572 := public.mayor(e, '57200001');
@@ -178,9 +178,12 @@ begin
   perform erp.settle_bill(fc, '2026-05-15');
   assert public.mayor(e, '43200001') = 0 and public.mayor(e, '52090001') = 0 and public.estado(fc) = 'paid', 'el cliente paga al factor';
   perform erp.undo_bill_step(fc);
+  b430 := public.mayor(e, c430);
   perform erp.bill_unpaid(fc, '2026-05-15');
   assert public.mayor(e, '43200001') = 0 and public.mayor(e, '52090001') = 0, 'el factor devuelve la factura';
-  assert public.mayor(e, '43150001') = 1070 and public.mayor(e, '57200001') = b572 + 1050 - 1070, 'nos carga lo adelantado; la deuda, a la 4315';
+  -- v0.88.0 (AF-61): una factura cedida no es un efecto: vuelve al cliente (430 D / 432 H), no a la 4315
+  assert public.mayor(e, c430) = b430 + 1070 and public.mayor(e, '43150001') = 0 and public.mayor(e, '57200001') = b572 + 1050 - 1070,
+    'nos carga lo adelantado; la deuda vuelve al cliente (430)';
   raise notice 'OK  · 3-4. factoring sin recurso (baja) y con recurso (432/5209; cobro y devolución)';
 end $$;
 

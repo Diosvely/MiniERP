@@ -2,6 +2,29 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [0.88.0] - 2026-12-20
+### Cambiado
+- **Cierre y limpieza: pendientes resueltos** (ADR 0099, diseño v0.88.0; decisiones del planificador):
+  - **AF-45:** cerrar el ejercicio con el paso «financiación» pendiente (intereses sin devengar, préstamos sin
+    reclasificar a corto o cuotas vencidas) da el aviso `financing_pending`; se cierra solo aceptando los avisos;
+  - **AF-61:** el factoring con recurso devuelto va a **430 D / 432 H** (antes 4315), con la comisión repercutida
+    también a la 430, y el cobro posterior sale de la 430 (`erp.bill_unpaid_account`);
+  - textos: AF-42 (el diferido, al tipo del ejercicio, se avisa), AF-54 (la previsión no incluye el modelo 202), AF-55,
+    AF-59 y AF-62 (sin «pendiente»), AF-60 (la comisión repercutida, sin IVA), AF-64 (periodo medio de pago, criterio
+    del ERP) y AF-91 (contrato corto bajo el mínimo: 0 %, con su duda), en es.js, en.js y los ADR 0040, 0070, 0071,
+    0073, 0074, 0076, 0077, 0089 y 0096. AF-68 sigue como parámetro.
+- **Código sin avisos:** el lint pasa de 57 avisos a 0 sin cambiar el comportamiento (las cargas leen y enseñan por
+  separado; los reinicios, con estado derivado al pintar) y `npm run lint` lleva `--max-warnings 0`.
+- La clave del CAPTCHA pasa a `src/captcha.js`.
+- README: el estado actual en un párrafo.
+### Añadido
+- `scripts/crear-releases.sh` y el flujo manual **«Releases»** de GitHub Actions: la etiqueta y la Release de cada
+  versión desde la v0.45.0, sobre su commit de fusión y con su apartado del CHANGELOG.
+- Textos de los avisos del cierre `financing_pending` y `grants_not_imputed` (este último salía sin texto).
+- Migración **0127**; pruebas **fase 111** (y fase 91 ajustada en la devolución del factoring) y `tests/lint.test.js`.
+### Quitado
+- La tesorería del mes (AF-120) sale del plan: con las facturas del caso sin cobrar ni pagar saldría absurda.
+
 ## [0.87.0] - 2026-12-20
 ### Añadido
 - **Pronóstico II: ¿acertó la previsión? Acierto y escenarios** (ADR 0098, diseño v0.87.0; criterios de Control AF-117:

@@ -28,7 +28,7 @@ siempre las mismas cuatro causas: tránsito, gastos e ingresos del banco, cobros
 3. **Registrar desde la conciliación (K3)** (`erp.post_bank_line`): una comisión (626 D / 572 H) o unos intereses
    (572 D por el neto + 473 D por la retención / 769 H por el bruto), ya emparejados. Clientes, proveedores, otra 57,
    anticipos e impuestos, no: van por su módulo. La retención de los intereses se calcula con el porcentaje que se
-   escriba (19 % por defecto en la pantalla; **pendiente de validar por Diosvely**, A3).
+   escriba (19 % por defecto en la pantalla; comprobado en la v0.88.0, AF-55: art. 128.6.a LIS).
 4. **El estado de conciliación** (`erp.reconciliation_report`): saldo del banco − lo del banco sin pareja + lo de la
    contabilidad sin pareja = saldo de la 572.
 5. **Cerrar (K4)** solo si cuadra y no queda nada del banco sin explicar; cerrada no se toca. Se reabre con motivo y
@@ -68,3 +68,9 @@ siempre las mismas cuatro causas: tránsito, gastos e ingresos del banco, cobros
 - **Por qué se concilia antes de cerrar el mes:** las comisiones y los intereses van a la PyG de ese mes.
 - **Practicamos con extractos inventados** porque el Mini ERP es un laboratorio: el método es el mismo que con los de
   verdad.
+
+## Actualización v0.88.0 (ADR 0099, 20-12-2026)
+
+- **AF-55 · la retención del 19 % de los intereses, comprobada.** Control lo comprobó: los intereses de una cuenta
+  bancaria que cobra una sociedad llevan la retención del 19 % (art. 128.6.a LIS). Se quita
+  el «pendiente».

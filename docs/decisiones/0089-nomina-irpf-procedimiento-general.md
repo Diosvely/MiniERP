@@ -93,3 +93,10 @@ trae cambios). Si el año no tiene parámetros, el ERP no calcula: avisa. Es lo 
 
 **El recibo explicado:** ① empresa · ② trabajador · ③ lo que gana · ④ lo que le quitan · ⑤ las bases · ⑥ lo que cobra ·
 ⑦ lo que paga la empresa además · ⑧ lo que cuesta. Cada línea con un «?» que dice qué es y cómo se calcula.
+
+## Actualización v0.88.0 (ADR 0099, 20-12-2026)
+
+- **AF-91 · contrato de menos de un año que no llega al mínimo para retener: 0 %.** Si las retribuciones del año no
+  pasan del límite excluyente (art. 81 RIRPF), no se retiene, aunque el contrato sea corto: el tipo mínimo del 2 % del
+  art. 86.2 RIRPF solo rige cuando hay que retener. El algoritmo de la AEAT mira primero esa exención.
+  *Pendiente de validar por Diosvely con el simulador de retenciones de la AEAT* (la duda se deja escrita aquí).

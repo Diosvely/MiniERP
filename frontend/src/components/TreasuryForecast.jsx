@@ -28,18 +28,20 @@ export default function TreasuryForecast({ company, readOnly }) {
   const [editing, setEditing] = useState(null)
   const [busy, setBusy] = useState(false)
 
-  async function load() {
-    const [f, i, k] = await Promise.all([
-      supabase.rpc('cash_forecast', { p_company: company.id, p_date: date, p_mode: mode }),
-      supabase.from('cash_forecast_items').select('id, item_date, amount, description, repeat, repeat_until')
-        .eq('company_id', company.id).order('item_date'),
-      supabase.rpc('bills_risk', { p_company: company.id }),
-    ])
+  // v0.88.0 · leer (sin tocar el estado) y enseñar, por separado: el efecto solo pone en marcha la lectura
+  const read = () => Promise.all([
+    supabase.rpc('cash_forecast', { p_company: company.id, p_date: date, p_mode: mode }),
+    supabase.from('cash_forecast_items').select('id, item_date, amount, description, repeat, repeat_until')
+      .eq('company_id', company.id).order('item_date'),
+    supabase.rpc('bills_risk', { p_company: company.id }),
+  ])
+  function show([f, i, k]) {
     if (f.error || i.error) return setError((f.error || i.error).message)
     setRisk(k.data ?? [])
     setRows(f.data ?? [])
     setItems(i.data ?? [])
   }
+  const load = () => read().then(show)
   useEffect(() => { load() }, [company.id, mode])   // eslint-disable-line react-hooks/exhaustive-deps
 
   async function save() {

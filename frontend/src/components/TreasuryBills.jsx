@@ -34,23 +34,25 @@ const num = (v) => Number(String(v ?? '').replace(',', '.')) || 0
 function useBillsData(company) {
   const [data, setData] = useState({ bills: [], events: [], remittances: [], items: [], cash: [] })
   const [error, setError] = useState('')
-  async function load() {
-    const [b, ev, r, o, c] = await Promise.all([
-      supabase.from('bills').select('id, direction, instrument, bill_no, partner_id, issue_date, due_date, amount, status, expenses, remittance_id, business_partners(name)')
-        .eq('company_id', company.id).order('due_date').order('bill_no'),
-      supabase.from('bill_events').select('bill_id, seq, event, event_date, from_status, to_status, fee, charged, undone_on, entry_id').eq('company_id', company.id).order('seq'),
-      supabase.from('bill_remittances').select('id, kind, remit_date, cancelled_on, description, entry_id, interest, fee, with_recourse, gl_accounts(account_no, name)')
-        .eq('company_id', company.id).order('remit_date', { ascending: false }),
-      supabase.rpc('open_items', { p_company: company.id }),
-      fetchAll(() => supabase.from('gl_accounts').select('account_no, name, blocked, cash_accounts(active)')
-        .eq('company_id', company.id).eq('account_type', 'posting').like('account_no', '57%').order('account_no')),
-    ])
+  // v0.88.0 · leer (sin tocar el estado) y enseñar, por separado: el efecto solo pone en marcha la lectura
+  const read = () => Promise.all([
+    supabase.from('bills').select('id, direction, instrument, bill_no, partner_id, issue_date, due_date, amount, status, expenses, remittance_id, business_partners(name)')
+      .eq('company_id', company.id).order('due_date').order('bill_no'),
+    supabase.from('bill_events').select('bill_id, seq, event, event_date, from_status, to_status, fee, charged, undone_on, entry_id').eq('company_id', company.id).order('seq'),
+    supabase.from('bill_remittances').select('id, kind, remit_date, cancelled_on, description, entry_id, interest, fee, with_recourse, gl_accounts(account_no, name)')
+      .eq('company_id', company.id).order('remit_date', { ascending: false }),
+    supabase.rpc('open_items', { p_company: company.id }),
+    fetchAll(() => supabase.from('gl_accounts').select('account_no, name, blocked, cash_accounts(active)')
+      .eq('company_id', company.id).eq('account_type', 'posting').like('account_no', '57%').order('account_no')),
+  ])
+  function show([b, ev, r, o, c]) {
     const failed = b.error || ev.error || r.error || o.error || c.error
     if (failed) return setError(failed.message)
     setError('')
     setData({ bills: b.data ?? [], events: ev.data ?? [], remittances: r.data ?? [], items: o.data ?? [],
               cash: (c.data ?? []).filter((a) => !a.blocked && [a.cash_accounts].flat()[0]?.active !== false) })
   }
+  const load = () => read().then(show)
   useEffect(() => { load() }, [company.id])   // eslint-disable-line react-hooks/exhaustive-deps
   return { ...data, error, setError, load }
 }

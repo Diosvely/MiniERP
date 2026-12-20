@@ -28,30 +28,36 @@ export default function YearClosing({ company, readOnly }) {
   const m = (v) => money(v, language)
   const isAdmin = !readOnly && company.my_role === 'admin'
 
-  async function loadYears(keep) {
-    const { data, error } = await supabase.from('fiscal_years').select('year, status')
-      .eq('company_id', company.id).order('year')
+  // v0.88.0 · leer (sin tocar el estado) y enseñar, por separado: los efectos solo ponen en marcha la lectura
+  const readYears = () => supabase.from('fiscal_years').select('year, status')
+    .eq('company_id', company.id).order('year')
+  const loadYears = (keep) => readYears().then((r) => showYears(r, keep))
+  function showYears({ data, error }, keep) {
     if (error) return setError(error.message)
     setYears(data)
     // Por defecto, el ejercicio abierto más antiguo: los ejercicios se cierran en orden
     if (!keep) setYear(data.find((y) => y.status === 'open')?.year ?? data[data.length - 1]?.year ?? null)
   }
 
-  async function load() {
-    if (!year) return
-    const [p, k, h] = await Promise.all([
-      supabase.rpc('year_closing_preview', { p_company: company.id, p_year: Number(year) }),
-      supabase.rpc('closing_checklist', { p_company: company.id, p_year: Number(year) }),
-      supabase.from('v_year_closings').select('*').eq('company_id', company.id)
-        .order('year', { ascending: false }).order('created_at', { ascending: false }),
-    ])
+  // v0.88.0 · leer (sin tocar el estado) y enseñar, por separado: el efecto solo pone en marcha la lectura
+  const read = () => Promise.all([
+    supabase.rpc('year_closing_preview', { p_company: company.id, p_year: Number(year) }),
+    supabase.rpc('closing_checklist', { p_company: company.id, p_year: Number(year) }),
+    supabase.from('v_year_closings').select('*').eq('company_id', company.id)
+      .order('year', { ascending: false }).order('created_at', { ascending: false }),
+  ])
+  function show([p, k, h]) {
     if (p.error) { setData(null); setError(p.error.message) } else { setError(''); setData(p.data) }
     if (!h.error) setHistory(h.data)
     setSteps(k.error ? [] : (k.data ?? []))
   }
+  const load = () => (year ? read().then(show) : Promise.resolve())
 
-  useEffect(() => { loadYears(false) }, [company.id])
-  useEffect(() => { setAccept(false); setConfirming(null); load() }, [year])
+  useEffect(() => { loadYears(false) }, [company.id])   // eslint-disable-line react-hooks/exhaustive-deps -- loadYears solo depende de la empresa
+  // Otro ejercicio: se quitan la aceptación de los avisos y la confirmación pendiente al pintar (estado derivado, sin efecto)
+  const [yearBefore, setYearBefore] = useState(year)
+  if (year !== yearBefore) { setYearBefore(year); setAccept(false); setConfirming(null) }
+  useEffect(() => { load() }, [year])   // eslint-disable-line react-hooks/exhaustive-deps -- load lee el ejercicio elegido
 
   async function run(fn, args, okText) {
     setError(''); setMessage(''); setBusy(true)

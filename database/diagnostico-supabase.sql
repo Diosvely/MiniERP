@@ -1,5 +1,5 @@
 -- =====================================================================
--- DIAGNÓSTICO DE SUPABASE · migraciones 0001 … 0126 (GENERADO por scripts/generar-diagnostico.sh: no editar)
+-- DIAGNÓSTICO DE SUPABASE · migraciones 0001 … 0127 (GENERADO por scripts/generar-diagnostico.sh: no editar)
 -- ---------------------------------------------------------------------
 -- Pégalo en el SQL Editor de Supabase y pulsa Run. SOLO LEE: no cambia nada.
 -- Devuelve una fila por cada diferencia con el repositorio. Ninguna fila («No rows returned») = todo al día.
@@ -59,7 +59,8 @@ f(sig, hash) as (values
   ('erp.bill_post(uuid,date,text,text,jsonb)', '0315a90f631e476c4eb7f0abacc6466c'),
   ('erp.bill_root(text,text)', '6cfb57efe1a29af469ea0555caccde3d'),
   ('erp.bill_state_account(erp.bills,text)', '6cb3bece3d56f5931f2cff5d8ba93811'),
-  ('erp.bill_unpaid(uuid,date,numeric,boolean)', 'c7b4c7d052f1261b10c7ef0a1cf08303'),
+  ('erp.bill_unpaid(uuid,date,numeric,boolean)', '95dc1f2d21feea83e8dc1708cfdf3e9b'),
+  ('erp.bill_unpaid_account(erp.bills)', '6944c2aca1ee5b560bed8b1d471169df'),
   ('erp.bills_risk(uuid)', '89a5b01490ff8dbd1b81367f8aba131e'),
   ('erp.budget_cash(uuid,date,date)', '773c4b001df712154d58454f690dba9b'),
   ('erp.budget_cash_at(uuid,date)', '88769a23e3240f8bbc31a8e66aab4df9'),
@@ -435,7 +436,7 @@ f(sig, hash) as (values
   ('erp.ratio_parts(uuid,integer)', 'a9585c23ac1c5f17f0dac869d0d77828'),
   ('erp.reclassify_provision(uuid,date)', '941b90cf82e0921bd84a43667f65649a'),
   ('erp.reconciliation_report(uuid)', '4cb9a31fa3fb982bf9b84a0e6b8cb8fb'),
-  ('erp.recover_bill(uuid,date,text)', 'd489e99f9b4bbb9560f04ae223ab3a8a'),
+  ('erp.recover_bill(uuid,date,text)', '21fa5adea0cbdc7b810c0de6a09a6cc7'),
   ('erp.remit_bills(uuid,text,date,uuid[],text)', 'da35672202ccb3cd21e3f512660a2a0f'),
   ('erp.reopen_cost_month(uuid)', 'b4defd1319b0c552eca57293cbf27664'),
   ('erp.reopen_fiscal_year(uuid,integer)', '926de264da3931c6eb58624192b4c612'),
@@ -606,7 +607,7 @@ f(sig, hash) as (values
   ('erp.work_period(uuid)', '6263e0d23141bd2a8d5a2e8211c4e02b'),
   ('erp.write_off_receivable(jsonb)', '6e03255e649268233e9707bfd141fe42'),
   ('erp.year_account_balances(uuid)', 'cf8aba8d6821e92e0b7818c3092732a7'),
-  ('erp.year_closing_preview(uuid,integer)', 'a82457a20fdd601ee947e6e34b691ded')),
+  ('erp.year_closing_preview(uuid,integer)', 'fe1fd2bd45b643e62c7c3a201794abc9')),
 c(key) as (values ('debit'), ('credit'), ('doubleEntry'), ('entry'), ('draft'), ('posting'), ('reversal'), ('subaccount'), ('chart'), ('partner'), ('fiscalYear'), ('closing'), ('journal'), ('ledger'), ('trialBalance'), ('inverseBalance'), ('balance'), ('pyg'), ('equity'), ('cashflow'), ('ratio'), ('workingCapital'), ('depreciation'), ('vat'), ('igic'), ('inputTax'), ('outputTax'), ('taxBase'), ('invoice'), ('creditMemo'), ('settlement'), ('prorata'), ('reverseCharge'), ('surcharge'), ('withholding'), ('openItem'), ('aging'), ('controlledAccount'), ('controlMode'), ('auditCheck'), ('fixedAsset'), ('netBookValue'), ('deferral'), ('badDebt'), ('provision'), ('assetImpairment'), ('inventoryChange'), ('accrual'), ('payroll'), ('socialSecurity'), ('taxForm'), ('thirdPartyReturn'), ('exercise'), ('operationCatalog'), ('taxableBase'), ('temporaryDifference'), ('currentTax'), ('deferredTax'), ('legalReserve'), ('interimDividend'), ('sharePremium'), ('uncalledCapital'), ('amortizedCost'), ('effectiveRate'), ('financeLease'), ('debtMaturity'), ('capitalGrant'), ('refundableGrant'), ('groupsEightNine'), ('equityStatement')),
 k(code) as (values ('vat_input'), ('vat_output'), ('tax_forms_settlements'), ('tax_quota'), ('withholdings'), ('partners'), ('form347_missing_vat'), ('anomalies'), ('assets_ledger'), ('assets_pending'), ('adjustments_ledger'), ('accruals_unreversed'), ('impairments_collected'), ('provisions_ledger'), ('provisions_review'), ('inventory_ledger'), ('payroll_ledger'), ('financing_ledger'), ('tax_territory'), ('grants_ledger'), ('advances_ledger'), ('bank_reconciliation'), ('bills_overdue'), ('controlled'), ('sources_review')),
 s(key) as (values ('aeat303'), ('aeat347faq'), ('aeat390'), ('aeat390manual'), ('atc420'), ('atc425'), ('cotizacion2026'), ('ley20_1991'), ('lgss'), ('lirpf'), ('lis'), ('liva'), ('lsc'), ('pgc'), ('pgcmodelos'), ('pgcpymes'), ('rd1065'), ('rirpf'), ('riva')),

@@ -65,7 +65,9 @@ do $$ declare r jsonb; e uuid; begin
   assert (select count(distinct n) from erp.case_entries where company_id = e and n between 38 and 41) = 4, 'pasos 38 a 41 del caso';
   assert (select count(*) from erp.case_steps where case_key = 'salsas_laurisilva' and n = 42 and phase = 'closing'
           and checklist_code = 'financial_assets') = 1, 'el paso 42 (cierre) va con el asistente';
-  assert not exists (select 1 from erp.journal_entries where company_id = e and posting_date = '2026-12-31'), 'el 31-12 no está hecho: lo hace quien estudia';
+  -- v0.90.0: el 31-12 el caso solo trae la cuota 6 del leasing (factura y pago); el cierre lo hace quien estudia
+  assert not exists (select 1 from erp.journal_entries where company_id = e and posting_date = '2026-12-31'
+                     and description not like 'Cuota 6/48%' and description not like 'Pago factura AFF-2026-06%'), 'el 31-12 no está hecho: lo hace quien estudia';
   insert into public.num values ('entries', (select count(*) from erp.journal_entries where company_id = e));
   -- cargar otra vez no duplica nada
   perform erp.fa_case_salsas(e);
@@ -132,7 +134,8 @@ do $$ declare e uuid := (select v from public.ctx where k = 'E'); i numeric; g n
   assert public.saldo(e, '251') = 4830.73, '251 4.830,73';
   assert public.saldo(e, '540') = 5400.00, '540 5.400';
   assert public.saldo(e, '546') = 75.00, '546 75';
-  assert public.saldo(e, '57200001') = 19750 - 12717.80, 'banco 19.750 − 12.717,80 = 7.032,20';
+  -- v0.90.0: el banco también paga las 6 cuotas del leasing (4.314,36)
+  assert public.saldo(e, '57200001') = 19750 - 12717.80 - 4314.36, 'banco 19.750 − 12.717,80 − 4.314,36 (leasing) = 2.717,84';
   assert (select amount from erp.financial_statement(e, 2026, 'balance') where code = 'ANC.V') = 7430.73, 'balance: inversiones financieras a largo 2.600 + 4.830,73';
   assert (select amount from erp.financial_statement(e, 2026, 'balance') where code = 'AC.IV') = 5475.00, 'balance: a corto 5.400 + 75';
   assert (select (x#>>'{state,carrying}')::numeric from jsonb_array_elements(erp.fa_overview(e)->'assets') x where x->>'code' = 'PART-01') = 2600,

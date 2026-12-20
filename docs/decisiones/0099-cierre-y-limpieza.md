@@ -106,3 +106,11 @@ Tres ejemplos de esta versión:
 - v0.89 instrumentos financieros; v0.90 inmovilizado completo, leasing y moneda extranjera; v0.91 Power BI y el nombre
   nuevo.
 - Después de fusionar, lanzar una vez el flujo «Releases» con «0.45.0»; en cada versión siguiente, otra vez.
+
+## Actualización v0.89.0 (ADR 0100, 20-12-2026)
+
+- **Delegación.** Desde el 20-12-2026, Diosvely delega en el planificador las decisiones de criterio; las normas no
+  leídas en la fuente original siguen como pendientes de validar.
+- **AF-122.** Por esa regla vuelve el «pendiente de validar» de **AF-59** (subcuentas 6653 y 6657) y **AF-60** (comisión
+  de devolución sin IVA) en los ADR 0073 y 0074: solo había fuente secundaria. **AF-62** (ciclo del dinero) se queda sin
+  pendiente: es un criterio de gestión, no una norma, y lo decidió el planificador por delegación.

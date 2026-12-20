@@ -65,3 +65,13 @@ impagado. El Mini ERP cobraba y pagaba facturas, pero no tenía efectos, y el PG
 - **AF-59 · las subcuentas de la 665.** 6653 «Intereses por descuento de efectos en otras entidades de crédito» y 6657
   «Intereses por operaciones de factoring con otras entidades de crédito» son las del cuadro de cuentas del PGC
   (4.ª parte). Se quita el «pendiente».
+
+## Actualización v0.89.0 (ADR 0100, 20-12-2026) · vuelve el «pendiente»
+
+Control (AF-122) avisó de que la v0.88.0 quitó estos «pendiente» sin leer la norma en su fuente original. El criterio
+desde el 20-12-2026 (ADR 0099): las normas que no se han leído en la fuente original no se dan por validadas.
+
+- **AF-59 · subcuentas 6653 y 6657:** **pendiente de validar por Diosvely** con el cuadro de cuentas del PGC (solo hay
+  fuente secundaria). El cálculo no cambia.
+- **AF-60 · comisión de devolución repercutida sin IVA (art. 78.Tres.1.º LIVA):** **pendiente de validar por Diosvely**
+  con el texto de la ley (solo hay fuente secundaria); en el IGIC, igual. El cálculo no cambia.

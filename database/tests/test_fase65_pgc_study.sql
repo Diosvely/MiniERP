@@ -75,7 +75,9 @@ begin
   assert not exists (select 1 from erp.coa_template t where
       (length(t.account_no) = 1 and not exists (select 1 from erp.pgc_groups g where g.grp = t.account_no))
    or (length(t.account_no) = 2 and not exists (select 1 from erp.pgc_subgroups s where s.subgroup = t.account_no))
-   or (length(t.account_no) = 3 and not exists (select 1 from erp.pgc_accounts a where a.account like t.account_no || '_'))
+   -- v0.89.0 · la 296 (deterioro de participaciones a largo plazo a coste) la añade la 0128 sin subcuentas en el PGC de
+   -- estudio: queda pendiente de validar con el cuadro del PGC PYMES (AF-124, ADR 0100)
+   or (length(t.account_no) = 3 and t.account_no <> '296' and not exists (select 1 from erp.pgc_accounts a where a.account like t.account_no || '_'))
    or (length(t.account_no) = 4 and not exists (select 1 from erp.pgc_accounts a where a.account = t.account_no))),
     'cada cuenta de la plantilla está en el PGC de estudio';
   assert not exists (select 1 from erp.coa_template t join erp.pgc_accounts a on a.account = t.account_no where a.name <> t.name),

@@ -151,6 +151,11 @@ La lista completa de funciones, por áreas. Antes estaba en el README. Volver al
 - **Financiación**: préstamos a coste amortizado con el tipo de interés efectivo (las comisiones, dentro de los
   intereses: NRV 9.ª) y arrendamiento financiero (NRV 8.ª) con la ficha del activo en Inmovilizado y cada cuota como
   factura de la entidad con su IVA / IGIC; deuda a corto y a largo, intereses devengados y reclasificación al cierre.
+- **Inversiones financieras** (v0.89.0, plan PYMES, NRV 8.ª): tres cajas elegidas al comprar y sin cambio posterior.
+  Mantenidos para negociar a valor razonable (763 / 663; la comisión de compra a la 669); coste amortizado con el tipo
+  de interés efectivo y su tabla (el cupón devengado a la 546); coste menos deterioro (696 / 296). Dividendos con
+  retención (el de beneficios anteriores a la compra reduce la inversión), cierre (paso 11 del asistente) y venta
+  (766 / 666).
 - **Subvenciones** (NRV 18.ª): de capital, vinculadas a su activo e imputadas con su amortización (840 / 746) netas
   del impuesto futuro (8301 / 479), y a la explotación (740); reintegrables como deuda (522 / 172); los grupos 8 y 9 se
   regularizan contra la 130 al cierre, y la baja del activo imputa lo pendiente.

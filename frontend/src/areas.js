@@ -24,6 +24,7 @@ export const AREAS = [
     { id: 'collect', items: ['payments'] },
     { id: 'cash', items: ['treasury', 'treasury/forecast', 'treasury/reconcile'] },
     { id: 'bills', items: ['treasury/bills', 'treasury/remittances'] },   // v0.64.0 · cartera de efectos
+    { id: 'invest', items: ['investments'] },   // v0.89.0 · inversiones financieras (ADR 0100)
   ] },
   { id: 'taxes', groups: [
     { id: 'vat', items: ['settlement', 'forms', 'prorata'] },

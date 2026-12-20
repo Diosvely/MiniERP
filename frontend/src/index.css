@@ -3218,3 +3218,41 @@ button.importe-tipo { position: relative; }
   .tabla-acierto td:first-child, .tabla-escenarios td:first-child { min-width: 120px; }
   .tabla-acierto .col-barra, .tabla-acierto small.bloque { display: none; }
 }
+
+/* v0.89.0 · Inversiones financieras: las tres cajas del plan PYMES (ADR 0100) */
+.cajas-inversion { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 12px 0; }
+.caja-inversion { border: 1px solid var(--borde); border-top: 4px solid var(--caja, var(--primario)); border-radius: 10px; padding: 12px 14px;
+  background: var(--tarjeta); display: flex; flex-direction: column; gap: 4px; }
+.caja-inversion h3 { margin: 0 0 2px; font-size: 1.05rem; }
+.caja-inversion p { margin: 0; }
+.caja-trading { --caja: var(--tablero-ambar); }
+.caja-amortized_cost { --caja: var(--tablero-azul); }
+.caja-cost { --caja: var(--tablero-verde); }
+.caja-como { font-weight: 600; color: var(--texto); }
+.caja-cuentas { color: var(--suave); }
+.caja-lista { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.caja-lista button { width: 100%; display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: baseline; text-align: left; }
+.caja-lista button.seleccionado { border-color: var(--caja, var(--primario)); box-shadow: inset 3px 0 0 var(--caja, var(--primario)); }
+.caja-nombre { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.caja-total { margin-top: auto; padding-top: 8px; border-top: 1px dashed var(--borde); text-align: right; }
+.datos-inversion { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 6px 16px; margin: 8px 0 12px; }
+.datos-inversion div { border-bottom: 1px solid var(--borde); padding: 4px 0; }
+.datos-inversion dt { font-size: .8rem; color: var(--suave); }
+.datos-inversion dd { margin: 0; }
+.tabla-tie td small { color: var(--suave); }
+.acciones-inversion { margin-top: 12px; display: grid; gap: 10px; }
+.grupo-accion { border: 1px solid var(--borde); border-radius: 8px; padding: 8px 12px; }
+.grupo-accion legend { font-weight: 600; padding: 0 4px; }
+.elige-caja { border: 0; padding: 0; margin: 0 0 8px; display: grid; gap: 6px; }
+.elige-caja legend { font-weight: 600; margin-bottom: 4px; }
+.campo-mini { display: flex; flex-direction: column; font-size: .85rem; gap: 2px; }
+.campo-mini input { max-width: 9rem; }
+/* En el móvil, cada activo del cierre es una tarjeta (sin desplazar la tabla a los lados) */
+@media (max-width: 640px) {
+  .tabla-cierre-inv thead { display: none; }
+  .tabla-cierre-inv, .tabla-cierre-inv tbody, .tabla-cierre-inv tr, .tabla-cierre-inv td { display: block; width: 100%; }
+  .tabla-cierre-inv tr { border: 1px solid var(--borde); border-radius: 8px; padding: 6px 10px; margin-bottom: 8px; }
+  .tabla-cierre-inv td { border: 0; padding: 3px 0; text-align: left; }
+  .tabla-cierre-inv td[data-label]::before { content: attr(data-label); display: block; font-size: .75rem; color: var(--suave); }
+  .tabla-cierre-inv td.num { text-align: left; }
+}

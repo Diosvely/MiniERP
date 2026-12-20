@@ -26,6 +26,7 @@ import YearClosing from './YearClosing'
 import CorporateTax from './CorporateTax'
 import Equity from './Equity'
 import Financing from './Financing'
+import Investments from './Investments'
 import Grants from './Grants'
 import EquityStatement from './EquityStatement'
 import CaseStudy from './CaseStudy'
@@ -334,6 +335,7 @@ export default function CompanyView({ company: base, readOnly, canPublish, isOwn
         {section === 'closing' && <YearClosing company={company} readOnly={readOnly} />}
         {section === 'equity' && <Equity company={company} readOnly={readOnly} />}
         {section === 'financing' && <Financing company={company} readOnly={readOnly} />}
+        {section === 'investments' && <Investments company={company} readOnly={readOnly} />}
         {section === 'grants' && <Grants company={company} readOnly={readOnly} />}
         {section === 'ecpn' && <EquityStatement company={company} />}
         {section === 'case' && <CaseStudy company={company} />}

@@ -6,6 +6,8 @@ import { money, shortDate } from '../format'
 import { nameOf, quantity, unitMoney } from '../costs'
 import { FORECAST_ROWS, KINDS, kindShares } from '../forecast'
 import ForecastBar from './ForecastBar'
+import ForecastAccuracy from './ForecastAccuracy'
+import ForecastScenarios from './ForecastScenarios'
 import ErrorBox from './ErrorBox'
 import Loading from './Loading'
 
@@ -15,9 +17,30 @@ import Loading from './Loading'
 // al presupuesto. Cada importe dice de qué tipo es (color y texto) y se puede abrir para ver de dónde sale
 // (erp.forecast_zoom). «Guardar foto» guarda la previsión con sus líneas (erp.save_forecast), con un diálogo antes.
 // No crea asientos ni es una PyG: es una previsión de gestión.
+// v0.87.0 · PRONÓSTICO II (ADR 0098): tres pestañas. «Previsión» (la de la v0.86), «¿Acertó?» (la foto frente al cierre
+// real, erp.forecast_accuracy_calc) y «Escenarios» (optimista, base y pesimista, erp.forecast_scenarios).
 const dbMissing = (e) => e && ['PGRST202', '42883', 'PGRST205', '42P01'].includes(e.code)
+const TABS = ['now', 'accuracy', 'scenarios']
 
 export default function Forecast({ company, readOnly }) {
+  const { t } = useI18n()
+  const [tab, setTab] = useState('now')
+  return (
+    <>
+      <div className="pestanas pestanas-presupuesto" role="tablist" aria-label={t('pron.tabsLabel')}>
+        {TABS.map((k) => (
+          <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? 'activa' : ''} onClick={() => setTab(k)}>
+            {t(`pron.tab.${k}`)}
+          </button>))}
+      </div>
+      {tab === 'now' && <ForecastNow company={company} readOnly={readOnly} />}
+      {tab === 'accuracy' && <ForecastAccuracy company={company} readOnly={readOnly} />}
+      {tab === 'scenarios' && <ForecastScenarios company={company} readOnly={readOnly} />}
+    </>
+  )
+}
+
+function ForecastNow({ company, readOnly }) {
   const { t, language } = useI18n()
   const notice = useNotice()
   const [cutoff, setCutoff] = useState(null)
@@ -228,7 +251,7 @@ export default function Forecast({ company, readOnly }) {
               <tbody>
                 {snapshots.map((s) => (
                   <tr key={s.id}>
-                    <td>{shortDate(s.cutoff_date)}</td><td className="num">{m(s.result)}</td>
+                    <td>{shortDate(s.cutoff_date)}{s.scenario && s.scenario !== 'base' && <small className="ayuda"> · {t(`pron.acc.scenario.${s.scenario}`)}</small>}</td><td className="num">{m(s.result)}</td>
                     <td className="num">{s.budget_result == null ? '—' : m(s.budget_result)}</td><td className="num">{s.lines}</td>
                     <td>{new Date(s.created_at).toLocaleString(language === 'en' ? 'en-GB' : 'es-ES', { dateStyle: 'short', timeStyle: 'short' })}</td>
                   </tr>))}

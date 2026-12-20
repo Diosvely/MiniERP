@@ -55,7 +55,9 @@ do $$ declare r jsonb; e uuid; begin
     ('slips', (select count(*) from erp.payslips where company_id = e));
   assert (select count(*) from erp.customer_orders where company_id = e) = 3, 'tres líneas de pedidos confirmados';
   assert (select count(*) from erp.fixed_contracts where company_id = e) = 2, 'seguro y gestoría';
-  assert (select sum(quantity) from erp.invoice_lines where company_id = e and product_id is not null) = 390,
+  -- v0.87.0: el caso ya trae también las ventas del 16 al 31 de mayo (el cierre real); se cuentan las del 1 al 15
+  assert (select sum(il.quantity) from erp.invoice_lines il join erp.invoices i on i.id = il.invoice_id
+          where il.company_id = e and il.product_id is not null and i.invoice_date <= '2026-05-15') = 390,
     'facturadas del 1 al 15 de mayo: 390 cajas';
   assert exists (select 1 from erp.case_entries where company_id = e and n = 34), 'paso 34: las ventas de mayo';
   assert (erp.forecast_snapshots(e)->>'default_cutoff')::date = date '2026-05-15', 'la fecha de corte del caso: 15-05-2026';
@@ -127,7 +129,7 @@ end $$;
 do $$ declare e uuid := (select v from public.ctx where k = 'E'); r jsonb; begin
   r := erp.payroll_preview(e, '2026-05-01');
   assert (r->>'employer_cost')::numeric = 14019.41, 'nómina de mayo en borrador: 14.019,41 (misma plantilla y horas que abril)';
-  assert jsonb_array_length(r->'employees') = 6 and not (r->>'posted')::boolean and r->>'status' = 'draft', '6 personas, en borrador';
+  assert jsonb_array_length(r->'employees') = 6 and (r->>'posted')::boolean and r->>'status' = 'draft', '6 personas, en borrador (v0.87.0: el caso ya contabiliza mayo)';
   assert (select (x->>'leaving')::boolean from jsonb_array_elements(r->'employees') x where x->>'name' = 'Luis'), 'Luis se va este mes';
   assert (select count(*) from erp.payroll_runs where company_id = e) = (select v from public.num where k = 'runs')
      and (select count(*) from erp.payslips where company_id = e) = (select v from public.num where k = 'slips'),
@@ -154,7 +156,7 @@ do $$ declare e uuid := (select v from public.ctx where k = 'E'); r jsonb; r2 js
   assert (select result from erp.forecast_runs where id = (r->>'id')::uuid) = 15970.59
      and (select count(*) from erp.forecast_lines where run_id = (r->>'id')::uuid) = n, 'la primera foto no cambia';
   assert (select cutoff_date from erp.forecast_runs where id = (r2->>'id')::uuid) = date '2026-05-20', 'la segunda, a 20 de mayo';
-  assert jsonb_array_length(erp.forecast_snapshots(e)->'snapshots') = 2, 'dos fotos';
+  assert jsonb_array_length(erp.forecast_snapshots(e)->'snapshots') = 3, 'dos fotos (más la del caso, v0.87.0)';
   assert (erp.forecast_snapshots(e)->>'default_cutoff')::date = date '2026-05-20', 'propone la fecha de corte de la última foto';
   -- sin asientos
   assert (select count(*) from erp.journal_entries where company_id = e) = (select v from public.num where k = 'entries'),

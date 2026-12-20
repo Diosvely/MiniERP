@@ -154,12 +154,13 @@ do $$ declare b uuid := (select v from public.ctx where k = 'B'); begin
     'el IRPF del 4.º trimestre, el 20-01-2027 (AF-53 pendiente)';
   -- la verdura y el aceite, sin IGIC (AF-67); envases y condimentos al 7 %
   -- v0.86.0 · AF-116: la verdura (fresca y perecedera) va en su propia regla, a 30 días; el aceite sigue a 60
-  assert (select sum(amount) from erp.budget_cash_lines where budget_id = b and accrual_month = 7 and concept = 'purchases_fresh') = 4000
+  -- v0.87.0 · AF-118: la pimienta picona es seca (no perecedera): pasa a 60 días con el aceite (900 al mes)
+  assert (select sum(amount) from erp.budget_cash_lines where budget_id = b and accrual_month = 7 and concept = 'purchases_fresh') = 3100
      and (select cash_date from erp.budget_cash_lines where budget_id = b and accrual_month = 7 and concept = 'purchases_fresh') = date '2026-08-14',
-    'verdura 4.000, sin IGIC, a 30 días (14-08)';
-  assert (select sum(amount) from erp.budget_cash_lines where budget_id = b and accrual_month = 7 and concept = 'purchases_food') = 5850
+    'verdura 3.100 (sin la pimienta picona), sin IGIC, a 30 días (14-08)';
+  assert (select sum(amount) from erp.budget_cash_lines where budget_id = b and accrual_month = 7 and concept = 'purchases_food') = 6750
      and (select cash_date from erp.budget_cash_lines where budget_id = b and accrual_month = 7 and concept = 'purchases_food') = date '2026-09-13',
-    'aceite 5.850, sin IGIC, a 60 días (13-09)';
+    'aceite 5.850 + pimienta picona 900, sin IGIC, a 60 días (13-09)';
   assert (select sum(amount) from erp.budget_cash_lines where budget_id = b and accrual_month = 7 and concept like 'purchases%') = 15636.03,
     'compras con IGIC 15.636,03';
 end $$;
@@ -170,13 +171,14 @@ do $$ declare b uuid := (select v from public.ctx where k = 'B'); r jsonb; begin
   assert (r#>>'{assets,customers}')::numeric = 56817, 'clientes (ventas de septiembre con IGIC) 56.817';
   assert (r#>>'{assets,cash}')::numeric = 90276.50, 'tesorería 90.276,50';
   -- v0.86.0 · AF-116: verdura de septiembre 4.000 + resto de agosto y septiembre 23.272,06 (antes 31.272,06)
-  assert (r#>>'{liabilities,suppliers}')::numeric = 27272.06, 'proveedores 27.272,06';
+  -- v0.87.0 · AF-118: + la pimienta picona de agosto (150 cajas × 1 kg × 6 € = 900), que ahora va a 60 días
+  assert (r#>>'{liabilities,suppliers}')::numeric = 28172.06, 'proveedores 28.172,06';
   assert (r#>>'{liabilities,creditors}')::numeric = 1061.44, 'acreedores de suministros 1.061,44';
   assert (r#>>'{liabilities,tax_igic}')::numeric = 9744.09, 'Hacienda, IGIC del 3.er trimestre 9.744,09';
   assert (r#>>'{liabilities,tax_irpf}')::numeric = 2304, 'Hacienda, IRPF del 3.er trimestre 2.304';
   assert (r#>>'{liabilities,social_security}')::numeric = 3699, 'Seguridad Social de septiembre 3.699';
   assert (r#>>'{liabilities,financing_need}')::numeric = 0 and (r#>>'{liabilities,staff}')::numeric = 0, 'sin deuda con el banco ni con la plantilla';
-  assert (r->>'total_assets')::numeric = 147093.50 and (r->>'total_liabilities')::numeric = 44080.59, 'totales (AF-116: 4.000 menos de proveedores)';
+  assert (r->>'total_assets')::numeric = 147093.50 and (r->>'total_liabilities')::numeric = 44980.59, 'totales (AF-116: 4.000 menos de proveedores; AF-118: 900 más)';
   -- en octubre saldrán 12.048,09 de Hacienda
   assert (r#>>'{liabilities,tax_igic}')::numeric + (r#>>'{liabilities,tax_irpf}')::numeric = 12048.09, 'en octubre, 12.048,09 a Hacienda';
 end $$;

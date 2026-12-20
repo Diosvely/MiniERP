@@ -38,7 +38,7 @@ create or replace function public.emp(e uuid, n text) returns uuid language sql 
 $$;
 create or replace function public.slip(e uuid, n text) returns erp.payslips language sql as $$
   select s.* from erp.payslips s join erp.employees em on em.id = s.employee_id
-  join erp.payroll_runs r on r.id = s.run_id and r.status = 'posted'
+  join erp.payroll_runs r on r.id = s.run_id and r.status = 'posted' and r.period = '2026-04-30' and r.kind = 'monthly'   -- v0.87.0: la de abril
   where em.company_id = e and em.name = n;
 $$;
 -- La previsión del año SIN horas extra (12 meses del «mes normal») y su cuota, paso a paso (§4.2)
@@ -150,9 +150,9 @@ do $$ declare e uuid := (select v from public.ctx where k = 'E'); r uuid := (sel
   end loop;
   assert (select sum(debit) from erp.journal_lines where entry_id = j) = 14019.41 and (select sum(credit) from erp.journal_lines where entry_id = j) = 14019.41, 'cuadra: 14.019,41';
   -- el modelo 111 del 2T: las seis nóminas de abril
-  assert (select amount from erp.withholding_summary(e, 2026, 2) where withholding_code = 'payroll') = 855.18, 'modelo 111 del 2T: 855,18';
+  assert (select amount from erp.withholding_summary(e, 2026, 2) where withholding_code = 'payroll') = 855.18 + 750.15, 'modelo 111 del 2T: abril 855,18 + mayo 750,15 (v0.87.0: mayo contabilizada)';
   -- v0.79.0: el 2T incluye también la liquidación de Luis de mayo (base 2.114,44, retención 0; fase 102)
-  assert (select base from erp.withholding_summary(e, 2026, 2) where withholding_code = 'payroll') = 10565.00 + 2114.44, 'percepciones 10.565,00 de abril';
+  assert (select base from erp.withholding_summary(e, 2026, 2) where withholding_code = 'payroll') = 10565.00 + 2114.44 + 8988.33, 'percepciones 10.565,00 de abril (+ el finiquito y, desde la v0.87.0, mayo 8.988,33)';
   -- los centros del §4.5
   for x in select * from (values ('01', 3145.47), ('02', 3418.81), ('03', 1718.83), ('04', 572.94), ('05', 2802.28), ('90', 2361.08)) v(c, amt) loop
     assert (select sum(amount) from erp.payroll_center_split(r) where center_code = x.c) = x.amt, 'centro ' || x.c;

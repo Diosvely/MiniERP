@@ -111,3 +111,15 @@ necesidad de financiación, una deuda.
 - **Efecto:** la tesorería de cada mes no cambia (cada mes se paga una compra de verdura). A 30-09-2026 se deben a
   proveedores **27.272,06** (verdura de septiembre 4.000 + resto de agosto y septiembre 23.272,06), no 31.272,06; el total
   del pasivo previsto pasa de 48.080,59 a 44.080,59. La tesorería sigue en 90.276,50. Fase 108 ajustada en esas cifras.
+
+## Actualización v0.87.0 · AF-118: la pimienta picona, a 60 días con el aceite (decidido por Diosvely el 20-12-2026)
+
+- **El problema:** la regla de 30 días (`purchases_fresh`) incluía la **pimienta picona** del mojo picón. En Canarias el
+  picón se hace con pimienta picona **seca**, que conserva sus cualidades más de 30 días: no es perecedera (art. 5.k de
+  la Ley 12/2013), así que se paga como mucho a **60 días** (art. 9.1.d de la Ley 12/2013).
+- **Decisión:** la pimienta picona pasa a `purchases_food`, con el aceite, a 60 días. El pimiento rojo, el verde y el
+  cilantro siguen a 30.
+- **Efecto:** la tesorería de cada mes no cambia (sigue en 90.276,50 a 30-09). En el circulante a 30-09-2026 se debe
+  también la pimienta de agosto (150 cajas × 1 kg × 6 € = 900): proveedores **28.172,06** (antes 27.272,06) y pasivo
+  previsto 44.980,59 (antes 44.080,59). En julio, la verdura a 30 días es 3.100 y el aceite con la pimienta, 6.750. Fase
+  108 ajustada en esas cifras. Las empresas del caso ya creadas lo reciben al ejecutar la migración 0126.

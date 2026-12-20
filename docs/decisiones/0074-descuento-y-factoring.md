@@ -32,7 +32,8 @@ cliente no pague.
    - Las facturas quedan cobradas «con factoring» (un cobro, como la aceptación de un efecto); anular la operación las
      devuelve a pendientes.
 4. **Subcuentas de la 665:** 6653 para los intereses del descuento y 6657 para los del factoring, en los dos casos con
-   «otras entidades de crédito»: son las del cuadro de cuentas del PGC (v0.88.0, AF-59).
+   «otras entidades de crédito»: son las del cuadro de cuentas del PGC (v0.88.0, AF-59). **Pendiente de validar por
+   Diosvely** con el cuadro original (v0.89.0, AF-122: ver abajo).
 5. **Riesgo vivo (D8):** `erp.bills_risk` suma lo descontado y lo cedido con recurso que aún no ha vencido o no se ha
    atendido. Sale en la Cartera de efectos y en la Previsión de tesorería: no trae dinero, pero si el cliente no paga,
    el banco lo cargará.
@@ -64,3 +65,13 @@ cliente no pague.
   factura. La comisión repercutida va también a la 430, y el cobro posterior sale de ella (57 D / 430 H). Lo hace la
   migración 0127; la fase 91 cambia solo en esa cifra.
 - **AF-59.** Las subcuentas 6653 y 6657 son las del cuadro de cuentas del PGC (4.ª parte): se quita el «pendiente».
+
+## Actualización v0.89.0 (ADR 0100, 20-12-2026) · vuelve el «pendiente»
+
+- **AF-59 (AF-122).** Las subcuentas 6653 y 6657 vuelven a estar **pendientes de validar por Diosvely**: solo hay
+  fuente secundaria, y las normas que no se han leído en la fuente original no se dan por validadas (ADR 0099).
+- **AF-60 (AF-122).** La comisión de devolución repercutida sin IVA (art. 78.Tres.1.º LIVA) vuelve a estar **pendiente
+  de validar por Diosvely**, por el mismo motivo. El cálculo no cambia.
+- **AF-61** sigue como está (lo decidió el planificador en la v0.88.0 y no depende de leer una norma).
+- **Baja de activos financieros.** La v0.89.0 aplica la misma regla a las inversiones financieras (ADR 0100): solo se dan
+  de baja cuando se transfieren sus riesgos (NRV 8.ª del plan PYMES, apartado 4); la venta en firme los transfiere.

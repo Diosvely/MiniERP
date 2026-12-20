@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.forecast_case_salsas · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0125_management_forecast 0126_forecast_accuracy   →   la vigente es la de 0126_forecast_accuracy
+-- Definida en: 0125_management_forecast 0126_forecast_accuracy 0128_financial_assets   →   la vigente es la de 0128_financial_assets
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.forecast_case_salsas(e uuid)
@@ -45,5 +45,7 @@ begin
   perform erp.case_mark(e, 35);
   -- v0.87.0 · 36 y 37. La foto del 15 de mayo y el cierre real de mayo (§3.1 del diseño v0.87.0)
   perform erp.forecast_close_case_salsas(e);
+  -- v0.89.0 · 38 a 41. Las inversiones financieras de junio a octubre (§3.1 del diseño v0.89.0)
+  perform erp.fa_case_salsas(e);
 end $function$
 ;

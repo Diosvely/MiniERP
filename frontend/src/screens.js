@@ -29,6 +29,7 @@ export const SCREENS = [
   { id: 'invoices', group: 'menuInvoices', basic: true },
   { id: 'payments', group: 'menuInvoices', basic: true },
   { id: 'treasury', group: 'menuInvoices' },
+  { id: 'investments', group: 'menuInvoices' },   // v0.89.0 · inversiones financieras: las tres categorías del plan PYMES (ADR 0100)
   { id: 'settlement', group: 'menuTaxes', basic: true },
   { id: 'forms', group: 'menuTaxes' },   // v0.39.0
   { id: 'withholdings', group: 'menuTaxes' },

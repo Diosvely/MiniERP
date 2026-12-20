@@ -2414,6 +2414,18 @@ portada; el glosario, el README y once ADR.
   y si van dos seguidos, uno hacia cada lado. La regla está en `flowLabels` (nomina.js), con su prueba.
 - **Lo aprendido:** un umbral en % no basta en el móvil: 9 % de una barra de 340 px son 30 px, menos que «574,41».
 
+## 2026-12-20 · v0.89.0 · Financiera I: instrumentos financieros de activo (plan PYMES)
+- **Por qué:** era el mayor hueco de contabilidad financiera. El ERP tenía préstamos con TIE y la baja de créditos por
+  descuento y factoring, pero ninguna inversión: ni acciones, ni bonos, ni participaciones.
+- **Qué se hizo:** la migración 0128 (activos, pasos, TIE, tabla, compra, dividendo, cierre y venta), el paso 11 del
+  asistente de cierre, las inversiones de junio a octubre en el caso de las salsas, la pantalla «Inversiones
+  financieras» y las correcciones de Control AF-122 y AF-123.
+- **Lo aprendido:** redondear el interés de cada año da 213,78 / 216,62 / 219,59 y la tabla acaba en −0,01. El diseño
+  dice 216,63 y cierra en 0: sale así redondeando el **valor** de cada año a céntimos y sacando el interés por
+  diferencia, sin ajustar el último año. El medio año exacto da 105,73 tanto con el TIE completo como con 4,4538 %. La
+  296 y la 696 no estaban en el cuadro del ERP: el Balance y la PyG ya las colocaban, pero el alta de la subcuenta las
+  rechazaba; se añaden a la plantilla y quedan pendientes de validar.
+
 ## 2026-12-20 · v0.88.0 · Cierre y limpieza: pendientes resueltos, código sin avisos y Releases
 - **Por qué:** antes de los últimos módulos (0.89 a 0.91) había que pagar tres deudas: pendientes de criterio abiertos
   en los ADR, 57 avisos del lint que se arrastraban desde React 19 y etiquetas de versión paradas en la v0.44.0. La

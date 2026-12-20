@@ -2,6 +2,35 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [0.89.0] - 2026-12-20
+### Añadido
+- **Financiera I: instrumentos financieros de activo, plan PYMES** (ADR 0100, diseño v0.89.0; criterios de Control
+  AF-124). Tres categorías de la NRV 8.ª, elegidas al comprar y sin cambio posterior:
+  - **mantenidos para negociar** (540 / 541): a valor razonable, los cambios a la 763 o la 663 y la comisión de compra a
+    la 669;
+  - **coste amortizado** (251): con el tipo de interés efectivo; el cupón devengado a la 546 y el resto a la inversión;
+  - **coste** (250): coste menos deterioro (696 contra la 296);
+  - `financial_assets`, `financial_asset_events`, `erp.fa_effective_rate`, `erp.fa_schedule`, `erp.fa_post_purchase`,
+    `erp.fa_post_dividend` (el dividendo de beneficios anteriores a la compra reduce la inversión), `erp.fa_year_end` y
+    su vista previa (intereses con meses enteros, valor razonable y deterioro), `erp.fa_post_sale` (766 / 666) y
+    `erp.fa_overview`;
+  - el asistente de cierre gana el paso 11 **«activos financieros»** (las comprobaciones pasan al 12, el impuesto al 13
+    y el cierre al 14).
+- Pantalla **«Inversiones financieras»** (Tesorería › Inversiones): las tres cajas con su explicación, la ficha de cada
+  activo con su tabla del TIE, compra, dividendo, cierre y venta con diálogo, y la nota del plan normal (cuenta 133).
+- Caso «Salsas Laurisilva»: de junio a octubre, una participación que no cotiza (3.000), un dividendo de 120 de
+  beneficios de 2025 (contra la 250), un bono a 3 años (4.800, TIE 4,4538 %) y 500 acciones para negociar (5.000 + 15).
+  El 31-12 lo hace quien estudia (intereses 105,73, valor razonable +400, deterioro 280).
+- Cuentas 296 y 696 en la plantilla del PGC (pendientes de validar con el cuadro del PGC PYMES).
+- Migración **0128**; pruebas **fase 112** (fases 1, 2, 42, 54, 58, 60 y 65 ajustadas en recuentos y números de paso) y
+  `tests/investments.test.js`.
+### Cambiado
+- **Control sobre la v0.88 (AF-122):** vuelve el «pendiente de validar» de AF-59 (subcuentas 6653 y 6657) y AF-60
+  (comisión de devolución sin IVA) en los ADR 0073 y 0074; AF-62 se queda; el ADR 0099 recoge la delegación en el
+  planificador.
+- **AF-123:** sin nombres comerciales que comparan en el README («con la lógica de un ERP profesional») ni en la ayuda
+  del inmovilizado («como el módulo de activos fijos de un ERP»).
+
 ## [0.88.0] - 2026-12-20
 ### Cambiado
 - **Cierre y limpieza: pendientes resueltos** (ADR 0099, diseño v0.88.0; decisiones del planificador):

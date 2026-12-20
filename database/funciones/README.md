@@ -1,6 +1,6 @@
 # Funciones del esquema erp (versión vigente)
 
-Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0127`.
+Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0128`.
 No se edita a mano: el código fuente son las migraciones. Esto es para **estudiar** cada función en su forma
 actual sin rastrear sus redefiniciones.
 
@@ -9,7 +9,7 @@ actual sin rastrear sus redefiniciones.
 - **Tipo:** *invoker* (se ejecuta con los permisos de quien llama: manda la RLS), *security definer* (con los del
   dueño: comprueba ella misma los permisos) o *trigger*.
 
-599 funciones.
+617 funciones.
 
 | Función | Versiones | Vigente en | Tipo |
 |---|---|---|---|
@@ -134,7 +134,7 @@ actual sin rastrear sus redefiniciones.
 | [`close_fiscal_year`](close_fiscal_year.sql) | 3 | 0097_closing_ecpn_and_fixes | invoker |
 | [`close_month`](close_month.sql) | 1 | 0069_monthly_accounting | security definer |
 | [`close_reconciliation`](close_reconciliation.sql) | 1 | 0105_bank_reconciliation | security definer |
-| [`closing_checklist`](closing_checklist.sql) | 6 | 0122_activity_based_costing | invoker |
+| [`closing_checklist`](closing_checklist.sql) | 7 | 0128_financial_assets | invoker |
 | [`closing_equity_name`](closing_equity_name.sql) | 1 | 0097_closing_ecpn_and_fixes | invoker |
 | [`closing_equity_target`](closing_equity_target.sql) | 1 | 0097_closing_ecpn_and_fixes | invoker |
 | [`company_access`](company_access.sql) | 2 | 0085_permissions_ownership | security definer |
@@ -258,12 +258,29 @@ actual sin rastrear sus redefiniciones.
 | [`expense_behaviour_of`](expense_behaviour_of.sql) | 1 | 0114_contribution_margin | security definer |
 | [`expense_label`](expense_label.sql) | 1 | 0115_budget | security definer |
 | [`expense_scope`](expense_scope.sql) | 1 | 0114_contribution_margin | invoker |
+| [`fa_account`](fa_account.sql) | 1 | 0128_financial_assets | security definer |
+| [`fa_case_salsas`](fa_case_salsas.sql) | 1 | 0128_financial_assets | security definer |
+| [`fa_effective_rate`](fa_effective_rate.sql) | 1 | 0128_financial_assets | invoker |
+| [`fa_impairment_accounts`](fa_impairment_accounts.sql) | 1 | 0128_financial_assets | security definer |
+| [`fa_interest_calc`](fa_interest_calc.sql) | 1 | 0128_financial_assets | security definer |
+| [`fa_months`](fa_months.sql) | 1 | 0128_financial_assets | invoker |
+| [`fa_open`](fa_open.sql) | 1 | 0128_financial_assets | security definer |
+| [`fa_overview`](fa_overview.sql) | 1 | 0128_financial_assets | security definer |
+| [`fa_post_dividend`](fa_post_dividend.sql) | 1 | 0128_financial_assets | security definer |
+| [`fa_post_purchase`](fa_post_purchase.sql) | 1 | 0128_financial_assets | security definer |
+| [`fa_post_sale`](fa_post_sale.sql) | 1 | 0128_financial_assets | security definer |
+| [`fa_schedule`](fa_schedule.sql) | 1 | 0128_financial_assets | security definer |
+| [`fa_schedule_calc`](fa_schedule_calc.sql) | 1 | 0128_financial_assets | invoker |
+| [`fa_state`](fa_state.sql) | 1 | 0128_financial_assets | security definer |
+| [`fa_year_end`](fa_year_end.sql) | 1 | 0128_financial_assets | security definer |
+| [`fa_year_end_preview`](fa_year_end_preview.sql) | 1 | 0128_financial_assets | security definer |
+| [`fa_years`](fa_years.sql) | 1 | 0128_financial_assets | invoker |
 | [`factor_invoices`](factor_invoices.sql) | 1 | 0107_bills_discount_factoring | security definer |
 | [`financial_ratios`](financial_ratios.sql) | 2 | 0074_report_simulation | security definer |
 | [`financial_statement`](financial_statement.sql) | 4 | 0089_balance_models | invoker |
 | [`fiscal_year_company`](fiscal_year_company.sql) | 2 | 0085_permissions_ownership | security definer |
 | [`forecast_accuracy_calc`](forecast_accuracy_calc.sql) | 1 | 0126_forecast_accuracy | security definer |
-| [`forecast_case_salsas`](forecast_case_salsas.sql) | 2 | 0126_forecast_accuracy | security definer |
+| [`forecast_case_salsas`](forecast_case_salsas.sql) | 3 | 0128_financial_assets | security definer |
 | [`forecast_close_case_salsas`](forecast_close_case_salsas.sql) | 1 | 0126_forecast_accuracy | security definer |
 | [`forecast_depreciation`](forecast_depreciation.sql) | 1 | 0125_management_forecast | security definer |
 | [`forecast_month`](forecast_month.sql) | 1 | 0125_management_forecast | security definer |
@@ -566,6 +583,7 @@ actual sin rastrear sus redefiniciones.
 | [`tg_entry_pro_rata_reverse`](tg_entry_pro_rata_reverse.sql) | 1 | 0020_pro_rata | trigger |
 | [`tg_entry_validate`](tg_entry_validate.sql) | 3 | 0095_equity_and_company_rules | trigger |
 | [`tg_entry_work_month`](tg_entry_work_month.sql) | 1 | 0069_monthly_accounting | trigger |
+| [`tg_financial_asset_category`](tg_financial_asset_category.sql) | 1 | 0128_financial_assets | trigger |
 | [`tg_fiscal_year_rules`](tg_fiscal_year_rules.sql) | 1 | 0095_equity_and_company_rules | trigger |
 | [`tg_fiscal_year_status`](tg_fiscal_year_status.sql) | 1 | 0017_year_closing | trigger |
 | [`tg_gl_account_block_default`](tg_gl_account_block_default.sql) | 1 | 0013_balance_rules | trigger |

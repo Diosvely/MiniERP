@@ -132,7 +132,7 @@ begin
   assert exists (select 1 from jsonb_array_elements(erp.year_closing_preview(e, 2026)->'checks') c where c->>'code' = 'grants_not_imputed'), 'aviso del cierre';
   perform erp.grant_year_end(e, '2026-12-31');
   assert (select string_agg(step || ':' || code || '=' || status, ' ' order by step) from erp.closing_checklist(e, 2026) where step >= 9)
-       like '9:financing=na 10:grants=done 11:audit_checks=% 12:corporate_tax=% 13:close=pending', 'pasos del asistente';
+       like '9:financing=na 10:grants=done 11:financial_assets=na 12:audit_checks=% 13:corporate_tax=% 14:close=pending', 'pasos del asistente';
   -- ECPN, parte A
   x := erp.equity_statement(e, 2026);
   assert (x->'part_a'->>'result')::numeric = 30000 and (x->'part_a'->>'b_grants')::numeric = 20000 and (x->'part_a'->>'b_tax')::numeric = -5000

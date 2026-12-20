@@ -22,7 +22,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
   beneficios de 2025 (contra la 250), un bono a 3 años (4.800, TIE 4,4538 %) y 500 acciones para negociar (5.000 + 15).
   El 31-12 lo hace quien estudia (intereses 105,73, valor razonable +400, deterioro 280).
 - Cuentas 296 y 696 en la plantilla del PGC (pendientes de validar con el cuadro del PGC PYMES).
-- Migración **0128**; pruebas **fase 112** (fases 1, 2, 42, 54, 58, 60 y 65 ajustadas en recuentos y números de paso) y
+- Migración **0128**; pruebas **fase 112** (fases 1, 2, 42, 54, 58, 60, 65 y 97 ajustadas en recuentos y números de paso) y
   `tests/investments.test.js`.
 ### Cambiado
 - **Control sobre la v0.88 (AF-122):** vuelve el «pendiente de validar» de AF-59 (subcuentas 6653 y 6657) y AF-60

@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.load_case · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0066_complete_case 0067_case_screen 0111_process_costing 0121_job_order_costing 0131_retail_case 0132_hotel_case   →   la vigente es la de 0132_hotel_case
+-- Definida en: 0066_complete_case 0067_case_screen 0111_process_costing 0121_job_order_costing 0131_retail_case 0132_hotel_case 0133_online_store_case   →   la vigente es la de 0133_online_store_case
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.load_case(p_company uuid, p_case text DEFAULT 'taller_atlantico'::text, p_mode text DEFAULT 'full'::text)
@@ -27,6 +27,15 @@ begin
   if v_co.legal_form <> v_case.legal_form then raise exception 'This case needs a limited company (SL)'; end if;
   if exists (select 1 from erp.journal_entries j where j.company_id = e) then
     raise exception 'Load the case into a new company: this one already has entries';
+  end if;
+
+  -- v0.94.0 · la tienda online (Malpaís Cosmética) tiene su propio cargador, por meses
+  if p_case = 'malpais_cosmetica' then
+    update erp.companies set case_key = p_case, case_mode = p_mode, industry = 'ecommerce' where id = e;
+    perform erp.online_case_malpais(e, p_mode);
+    return jsonb_build_object('company_id', e, 'case', p_case, 'mode', p_mode,
+      'entries', (select count(*) from erp.journal_entries j where j.company_id = e and j.status = 'posted'),
+      'left', (select greatest(l.last_month - l.next_month + 1, 0) from erp.case_loads l where l.company_id = e));
   end if;
 
   -- v0.93.0 · el hotel (Hotel Cardón Azul) tiene su propio cargador, por meses como el supermercado

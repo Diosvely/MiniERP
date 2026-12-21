@@ -36,3 +36,5 @@ export function usePeriod(company) {
 
 export const canWriteIn = (company, readOnly) => !readOnly && ['admin', 'accountant'].includes(company.my_role)
 export const pctText = (v, language) => (v == null ? '—' : `${Number(v).toLocaleString(language === 'en' ? 'en-GB' : 'es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} %`)
+// Un número entero con su punto de millar siempre (7.000 y no 7000)
+export const intText = (v, language) => Number(v ?? 0).toLocaleString(language === 'en' ? 'en-GB' : 'es-ES', { useGrouping: 'always' })

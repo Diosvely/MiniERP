@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.run_audit_checks · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0037_audit_checks 0039_review_fixes 0042_assets_integration 0044_adjustments_integration 0046_asset_impairment 0048_closing_integration 0050_payroll_integration 0053_forms_integration 0061_equity_integration 0063_financing_integration 0065_grants_integration 0077_large_companies 0078_company_isolation 0079_checks_relevant_lines 0095_equity_and_company_rules 0103_treasury_accounts_transfers_advances 0105_bank_reconciliation 0107_bills_discount_factoring 0132_hotel_case   →   la vigente es la de 0132_hotel_case
+-- Definida en: 0037_audit_checks 0039_review_fixes 0042_assets_integration 0044_adjustments_integration 0046_asset_impairment 0048_closing_integration 0050_payroll_integration 0053_forms_integration 0061_equity_integration 0063_financing_integration 0065_grants_integration 0077_large_companies 0078_company_isolation 0079_checks_relevant_lines 0095_equity_and_company_rules 0103_treasury_accounts_transfers_advances 0105_bank_reconciliation 0107_bills_discount_factoring 0132_hotel_case 0133_online_store_case   →   la vigente es la de 0133_online_store_case
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.run_audit_checks(p_company uuid, p_year integer, p_to_date date DEFAULT NULL::date)
@@ -394,7 +394,12 @@ begin
                                                                 where il.invoice_id = iv.id and il.advance_invoice_id is not null)))
                        -- v0.93.0: los depósitos de las estancias (cobro, aplicación en la factura y no-show)
                        or exists (select 1 from erp.stays st where e.id in (st.deposit_entry_id, st.no_show_entry_id))
-                       or exists (select 1 from erp.stays st join erp.payments sp on sp.id = st.applied_payment_id where sp.entry_id = e.id)) as module
+                       or exists (select 1 from erp.stays st join erp.payments sp on sp.id = st.applied_payment_id where sp.entry_id = e.id)
+                       -- v0.94.0: la factura de salida que descuenta un depósito, las devoluciones y su ajuste de fin de mes
+                       or exists (select 1 from erp.stays st join erp.invoices si on si.id = st.invoice_id where si.entry_id = e.id and st.deposit > 0)
+                       or exists (select 1 from erp.goods_counts gc where e.id in (gc.entry_id, gc.undo_entry_id))
+                       or exists (select 1 from erp.sales_returns sr where e.id in (sr.entry_id, sr.stock_entry_id))
+                       or exists (select 1 from erp.return_months rm where e.id = any (rm.entry_ids))) as module
         from erp.journal_lines jl join erp.journal_entries e on e.id = jl.entry_id
         join erp.gl_accounts g on g.id = jl.gl_account_id
         where e.company_id = p_company and e.status = 'posted' and e.posting_date <= v_to and e.entry_type <> 'closing'

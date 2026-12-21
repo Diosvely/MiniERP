@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.audit_lines_checks · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0079_checks_relevant_lines 0103_treasury_accounts_transfers_advances   →   la vigente es la de 0103_treasury_accounts_transfers_advances
+-- Definida en: 0079_checks_relevant_lines 0103_treasury_accounts_transfers_advances 0133_online_store_case   →   la vigente es la de 0133_online_store_case
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.audit_lines_checks(p_company uuid, p_year integer, p_to_date date DEFAULT NULL::date)
@@ -20,6 +20,11 @@ AS $function$
     -- v0.37.0: provisiones · v0.36.0: existencias
     union all select pm.entry_id, 6, 'provision' from erp.provision_movements pm where pm.company_id = p_company
     union all select ic.entry_id, 7, 'inventory' from erp.inventory_counts ic where ic.company_id = p_company
+    -- 0133 · v0.94.0: el recuento del comercio, la mercancía devuelta, las devoluciones esperadas y las liquidaciones de intermediarios
+    union all select x, 7, 'inventory' from erp.goods_counts gc, unnest(array[gc.entry_id, gc.undo_entry_id]) x where gc.company_id = p_company
+    union all select sr.stock_entry_id, 7, 'inventory' from erp.sales_returns sr where sr.company_id = p_company
+    union all select x, 6, 'provision' from erp.return_months rm, unnest(rm.entry_ids) x where rm.company_id = p_company
+    union all select sl.entry_id, 13, 'payment' from erp.settlements sl where sl.company_id = p_company
     -- v0.41.0: Impuesto sobre Sociedades · v0.42.0: operaciones societarias
     union all select x, 8, 'corporate_tax' from erp.corporate_tax_returns ct, unnest(array[ct.current_entry_id, ct.deferred_entry_id]) x where ct.company_id = p_company
     union all select x, 9, 'equity' from erp.equity_operations eo, unnest(eo.entry_ids) x where eo.company_id = p_company

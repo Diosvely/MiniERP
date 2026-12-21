@@ -70,6 +70,9 @@ export const SCREENS = [
   { id: 'hotel_stays', group: 'menuCosts', basic: true },
   { id: 'hotel_bundles', group: 'menuCosts', basic: true },
   { id: 'hotel_departments', group: 'menuCosts', basic: true },
+  // v0.94.0 · tienda online: liquidaciones del intermediario y devoluciones (ADR 0105)
+  { id: 'online_settlements', group: 'menuCosts', basic: true },
+  { id: 'online_returns', group: 'menuCosts', basic: true },
   // Ficha de un asiento: no sale en ningún menú, se llega desde el libro mayor (#/…/asiento/<año>/<nº>)
   { id: 'asiento', group: 'menuAccounting', basic: 'hidden', menu: false },
 ]

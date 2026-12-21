@@ -2,6 +2,32 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [0.94.0] - 2026-12-21
+### Añadido
+- **Caso 3 de 5: tienda online «Malpaís Cosmética» (ficticio)** (ADR 0105, diseño v0.94.0; criterios pendientes de
+  validar):
+  - **liquidaciones** (`payment_intermediaries`, `settlements`, `erp.save_intermediary`, `erp.post_settlement`,
+    `erp.settlements_month`): la venta entera a la 440 y, al liquidar, comisión a la 623, reembolsos y neto al banco;
+  - **devoluciones esperadas** (`return_policies`, `sales_returns`, `return_months`, `erp.save_return_policy`,
+    `erp.post_return`, `erp.returns_month_end`, `erp.returns_month`): 708 contra 4999, derecho a recuperar en la 300 y
+    rectificativa cuando el paquete llega;
+  - **caja diaria** con comisión fija por cobro, envío cobrado, pedidos, exportación y lo que cobra un intermediario;
+  - **ficha de tienda online** (plantilla `online`): lo que deja cada pedido, total y por canal, y siete indicadores más;
+  - el caso `malpais_cosmetica`, enero exacto y febrero a diciembre por regla, cargado por meses.
+- Pantallas «Liquidaciones» y «Devoluciones» (grupo «Tienda online»), el día de una tienda online en «Caja diaria», la
+  ficha y la pestaña de «Lo que hay detrás», con diálogo de confirmación en todo lo que crea. `src/online.js` con sus
+  pruebas.
+- Migración **0133**; pruebas **fase 117** y `tests/online.test.js`.
+### Cambiado
+- **AF-138:** el depósito del hotel lleva su IGIC al cobrarlo, con factura de anticipo (ADR 0069). Cambia cuándo se
+  declara, no cuánto: enero del caso del hotel pasa de 30.200,24 a 30.567,88 € de IGIC repercutido. La 438, el GOP y el
+  resultado no cambian. Fase 116 ajustada.
+- «Cuenta por departamentos» habla de canales y contribución cuando la empresa no es un hotel. Está en el grupo «Caja y
+  margen», que junta la caja, el recuento y los márgenes.
+- **AF-137:** el ADR 0104 cita la NRV 16.ª del plan PYMES (fuente secundaria, pendiente de validar).
+- **AF-139:** las familias de mercancía citan la Ley 7/1996, art. 17.3 (comercio minorista); el caso de salsas sigue con
+  la Ley 12/2013 (cadena alimentaria).
+
 ## [0.93.0] - 2026-12-21
 ### Añadido
 - **Caso 2 de 5: «Hotel Cardón Azul» (ficticio)**, 100 habitaciones en Tenerife Sur (ADR 0104, diseño v0.93.0;

@@ -7,9 +7,10 @@ import { companyPath } from '../router'
 import { monthLabel } from '../costs'
 import { monthNames } from '../reportPeriod'
 import { cashDifference, cashSplit, cardFee, dailyTotal, marginGap } from '../retail'
-import { canWriteIn, pctText, usePeriod, useRpc } from '../retailKit'
+import { canWriteIn, intText, pctText, usePeriod, useRpc } from '../retailKit'
 import ErrorBox from './ErrorBox'
 import { HotelBehindBar } from './Hotel'
+import { ChannelCards, NewOnlineDay, OnlineBehindBars } from './Online'
 import Link from './Link'
 import Loading from './Loading'
 
@@ -76,6 +77,7 @@ export function RetailCash({ company, readOnly }) {
   const { t, language } = useI18n()
   const period = usePeriod(company)
   const [reload, setReload] = useState(0)
+  const [asked, setAsked] = useState(null)   // tienda online: lo que marque la persona; si no, según haya intermediarios
   const { data, error, loaded } = useRpc('daily_sales_month', { p_company: company.id, p_year: period.year, p_month: period.month },
     [company.id, period.year, period.month, reload])
   if (error) return <Failure title={t('rt.cash.title')} error={error} company={company} />
@@ -84,6 +86,11 @@ export function RetailCash({ company, readOnly }) {
   const tot = data?.totals ?? {}
   const days = data?.days ?? []
   const families = data?.families ?? []
+  const inter = data?.intermediaries ?? []
+  const online = asked ?? inter.length > 0
+  const others = Number(tot.intermediary) > 0
+  const shipped = (data?.by_family ?? []).some((f) => Number(f.shipping) > 0 || Number(f.orders) > 0)
+  const count = (v) => intText(v, language)
   const when = monthLabel(period.year, period.month, language)
   return (
     <>
@@ -98,28 +105,31 @@ export function RetailCash({ company, readOnly }) {
             <div className="comercio-cifras">
               <Figure label={t('rt.cash.sales')} value={`${m(tot.base)} €`} help={t('rt.cash.salesHelp').replace('{n}', tot.days)} />
               <Figure label={t('rt.cash.tax')} value={`${m(tot.tax)} €`} help={t('rt.cash.taxHelp')} />
-              <Figure label={t('rt.cash.cash')} value={`${m(tot.cash_counted)} €`} help={t('rt.cash.cashHelp').replace('{a}', m(tot.cash))} />
+              {!(others && Number(tot.cash) === 0) && <Figure label={t('rt.cash.cash')} value={`${m(tot.cash_counted)} €`} help={t('rt.cash.cashHelp').replace('{a}', m(tot.cash))} />}
               <Figure label={t('rt.cash.cardNet')} value={`${m(tot.card_net)} €`} help={t('rt.cash.cardHelp').replace('{a}', m(tot.card)).replace('{f}', m(tot.card_fee))} />
+              {others && <Figure label={t('ol.day.others')} value={`${m(tot.intermediary)} €`} help={t('ol.day.othersHelp')} />}
               <Figure label={t('rt.cash.diff')} value={`${m(Number(tot.surplus) - Number(tot.shortage))} €`}
                       help={Number(tot.shortage) > 0 || Number(tot.surplus) > 0 ? t('rt.cash.diffHelp').replace('{s}', m(tot.shortage)).replace('{o}', m(tot.surplus)) : t('rt.cash.diffNone')}
                       tone={Number(tot.shortage) > 0 ? 'mal' : ''} />
               <Figure label={t('rt.cash.ticket')} value={`${m(tot.avg_ticket)} €`} help={t('rt.cash.ticketHelp').replace('{n}', Number(tot.tickets).toLocaleString(language === 'en' ? 'en-GB' : 'es-ES'))} />
             </div>
-            <p className="leccion">{t('rt.cash.entryLesson')}</p>
+            <p className="leccion">{t('rt.cash.entryLesson')}{others && ` ${t('ol.day.entryLesson')}`}</p>
             <div className="dos-columnas">
               <div className="tabla-ancha">
                 <table className="tabla-costes">
                   <caption>{t('rt.cash.byFamily')}</caption>
-                  <thead><tr><th>{t('rt.col.family')}</th><th className="num">{t('rt.col.salesNet')}</th></tr></thead>
-                  <tbody>{(data.by_family ?? []).map((f) => <tr key={f.code}><td><span className="codigo">{f.code}</span> {familyName(f, language)}</td><td className="num">{m(f.base)}</td></tr>)}</tbody>
-                  <tfoot><tr className="total"><td>{t('rt.col.total')}</td><td className="num">{m(tot.base)}</td></tr></tfoot>
+                  <thead><tr><th>{t('rt.col.family')}</th><th className="num">{t('rt.col.salesNet')}</th>
+                    {shipped && <th className="num">{t('ol.col.shipping')}</th>}{shipped && <th className="num">{t('ol.col.orders')}</th>}</tr></thead>
+                  <tbody>{(data.by_family ?? []).map((f) => <tr key={f.code}><td><span className="codigo">{f.code}</span> {familyName(f, language)}</td><td className="num">{m(f.base)}</td>
+                    {shipped && <td className="num">{Number(f.shipping) ? m(f.shipping) : '—'}</td>}{shipped && <td className="num">{count(f.orders)}</td>}</tr>)}</tbody>
+                  <tfoot><tr className="total"><td>{t('rt.col.total')}</td><td className="num" colSpan={shipped ? 2 : 1}>{m(tot.base)}</td>{shipped && <td className="num">{count(tot.tickets)}</td>}</tr></tfoot>
                 </table>
               </div>
               <div className="tabla-ancha">
                 <table className="tabla-costes">
                   <caption>{t('rt.cash.byTax')}</caption>
                   <thead><tr><th>{t('rt.col.rate')}</th><th className="num">{t('rt.col.base')}</th><th className="num">{t('rt.col.tax')}</th></tr></thead>
-                  <tbody>{(data.by_tax ?? []).map((x) => <tr key={x.tax_code}><td>IGIC {pctText(x.rate, language)}</td><td className="num">{m(x.base)}</td><td className="num">{m(x.tax)}</td></tr>)}</tbody>
+                  <tbody>{(data.by_tax ?? []).map((x) => <tr key={x.tax_code}><td>{/_EXP$/.test(x.tax_code) ? t('ol.day.outside') : `IGIC ${pctText(x.rate, language)}`}</td><td className="num">{m(x.base)}</td><td className="num">{m(x.tax)}</td></tr>)}</tbody>
                 </table>
               </div>
             </div>
@@ -128,25 +138,30 @@ export function RetailCash({ company, readOnly }) {
                 <caption>{t('rt.cash.days').replace('{m}', when)}</caption>
                 <thead><tr><th>{t('rt.col.date')}</th><th className="num">{t('rt.col.tickets')}</th><th className="num">{t('rt.col.total')}</th>
                   <th className="num">{t('rt.col.cash')}</th><th className="num">{t('rt.col.counted')}</th><th className="num">{t('rt.col.diff')}</th>
-                  <th className="num">{t('rt.col.cardNet')}</th><th className="num">{t('rt.col.fee')}</th><th className="num">{t('rt.col.entry')}</th></tr></thead>
+                  <th className="num">{t('rt.col.cardNet')}</th><th className="num">{t('rt.col.fee')}</th>{others && <th className="num">{t('ol.day.others')}</th>}<th className="num">{t('rt.col.entry')}</th></tr></thead>
                 <tbody>
                   {days.map((d) => (
                     <tr key={d.date} className={Number(d.cash_difference) !== 0 ? 'resaltada' : ''}>
                       <td>{shortDate(d.date)}</td><td className="num">{d.tickets}</td><td className="num">{m(d.total)}</td>
                       <td className="num">{m(d.cash)}</td><td className="num">{m(d.cash_counted)}</td>
                       <td className={`num${Number(d.cash_difference) < 0 ? ' negativo' : ''}`}>{Number(d.cash_difference) === 0 ? '—' : m(d.cash_difference)}</td>
-                      <td className="num">{m(d.card_net)}</td><td className="num">{m(d.card_fee)}</td><td className="num">{d.entry_no}</td>
+                      <td className="num">{m(d.card_net)}</td><td className="num">{m(d.card_fee)}</td>{others && <td className="num">{m(d.intermediary)}</td>}<td className="num">{d.entry_no}</td>
                     </tr>))}
                 </tbody>
                 <tfoot><tr className="total"><td>{t('rt.col.total')}</td><td className="num">{Number(tot.tickets).toLocaleString(language === 'en' ? 'en-GB' : 'es-ES')}</td><td className="num">{m(tot.total)}</td>
                   <td className="num">{m(tot.cash)}</td><td className="num">{m(tot.cash_counted)}</td><td className="num">{m(Number(tot.surplus) - Number(tot.shortage))}</td>
-                  <td className="num">{m(tot.card_net)}</td><td className="num">{m(tot.card_fee)}</td><td /></tr></tfoot>
+                  <td className="num">{m(tot.card_net)}</td><td className="num">{m(tot.card_fee)}</td>{others && <td className="num">{m(tot.intermediary)}</td>}<td /></tr></tfoot>
               </table>
             </div>
           </>)}
       </section>
       {canWriteIn(company, readOnly) && families.length > 0 && (
-        <NewDay company={company} families={families} year={period.year} month={period.month} onDone={() => setReload((x) => x + 1)} />)}
+        <>
+          <label className="hotel-anual no-imprimir"><input type="checkbox" checked={online} onChange={(e) => setAsked(e.target.checked)} /> {t('ol.day.toggle')}</label>
+          {online
+            ? <NewOnlineDay key={`${period.year}-${period.month}`} company={company} families={families} inter={inter} year={period.year} month={period.month} onDone={() => setReload((x) => x + 1)} />
+            : <NewDay company={company} families={families} year={period.year} month={period.month} onDone={() => setReload((x) => x + 1)} />}
+        </>)}
     </>
   )
 }
@@ -494,7 +509,7 @@ function MarginBars({ families }) {
 // ---------------------------------------------------------------------------------------------------------------------
 // FICHA DEL SECTOR
 const UNIT = { pct: (v, l) => pctText(v, l), days: (v, l) => (v == null ? '—' : `${Number(v).toLocaleString(l === 'en' ? 'en-GB' : 'es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`),
-  eur: (v, l) => (v == null ? '—' : `${money(v, l)} €`) }
+  eur: (v, l) => (v == null ? '—' : `${money(v, l)} €`), count: intText }
 
 export function RetailSector({ company, readOnly }) {
   const { t, language } = useI18n()
@@ -508,6 +523,7 @@ export function RetailSector({ company, readOnly }) {
   const facts = data?.facts ?? {}
   const kpis = data?.kpis ?? []
   const hotel = data?.template === 'hotel'
+  const online = data?.template === 'online'
   const fill = (s, parts) => Object.entries(parts ?? {}).reduce((acc, [k, v]) => acc.replaceAll(`{${k}}`,
     v == null ? '—' : Number.isNaN(Number(v)) ? v : money(v, language).replace(/[.,]00$/, '')), s)
   return (
@@ -516,13 +532,15 @@ export function RetailSector({ company, readOnly }) {
         <h2>{t('rt.sector.title')}</h2>
         <p className="ayuda">{t('rt.sector.intro').replace('{t}', t(`rt.template.${data?.template ?? 'retail'}`))}</p>
         <PeriodBar period={period} />
-        {hotel
-          ? <p>{t('rt.sector.factsHotel').replace('{m}', when.charAt(0).toUpperCase() + when.slice(1)).replace('{r}', facts.rooms ?? '—')
+        {online && <p>{t('ol.sheet.facts').replace('{m}', when.charAt(0).toUpperCase() + when.slice(1)).replace('{n}', UNIT.count(facts.orders, language))
+          .replace('{p}', money(facts.product, language)).replace('{s}', money(facts.shipping, language))}</p>}
+        {hotel && <p>{t('rt.sector.factsHotel').replace('{m}', when.charAt(0).toUpperCase() + when.slice(1)).replace('{r}', facts.rooms ?? '—')
             .replace('{a}', Number(facts.available ?? 0).toLocaleString(language === 'en' ? 'en-GB' : 'es-ES'))
-            .replace('{o}', Number(facts.occupied ?? 0).toLocaleString(language === 'en' ? 'en-GB' : 'es-ES'))}</p>
-          : <p>{t('rt.sector.facts').replace('{m}', when.charAt(0).toUpperCase() + when.slice(1)).replace('{s}', facts.surface_m2 ?? '—').replace('{d}', facts.open_days ?? 0)
+            .replace('{o}', Number(facts.occupied ?? 0).toLocaleString(language === 'en' ? 'en-GB' : 'es-ES'))}</p>}
+        {!hotel && !online && <p>{t('rt.sector.facts').replace('{m}', when.charAt(0).toUpperCase() + when.slice(1)).replace('{s}', facts.surface_m2 ?? '—').replace('{d}', facts.open_days ?? 0)
             .replace('{n}', Number(facts.tickets ?? 0).toLocaleString(language === 'en' ? 'en-GB' : 'es-ES'))}</p>}
         {!data?.counted && <p className="aviso-suave">{t('rt.sector.notCounted')}</p>}
+        {online && (facts.channels ?? []).length > 0 && <ChannelCards channels={facts.channels} />}
         <div className="comercio-indicadores">
           {kpis.map((k) => {
             const bad = k.code === 'working_capital' && Number(k.value) < 0
@@ -536,7 +554,7 @@ export function RetailSector({ company, readOnly }) {
           })}
         </div>
       </section>
-      {canWriteIn(company, readOnly) && <Facts company={company} year={period.year} surface={facts.surface_m2} rooms={facts.rooms}
+      {canWriteIn(company, readOnly) && !online && <Facts company={company} year={period.year} surface={facts.surface_m2} rooms={facts.rooms}
         template={data?.template ?? 'retail'} onDone={() => setReload((x) => x + 1)} />}
     </>
   )
@@ -578,17 +596,22 @@ function Facts({ company, year, surface, rooms, template, onDone }) {
 
 // ---------------------------------------------------------------------------------------------------------------------
 // LO QUE HAY DETRÁS
+const BEHIND = {
+  retail: { ns: 'rt.behind', caseKey: 'tajinaste_rojo' },
+  hotel: { ns: 'ht.behind', caseKey: 'cardon_azul' },
+  online: { ns: 'ol.behind', caseKey: 'malpais_cosmetica' },
+}
+
 export function RetailBehind({ company }) {
   const { t } = useI18n()
-  const [tab, setTab] = useState(company.case_key === 'cardon_azul' ? 'hotel' : 'retail')
+  const [tab, setTab] = useState(Object.keys(BEHIND).find((k) => BEHIND[k].caseKey === company.case_key) ?? 'retail')
   const points = [1, 2, 3, 4, 5]
-  const ns = tab === 'hotel' ? 'ht.behind' : 'rt.behind'
-  const caseKey = tab === 'hotel' ? 'cardon_azul' : 'tajinaste_rojo'
+  const { ns, caseKey } = BEHIND[tab]
   return (
     <section className="tarjeta ancho comercio-detras">
       <h2>{t('rt.behind.title')}</h2>
       <div className="pestanas no-imprimir" role="tablist">
-        {['retail', 'hotel'].map((k) => (
+        {Object.keys(BEHIND).map((k) => (
           <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? 'activa' : ''} onClick={() => setTab(k)}>
             {t(`rt.behind.tab.${k}`)}
           </button>))}
@@ -598,7 +621,9 @@ export function RetailBehind({ company }) {
         {points.map((n) => (
           <li key={n}><h3>{t(`${ns}.p${n}.title`)}</h3><p>{t(`${ns}.p${n}.text`)}</p></li>))}
       </ol>
-      {tab === 'hotel' ? <HotelBehindBar /> : <CycleLine />}
+      {tab === 'hotel' && <HotelBehindBar />}
+      {tab === 'online' && <OnlineBehindBars />}
+      {tab === 'retail' && <CycleLine />}
       <p className="nota-fuente">{t(`${ns}.note`)}</p>
       {company.case_key === caseKey && <p><Link to={companyPath(company.id, 'case')} className="enlace">{t('rt.behind.toCase')} →</Link></p>}
     </section>

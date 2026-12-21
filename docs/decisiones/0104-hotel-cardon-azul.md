@@ -122,11 +122,14 @@ los no distribuidos y quedan 39 de GOP.
 
 ## Pendiente de validar por Diosvely
 
-- **Contradice una decisión anterior.** El ADR 0069 (v0.62.0) dice que un anticipo de cliente lleva su factura de
+- **Contradice una decisión anterior.** _Resuelto en la v0.94.0 (AF-138, opción A, ADR 0105): el depósito lleva su
+  factura de anticipo y su IGIC al cobrarlo; el IGIC de enero pasa a 30.567,88 €. Lo que sigue es como estaba en la
+  v0.93.0._ El ADR 0069 (v0.62.0) dice que un anticipo de cliente lleva su factura de
   anticipo con IVA o IGIC. Aquí el **depósito va a la 438 sin IGIC** y el impuesto sale entero en la factura de salida.
   Lo he hecho así porque el diseño lleva la 438 a 25.000 € al 31-01, sin impuesto. Si el criterio debe ser el del
   ADR 0069, cambia el asiento del depósito y el IGIC de cada mes.
-- Criterios del §2 del diseño: devengo por noche con la 4309; no-show a la 759 sin impuesto (indemnización); reparto
+- Criterios del §2 del diseño: devengo por noche con la 4309 (ingresos por prestación de servicios, NRV 16.ª del plan
+  PYMES según fuente secundaria, pendiente de validar: AF-137); no-show a la 759 sin impuesto (indemnización); reparto
   del paquete por precios sueltos; comidas de personal a la 649 y las invitaciones a la 627 al coste; comisión de la
   agencia a la 623 con IGIC 7 %; GOP antes de amortizaciones, intereses e impuestos.
 - **Simplificación en pantalla:** el no-show va **debajo del GOP** (departamento «Debajo del GOP»).

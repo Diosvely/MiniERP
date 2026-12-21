@@ -1,6 +1,6 @@
 # Funciones del esquema erp (versión vigente)
 
-Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0131`.
+Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0132`.
 No se edita a mano: el código fuente son las migraciones. Esto es para **estudiar** cada función en su forma
 actual sin rastrear sus redefiniciones.
 
@@ -9,7 +9,7 @@ actual sin rastrear sus redefiniciones.
 - **Tipo:** *invoker* (se ejecuta con los permisos de quien llama: manda la RLS), *security definer* (con los del
   dueño: comprueba ella misma los permisos) o *trigger*.
 
-656 funciones.
+681 funciones.
 
 | Función | Versiones | Vigente en | Tipo |
 |---|---|---|---|
@@ -53,11 +53,13 @@ actual sin rastrear sus redefiniciones.
 | [`asset_posted`](asset_posted.sql) | 1 | 0041_fixed_assets | invoker |
 | [`asset_result_account`](asset_result_account.sql) | 1 | 0041_fixed_assets | security definer |
 | [`asset_tranche_at`](asset_tranche_at.sql) | 1 | 0046_asset_impairment | invoker |
+| [`assign_account_department`](assign_account_department.sql) | 1 | 0132_hotel_case | security definer |
 | [`audit_lines`](audit_lines.sql) | 15 | 0103_treasury_accounts_transfers_advances | security definer |
 | [`audit_lines_checks`](audit_lines_checks.sql) | 2 | 0103_treasury_accounts_transfers_advances | security definer |
 | [`auto_match`](auto_match.sql) | 1 | 0105_bank_reconciliation | security definer |
 | [`balance_anomalies`](balance_anomalies.sql) | 2 | 0074_report_simulation | invoker |
 | [`balance_nature`](balance_nature.sql) | 1 | 0013_balance_rules | invoker |
+| [`bank_account_of`](bank_account_of.sql) | 1 | 0132_hotel_case | security definer |
 | [`bill_account`](bill_account.sql) | 2 | 0107_bills_discount_factoring | security definer |
 | [`bill_bank_account`](bill_bank_account.sql) | 1 | 0107_bills_discount_factoring | security definer |
 | [`bill_cash`](bill_cash.sql) | 1 | 0106_bills_portfolio | security definer |
@@ -87,6 +89,9 @@ actual sin rastrear sus redefiniciones.
 | [`budget_sales_lines`](budget_sales_lines.sql) | 1 | 0115_budget | security definer |
 | [`budget_vs_actual`](budget_vs_actual.sql) | 1 | 0115_budget | security definer |
 | [`budget_working_capital`](budget_working_capital.sql) | 1 | 0124_master_budget | security definer |
+| [`bundle_split`](bundle_split.sql) | 1 | 0132_hotel_case | security definer |
+| [`bundle_split_amounts`](bundle_split_amounts.sql) | 1 | 0132_hotel_case | invoker |
+| [`bundles_list`](bundles_list.sql) | 1 | 0132_hotel_case | security definer |
 | [`business_combination`](business_combination.sql) | 1 | 0129_fixed_assets_leasing | security definer |
 | [`business_combination_preview`](business_combination_preview.sql) | 1 | 0129_fixed_assets_leasing | security definer |
 | [`can_manage_access`](can_manage_access.sql) | 1 | 0085_permissions_ownership | security definer |
@@ -110,7 +115,7 @@ actual sin rastrear sus redefiniciones.
 | [`card_fee`](card_fee.sql) | 1 | 0131_retail_case | invoker |
 | [`case_balance`](case_balance.sql) | 1 | 0066_complete_case | invoker |
 | [`case_compare`](case_compare.sql) | 3 | 0068_case_labels | invoker |
-| [`case_continue`](case_continue.sql) | 1 | 0131_retail_case | security definer |
+| [`case_continue`](case_continue.sql) | 2 | 0132_hotel_case | security definer |
 | [`case_entry`](case_entry.sql) | 1 | 0066_complete_case | invoker |
 | [`case_invoice`](case_invoice.sql) | 1 | 0066_complete_case | invoker |
 | [`case_mark`](case_mark.sql) | 1 | 0067_case_screen | security definer |
@@ -226,6 +231,8 @@ actual sin rastrear sus redefiniciones.
 | [`delete_draft`](delete_draft.sql) | 1 | 0070_entries_screen | security definer |
 | [`delete_forecast_item`](delete_forecast_item.sql) | 1 | 0104_treasury_forecast | security definer |
 | [`delete_statement`](delete_statement.sql) | 1 | 0105_bank_reconciliation | security definer |
+| [`department_account`](department_account.sql) | 1 | 0132_hotel_case | security definer |
+| [`departmental_pl`](departmental_pl.sql) | 1 | 0132_hotel_case | security definer |
 | [`depreciation_schedule`](depreciation_schedule.sql) | 2 | 0046_asset_impairment | invoker |
 | [`discount_bills`](discount_bills.sql) | 1 | 0107_bills_discount_factoring | security definer |
 | [`dispose_asset`](dispose_asset.sql) | 3 | 0065_grants_integration | security definer |
@@ -234,7 +241,7 @@ actual sin rastrear sus redefiniciones.
 | [`ensure_tax_account`](ensure_tax_account.sql) | 1 | 0010_tax_setup | invoker |
 | [`entries_list`](entries_list.sql) | 1 | 0070_entries_screen | security definer |
 | [`entry_controlled_lines`](entry_controlled_lines.sql) | 1 | 0036_controlled_accounts | invoker |
-| [`entry_is_manual`](entry_is_manual.sql) | 19 | 0131_retail_case | security definer |
+| [`entry_is_manual`](entry_is_manual.sql) | 20 | 0132_hotel_case | security definer |
 | [`entry_source`](entry_source.sql) | 3 | 0112_process_costing_wip | security definer |
 | [`entry_tutor_context`](entry_tutor_context.sql) | 3 | 0033_withholding_rules | security definer |
 | [`equity_bal`](equity_bal.sql) | 2 | 0061_equity_integration | invoker |
@@ -300,7 +307,7 @@ actual sin rastrear sus redefiniciones.
 | [`forecast_snapshots`](forecast_snapshots.sql) | 2 | 0126_forecast_accuracy | security definer |
 | [`forecast_split`](forecast_split.sql) | 1 | 0104_treasury_forecast | security definer |
 | [`forecast_zoom`](forecast_zoom.sql) | 1 | 0125_management_forecast | security definer |
-| [`form_347`](form_347.sql) | 1 | 0052_forms_347_349 | invoker |
+| [`form_347`](form_347.sql) | 2 | 0132_hotel_case | invoker |
 | [`form_349`](form_349.sql) | 1 | 0052_forms_347_349 | invoker |
 | [`form_349_period`](form_349_period.sql) | 1 | 0052_forms_347_349 | invoker |
 | [`fs_abridged_line`](fs_abridged_line.sql) | 1 | 0089_balance_models | invoker |
@@ -349,6 +356,13 @@ actual sin rastrear sus redefiniciones.
 | [`grant_year_end`](grant_year_end.sql) | 1 | 0064_grants | security definer |
 | [`grant_year_end_preview`](grant_year_end_preview.sql) | 1 | 0064_grants | security definer |
 | [`home_kpis`](home_kpis.sql) | 2 | 0078_company_isolation | security definer |
+| [`hotel_case_blocks`](hotel_case_blocks.sql) | 1 | 0132_hotel_case | security definer |
+| [`hotel_case_cardon`](hotel_case_cardon.sql) | 1 | 0132_hotel_case | security definer |
+| [`hotel_case_data`](hotel_case_data.sql) | 1 | 0132_hotel_case | invoker |
+| [`hotel_case_month`](hotel_case_month.sql) | 1 | 0132_hotel_case | security definer |
+| [`hotel_case_nights`](hotel_case_nights.sql) | 1 | 0132_hotel_case | invoker |
+| [`hotel_kpis`](hotel_kpis.sql) | 1 | 0132_hotel_case | security definer |
+| [`hotel_month_nights`](hotel_month_nights.sql) | 1 | 0132_hotel_case | invoker |
 | [`impair_asset`](impair_asset.sql) | 1 | 0046_asset_impairment | security definer |
 | [`impair_receivable`](impair_receivable.sql) | 1 | 0043_year_end_adjustments | security definer |
 | [`impair_receivables_global`](impair_receivables_global.sql) | 1 | 0043_year_end_adjustments | security definer |
@@ -390,7 +404,7 @@ actual sin rastrear sus redefiniciones.
 | [`lease_classify`](lease_classify.sql) | 1 | 0129_fixed_assets_leasing | invoker |
 | [`legal_form_from_tax_id`](legal_form_from_tax_id.sql) | 1 | 0033_withholding_rules | invoker |
 | [`link_payment`](link_payment.sql) | 2 | 0103_treasury_accounts_transfers_advances | security definer |
-| [`load_case`](load_case.sql) | 5 | 0131_retail_case | invoker |
+| [`load_case`](load_case.sql) | 6 | 0132_hotel_case | invoker |
 | [`loan_account`](loan_account.sql) | 1 | 0062_loans | security definer |
 | [`loan_accrual_amount`](loan_accrual_amount.sql) | 1 | 0062_loans | security definer |
 | [`loan_calc`](loan_calc.sql) | 2 | 0129_fixed_assets_leasing | invoker |
@@ -424,6 +438,7 @@ actual sin rastrear sus redefiniciones.
 | [`open_bill`](open_bill.sql) | 1 | 0106_bills_portfolio | security definer |
 | [`open_items`](open_items.sql) | 3 | 0130_foreign_currency | invoker |
 | [`open_statement`](open_statement.sql) | 1 | 0105_bank_reconciliation | security definer |
+| [`open_year_of`](open_year_of.sql) | 1 | 0132_hotel_case | security definer |
 | [`opening_only`](opening_only.sql) | 1 | 0108_opening_balance | invoker |
 | [`operation_for_lines`](operation_for_lines.sql) | 1 | 0054_operations_exercises | invoker |
 | [`order_activity_months`](order_activity_months.sql) | 1 | 0121_job_order_costing | security definer |
@@ -460,6 +475,7 @@ actual sin rastrear sus redefiniciones.
 | [`post_entries`](post_entries.sql) | 1 | 0070_entries_screen | security definer |
 | [`post_entry`](post_entry.sql) | 1 | 0004_journal_entries | invoker |
 | [`post_goods_count`](post_goods_count.sql) | 1 | 0131_retail_case | security definer |
+| [`post_internal_consumption`](post_internal_consumption.sql) | 1 | 0132_hotel_case | security definer |
 | [`post_inventory`](post_inventory.sql) | 2 | 0121_job_order_costing | security definer |
 | [`post_invoice`](post_invoice.sql) | 9 | 0130_foreign_currency | invoker |
 | [`post_order_hours`](post_order_hours.sql) | 1 | 0121_job_order_costing | security definer |
@@ -507,7 +523,7 @@ actual sin rastrear sus redefiniciones.
 | [`reverse_impairment`](reverse_impairment.sql) | 1 | 0043_year_end_adjustments | security definer |
 | [`revise_provision`](revise_provision.sql) | 1 | 0045_provisions | security definer |
 | [`revoke_company_access`](revoke_company_access.sql) | 2 | 0085_permissions_ownership | security definer |
-| [`run_audit_checks`](run_audit_checks.sql) | 18 | 0107_bills_discount_factoring | security definer |
+| [`run_audit_checks`](run_audit_checks.sql) | 19 | 0132_hotel_case | security definer |
 | [`run_payroll`](run_payroll.sql) | 4 | 0118_payroll_termination | security definer |
 | [`save_abc_activities`](save_abc_activities.sql) | 1 | 0122_activity_based_costing | security definer |
 | [`save_abc_usage`](save_abc_usage.sql) | 1 | 0122_activity_based_costing | security definer |
@@ -515,19 +531,21 @@ actual sin rastrear sus redefiniciones.
 | [`save_budget`](save_budget.sql) | 1 | 0115_budget | security definer |
 | [`save_budget_cash_opening`](save_budget_cash_opening.sql) | 1 | 0124_master_budget | security definer |
 | [`save_budget_cash_rules`](save_budget_cash_rules.sql) | 2 | 0125_management_forecast | security definer |
-| [`save_business_facts`](save_business_facts.sql) | 1 | 0131_retail_case | security definer |
+| [`save_bundle`](save_bundle.sql) | 1 | 0132_hotel_case | security definer |
+| [`save_business_facts`](save_business_facts.sql) | 2 | 0132_hotel_case | security definer |
 | [`save_cash_account`](save_cash_account.sql) | 1 | 0103_treasury_accounts_transfers_advances | security definer |
 | [`save_cost_month`](save_cost_month.sql) | 4 | 0114_contribution_margin | security definer |
 | [`save_cost_setup`](save_cost_setup.sql) | 3 | 0113_standard_costing | security definer |
 | [`save_cost_standards`](save_cost_standards.sql) | 1 | 0113_standard_costing | security definer |
 | [`save_customer_order`](save_customer_order.sql) | 1 | 0125_management_forecast | security definer |
+| [`save_department`](save_department.sql) | 1 | 0132_hotel_case | security definer |
 | [`save_draft`](save_draft.sql) | 1 | 0070_entries_screen | security definer |
 | [`save_employee`](save_employee.sql) | 3 | 0117_payroll_irpf | security definer |
 | [`save_expense_behaviour`](save_expense_behaviour.sql) | 2 | 0115_budget | security definer |
 | [`save_fixed_contract`](save_fixed_contract.sql) | 1 | 0125_management_forecast | security definer |
 | [`save_forecast`](save_forecast.sql) | 2 | 0126_forecast_accuracy | security definer |
 | [`save_forecast_item`](save_forecast_item.sql) | 1 | 0104_treasury_forecast | security definer |
-| [`save_goods_family`](save_goods_family.sql) | 1 | 0131_retail_case | security definer |
+| [`save_goods_family`](save_goods_family.sql) | 2 | 0132_hotel_case | security definer |
 | [`save_irpf_opening`](save_irpf_opening.sql) | 1 | 0117_payroll_irpf | security definer |
 | [`save_material`](save_material.sql) | 1 | 0120_stock_kardex | security definer |
 | [`save_memory_note`](save_memory_note.sql) | 1 | 0110_annual_report_notes | security definer |
@@ -536,9 +554,10 @@ actual sin rastrear sus redefiniciones.
 | [`save_payroll_header`](save_payroll_header.sql) | 1 | 0117_payroll_irpf | security definer |
 | [`save_payroll_hours`](save_payroll_hours.sql) | 2 | 0118_payroll_termination | security definer |
 | [`save_statement`](save_statement.sql) | 1 | 0105_bank_reconciliation | security definer |
+| [`save_stay`](save_stay.sql) | 1 | 0132_hotel_case | security definer |
 | [`save_stock_settings`](save_stock_settings.sql) | 1 | 0120_stock_kardex | security definer |
 | [`save_work_order`](save_work_order.sql) | 1 | 0121_job_order_costing | security definer |
-| [`sector_kpis`](sector_kpis.sql) | 1 | 0131_retail_case | security definer |
+| [`sector_kpis`](sector_kpis.sql) | 2 | 0132_hotel_case | security definer |
 | [`set_budget_status`](set_budget_status.sql) | 2 | 0124_master_budget | security definer |
 | [`set_company_demo`](set_company_demo.sql) | 3 | 0086_synthetic_companies | security definer |
 | [`set_control_mode`](set_control_mode.sql) | 1 | 0036_controlled_accounts | security definer |
@@ -548,6 +567,7 @@ actual sin rastrear sus redefiniciones.
 | [`set_pro_rata`](set_pro_rata.sql) | 1 | 0020_pro_rata | invoker |
 | [`set_vat_regime`](set_vat_regime.sql) | 1 | 0019_reverse_charge_surcharge | invoker |
 | [`settle_bill`](settle_bill.sql) | 2 | 0107_bills_discount_factoring | security definer |
+| [`setup_hotel_departments`](setup_hotel_departments.sql) | 1 | 0132_hotel_case | security definer |
 | [`setup_taxes`](setup_taxes.sql) | 1 | 0010_tax_setup | invoker |
 | [`setup_withholdings`](setup_withholdings.sql) | 1 | 0018_withholding_exempt | invoker |
 | [`simulating`](simulating.sql) | 1 | 0074_report_simulation | invoker |
@@ -555,6 +575,11 @@ actual sin rastrear sus redefiniciones.
 | [`start_accounting`](start_accounting.sql) | 1 | 0069_monthly_accounting | security definer |
 | [`statement_ledger`](statement_ledger.sql) | 1 | 0105_bank_reconciliation | security definer |
 | [`statement_opening`](statement_opening.sql) | 1 | 0105_bank_reconciliation | security definer |
+| [`stay_checkout`](stay_checkout.sql) | 1 | 0132_hotel_case | security definer |
+| [`stay_month_end`](stay_month_end.sql) | 1 | 0132_hotel_case | security definer |
+| [`stay_nights`](stay_nights.sql) | 1 | 0132_hotel_case | security definer |
+| [`stay_nights_in`](stay_nights_in.sql) | 1 | 0132_hotel_case | invoker |
+| [`stay_no_show`](stay_no_show.sql) | 1 | 0132_hotel_case | security definer |
 | [`stock_active`](stock_active.sql) | 1 | 0120_stock_kardex | security definer |
 | [`stock_case_salsas_may`](stock_case_salsas_may.sql) | 1 | 0120_stock_kardex | security definer |
 | [`stock_check_move`](stock_check_move.sql) | 1 | 0120_stock_kardex | security definer |

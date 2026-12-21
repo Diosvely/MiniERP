@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.case_continue · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0131_retail_case   →   la vigente es la de 0131_retail_case
+-- Definida en: 0131_retail_case 0132_hotel_case   →   la vigente es la de 0132_hotel_case
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.case_continue(p_company uuid, p_months integer DEFAULT 1)
@@ -18,6 +18,7 @@ begin
   if not found then raise exception 'This company has no case being loaded'; end if;
   while l.next_month <= l.last_month and i < greatest(coalesce(p_months, 1), 1) loop
     if l.case_key = 'tajinaste_rojo' then perform erp.retail_case_month(p_company, l.next_month, l.mode);
+    elsif l.case_key = 'cardon_azul' then perform erp.hotel_case_month(p_company, l.next_month, l.mode);   -- v0.93.0
     else raise exception 'Case % does not load by months', l.case_key; end if;
     l.next_month := l.next_month + 1; i := i + 1;
   end loop;

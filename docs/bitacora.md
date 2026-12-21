@@ -2414,6 +2414,18 @@ portada; el glosario, el README y once ADR.
   y si van dos seguidos, uno hacia cada lado. La regla está en `flowLabels` (nomina.js), con su prueba.
 - **Lo aprendido:** un umbral en % no basta en el móvil: 9 % de una barra de 340 px son 30 px, menos que «574,41».
 
+## 2026-12-21 · v0.93.0 · Caso 2 de 5: el hotel Cardón Azul
+- **Por qué:** un hotel vende noches que caducan, cobra antes de ganar, vende paquetes con un solo precio y se lee por
+  departamentos hasta el GOP. Nada de eso existía y sirve a cualquier empresa de servicios con reservas.
+- **Qué se hizo:** la migración 0132 (estancias, paquetes, departamentos y ficha de hotel), el caso «Hotel Cardón Azul»
+  cargado por meses, la fase 116, tres pantallas nuevas en «Comercio y hostelería» y las correcciones de Control AF-132
+  y AF-134 a AF-136.
+- **Lo aprendido:** enero sale exacto sin ajustar nada, salvo el IGIC: el repercutido del mes es 30.200,24 € y no el 7 %
+  de los ingresos (30.229,50 €), porque el impuesto va con la factura y no con la noche (la estancia que cruza el mes se
+  factura en febrero) y la caja del bar redondea cada día. No se ajusta: es lo que pasa en un hotel. Una función
+  `stable` no puede crear tablas temporales: la cuenta por departamentos junta los movimientos en un JSON. Y el
+  devengo de fin de mes tiene que ir a una subcuenta fija (no una nueva cada vez) para que la vuelta al facturar case.
+
 ## 2026-12-21 · v0.92.0 · Caso 1 de 5: el supermercado y el área Comercio
 - **Por qué:** los casos eran una fábrica y talleres. Un comercio se lleva de otra forma (una caja al día, recuento por
   familias, poco margen y proveedores que financian) y es el primero de cinco casos de negocio.

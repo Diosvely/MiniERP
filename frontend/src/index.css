@@ -3320,3 +3320,37 @@ button.importe-tipo { position: relative; }
 .comercio-puntos h3 { margin: 0 0 2px; font-size: 1rem; }
 .comercio-puntos p { margin: 0; }
 .comercio-dias tr.resaltada td { background: color-mix(in srgb, var(--aviso) 8%, transparent); }
+
+/* v0.93.0 · HOTEL (ADR 0104): estancias, paquetes, cuenta por departamentos */
+.hotel-ocupacion, .hotel-reparto, .hotel-cien { margin: 10px 0; }
+.hotel-ocupacion svg, .hotel-reparto svg, .hotel-cien svg { width: 100%; max-width: 640px; height: auto; display: block; }
+.hotel-reparto svg { max-width: 460px; }
+:is(.hotel-ocupacion, .hotel-reparto, .hotel-cien) .valor { fill: var(--suave); font-size: 11px; font-variant-numeric: tabular-nums; }
+:is(.hotel-cien) .etiqueta { fill: var(--texto); font-size: 11px; }
+.hotel-cien .valor-claro { fill: #fff; font-size: 13px; font-weight: 600; }
+.segmento-tour_operator, .parte-0, .cien-gop { fill: var(--primario); background: var(--primario); }
+.segmento-direct, .parte-1 { fill: var(--tablero-verde, #2e7d32); background: var(--tablero-verde, #2e7d32); }
+.segmento-online_agency, .parte-2 { fill: var(--tablero-ambar, #b26a00); background: var(--tablero-ambar, #b26a00); }
+.segmento-other { fill: color-mix(in srgb, var(--primario) 45%, var(--tarjeta)); background: color-mix(in srgb, var(--primario) 45%, var(--tarjeta)); }
+.segmento-libre { fill: color-mix(in srgb, var(--borde) 70%, var(--tarjeta)); background: color-mix(in srgb, var(--borde) 70%, var(--tarjeta)); }
+.cien-staff { fill: #6b4fa0; background: #6b4fa0; } .cien-food { fill: #b26a00; background: #b26a00; }
+.cien-dept { fill: #8a6d3b; background: #8a6d3b; } .cien-undistributed { fill: #7a8394; background: #7a8394; }
+.cien-gop { fill: var(--tablero-verde, #2e7d32); background: var(--tablero-verde, #2e7d32); }
+.hotel-cien .leyenda-segmentos { margin-bottom: 4px; }
+.leyenda-segmentos { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.leyenda-segmentos .muestra { display: inline-block; width: 10px; height: 10px; border-radius: 2px; vertical-align: -1px; }
+.hotel-paquetes { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
+.hotel-paquete { border: 1px solid var(--borde); border-radius: 10px; padding: 10px 12px; background: var(--tarjeta); }
+.hotel-paquete h3 { margin: 0 0 6px; font-size: 1rem; }
+.hotel-probar { display: flex; flex-direction: column; gap: 4px; max-width: 220px; margin-top: 6px; }
+.hotel-cuenta .hotel-seccion td { font-weight: 600; color: var(--suave); padding-top: 12px; }
+.hotel-cuenta .hotel-depto td { font-weight: 600; }
+.hotel-cuenta .hotel-linea td { font-size: .85rem; color: var(--suave); }
+.hotel-cuenta .hotel-linea td:first-child { padding-left: 1.4rem; }
+.hotel-cuenta .hotel-gop td { background: color-mix(in srgb, var(--tablero-verde, #2e7d32) 12%, transparent); }
+.hotel-cuenta td.negativo { color: var(--aviso); }
+.hotel-barras .barra-gop { fill: var(--tablero-verde, #2e7d32); }
+.hotel-estancias .codigo { white-space: nowrap; }
+.hotel-anual { display: inline-flex; flex-direction: row; align-items: center; gap: 6px; margin: 0 0 8px; }
+.hotel-anual input { width: auto; margin: 0; }
+.hotel-barras .eje { stroke: var(--borde); stroke-width: 1; }

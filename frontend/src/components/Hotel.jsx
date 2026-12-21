@@ -171,7 +171,7 @@ function NewStay({ company, onDone }) {
     if (error) return notice.error(error, { company })
     notice.success({ title: t('ht.new.saved').replace('{c}', data.code), lines: [
       t('ht.new.savedLine').replace('{n}', data.nights).replace('{a}', m(data.amount)),
-      data.entry_no ? t('ht.new.savedDeposit').replace('{a}', m(data.deposit)).replace('{e}', data.entry_no) : t('ht.new.savedNoDeposit')] })
+      data.entry_no ? t('ht.new.savedDeposit').replace('{a}', m(data.deposit)).replace('{c}', m(data.deposit_collected)).replace('{e}', data.entry_no) : t('ht.new.savedNoDeposit')] })
     setF((x) => ({ ...x, code: '', in: '', out: '', deposit: '', depositDate: '' }))
     onDone()
   }
@@ -351,6 +351,9 @@ export function HotelDepartments({ company, readOnly }) {
   const canWrite = canWriteIn(company, readOnly)
   const when = whole ? String(period.year) : monthLabel(period.year, period.month, language)
   const byKind = (k) => depts.filter((d) => d.kind === k)
+  // sin departamento «debajo del GOP» no es un hotel: son canales de venta y gastos comunes
+  const shop = depts.length > 0 && byKind('below_gop').length === 0
+  const ns = shop ? 'ol.dep' : 'ht.dep'
   async function setup() {
     setBusy(true)
     const { data: r, error: e } = await supabase.rpc('setup_hotel_departments', { p_company: company.id })
@@ -363,7 +366,7 @@ export function HotelDepartments({ company, readOnly }) {
     <>
       <section className="tarjeta ancho">
         <h2>{t('ht.dep.title')}</h2>
-        <p className="ayuda">{t('ht.dep.intro')}</p>
+        <p className="ayuda">{t(`${ns}.intro`)}</p>
         <PeriodBar period={period} />
         <label className="hotel-anual no-imprimir"><input type="checkbox" checked={whole} onChange={(e) => setWhole(e.target.checked)} /> {t('ht.dep.wholeYear')}</label>
         {depts.length === 0 && (
@@ -375,24 +378,25 @@ export function HotelDepartments({ company, readOnly }) {
         {depts.length > 0 && (
           <>
             <div className="comercio-cifras">
-              <Figure label={t('ht.dep.revenue')} value={`${m(tot.operating_revenue)} €`} help={t('ht.dep.revenueHelp')} />
-              <Figure label="GOP" value={`${m(tot.gop)} €`} help={t('ht.dep.gopHelp').replace('{p}', pctText(tot.gop_pct, language))} />
+              <Figure label={t('ht.dep.revenue')} value={`${m(tot.operating_revenue)} €`} help={t(`${ns}.revenueHelp`)} />
+              {shop && <Figure label={t('ol.dep.contribution')} value={`${m(tot.operating_result)} €`} help={t('ol.dep.contributionHelp')} />}
+              {!shop && <Figure label="GOP" value={`${m(tot.gop)} €`} help={t('ht.dep.gopHelp').replace('{p}', pctText(tot.gop_pct, language))} />}
               <Figure label={t('ht.dep.result')} value={`${m(tot.result)} €`}
                       help={tot.balanced ? t('ht.dep.balanced') : t('ht.dep.notBalanced').replace('{a}', m(tot.pyg))} tone={tot.balanced ? '' : 'mal'} />
             </div>
-            <GopBars depts={depts} totals={tot} language={language} />
+            <GopBars depts={depts} totals={tot} language={language} shop={shop} />
             <div className="tabla-ancha">
               <table className="tabla-costes hotel-cuenta">
                 <caption>{t('ht.dep.caption').replace('{m}', when)}</caption>
                 <thead><tr><th>{t('ht.dep.col.line')}</th><th className="num">{t('ht.dep.col.revenue')}</th><th className="num">{t('ht.dep.col.costs')}</th><th className="num">{t('ht.dep.col.result')}</th></tr></thead>
                 <tbody>
-                  <tr className="hotel-seccion"><td colSpan="4">{t('ht.dep.kind.operating')}</td></tr>
+                  <tr className="hotel-seccion"><td colSpan="4">{t(`${ns}.kind.operating`)}</td></tr>
                   {byKind('operating').map((d) => <DeptRow key={d.code} d={d} />)}
-                  <tr className="subtotal"><td>{t('ht.dep.operatingResult')}</td><td className="num">{m(tot.operating_revenue)}</td><td /><td className="num">{m(tot.operating_result)}</td></tr>
-                  <tr className="hotel-seccion"><td colSpan="4">{t('ht.dep.kind.undistributed')}</td></tr>
+                  <tr className="subtotal"><td>{t(`${ns}.operatingResult`)}</td><td className="num">{m(tot.operating_revenue)}</td><td /><td className="num">{m(tot.operating_result)}</td></tr>
+                  <tr className="hotel-seccion"><td colSpan="4">{t(`${ns}.kind.undistributed`)}</td></tr>
                   {byKind('undistributed').map((d) => <DeptRow key={d.code} d={d} />)}
-                  <tr className="total hotel-gop"><td>{t('ht.dep.gopLine').replace('{p}', pctText(tot.gop_pct, language))}</td><td /><td /><td className="num">{m(tot.gop)}</td></tr>
-                  <tr className="hotel-seccion"><td colSpan="4">{t('ht.dep.kind.below_gop')}</td></tr>
+                  {!shop && <tr className="total hotel-gop"><td>{t('ht.dep.gopLine').replace('{p}', pctText(tot.gop_pct, language))}</td><td /><td /><td className="num">{m(tot.gop)}</td></tr>}
+                  {!shop && <tr className="hotel-seccion"><td colSpan="4">{t('ht.dep.kind.below_gop')}</td></tr>}
                   {byKind('below_gop').map((d) => <DeptRow key={d.code} d={d} />)}
                   {Number(data?.unassigned?.result) !== 0 && <DeptRow d={{ code: '—', name: t('ht.dep.unassigned'), ...data.unassigned }} />}
                   <tr className="total"><td>{t('ht.dep.resultLine')}</td><td /><td /><td className="num">{m(tot.result)}</td></tr>
@@ -400,11 +404,11 @@ export function HotelDepartments({ company, readOnly }) {
               </table>
             </div>
             <p className={tot.balanced ? 'leccion' : 'aviso-suave'}>{tot.balanced ? t('ht.dep.check').replace('{a}', m(tot.pyg)) : t('ht.dep.notBalanced').replace('{a}', m(tot.pyg))}</p>
-            <p className="nota-fuente">{t('ht.dep.note')}</p>
+            <p className="nota-fuente">{t(`${ns}.note`)}</p>
           </>)}
       </section>
       {canWrite && depts.length > 0 && <Assign company={company} accounts={data?.accounts ?? []} depts={depts} onDone={() => setReload((x) => x + 1)} />}
-      {canWrite && depts.length > 0 && <Consumption company={company} depts={depts} year={period.year} month={period.month} onDone={() => setReload((x) => x + 1)} />}
+      {canWrite && depts.length > 0 && !shop && <Consumption company={company} depts={depts} year={period.year} month={period.month} onDone={() => setReload((x) => x + 1)} />}
     </>
   )
 }
@@ -429,13 +433,12 @@ function DeptRow({ d }) {
 }
 
 // Del resultado de cada departamento al GOP y al resultado, en barras (SVG a mano)
-function GopBars({ depts, totals, language }) {
+function GopBars({ depts, totals, language, shop }) {
   const { t } = useI18n()
   const rows = [
     ...depts.filter((d) => d.kind === 'operating').map((d) => ({ k: d.code, label: nameOf(d, language), v: Number(d.result), c: 'barra-real' })),
-    { k: 'und', label: t('ht.dep.kind.undistributed'), v: Number(totals.undistributed), c: 'barra-mal' },
-    { k: 'gop', label: 'GOP', v: Number(totals.gop), c: 'barra-gop' },
-    { k: 'below', label: t('ht.dep.kind.below_gop'), v: Number(totals.below_gop), c: 'barra-mal' },
+    { k: 'und', label: t(`${shop ? 'ol' : 'ht'}.dep.kind.undistributed`), v: Number(totals.undistributed), c: 'barra-mal' },
+    ...(shop ? [] : [{ k: 'gop', label: 'GOP', v: Number(totals.gop), c: 'barra-gop' }, { k: 'below', label: t('ht.dep.kind.below_gop'), v: Number(totals.below_gop), c: 'barra-mal' }]),
     { k: 'res', label: t('ht.dep.resultLine'), v: Number(totals.result), c: 'barra-gop' },
   ]
   const max = Math.max(1, ...rows.map((r) => Math.abs(r.v)))

@@ -2414,6 +2414,16 @@ portada; el glosario, el README y once ADR.
   y si van dos seguidos, uno hacia cada lado. La regla está en `flowLabels` (nomina.js), con su prueba.
 - **Lo aprendido:** un umbral en % no basta en el móvil: 9 % de una barra de 340 px son 30 px, menos que «574,41».
 
+## 2026-12-21 · v0.94.0 · Caso 3 de 5: la tienda online Malpaís Cosmética
+- **Por qué:** una tienda online cobra a través de otros, y parte de lo que vende vuelve. Faltaba anotar una liquidación,
+  contar las devoluciones antes de que lleguen y saber cuánto deja cada pedido.
+- **Qué se hizo:** la migración 0133 (intermediarios, liquidaciones, devoluciones esperadas y ficha de tienda online), el
+  caso cargado por meses, la fase 117, dos pantallas nuevas y las correcciones de Control AF-137 a AF-139.
+- **Lo aprendido:** todas las cifras del diseño salen exactas. La comisión de la pasarela se redondea cada día, así que
+  los pedidos se reparten por días en grupos enteros para que el mes dé 1.761,12 €. Diciembre enseña algo que no se ve en
+  noviembre: el porte de los paquetes que vuelven se paga un mes después, y el marketplace deja solo 40 €. Y el depósito
+  del hotel recuerda que cobrar antes adelanta el impuesto, no el ingreso.
+
 ## 2026-12-21 · v0.93.0 · Caso 2 de 5: el hotel Cardón Azul
 - **Por qué:** un hotel vende noches que caducan, cobra antes de ganar, vende paquetes con un solo precio y se lee por
   departamentos hasta el GOP. Nada de eso existía y sirve a cualquier empresa de servicios con reservas.

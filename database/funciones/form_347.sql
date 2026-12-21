@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.form_347 · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0052_forms_347_349 0132_hotel_case   →   la vigente es la de 0132_hotel_case
+-- Definida en: 0052_forms_347_349 0132_hotel_case 0133_online_store_case   →   la vigente es la de 0133_online_store_case
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.form_347(p_company uuid, p_year integer)
@@ -21,6 +21,7 @@ AS $function$
     where i.company_id = p_company and i.posting_date between make_date(p_year, 1, 1) and make_date(p_year, 12, 31)
       and i.withholding_amount = 0                                   -- con retención: van en el 190 / 180
       and i.document_kind <> 'daily_summary'                         -- 0132 · AF-134: los resúmenes de tiques no son operaciones con un tercero identificado
+      and not exists (select 1 from erp.sales_returns sr where sr.invoice_id = i.id)   -- 0133: ni las devoluciones de esos resúmenes
       and bp.tax_territory in ('mainland', 'canary_islands', 'ceuta_melilla')
       and c.rate_category not in ('intra_eu', 'intra_eu_acquisition', 'export')
     group by 1, 2, 3

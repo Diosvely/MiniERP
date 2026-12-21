@@ -40,9 +40,10 @@ export const AREAS = [
   // v0.92.0 · COMERCIO (ADR 0103): la caja del día, el recuento por familias y los indicadores del sector. Sirve a
   // cualquier tienda u hostelería, no solo al caso del supermercado
   { id: 'retail', groups: [
-    { id: 'till', items: ['retail_cash'] },
-    { id: 'stockcount', items: ['retail_count', 'retail_margin'] },
-    { id: 'hotel', items: ['hotel_stays', 'hotel_bundles', 'hotel_departments'] },
+    // v0.94.0: caja, recuento y márgenes en un grupo, para dejar sitio a «Tienda online» (máximo 4 grupos por área)
+    { id: 'till', items: ['retail_cash', 'retail_count', 'retail_margin', 'hotel_departments'] },
+    { id: 'hotel', items: ['hotel_stays', 'hotel_bundles'] },
+    { id: 'online', items: ['online_settlements', 'online_returns'] },
     { id: 'sector', items: ['retail_sector', 'retail_behind'] },
   ] },
   // v0.78.0 · PERSONAL, área propia (antes un grupo de Gestión empresarial, que se hacía demasiado largo): la nómina del mes,

@@ -104,7 +104,19 @@ do $$ declare e uuid := (select v from public.ctx where k = 'E'); s jsonb; d jso
   assert round(-public.mov(e, '705', '2026-01-01', '2026-01-31') * 0.07, 2) = 30229.50, 'IGIC al 7 % de los ingresos del mes: 30.229,50';
   -- el IGIC repercutido en enero: lo facturado en enero (los 420 de la estancia que cruza el mes se facturan en febrero)
   -- y la caja del bar redondea su IGIC cada día (+0,14)
-  assert -public.mov(e, '477', '2026-01-01', '2026-01-31') = 30200.24, 'IGIC repercutido en enero: 30.200,24 (= 30.229,50 − 29,40 + 0,14)';
+  assert -public.mov(e, '477', '2026-01-01', '2026-01-31') = 30567.88,
+    'IGIC repercutido en enero: 30.567,88 (= 30.229,50 − 29,40 + 0,14 + 1.750 de los depósitos cobrados − 1.382,36 de los de la apertura)';
+  -- v0.94.0 · AF-138: el depósito devenga el IGIC al cobrarlo (factura de anticipo) y la factura de salida lo descuenta
+  select * into x from erp.stays where company_id = e and code = 'DIR-2602-1';
+  select * into i from erp.invoices where id = x.deposit_invoice_id;
+  assert i.is_advance and i.invoice_date = '2026-01-15' and i.total_base = 25000 and i.total_tax = 1750 and i.total_amount = 26750,
+    'depósito del 15-01: factura de anticipo de 25.000 + 1.750 de IGIC';
+  assert erp.advance_pending(i.id) = 0 and (select sum(il.amount) from erp.invoice_lines il where il.advance_invoice_id = i.id) = 25000,
+    'la factura de salida de febrero lo descuenta entero';
+  select * into x from erp.stays where company_id = e and code = 'DIR-2601-1';
+  select * into i from erp.invoices where id = x.invoice_id;
+  assert i.total_base = 30 * 28 * 140 - 15000 and i.total_tax = round((30 * 28 * 140 - 15000) * 0.07, 2),
+    'el depósito de la apertura también: su IGIC se declaró en diciembre';
   -- el reparto de los paquetes al céntimo
   select * into i from erp.invoices where company_id = e and invoice_type = 'sale' and invoice_date = '2026-01-31'
     and partner_id = (select id from erp.business_partners where company_id = e and vat_registration_no = 'B38221008');
@@ -219,7 +231,7 @@ do $$ declare e uuid := (select v from public.ctx where k = 'E'); c uuid; st uui
     'paquete con precios independientes en cero';
   assert public.falla('select erp.bundle_split_amounts(array[0, 0]::numeric[], 100)', 'add up to zero'), 'el reparto con precios en cero';
   assert public.falla(format('select erp.save_stay(%L)', jsonb_build_object('company_id', e, 'bundle', 'AD', 'partner_id', c,
-    'check_in', '2026-12-10', 'check_out', '2026-12-12', 'price', 140, 'deposit', 500)), 'more than the stay'), 'depósito mayor que la estancia';
+    'check_in', '2026-12-10', 'check_out', '2026-12-12', 'price', 140, 'deposit', 500)), 'less than the stay'), 'depósito mayor que la estancia';
   -- una salida facturada antes de la última noche
   st := (erp.save_stay(jsonb_build_object('company_id', e, 'code', 'PRUEBA-1', 'bundle', 'AD', 'partner_id', c,
     'check_in', '2026-12-10', 'check_out', '2026-12-14', 'price', 140))->>'id')::uuid;
@@ -260,7 +272,7 @@ do $$ declare e uuid := (select v from public.ctx where k = 'U'); c uuid; st uui
   st := (v->>'id')::uuid;
   assert (v->>'nights')::int = 6 and (v->>'amount')::numeric = 1200 and v->>'entry_no' is not null, '2 hab. × 3 noches = 1.200, con su depósito';
   v := erp.stay_checkout(jsonb_build_object('stay_id', st));
-  assert (v->>'total')::numeric = 1284 and (v->>'deposit')::numeric = 300 and (v->>'collected')::numeric = 984, 'factura 1.284 con IGIC: 300 del depósito y 984 al banco';
+  assert (v->>'total')::numeric = 963 and (v->>'deposit')::numeric = 300 and (v->>'collected')::numeric = 963, 'factura de salida: (1.200 − 300) + 63 de IGIC = 963 al banco; los otros 321 ya se cobraron con el depósito';
   assert (v->'lines'->0->>'amount')::numeric = 678.26 and (v->'lines'->1->>'amount')::numeric = 521.74, 'reparto 130/230 y 100/230 al céntimo';
   assert (select pending from erp.open_items(e, '2026-12-31') where invoice_id = (v->>'invoice_id')::uuid) = 0, 'la factura queda cobrada';
   -- otra que no se presenta, sin depósito: sin asiento

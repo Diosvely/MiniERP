@@ -3354,3 +3354,13 @@ button.importe-tipo { position: relative; }
 .hotel-anual { display: inline-flex; flex-direction: row; align-items: center; gap: 6px; margin: 0 0 8px; }
 .hotel-anual input { width: auto; margin: 0; }
 .hotel-barras .eje { stroke: var(--borde); stroke-width: 1; }
+
+/* v0.94.0 · TIENDA ONLINE (ADR 0105): lo que se queda cada uno de un pedido o de una liquidacion */
+.pedido-returns { fill: #7a8394; background: #7a8394; }
+.pedido-goods { fill: #b26a00; background: #b26a00; }
+.pedido-delivery { fill: #6b4fa0; background: #6b4fa0; }
+.pedido-fees { fill: var(--aviso); background: var(--aviso); }
+.pedido-ads { fill: #2f7f86; background: #2f7f86; }
+.pedido-left { fill: var(--tablero-verde, #2e7d32); background: var(--tablero-verde, #2e7d32); }
+.liquidacion { margin: 10px 0; }
+.liquidacion p { margin: 0 0 8px; }

@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.sector_kpis · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0131_retail_case 0132_hotel_case   →   la vigente es la de 0132_hotel_case
+-- Definida en: 0131_retail_case 0132_hotel_case 0133_online_store_case   →   la vigente es la de 0133_online_store_case
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.sector_kpis(p_company uuid, p_year integer, p_month integer)
@@ -21,6 +21,10 @@ begin
   -- 0132 · v0.93.0: la plantilla de hotel tiene sus propios indicadores (erp.hotel_kpis)
   if (select bf.template from erp.business_facts bf where bf.company_id = p_company and bf.year = p_year and bf.month = p_month) = 'hotel' then
     return erp.hotel_kpis(p_company, p_year, p_month);
+  end if;
+  -- 0133 · v0.94.0: y la de tienda online (erp.online_kpis)
+  if (select bf.template from erp.business_facts bf where bf.company_id = p_company and bf.year = p_year and bf.month = p_month) = 'online' then
+    return erp.online_kpis(p_company, p_year, p_month);
   end if;
   v_from := make_date(p_year, p_month, 1); v_to := (v_from + interval '1 month')::date - 1; v_days := v_to - v_from + 1;
   select * into v_fy from erp.fiscal_years where company_id = p_company and v_to between starting_date and ending_date;

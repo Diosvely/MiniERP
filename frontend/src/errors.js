@@ -159,6 +159,21 @@ const RULES = [
   // Casos especiales (ISP, intracomunitarias, exportaciones, recargo): la regla exacta va en el detalle técnico
   [/^Line (\d+): .*(?:is only for|needs a (?:vendor|customer) from|is not available|records its sales|is an intra-EU supply|is not set up \(Taxes)/, 'lineTaxNotApplicable'],
 
+  // Tienda online (v0.94.0, ADR 0105)
+  [/^The settlement does not add up: (\S+) − (\S+) − (\S+) = (\S+), not (\S+)$/, 'olSum'],
+  [/^The settlement does not add up: (.+) has collected (\S+) and not yet settled, not (\S+)$/, 'olPending', 'retail_cash'],
+  [/^The settlement does not add up: the returns registered and not yet settled are (\S+), not (\S+)$/, 'olRefunds', 'online_returns'],
+  [/^You cannot return more than what was sold: (\S+) is left to return in (.+)$/, 'olTooMuch'],
+  [/^Write the return policy of (.+) first$/, 'olPolicy', 'online_returns'],
+  [/^A later month already has its returns adjusted$/, 'olLater', 'online_returns'],
+  [/^Cash \((\S+)\) \+ card \((\S+)\) \+ intermediaries \((\S+)\) must be the total with tax: (\S+)$/, 'olSplit'],
+  [/^The cash register of (\S+) is already posted/, 'olDayPosted', 'retail_cash'],
+  [/^The card fee \((\S+)\) is more than what was collected by card \((\S+)\)$/, 'olFee'],
+  [/^(?:The return rate is a percentage|The cost is a percentage of the price|The resalable share is a percentage|The commission is a percentage) from 0/, 'olPercent'],
+  [/^Intermediary code: up to 8 letters or digits$/, 'olCode'],
+  [/^The cost of the goods goes from zero to what is returned$/, 'olGoods'],
+  [/^The deposit must be less than the stay$/, 'stayDeposit'],
+
   // Cobros y pagos (v0.32.0)
   [/^Choose at least one invoice to apply the payment to$/, 'payNoInvoices'],
   [/^The same invoice appears twice in the payment$/, 'payTwice'],

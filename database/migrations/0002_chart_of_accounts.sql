@@ -1,11 +1,11 @@
 -- =====================================================================
 -- 0002 · CHART OF ACCOUNTS · Plan de cuentas (PGC 2007, grupos 1 a 7)
 -- ---------------------------------------------------------------------
--- Dos niveles, igual que SAP y BC:
---   coa_template  ≈ SAP "Chart of Accounts" (SKA1)            → común a todas las empresas
---   gl_accounts   ≈ SAP account at company code level (SKB1)  ≈ BC "G/L Account"
+-- Dos niveles, igual que en los ERP grandes:
+--   coa_template  → plan de cuentas común a todas las empresas
+--   gl_accounts   → la cuenta en cada empresa (sociedad)
 --
--- account_type (igual que "Account Type" en BC):
+-- account_type (el «tipo de cuenta» de los ERP):
 --   heading  → grupos, subgrupos y cuentas del PGC (1-4 dígitos). NO admiten apuntes.   · cuenta de título
 --   posting  → subcuentas de la empresa (ej. 43000001 Cliente X). SOLO aquí se apunta.  · subcuenta
 --

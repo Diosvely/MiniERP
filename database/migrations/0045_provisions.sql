@@ -3,7 +3,7 @@
 -- ---------------------------------------------------------------------
 -- NRV 15.ª del PGC 2007: una PROVISIÓN es una obligación presente (legal, contractual o implícita) que nace de un
 -- suceso pasado, cuya cancelación es probable y cuyo importe o fecha son inciertos. Se registra por la mejor estimación
--- y se REVISA en cada cierre (como las «provisiones» de SAP o los asientos periódicos de BC, pero con su ficha):
+-- y se REVISA en cada cierre (como las «provisiones» o los asientos periódicos de un ERP, pero con su ficha):
 --
 --   tipo            largo plazo   corto plazo   dotación (gasto por naturaleza)          exceso
 --   impuestos       141           5292          633 / 631 / 669 / 678… (se elige)         7952

@@ -2,8 +2,8 @@
 -- 0035 · COBROS Y PAGOS CONTRA FACTURA (v0.32.0 · Tesorería I)
 -- ---------------------------------------------------------------------
 -- Hasta ahora un pago era un asiento manual "410 a 572": la factura no sabía si estaba pagada y la cuenta del tercero
--- solo daba un saldo, sin detalle. En SAP o Business Central el pago se hace CONTRA EL TERCERO Y SU FACTURA
--- ("liquidar" en BC, "compensar partidas abiertas" en SAP) y el ERP genera el asiento. Es además la condición para las
+-- solo daba un saldo, sin detalle. En los ERP el pago se hace CONTRA EL TERCERO Y SU FACTURA
+-- («liquidar» o «compensar partidas abiertas») y el ERP genera el asiento. Es además la condición para las
 -- cuentas controladas (v0.33.0): si la 410 solo se va a poder mover desde Pagos, Pagos tiene que existir.
 --
 --   erp.payments / erp.payment_applications   el pago o cobro y a qué facturas se aplica (una o varias, total o parcial)
@@ -15,7 +15,7 @@
 --   erp.aging(empresa, tipo, fecha)  antigüedad de saldos por tercero (no vencido, 1-30, 31-60, 61-90, +90 días)
 --                                    con el saldo contable del tercero al lado: la diferencia es lo "sin vincular"
 --
--- Vencimiento: cada tercero tiene sus días de pago (payment_days, como las condiciones de pago de BC); la factura
+-- Vencimiento: cada tercero tiene sus días de pago (payment_days, como las condiciones de pago de un ERP); la factura
 -- vence en fecha de factura + días. Las facturas anteriores a esta migración vencen en su fecha de factura.
 -- Pendiente = total a pagar (total − retención) + rectificativas que la corrigen (en negativo) − cobros/pagos aplicados.
 -- Re-ejecutable.

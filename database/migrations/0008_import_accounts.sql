@@ -2,7 +2,7 @@
 -- 0008 · IMPORT POSTING ACCOUNTS · Importación de subcuentas desde CSV
 -- ---------------------------------------------------------------------
 -- Patrón "cargar → previsualizar → validar → importar" (como los paquetes de configuración
--- de Business Central o la LSMW / Migration Cockpit de SAP). Se reutilizará para importar
+-- de un ERP o sus herramientas de migración de datos). Se reutilizará para importar
 -- asientos, clientes y proveedores.
 --
 -- La web lee el CSV y envía las filas en JSON:

@@ -6,7 +6,7 @@
 --   member  (cualquier usuario registrado) → máximo 1 empresa propia (configurable por usuario)
 --   Empresas DEMO (is_demo = true) → cualquier usuario con sesión las LEE; solo sus miembros las editan.
 --
--- En BC/SAP esto sería: "license type" o perfil de usuario + permisos de solo lectura sobre una sociedad.
+-- En un ERP esto sería: tipo de licencia o perfil de usuario + permisos de solo lectura sobre una sociedad.
 -- Ver docs/decisiones/0004-demo-y-limites.md
 -- =====================================================================
 

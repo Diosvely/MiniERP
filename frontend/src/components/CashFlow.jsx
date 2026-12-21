@@ -12,7 +12,7 @@ import SimulationToggle, { SimulationBanner } from './SimulationToggle'
 import { simTitle } from '../reportPeriod'
 import CashWaterfall from './CashWaterfall'
 
-// Estado de flujos de efectivo por los dos métodos (como el "Cash Flow Statement" de BC / SAP)
+// Estado de flujos de efectivo por los dos métodos (como el estado de flujos de un ERP)
 //   indirecto: el modelo normal del PGC (parte del resultado) · directo: cobros y pagos por su contrapartida (NIC 7)
 // Abajo, el cuadre del auditor: efectivo inicial + flujos = efectivo final, y directo = indirecto
 export default function CashFlow({ company }) {

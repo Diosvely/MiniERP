@@ -6,7 +6,7 @@
 --   · resultado del ejercicio (7 − 6) a la fecha, y el del ejercicio anterior completo
 --   · IVA / IGIC del trimestre de la fecha: repercutido (477) − soportado (472)
 --   · pendiente de cobro (43, saldo deudor) y de pago (40 y 41, saldo acreedor), con el nº de cuentas con saldo
--- Como el Role Center de Business Central o la Overview Page de SAP Fiori: cifras que llevan al detalle.
+-- Como la página de inicio por rol de un ERP: cifras que llevan al detalle.
 --
 -- Reglas contables:
 --   · Solo asientos CONTABILIZADOS del ejercicio que contiene la fecha, hasta esa fecha.

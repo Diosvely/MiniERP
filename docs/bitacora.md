@@ -2414,6 +2414,17 @@ portada; el glosario, el README y once ADR.
   y si van dos seguidos, uno hacia cada lado. La regla está en `flowLabels` (nomina.js), con su prueba.
 - **Lo aprendido:** un umbral en % no basta en el móvil: 9 % de una barra de 340 px son 30 px, menos que «574,41».
 
+## 2026-12-21 · v0.92.0 · Caso 1 de 5: el supermercado y el área Comercio
+- **Por qué:** los casos eran una fábrica y talleres. Un comercio se lleva de otra forma (una caja al día, recuento por
+  familias, poco margen y proveedores que financian) y es el primero de cinco casos de negocio.
+- **Qué se hizo:** la migración 0131 (caja diaria, familias, recuento, mermas y ficha del sector), el caso «Autoservicio
+  Tajinaste Rojo» cargado por meses, la fase 115, el área «Comercio» con cinco pantallas y las correcciones de Control
+  AF-128, AF-129, AF-131, AF-132 y AF-133.
+- **Lo aprendido:** enero sale exacto sin ajustar nada. Para que la liquidación del IGIC cuadre con la contabilidad, el
+  resumen del día tiene que estar también en el libro registro. Doce meses de cajas diarias tardaban 30 s: marcar los
+  pasos del caso recorría todos los asientos cada vez y una función se llamaba una vez por columna. Arreglado eso
+  (unos 3 s), aun así no cabe en una llamada de Supabase, así que el caso se carga mes a mes desde la web.
+
 ## 2026-12-20 · v0.91.0 · Financiera III: moneda extranjera (plan PYMES)
 - **Por qué:** era lo último del temario financiero antes del hotel. Una exportación en dólares enseña tres ideas
   sencillas: la misma factura vale distinto cada día, al cierre lo que se debe en divisa se pone al día y lo que ya se

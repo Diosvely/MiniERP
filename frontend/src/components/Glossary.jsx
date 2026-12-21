@@ -7,7 +7,7 @@ import { ICON } from '../icons'
 const norm = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 
 // PÁGINA GLOSARIO (#/glosario): todos los términos, con buscador, en el idioma elegido, con sus cuentas del PGC
-// y su nombre en BC y SAP (el buscador también encuentra por cuenta: «472»).
+// y su nombre en dos ERP de referencia (el buscador también encuentra por cuenta: «472»).
 // Se abre desde la cabecera o desde cualquier globo ⓘ, con sesión o sin ella.
 export default function Glossary() {
   const { t, language } = useI18n()

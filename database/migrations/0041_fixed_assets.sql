@@ -1,7 +1,7 @@
 -- =====================================================================
 -- 0041 · INMOVILIZADO: ficha del activo, amortización y baja · v0.35.0
 -- ---------------------------------------------------------------------
--- Como el módulo de Activos fijos de Business Central o FI-AA de SAP, con el PGC:
+-- Como el módulo de activos fijos de un ERP, con el PGC:
 --   · el activo se compra con una FACTURA RECIBIDA cuya línea va a su cuenta (20x / 21x / 22x) y se da de alta su ficha
 --     (o a mano, para lo que ya existía);
 --   · AMORTIZACIÓN LINEAL (NRV 2.ª y 3.ª del PGC) desde la puesta en funcionamiento: (coste − valor residual) / vida

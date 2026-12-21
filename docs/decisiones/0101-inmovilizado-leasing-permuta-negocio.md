@@ -102,3 +102,13 @@ Pero esa bajada no se recupera nunca, aunque el negocio mejore.
 - La reserva indisponible del fondo de comercio (art. 273.4 LSC) no se construye.
 - Una permuta no se deshace desde la ficha.
 - La moneda extranjera sale de esta versión.
+
+## Nota de Control (v0.92.0)
+
+- **AF-129 · numeración de las normas.** Las normas de registro y valoración del plan PYMES se citan aquí con el número
+  (NRV 8.ª, 11.ª…) que da una **fuente secundaria** (manuales y resúmenes del RD 1515/2007). **Pendiente de validar por
+  Diosvely** con el texto del BOE: si el número no coincide, se corrige el número y no cambia el cálculo.
+- **AF-132 · fondo de comercio.** El plan PYMES no tiene una norma propia de fondo de comercio: lo trata dentro del
+  inmovilizado intangible. La amortización en **10 años** no sale del plan, sino del **Código de Comercio (art. 39.4)**:
+  se amortiza en su vida útil y, si no se puede estimar con fiabilidad, se presume de diez años. Fuente principal a
+  comprobar: Código de Comercio, art. 39.4 (redacción de la Ley 22/2015). Pendiente de validar por Diosvely.

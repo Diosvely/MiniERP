@@ -13,7 +13,7 @@ import ErrorBox from './ErrorBox'
 // administración acuerdan sobre él — constitución, ampliaciones, dividendos pasivos, reparto del resultado, dividendos
 // a cuenta y su pago, y pérdidas. La base de datos comprueba la LSC y contabiliza (0060 y 0061); aquí se elige la
 // operación, se ve el asiento antes y se contabiliza o se deshace (de la última a la primera).
-// En BC y SAP no hay pantalla equivalente: estas operaciones se registran con asientos manuales en el diario general.
+// En los ERP habituales no hay pantalla equivalente: estas operaciones se registran con asientos manuales en el diario general.
 export default function Equity({ company, readOnly }) {
   const { t, language } = useI18n()
   const [date, setDate] = useState(() => workDate(company))

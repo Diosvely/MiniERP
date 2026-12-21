@@ -6,7 +6,7 @@
 --   viewer      → consultar
 --   accountant  → + cuentas, terceros y asientos
 --   admin       → + ejercicios, periodos, usuarios y la propia empresa
--- En SAP serían objetos de autorización por sociedad; en BC, permission sets.
+-- En un ERP grande serían objetos de autorización por sociedad o conjuntos de permisos.
 -- =====================================================================
 
 -- Rol del usuario actual en una empresa (null si no tiene acceso).

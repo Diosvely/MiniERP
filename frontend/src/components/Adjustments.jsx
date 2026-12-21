@@ -24,7 +24,7 @@ const DEFAULT_RATES = { not_due: '0', d1_90: '5', d91_180: '10', d181_365: '25',
 //     (4009 / 4309), contra la propia cuenta de gasto o ingreso; se revierten en el ejercicio siguiente.
 //   · DETERIORO DE CLIENTES (NRV 9.ª): individual o global por antigüedad (694 / 490), su reversión (490 / 794) y la
 //     insolvencia firme (650 / 430), con los avisos fiscales del Impuesto sobre Sociedades (arts. 13.1 y 104 LIS).
-// Como los periodos de diferimiento de Business Central y las correcciones de valor de SAP.
+// Como los periodos de diferimiento y las correcciones de valor de un ERP grande.
 export default function Adjustments({ company, readOnly }) {
   const { t, language } = useI18n()
   const [date, setDate] = useState(() => `${workDate(company).slice(0, 4)}-12-31`)

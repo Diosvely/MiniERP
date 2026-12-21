@@ -7,8 +7,8 @@ import { Landmark, Receipt, TrendingUp, UserRoundPlus, Briefcase } from 'lucide-
 import { ICON } from '../icons'
 
 // INDICADORES DEL INICIO (v0.30.0): las 5 cifras que mira primero quien lleva o revisa una empresa,
-// a la fecha de trabajo, y la evolución de la tesorería. Como el Role Center de Business Central o la Overview Page
-// de SAP Fiori: cada cifra lleva al informe donde se ve el detalle.
+// a la fecha de trabajo, y la evolución de la tesorería. Como la página de inicio por rol
+// de un ERP: cada cifra lleva al informe donde se ve el detalle.
 // Los datos vienen de erp.home_kpis (0031): sin regularización ni cierre, así que un ejercicio cerrado no sale a 0.
 // Nunca solo color: ▲ / ▼ y las palabras "Beneficio", "A ingresar"… dicen lo mismo que el verde o el rojo.
 export default function HomeKpis({ company, kpis }) {

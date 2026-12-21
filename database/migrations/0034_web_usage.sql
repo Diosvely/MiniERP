@@ -13,7 +13,7 @@
 -- invitados había de cada día en erp.guest_history, y los totales suman las dos cosas.
 --
 -- erp.web_usage(días): solo responde al propietario (erp.is_owner()); para cualquier otro, error.
--- Como el "Usage analytics" de un SaaS o los informes de uso de Business Central: datos del sistema, no de la empresa.
+-- Como el «Usage analytics» de un SaaS o los informes de uso de un ERP: datos del sistema, no de la empresa.
 -- Re-ejecutable.
 -- =====================================================================
 

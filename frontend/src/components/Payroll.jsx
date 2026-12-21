@@ -23,7 +23,7 @@ const emptyOpening = () => ({ months: '', gross: '', ss: '', irpf: '', irpf_pct:
 const dec = (v) => String(v ?? '').replace(',', '.')
 
 // NÓMINAS (v0.38.0): la nómina mensual de una pyme con su asiento del PGC (0049), para aprender el asiento, no para
-// sustituir a un programa de nóminas (como el módulo de RR. HH. de Business Central o HCM de SAP, en pequeño):
+// sustituir a un programa de nóminas (como el módulo de RR. HH. de un ERP, en pequeño):
 //   · EMPLEADOS ficticios: salario, pagas extra (prorrateadas o no), % de IRPF (el del algoritmo de la AEAT) y AT / EP.
 //   · NÓMINA DEL MES: la base de datos calcula cada recibo (cuotas con los tipos del año, IRPF, líquido) y hace el asiento:
 //     640 / 642 contra 476 (cuotas), 4751 (IRPF) y 465 (líquido); las pagas extra no prorrateadas se devengan cada mes.

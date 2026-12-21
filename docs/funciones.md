@@ -1,4 +1,4 @@
-# Qué hace MiniERP hoy (v0.91.0)
+# Qué hace MiniERP hoy (v0.92.0)
 
 La lista completa de funciones, por áreas. Antes estaba en el README. Volver al [README](../README.md) · capturas en la
 [galería](capturas/README.md) · cambios de cada versión en el [CHANGELOG](../CHANGELOG.md).
@@ -277,6 +277,20 @@ La lista completa de funciones, por áreas. Antes estaba en el README. Volver al
   70 fichas (para qué sirve, cuándo se carga y se abona, saldo, dónde aparece, norma de valoración, un ejemplo que
   cuadra y «Ojo»), las 23 normas de valoración y los 6 principios. En Nuevo asiento, el ⓘ de cada línea (o «?») abre
   la ficha en un panel lateral sin perder el asiento.
+
+**Comercio** (v0.92.0, ADR 0103)
+- **Caja diaria:** un asiento por día con las ventas de cada familia, el IGIC por tipo, el efectivo contado (570), la
+  tarjeta neta (572) y su comisión (626); el descuadre va a la 678 o la 778. El resumen entra en el libro registro, así
+  que la liquidación del IGIC cuadra. Una caja por día, con confirmación.
+- **Recuento y mermas:** familias de mercancía con su margen objetivo, IGIC y días de pago; a fin de mes se escribe lo
+  que queda a coste y la variación va a la 610. Las mermas conocidas (caducado, roto, avería) se anotan; solo se deshace
+  el último recuento.
+- **Margen por familia:** objetivo frente a real con barras, coste teórico, coste real, rappels y la merma desconocida
+  por el método del margen, con un «¿por qué?» para las familias que quedan por debajo.
+- **Ficha del sector:** margen bruto, merma, días de stock, plazos de pago y cobro, ciclo de caja, ventas por m², tique
+  medio, margen neto y fondo de maniobra, cada uno con su cuenta.
+- **Lo que hay detrás:** cómo funciona un comercio en cinco ideas y el ciclo del dinero dibujado.
+- **Caso «Autoservicio Tajinaste Rojo» (ficticio):** un supermercado de Canarias durante 2026, que se carga mes a mes.
 
 **Estados financieros e informes (mirada de auditor)**
 - **Balance de situación** en los tres modelos del PGC (PYMES por defecto, abreviado y normal; RD 1515/2007 y

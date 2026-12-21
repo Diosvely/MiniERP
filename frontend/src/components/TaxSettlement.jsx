@@ -10,7 +10,7 @@ import ErrorBox from './ErrorBox'
 
 
 // Liquidación trimestral de IVA (modelo 303) / IGIC (modelo 420)
-// Como "Calc. and Post VAT Settlement" de Business Central
+// Como el «calcular y registrar la liquidación de IVA» de un ERP
 export default function TaxSettlement({ company, readOnly }) {
   const { t, language } = useI18n()
   const [types, setTypes] = useState(null)   // null = aún cargando

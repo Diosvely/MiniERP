@@ -2,8 +2,8 @@
 -- 0010 · TAX SETUP · Configuración de impuestos (IVA / IGIC) por empresa
 -- ---------------------------------------------------------------------
 -- Qué cuenta usa cada tipo de impuesto al contabilizar, como:
---   BC  → "VAT Posting Setup" (Purchase VAT Account / Sales VAT Account)
---   SAP → determinación de cuentas de impuesto (transacción OB40, claves VST / MWS)
+--   en un ERP → configuración de registro de IVA (cuenta de IVA soportado / repercutido)
+--   en otros  → determinación de cuentas de impuesto por clave
 --   gestorías     → tabla de tipos de IVA con su subcuenta de soportado y repercutido
 --
 --   erp.tax_setup             → por tipo (VAT21, IGIC7…): subcuenta 472 (soportado) y 477 (repercutido)

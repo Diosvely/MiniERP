@@ -1,6 +1,6 @@
 -- =====================================================================
 -- PRUEBAS FASE 16 · Importación de diarios (migración 0021)
--- Datos inventados con la forma de un diario en Excel (con aperturas y cierres) y de Dynamics BC (sin ellos)
+-- Datos inventados con la forma de un diario en Excel (con aperturas y cierres) y del CSV de movimientos de un ERP (sin ellos)
 -- =====================================================================
 \set ON_ERROR_STOP 1
 \set QUIET 1
@@ -121,7 +121,7 @@ begin
   assert public.falla(format($q$select erp.import_prepare(%L)$q$, b), 'already posted');
 end $$;
 
--- ---------- 2) Diario tipo Dynamics BC: sin aperturas ni cierres, regularización propia y céntimos ----------
+-- ---------- 2) CSV de movimientos de un ERP: sin aperturas ni cierres, regularización propia y céntimos ----------
 do $$
 declare e uuid; b uuid; p jsonb; r jsonb;
 begin

@@ -16,7 +16,7 @@ const emptyForm = (date) => ({ lineKey: '', name: '', account_no: '', class_code
                                acquisition_date: date, start_date: date, years: '', months: '' })
 
 // INMOVILIZADO (v0.35.0): fichas de activos, amortización lineal (NRV 2.ª y 3.ª del PGC) y baja con resultado.
-// Como Activos fijos de Business Central o FI-AA de SAP. La base de datos calcula y contabiliza (0041):
+// Como el módulo de activos fijos de un ERP. La base de datos calcula y contabiliza (0041):
 //   · Alta desde la línea de una factura recibida a una cuenta 2x (o a mano, para lo que ya existía)
 //   · «Amortizar hasta…»: un asiento 68x / 28x con todos los activos · se deshace la última
 //   · Ficha: cuadro de amortización por años · baja (siniestro, obsolescencia) o venta con su factura emitida

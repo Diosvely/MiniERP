@@ -14,7 +14,7 @@ import ReportActions from './ReportActions'
 
 // IMPUESTO SOBRE SOCIEDADES (v0.41.0): el último paso del cierre de una sociedad, antes de la regularización a la 129.
 // La base de datos calcula (0057) y contabiliza (0058); aquí se ve el cálculo entero, se deciden los ajustes, el
-// régimen y el crédito fiscal, y se contabiliza o se deshace. Como el «tax provision» de SAP; BC no lo trae de serie.
+// régimen y el crédito fiscal, y se contabiliza o se deshace. Como la provisión del impuesto de un ERP grande; otros no la traen de serie.
 export default function CorporateTax({ company, readOnly }) {
   const { t, language } = useI18n()
   const [years, setYears] = useState([])

@@ -3,7 +3,7 @@
 -- ---------------------------------------------------------------------
 -- La liquidación (0012) ya calcula la cuota del trimestre y la cuadra con la contabilidad. Aquí se reparte en las
 -- CASILLAS OFICIALES de cada modelo, desde el libro registro de facturas, como el borrador de un programa contable o el
--- «VAT statement» de Business Central:
+-- declaración de IVA de un ERP:
 --   · 303 (IVA, trimestral)      · instrucciones de la AEAT de 2026
 --   · 420 (IGIC, trimestral)     · instrucciones de la Agencia Tributaria Canaria
 --   · 390 (IVA, resumen anual)   · instrucciones y Manual práctico de IVA de la AEAT (2025)

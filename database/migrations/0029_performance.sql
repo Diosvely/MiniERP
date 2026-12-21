@@ -8,8 +8,8 @@
 --      los apuntes visibles y solo después filtra por cuenta y año: el filtro no se puede aplicar antes
 --      de la ventana. Supabase corta las consultas de la web a los ~8 segundos.
 --      → erp.general_ledger(empresa, año, cuenta, hasta): primero FILTRA (índice por cuenta) y después
---        calcula el saldo. Como el "Movimientos de contabilidad" filtrado por cuenta de Business Central
---        o la transacción FBL3N de SAP: nunca se recorre el libro entero para ver una cuenta.
+--        calcula el saldo. Como los movimientos de contabilidad filtrados por cuenta de un ERP:
+--        nunca se recorre el libro entero para ver una cuenta.
 --
 --   2) BORRAR UNA EMPRESA grande tardaba minutos. Al borrar cada asiento, PostgreSQL comprueba las claves
 --      foráneas que apuntan a él (anulaciones, facturas, liquidaciones, cierres…). Esas columnas no tenían
@@ -21,7 +21,7 @@
 --      demasiado cerca del límite de 8 s de la web, y el límite no se puede subir desde una función.
 --      → erp.delete_company_step(empresa): borra la empresa POR TANDAS de 5.000 asientos y devuelve cuántos
 --        quedan; la web lo llama en bucle con una barra de progreso, igual que la importación mes a mes.
---        Con 0 asientos borra la empresa (y en cascada todo lo demás). Como en Business Central, borrar una
+--        Con 0 asientos borra la empresa (y en cascada todo lo demás). Como en los ERP, borrar una
 --        empresa es un proceso aparte, no una consulta más.
 --      erp.delete_company (0004) se mantiene para empresas pequeñas (pruebas y deshacer una importación).
 --

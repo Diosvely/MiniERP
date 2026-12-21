@@ -104,3 +104,9 @@ pagar en dólares. Por eso se queda en 1.869,16 € aunque el dólar suba o baje
   riesgo de cambio.
 - Las rectificativas con diferencia de cambio (una rectificativa en divisa va al tipo de su fecha), la retención en
   divisa y vincular asientos manuales o efectos a facturas en divisa.
+
+## Nota de Control (v0.92.0)
+
+- **AF-129 · numeración de las normas.** Las normas de registro y valoración del plan PYMES se citan aquí con el número
+  (NRV 8.ª, 11.ª…) que da una **fuente secundaria** (manuales y resúmenes del RD 1515/2007). **Pendiente de validar por
+  Diosvely** con el texto del BOE: si el número no coincide, se corrige el número y no cambia el cálculo.

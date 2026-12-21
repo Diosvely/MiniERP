@@ -1,6 +1,6 @@
 # Funciones del esquema erp (versión vigente)
 
-Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0130`.
+Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0131`.
 No se edita a mano: el código fuente son las migraciones. Esto es para **estudiar** cada función en su forma
 actual sin rastrear sus redefiniciones.
 
@@ -9,7 +9,7 @@ actual sin rastrear sus redefiniciones.
 - **Tipo:** *invoker* (se ejecuta con los permisos de quien llama: manda la RLS), *security definer* (con los del
   dueño: comprueba ella misma los permisos) o *trigger*.
 
-636 funciones.
+656 funciones.
 
 | Función | Versiones | Vigente en | Tipo |
 |---|---|---|---|
@@ -107,8 +107,10 @@ actual sin rastrear sus redefiniciones.
 | [`cancel_provision_movement`](cancel_provision_movement.sql) | 1 | 0045_provisions | security definer |
 | [`cancel_tax_settlement`](cancel_tax_settlement.sql) | 1 | 0012_tax_settlement | invoker |
 | [`cancel_write_off`](cancel_write_off.sql) | 1 | 0043_year_end_adjustments | security definer |
+| [`card_fee`](card_fee.sql) | 1 | 0131_retail_case | invoker |
 | [`case_balance`](case_balance.sql) | 1 | 0066_complete_case | invoker |
 | [`case_compare`](case_compare.sql) | 3 | 0068_case_labels | invoker |
+| [`case_continue`](case_continue.sql) | 1 | 0131_retail_case | security definer |
 | [`case_entry`](case_entry.sql) | 1 | 0066_complete_case | invoker |
 | [`case_invoice`](case_invoice.sql) | 1 | 0066_complete_case | invoker |
 | [`case_mark`](case_mark.sql) | 1 | 0067_case_screen | security definer |
@@ -200,6 +202,7 @@ actual sin rastrear sus redefiniciones.
 | [`create_provision`](create_provision.sql) | 1 | 0045_provisions | security definer |
 | [`create_synthetic_company`](create_synthetic_company.sql) | 2 | 0087_synthetic_batches | invoker |
 | [`cycle_accounts`](cycle_accounts.sql) | 1 | 0109_horizontal_cycle_nof | security definer |
+| [`daily_sales_month`](daily_sales_month.sql) | 1 | 0131_retail_case | security definer |
 | [`dash_metric_values`](dash_metric_values.sql) | 4 | 0082_tax_dashboard | invoker |
 | [`dash_month_ends`](dash_month_ends.sql) | 1 | 0075_dashboards | invoker |
 | [`dash_quarters`](dash_quarters.sql) | 1 | 0082_tax_dashboard | invoker |
@@ -231,7 +234,7 @@ actual sin rastrear sus redefiniciones.
 | [`ensure_tax_account`](ensure_tax_account.sql) | 1 | 0010_tax_setup | invoker |
 | [`entries_list`](entries_list.sql) | 1 | 0070_entries_screen | security definer |
 | [`entry_controlled_lines`](entry_controlled_lines.sql) | 1 | 0036_controlled_accounts | invoker |
-| [`entry_is_manual`](entry_is_manual.sql) | 18 | 0130_foreign_currency | security definer |
+| [`entry_is_manual`](entry_is_manual.sql) | 19 | 0131_retail_case | security definer |
 | [`entry_source`](entry_source.sql) | 3 | 0112_process_costing_wip | security definer |
 | [`entry_tutor_context`](entry_tutor_context.sql) | 3 | 0033_withholding_rules | security definer |
 | [`equity_bal`](equity_bal.sql) | 2 | 0061_equity_integration | invoker |
@@ -327,6 +330,11 @@ actual sin rastrear sus redefiniciones.
 | [`general_ledger`](general_ledger.sql) | 3 | 0077_large_companies | security definer |
 | [`generate_practice_statement`](generate_practice_statement.sql) | 1 | 0105_bank_reconciliation | security definer |
 | [`global_impairment_calc`](global_impairment_calc.sql) | 1 | 0043_year_end_adjustments | invoker |
+| [`goods_family`](goods_family.sql) | 1 | 0131_retail_case | security definer |
+| [`goods_last_count`](goods_last_count.sql) | 1 | 0131_retail_case | security definer |
+| [`goods_margin`](goods_margin.sql) | 1 | 0131_retail_case | security definer |
+| [`goods_theoretical_cost`](goods_theoretical_cost.sql) | 1 | 0131_retail_case | invoker |
+| [`goods_unknown_shrink`](goods_unknown_shrink.sql) | 1 | 0131_retail_case | invoker |
 | [`grade_exercise`](grade_exercise.sql) | 2 | 0056_grader_fixes | invoker |
 | [`grant_cancel`](grant_cancel.sql) | 1 | 0064_grants | security definer |
 | [`grant_check`](grant_check.sql) | 1 | 0064_grants | security definer |
@@ -382,7 +390,7 @@ actual sin rastrear sus redefiniciones.
 | [`lease_classify`](lease_classify.sql) | 1 | 0129_fixed_assets_leasing | invoker |
 | [`legal_form_from_tax_id`](legal_form_from_tax_id.sql) | 1 | 0033_withholding_rules | invoker |
 | [`link_payment`](link_payment.sql) | 2 | 0103_treasury_accounts_transfers_advances | security definer |
-| [`load_case`](load_case.sql) | 4 | 0121_job_order_costing | invoker |
+| [`load_case`](load_case.sql) | 5 | 0131_retail_case | invoker |
 | [`loan_account`](loan_account.sql) | 1 | 0062_loans | security definer |
 | [`loan_accrual_amount`](loan_accrual_amount.sql) | 1 | 0062_loans | security definer |
 | [`loan_calc`](loan_calc.sql) | 2 | 0129_fixed_assets_leasing | invoker |
@@ -447,14 +455,16 @@ actual sin rastrear sus redefiniciones.
 | [`post_bank_line`](post_bank_line.sql) | 2 | 0107_bills_discount_factoring | security definer |
 | [`post_cash_transfer`](post_cash_transfer.sql) | 1 | 0103_treasury_accounts_transfers_advances | security definer |
 | [`post_closing_entry`](post_closing_entry.sql) | 1 | 0017_year_closing | invoker |
+| [`post_daily_sales`](post_daily_sales.sql) | 1 | 0131_retail_case | security definer |
 | [`post_depreciation`](post_depreciation.sql) | 2 | 0046_asset_impairment | security definer |
 | [`post_entries`](post_entries.sql) | 1 | 0070_entries_screen | security definer |
 | [`post_entry`](post_entry.sql) | 1 | 0004_journal_entries | invoker |
+| [`post_goods_count`](post_goods_count.sql) | 1 | 0131_retail_case | security definer |
 | [`post_inventory`](post_inventory.sql) | 2 | 0121_job_order_costing | security definer |
 | [`post_invoice`](post_invoice.sql) | 9 | 0130_foreign_currency | invoker |
 | [`post_order_hours`](post_order_hours.sql) | 1 | 0121_job_order_costing | security definer |
 | [`post_payment`](post_payment.sql) | 3 | 0130_foreign_currency | security definer |
-| [`post_payment_fx`](post_payment_fx.sql) | 1 | 0130_foreign_currency | security definer |
+| [`post_payment_fx`](post_payment_fx.sql) | 2 | 0131_retail_case | security definer |
 | [`post_pro_rata_regularization`](post_pro_rata_regularization.sql) | 1 | 0020_pro_rata | invoker |
 | [`post_tax_settlement`](post_tax_settlement.sql) | 1 | 0012_tax_settlement | invoker |
 | [`post_termination`](post_termination.sql) | 2 | 0119_labour_variance | security definer |
@@ -475,6 +485,7 @@ actual sin rastrear sus redefiniciones.
 | [`ratio_parts`](ratio_parts.sql) | 2 | 0024_ai_context | security definer |
 | [`reclassify_provision`](reclassify_provision.sql) | 1 | 0045_provisions | security definer |
 | [`reconciliation_report`](reconciliation_report.sql) | 1 | 0105_bank_reconciliation | security definer |
+| [`record_shrinkage`](record_shrinkage.sql) | 1 | 0131_retail_case | security definer |
 | [`recover_bill`](recover_bill.sql) | 2 | 0127_closing_cleanup | security definer |
 | [`remit_bills`](remit_bills.sql) | 1 | 0106_bills_portfolio | security definer |
 | [`reopen_cost_month`](reopen_cost_month.sql) | 2 | 0112_process_costing_wip | security definer |
@@ -483,6 +494,11 @@ actual sin rastrear sus redefiniciones.
 | [`reopen_reconciliation`](reopen_reconciliation.sql) | 1 | 0105_bank_reconciliation | security definer |
 | [`report_drafts`](report_drafts.sql) | 1 | 0074_report_simulation | invoker |
 | [`result_account_no`](result_account_no.sql) | 1 | 0017_year_closing | invoker |
+| [`retail_account`](retail_account.sql) | 1 | 0131_retail_case | security definer |
+| [`retail_case_data`](retail_case_data.sql) | 1 | 0131_retail_case | invoker |
+| [`retail_case_mark`](retail_case_mark.sql) | 1 | 0131_retail_case | security definer |
+| [`retail_case_month`](retail_case_month.sql) | 1 | 0131_retail_case | security definer |
+| [`retail_case_tajinaste`](retail_case_tajinaste.sql) | 1 | 0131_retail_case | security definer |
 | [`reverse_accrual`](reverse_accrual.sql) | 1 | 0043_year_end_adjustments | security definer |
 | [`reverse_accruals`](reverse_accruals.sql) | 1 | 0043_year_end_adjustments | security definer |
 | [`reverse_asset_impairment`](reverse_asset_impairment.sql) | 2 | 0129_fixed_assets_leasing | security definer |
@@ -499,6 +515,7 @@ actual sin rastrear sus redefiniciones.
 | [`save_budget`](save_budget.sql) | 1 | 0115_budget | security definer |
 | [`save_budget_cash_opening`](save_budget_cash_opening.sql) | 1 | 0124_master_budget | security definer |
 | [`save_budget_cash_rules`](save_budget_cash_rules.sql) | 2 | 0125_management_forecast | security definer |
+| [`save_business_facts`](save_business_facts.sql) | 1 | 0131_retail_case | security definer |
 | [`save_cash_account`](save_cash_account.sql) | 1 | 0103_treasury_accounts_transfers_advances | security definer |
 | [`save_cost_month`](save_cost_month.sql) | 4 | 0114_contribution_margin | security definer |
 | [`save_cost_setup`](save_cost_setup.sql) | 3 | 0113_standard_costing | security definer |
@@ -510,6 +527,7 @@ actual sin rastrear sus redefiniciones.
 | [`save_fixed_contract`](save_fixed_contract.sql) | 1 | 0125_management_forecast | security definer |
 | [`save_forecast`](save_forecast.sql) | 2 | 0126_forecast_accuracy | security definer |
 | [`save_forecast_item`](save_forecast_item.sql) | 1 | 0104_treasury_forecast | security definer |
+| [`save_goods_family`](save_goods_family.sql) | 1 | 0131_retail_case | security definer |
 | [`save_irpf_opening`](save_irpf_opening.sql) | 1 | 0117_payroll_irpf | security definer |
 | [`save_material`](save_material.sql) | 1 | 0120_stock_kardex | security definer |
 | [`save_memory_note`](save_memory_note.sql) | 1 | 0110_annual_report_notes | security definer |
@@ -520,6 +538,7 @@ actual sin rastrear sus redefiniciones.
 | [`save_statement`](save_statement.sql) | 1 | 0105_bank_reconciliation | security definer |
 | [`save_stock_settings`](save_stock_settings.sql) | 1 | 0120_stock_kardex | security definer |
 | [`save_work_order`](save_work_order.sql) | 1 | 0121_job_order_costing | security definer |
+| [`sector_kpis`](sector_kpis.sql) | 1 | 0131_retail_case | security definer |
 | [`set_budget_status`](set_budget_status.sql) | 2 | 0124_master_budget | security definer |
 | [`set_company_demo`](set_company_demo.sql) | 3 | 0086_synthetic_companies | security definer |
 | [`set_control_mode`](set_control_mode.sql) | 1 | 0036_controlled_accounts | security definer |
@@ -637,6 +656,7 @@ actual sin rastrear sus redefiniciones.
 | [`trial_balance`](trial_balance.sql) | 4 | 0077_large_companies | security definer |
 | [`tutor_criteria_checks`](tutor_criteria_checks.sql) | 1 | 0026_tutor_checks | invoker |
 | [`undo_bill_step`](undo_bill_step.sql) | 2 | 0107_bills_discount_factoring | security definer |
+| [`undo_goods_count`](undo_goods_count.sql) | 1 | 0131_retail_case | security definer |
 | [`undo_remittance`](undo_remittance.sql) | 2 | 0107_bills_discount_factoring | security definer |
 | [`unmatch`](unmatch.sql) | 1 | 0105_bank_reconciliation | security definer |
 | [`valid_spanish_tax_id`](valid_spanish_tax_id.sql) | 1 | 0009_partners | invoker |

@@ -6,10 +6,10 @@
 -- 0001 · NÚCLEO: empresas, usuarios por empresa, ejercicios y periodos
 -- ---------------------------------------------------------------------
 -- Equivalencias:
---   empresas          ≈ BC "Company"              ≈ SAP "Sociedad" (BUKRS, tabla T001)
---   usuarios_empresa  ≈ BC "User Permissions"      ≈ SAP autorizaciones por sociedad
---   ejercicios        ≈ BC "Accounting Periods"    ≈ SAP "Variante de ejercicio"
---   periodos          ≈ BC periodo contable        ≈ SAP periodos (OB52: abrir/cerrar)
+--   empresas          · Sociedad
+--   usuarios_empresa  · permisos por sociedad
+--   ejercicios        · ejercicio contable
+--   periodos          · periodo contable (abrir/cerrar)
 -- Todo vive en el schema "conta" para no mezclarse con otras apps del proyecto.
 -- =====================================================================
 
@@ -120,11 +120,11 @@ end $$;
 -- =====================================================================
 -- 0002 · PLAN DE CUENTAS (PGC 2007, grupos 1 a 7)
 -- ---------------------------------------------------------------------
--- Dos niveles, igual que SAP y BC:
---   pgc_plantilla  ≈ SAP "Plan de cuentas" (SKA1)  → común a todas las empresas
---   cuentas        ≈ SAP cuenta a nivel sociedad (SKB1) ≈ BC "G/L Account"
+-- Dos niveles, igual que en los ERP grandes:
+--   pgc_plantilla  → plan de cuentas común a todas las empresas
+--   cuentas        → la cuenta en cada sociedad
 --
--- Tipos de cuenta (como "Account Type" en BC):
+-- Tipos de cuenta (el «tipo de cuenta» de los ERP):
 --   titulo    → grupos, subgrupos y cuentas del PGC (1, 2, 3 o 4 dígitos). NO admiten apuntes.
 --   auxiliar  → subcuentas de la empresa (ej. 43000001 Cliente X). SOLO aquí se apunta.
 --
@@ -511,8 +511,8 @@ $$;
 -- 0003 · TERCEROS E IMPUESTOS (catálogo IVA / IGIC)
 -- ---------------------------------------------------------------------
 -- Equivalencias:
---   terceros          ≈ BC "Customer" / "Vendor"   ≈ SAP deudores (KNA1) / acreedores (LFA1)
---   impuestos_tipos   ≈ BC "VAT Product Posting Group" + % ≈ SAP "Indicador de IVA" (MWSKZ)
+--   terceros          · clientes / proveedores (deudores / acreedores)
+--   impuestos_tipos   · indicador de IVA con su %
 --
 -- Fase 1: catálogo de tipos con vigencia + cada apunte puede llevar su tipo y base imponible
 --         → de ahí sale el libro registro de IVA/IGIC.
@@ -582,8 +582,8 @@ comment on table conta.impuestos_tipos is
 -- 0004 · ASIENTOS Y APUNTES
 -- ---------------------------------------------------------------------
 -- Equivalencias:
---   asientos (cabecera)  ≈ SAP BKPF  ≈ BC "Document No." agrupando G/L Entries
---   apuntes  (líneas)    ≈ SAP BSEG  ≈ BC "G/L Entry"
+--   asientos (cabecera)  · cabecera del documento
+--   apuntes  (líneas)    · líneas del documento
 --
 -- Ciclo de vida (ver docs/decisiones/0002-asientos.md):
 --   borrador ──contabilizar()──► contabilizado ──anular()──► genera contraasiento
@@ -972,7 +972,7 @@ where a.estado = 'contabilizado'
 --   lectura   → consultar
 --   contable  → + cuentas, terceros y asientos
 --   admin     → + ejercicios, periodos, usuarios y la propia empresa
--- En SAP esto serían objetos de autorización por sociedad; en BC, permission sets.
+-- En un ERP grande esto serían objetos de autorización por sociedad o conjuntos de permisos.
 -- =====================================================================
 
 -- Rol del usuario actual en una empresa (null si no tiene acceso).

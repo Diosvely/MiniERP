@@ -39,6 +39,7 @@ import CostBudget from './CostBudget'
 import CostBudgetVsActual from './CostBudgetVsActual'
 import Stock from './Stock'
 import Orders from './Orders'
+import { RetailBehind, RetailCash, RetailCount, RetailMargin, RetailSector } from './Retail'
 import Abc from './Abc'
 import Decisions from './Decisions'
 import Forecast from './Forecast'
@@ -89,7 +90,7 @@ const saveFold = (v) => { try { localStorage.setItem('erp-menu-plegado', v ? '1'
 export default function CompanyView({ company: base, readOnly, canPublish, isOwner, onChanged, onBack }) {
   const { t } = useI18n()
 
-  // FECHA DE TRABAJO (Work Date de BC): hoy si la empresa está al día; si es histórica o importada, la de su
+  // FECHA DE TRABAJO (la «fecha de trabajo» de los ERP): hoy si la empresa está al día; si es histórica o importada, la de su
   // último asiento. Se calcula una vez al abrir la empresa y las pantallas la leen de company.work_date.
   const [work, setWork] = useState(null)
   const [workMonth, setWorkMonth] = useState(null)   // v0.47.0 · contabilidad mes a mes: el mes abierto (erp.work_month)
@@ -339,6 +340,11 @@ export default function CompanyView({ company: base, readOnly, canPublish, isOwn
         {section === 'grants' && <Grants company={company} readOnly={readOnly} />}
         {section === 'ecpn' && <EquityStatement company={company} />}
         {section === 'case' && <CaseStudy company={company} />}
+        {section === 'retail_cash' && <RetailCash company={company} readOnly={readOnly} />}
+        {section === 'retail_count' && <RetailCount company={company} readOnly={readOnly} />}
+        {section === 'retail_margin' && <RetailMargin company={company} />}
+        {section === 'retail_sector' && <RetailSector company={company} readOnly={readOnly} />}
+        {section === 'retail_behind' && <RetailBehind company={company} />}
         {section === 'cost_centers' && <CostCenters company={company} readOnly={readOnly} />}
         {section === 'cost_month' && <CostMonth company={company} readOnly={readOnly} />}
         {section === 'stock' && <Stock company={company} readOnly={readOnly} />}

@@ -12,7 +12,7 @@ import { workDate } from '../workDate'
 import { BookText, Factory, PenLine, Receipt, Scale, SearchCheck } from 'lucide-react'
 import { ICON } from '../icons'
 
-// INICIO de la empresa (como el Role Center de Business Central): qué hacer a continuación y qué ha pasado.
+// INICIO de la empresa (como la página de inicio por rol de un ERP): qué hacer a continuación y qué ha pasado.
 //   · Empresa propia → RUTA GUIADA de 6 pasos para llevar un trimestre (cada paso se marca solo al hacerlo)
 //   · Empresa importada o de solo lectura (demo) → RECORRIDO DEL AUDITOR por los informes
 //   · Siempre: accesos rápidos (si puedes escribir) y los 5 últimos asientos contabilizados

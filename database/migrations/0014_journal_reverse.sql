@@ -3,8 +3,8 @@
 -- ---------------------------------------------------------------------
 -- Un asiento contabilizado no se edita ni se borra: se ANULA con un contraasiento (Debe ↔ Haber)
 -- enlazado al original, con fecha y motivo:
---   BC  → "Reverse Transaction" desde el registro de movimientos
---   SAP → FB08 "Anular documento" (motivo de anulación + fecha de contabilización)
+--   en un ERP → «revertir transacción» desde el registro de movimientos
+--   en otros  → «anular documento» (motivo de anulación + fecha de contabilización)
 --   otros     → "Anular asiento": genera el contraasiento
 -- Excepciones (se corrigen por su propio circuito):
 --   asiento de una FACTURA       → rectificativa

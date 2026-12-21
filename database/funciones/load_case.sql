@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.load_case · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0066_complete_case 0067_case_screen 0111_process_costing 0121_job_order_costing   →   la vigente es la de 0121_job_order_costing
+-- Definida en: 0066_complete_case 0067_case_screen 0111_process_costing 0121_job_order_costing 0131_retail_case   →   la vigente es la de 0131_retail_case
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.load_case(p_company uuid, p_case text DEFAULT 'taller_atlantico'::text, p_mode text DEFAULT 'full'::text)
@@ -27,6 +27,15 @@ begin
   if v_co.legal_form <> v_case.legal_form then raise exception 'This case needs a limited company (SL)'; end if;
   if exists (select 1 from erp.journal_entries j where j.company_id = e) then
     raise exception 'Load the case into a new company: this one already has entries';
+  end if;
+
+  -- v0.92.0 · el supermercado (Autoservicio Tajinaste Rojo) tiene su propio cargador
+  if p_case = 'tajinaste_rojo' then
+    update erp.companies set case_key = p_case, case_mode = p_mode, industry = 'retail' where id = e;
+    perform erp.retail_case_tajinaste(e, p_mode);
+    return jsonb_build_object('company_id', e, 'case', p_case, 'mode', p_mode,
+      'entries', (select count(*) from erp.journal_entries j where j.company_id = e and j.status = 'posted'),
+      'left', (select greatest(l.last_month - l.next_month + 1, 0) from erp.case_loads l where l.company_id = e));
   end if;
 
   -- v0.82.0 · el caso de costes por pedidos (Imprenta Tabaiba Azul) tiene su propio cargador

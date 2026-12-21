@@ -2,8 +2,8 @@
 -- 0003 · BUSINESS PARTNERS & TAX CODES · Terceros e impuestos (IVA / IGIC)
 -- ---------------------------------------------------------------------
 -- Equivalencias / Equivalents:
---   business_partners  ≈ BC "Customer" / "Vendor"  ≈ SAP S/4 "Business Partner" (antes KNA1 / LFA1)
---   tax_codes          ≈ BC "VAT Product Posting Group" + %  ≈ SAP "Tax Code" (MWSKZ)
+--   business_partners  · cliente / proveedor (un solo maestro de terceros)
+--   tax_codes          · código de impuesto con su %
 --
 -- Glosario rápido:
 --   input tax  = impuesto soportado (lo pagas al comprar)   → cuenta 472

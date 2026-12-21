@@ -87,7 +87,7 @@ export default function Partners({ company, readOnly }) {
     if (error) return setError(error.message)
     load()
   }
-  // Días de pago (vencimiento = fecha de factura + días), como las condiciones de pago de la ficha en BC
+  // Días de pago (vencimiento = fecha de factura + días), como las condiciones de pago de la ficha en un ERP
   async function changeDays(p, value) {
     const days = Math.max(0, Math.min(365, Math.round(Number(value) || 0)))
     if (days === Number(p.payment_days ?? 0)) return

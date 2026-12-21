@@ -12,7 +12,7 @@
 --      factura RECIBIDA → la empresa retiene: 4751 al Haber y la ingresa con el modelo 111 (profesionales) o 115 (alquileres)
 --      factura EMITIDA  → el cliente nos retiene: 473 al Debe (pago a cuenta de nuestro impuesto)
 --      el tercero queda por: base + cuota − retención
---    Como el "IRPF Withholding" de las localizaciones españolas de BC o los "Withholding tax codes" de SAP (FTXP / WHT).
+--    Como los códigos de retención de IRPF de un ERP.
 -- =====================================================================
 
 -- ---------------------------------------------------------------------

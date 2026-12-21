@@ -116,3 +116,9 @@ hacer a mano.
   reclasificación a corto de un bono que vence en menos de un año, ni la venta parcial.
 - Los préstamos del módulo de financiación (pasivos con TIE) usan su propio criterio; si difiere, se revisa en otra
   versión. La moneda extranjera va en la v0.90.
+
+## Nota de Control (v0.92.0)
+
+- **AF-129 · numeración de las normas.** Las normas de registro y valoración del plan PYMES se citan aquí con el número
+  (NRV 8.ª, 11.ª…) que da una **fuente secundaria** (manuales y resúmenes del RD 1515/2007). **Pendiente de validar por
+  Diosvely** con el texto del BOE: si el número no coincide, se corrige el número y no cambia el cálculo.

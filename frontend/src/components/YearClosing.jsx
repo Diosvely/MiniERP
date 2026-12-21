@@ -12,7 +12,7 @@ const WIZ_ICON = { done: '✓', pending: '✕', review: '👁', na: '–' }
 const WIZ_CLASS = { done: 'ok', pending: 'warning', review: 'info', na: 'na' }
 
 // Cierre del ejercicio en 4 pasos, como un asistente de cierre
-//   (BC: "Close Income Statement" + cerrar el año · SAP: FAGLGVTR "Balance Carryforward")
+//   (en los ERP: cerrar la cuenta de resultados + cerrar el año + arrastre de saldos)
 export default function YearClosing({ company, readOnly }) {
   const { t, language } = useI18n()
   const [years, setYears] = useState([])

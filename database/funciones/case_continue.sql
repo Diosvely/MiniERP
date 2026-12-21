@@ -1,0 +1,29 @@
+-- =====================================================================
+-- erp.case_continue · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
+-- Definida en: 0131_retail_case   →   la vigente es la de 0131_retail_case
+-- =====================================================================
+
+CREATE OR REPLACE FUNCTION erp.case_continue(p_company uuid, p_months integer DEFAULT 1)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'erp', 'public'
+ SET jit TO 'off'
+AS $function$
+declare l erp.case_loads; i int := 0;
+begin
+  if p_company is null or not erp.is_admin(p_company) then raise exception 'No permission: only the company admin can load a case'; end if;
+  perform pg_advisory_xact_lock(hashtext('case_load/' || p_company));
+  select * into l from erp.case_loads where company_id = p_company;
+  if not found then raise exception 'This company has no case being loaded'; end if;
+  while l.next_month <= l.last_month and i < greatest(coalesce(p_months, 1), 1) loop
+    if l.case_key = 'tajinaste_rojo' then perform erp.retail_case_month(p_company, l.next_month, l.mode);
+    else raise exception 'Case % does not load by months', l.case_key; end if;
+    l.next_month := l.next_month + 1; i := i + 1;
+  end loop;
+  update erp.case_loads set next_month = l.next_month, updated_at = now() where company_id = p_company;
+  return jsonb_build_object('company_id', p_company, 'case', l.case_key, 'next_month', l.next_month, 'last_month', l.last_month,
+    'left', greatest(l.last_month - l.next_month + 1, 0), 'done', l.next_month > l.last_month,
+    'entries', (select count(*) from erp.journal_entries j where j.company_id = p_company and j.status = 'posted'));
+end $function$
+;

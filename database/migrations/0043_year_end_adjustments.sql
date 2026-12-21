@@ -2,7 +2,7 @@
 -- 0043 · FIN DE EJERCICIO I: periodificaciones y deterioro de clientes · v0.36.0
 -- ---------------------------------------------------------------------
 -- Ajustes de cierre del PGC 2007 (marco conceptual: principio de DEVENGO; NRV 9.ª, deterioro de créditos), como los
--- «periodos de diferimiento» de Business Central y las correcciones de valor de SAP (FI-AR), con su asiento:
+-- «periodos de diferimiento» y las correcciones de valor de un ERP, con su asiento:
 --
 --   PERIODIFICACIONES (cuenta de balance ↔ la propia cuenta de gasto o ingreso; se revierten en el ejercicio siguiente)
 --     · gasto anticipado   (pagado este año, es del siguiente):   480  D / 6xx H

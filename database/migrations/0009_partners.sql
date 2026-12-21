@@ -6,7 +6,7 @@
 --   vendor   (proveedor) → 400xxxxx  · compras de mercaderías y aprovisionamientos
 --   creditor (acreedor)  → 410xxxxx  · servicios, suministros, profesionales…
 --   debtor   (deudor)    → 440xxxxx  · otros cobros ajenos a la actividad principal
--- En BC/SAP el detalle está en la ficha del tercero y en contabilidad hay una sola cuenta
+-- En los ERP el detalle está en la ficha del tercero y en contabilidad hay una sola cuenta
 -- colectiva (posting group / reconciliation account). Aquí el detalle está en la propia subcuenta.
 --
 -- erp.create_partner(...)       → alta del tercero y de su subcuenta (siguiente número libre)

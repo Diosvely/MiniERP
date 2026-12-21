@@ -222,7 +222,7 @@ button.pequeno { align-self: flex-start; padding: 6px 10px; font-size: .85rem; m
 .version-app { font-size: .78rem; font-variant-numeric: tabular-nums; color: var(--suave); border: 1px solid var(--borde);
                border-radius: 999px; padding: 3px 9px; white-space: nowrap; background: var(--tarjeta); }
 .idiomas svg { width: 20px; height: 14px; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0,0,0,.15); }
-/* --- UX: cabeceras de área del menú (no se pulsan), como las secciones de BC / SAP --- */
+/* --- UX: cabeceras de área del menú (no se pulsan), como las secciones de un ERP --- */
 .menu-empresa { padding: 8px; gap: 8px; }
 .menu-grupo h3 { margin: 0 0 2px; padding: 6px 10px; border-radius: 6px; background: var(--fondo);
                  border-left: 3px solid var(--borde); cursor: default; user-select: none; }
@@ -3292,3 +3292,31 @@ button.importe-tipo { position: relative; }
 .cierre-divisa .monetaria { margin: 8px 0 12px; padding: 10px 12px; border-left: 3px solid var(--borde); }
 .cierre-divisa .monetaria ul { margin: 4px 0; padding-left: 18px; }
 .resumen-divisa { margin: 8px 0; }
+
+/* v0.92.0 · COMERCIO (ADR 0103): caja diaria, recuento, margen por familia, ficha del sector, lo que hay detrás */
+.comercio-periodo { align-items: flex-end; gap: 12px; flex-wrap: wrap; margin: 8px 0 14px; }
+.comercio-periodo .barra-meses { flex-wrap: wrap; }
+.comercio-cifras, .comercio-indicadores { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 12px 0; }
+.comercio-indicadores { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.comercio-cifra, .comercio-indicador { border: 1px solid var(--borde); border-radius: 10px; padding: 10px 12px; background: var(--tarjeta); }
+.comercio-cifra h3, .comercio-indicador h3 { margin: 0; font-size: .85rem; font-weight: 600; color: var(--suave); }
+.comercio-cifra .cifra-grande, .comercio-indicador .cifra-grande { margin: 4px 0; font-size: clamp(1.05rem, 4.6vw, 1.35rem); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.comercio-cifra.mal .cifra-grande { color: var(--aviso); }
+.comercio-indicador p { margin: 4px 0 0; font-size: .9rem; }
+.comercio-indicador.negativo-bueno .cifra-grande { color: var(--tablero-ambar, #b26a00); }
+.aviso-suave { border-left: 3px solid var(--tablero-ambar, #b26a00); padding: 6px 10px; background: color-mix(in srgb, var(--tablero-ambar, #b26a00) 10%, var(--tarjeta)); border-radius: 4px; }
+.comercio-barras, .comercio-ciclo { margin: 10px 0; }
+.comercio-barras svg, .comercio-ciclo svg { width: 100%; max-width: 640px; height: auto; display: block; }
+.comercio-barras .etiqueta, .comercio-ciclo .etiqueta { fill: var(--texto); font-size: 12px; }
+.comercio-barras .valor, .comercio-ciclo .valor { fill: var(--suave); font-size: 11px; font-variant-numeric: tabular-nums; }
+.comercio-barras .barra-real { fill: var(--primario); }
+.comercio-barras .barra-mal { fill: var(--aviso); }
+.comercio-barras .marca-objetivo { stroke: var(--texto); stroke-width: 2; }
+.comercio-ciclo .eje { stroke: var(--borde); stroke-width: 2; }
+.comercio-ciclo .hito { fill: var(--primario); }
+.comercio-ciclo .tramo-financiado { fill: color-mix(in srgb, var(--tablero-verde, #2e7d32) 35%, var(--tarjeta)); }
+.comercio-puntos { padding-left: 1.2rem; }
+.comercio-puntos li { display: list-item; border-bottom: 1px solid var(--borde); }
+.comercio-puntos h3 { margin: 0 0 2px; font-size: 1rem; }
+.comercio-puntos p { margin: 0; }
+.comercio-dias tr.resaltada td { background: color-mix(in srgb, var(--aviso) 8%, transparent); }

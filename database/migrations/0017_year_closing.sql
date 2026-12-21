@@ -9,8 +9,8 @@
 -- y el ejercicio queda CERRADO: no admite más asientos.
 --
 -- Equivalencias:
---   BC  → "Close Income Statement" (regularización) + "Close Year" en Accounting Periods
---   SAP → FAGLGVTR "Balance Carryforward" (arrastre de saldos) + OB52 (cerrar periodos)
+--   en un ERP → cerrar la cuenta de resultados (regularización) + cerrar el año en los periodos contables
+--   en otros  → arrastre de saldos + cerrar periodos
 --
 --   erp.year_closing_preview(empresa, año)            → borrador: comprobaciones, resultado y asientos
 --   erp.close_fiscal_year(empresa, año, aceptar_avisos) → contabiliza los 3 asientos y cierra
@@ -311,7 +311,7 @@ end $$;
 
 -- ---------------------------------------------------------------------
 -- REABRIR EL EJERCICIO (para registrar un ajuste tardío). Los asientos del cierre no se borran:
--- se anulan con contraasientos, como hace SAP, y queda la traza para el auditor.
+-- se anulan con contraasientos, como hacen los ERP grandes, y queda la traza para el auditor.
 -- ---------------------------------------------------------------------
 create or replace function erp.reopen_fiscal_year(p_company uuid, p_year int)
 returns void language plpgsql as $$

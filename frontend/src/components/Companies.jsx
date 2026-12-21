@@ -37,6 +37,7 @@ export default function Companies({ session }) {
   const [changingPassword, setChangingPassword] = useState(false)
   const [cases, setCases] = useState([])          // v0.46.0 · casos completos para cargar en una empresa nueva
   const [loadingCase, setLoadingCase] = useState(null)   // 'caso/modo' mientras se carga
+  const [loadingProgress, setLoadingProgress] = useState('')   // v0.92.0 · «quedan N meses» en los casos que se cargan por meses
   const [temp, setTemp] = useState(null)   // v0.49.0 · erp.temp_status: ¿importo en permanente o en temporal?
   const [panel, setPanel] = useState(null)   // v0.69.0 · la acción abierta en el panel (create, synthetic, case…)
   const [synProfiles, setSynProfiles] = useState(null)   // v0.69.0 · perfiles de la empresa sintética (sin la 0086, la acción no sale)
@@ -131,12 +132,24 @@ export default function Companies({ session }) {
     setError('')
     setLoadingCase(`${key}/${mode}`)
     const { data, error } = await supabase.rpc('create_case_company', { p_case: key, p_mode: mode })
+    if (error) { setLoadingCase(null); return notice.error(error) }
+    // v0.92.0 · Un caso largo (el supermercado: doce meses de cajas diarias) se carga por meses, porque cada llamada a la
+    // base de datos tiene un tope de unos segundos. La primera trae la apertura y enero; el resto, de tres en tres
+    let left = Number(data.left ?? 0)
+    let entries = Number(data.entries ?? 0)
+    while (left > 0) {
+      setLoadingProgress(t('cs.loadingMonths').replace('{n}', left))
+      const r = await supabase.rpc('case_continue', { p_company: data.company_id, p_months: 3 })
+      if (r.error) { setLoadingCase(null); setLoadingProgress(''); return notice.error(r.error) }
+      left = Number(r.data.left)
+      entries = Number(r.data.entries ?? entries)
+    }
     setLoadingCase(null)
-    if (error) return notice.error(error)
+    setLoadingProgress('')
     setPanel(null)
     await load()
     navigate(companyPath(data.company_id, 'case'))
-    notice.success({ title: t('notice.caseLoaded'), lines: [data.name, t('notice.entries').replace('{n}', data.entries)] })
+    notice.success({ title: t('notice.caseLoaded'), lines: [data.name, t('notice.entries').replace('{n}', entries)] })
   }
 
   const mine = companies.filter((c) => c.my_role)
@@ -259,7 +272,7 @@ export default function Companies({ session }) {
               {MODES.map((md) => (
                 <button key={md} type="button" className={md === 'full' ? '' : 'secundario'} disabled={Boolean(loadingCase)}
                         aria-describedby={`caso-${c.key}-${md}`} onClick={() => loadCase(c.key, md)}>
-                  {loadingCase === `${c.key}/${md}` ? `${t('cs.loading')}…` : t(`cs.load.${md}`)}
+                  {loadingCase === `${c.key}/${md}` ? (loadingProgress || `${t('cs.loading')}…`) : t(`cs.load.${md}`)}
                 </button>))}
             </div>
             {MODES.map((md) => <p key={md} id={`caso-${c.key}-${md}`} className="ayuda">{t(`cs.load.${md}`)}: {t(`cs.loadHelp.${md}`)}</p>)}

@@ -1,7 +1,7 @@
 // Convertidores de diarios de otros ERP a la PLANTILLA DEL LABORATORIO (una fila por apunte):
 //   { entry_date: 'AAAA-MM-DD', entry_ref, entry_type: opening|normal|closing_pl|closing,
 //     account_no, account_name, debit, credit, description, document_no }
-// Como los "paquetes de configuración" de Business Central: cada origen tiene su traducción a un formato común.
+// Como los "paquetes de configuración" de un ERP: cada origen tiene su traducción a un formato común.
 
 const TYPES = { 0: 'opening', 1: 'normal', 2: 'closing_pl', 3: 'closing' }
 const TEMPLATE_TYPES = {
@@ -70,11 +70,11 @@ function fromSage(rows) {
 }
 
 // ---------------------------------------------------------------------------
-// Dynamics 365 Business Central: movimientos de contabilidad (tabla G/L Entry)
+// CSV de movimientos de contabilidad de un ERP (tabla de movimientos)
 //   · importe con signo en "Amount" (Debit/Credit Amount no son fiables en las exportaciones)
 //   · asiento = "Transaction No_"; una transacción con varias fechas (periodificaciones) va a su última fecha
 //   · "Asiento de regularización" (o Prior-Year Entry) = regularización, a 31/12
-//   · BC no tiene asientos de apertura ni de cierre: los genera nuestro cierre del ejercicio
+//   · ese formato no tiene asientos de apertura ni de cierre: los genera nuestro cierre del ejercicio
 // ---------------------------------------------------------------------------
 function fromDynamics(rows) {
   const last = {}

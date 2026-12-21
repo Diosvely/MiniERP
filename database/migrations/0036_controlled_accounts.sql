@@ -1,7 +1,7 @@
 -- =====================================================================
 -- 0036 · CUENTAS CONTROLADAS: modo estricto (control antes) o guiado (control después) · v0.33.0
 -- ---------------------------------------------------------------------
--- En SAP la cuenta de proveedores es una "cuenta asociada" y en Business Central una cuenta sin "registro directo":
+-- En los ERP la cuenta de proveedores es una «cuenta asociada» o una cuenta sin «registro directo»:
 -- solo la mueve su módulo (facturas, pagos, liquidación…).
 -- La otra forma de trabajar es dejar tocarlas a mano y controlar después (cuadres, punteo).
 -- Aquí se pueden las dos cosas, con un interruptor por empresa (companies.control_mode):

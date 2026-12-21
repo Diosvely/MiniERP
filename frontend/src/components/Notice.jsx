@@ -5,8 +5,8 @@ import { ICON } from '../icons'
 import ErrorBox from './ErrorBox'
 import { NoticeCtx } from '../notice'
 
-// v0.59.1 · CONFIRMACIÓN de lo que se crea: un cuadro de diálogo que hay que cerrar, como el MessageBox de SAP Fiori o
-// el diálogo de Business Central. Si sale bien, qué se ha creado; si sale mal, el error en lenguaje claro.
+// v0.59.1 · CONFIRMACIÓN de lo que se crea: un cuadro de diálogo que hay que cerrar, como el cuadro de mensaje de
+// cualquier ERP. Si sale bien, qué se ha creado; si sale mal, el error en lenguaje claro.
 //   const notice = useNotice()   (de ../notice)
 //   notice.success({ title, lines: ['463 asientos'], action: { label: 'Abrir', onClick } })
 //   notice.error(error, { company, before: 'La empresa está creada, pero…' })

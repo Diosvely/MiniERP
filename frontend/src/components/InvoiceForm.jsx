@@ -86,7 +86,7 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
   const partnerAdvances = header.partner_id ? advances.filter((a) => !a.partner_id || a.partner_id === header.partner_id) : []
   const advanceOf = (id) => advances.find((a) => a.invoice_id === id)
   const set = (field) => (e) => { setHeader({ ...header, [field]: e.target.value }); setPreview(null) }
-  // Al elegir el tercero de una factura recibida, su retención por defecto (la ficha manda, como en BC o SAP)
+  // Al elegir el tercero de una factura recibida, su retención por defecto (la ficha manda, como en los ERP)
   const choosePartner = (e) => {
     const p = partners.find((x) => x.id === e.target.value)
     setHeader({ ...header, partner_id: e.target.value,

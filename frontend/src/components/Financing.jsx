@@ -14,7 +14,7 @@ import ErrorBox from './ErrorBox'
 // préstamo o el leasing viendo antes su cuadro y su asiento, se paga cada cuota (la del leasing, como factura de la
 // entidad con su IVA / IGIC), se contabiliza el cierre (intereses devengados y reclasificación a corto) y se deshace
 // del último movimiento al primero.
-// En Business Central no hay módulo estándar de préstamos (se usan asientos periódicos o extensiones); en SAP, Treasury
+// En muchos ERP no hay módulo estándar de préstamos (se usan asientos periódicos o extensiones); en otros, tesorería
 // and Risk Management (préstamos) y RE-FX / Lease Administration (arrendamientos).
 export default function Financing({ company, readOnly }) {
   const { t, language } = useI18n()

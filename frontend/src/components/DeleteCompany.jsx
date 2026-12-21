@@ -7,7 +7,7 @@ import { Trash2 } from 'lucide-react'
 import { ICON } from '../icons'
 
 // BORRAR LA EMPRESA ENTERA (solo su admin). Pensado para empresas de práctica o importadas para enseñar cómo se importa.
-// Como en GitHub ("Danger zone") o al eliminar una empresa en Business Central: se dice qué se va a borrar y,
+// Como en GitHub ("Danger zone") o al eliminar una empresa en un ERP: se dice qué se va a borrar y,
 // para confirmar, hay que escribir el nombre de la empresa. No se puede deshacer.
 // La base de datos borra por tandas (0029) y aquí se ve el avance con una barra.
 export default function DeleteCompany({ company, onCancel, onDeleted }) {

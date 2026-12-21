@@ -1,7 +1,7 @@
 -- =====================================================================
 -- 0021 · JOURNAL IMPORT · Importación de diarios de otros ERP (Modo auditor, parte 1)
 -- ---------------------------------------------------------------------
--- "De afuera hacia adentro": un diario completo en Excel, de Dynamics BC o de otro ERP se convierte (en la web) a la
+-- "De afuera hacia adentro": un diario completo en Excel, el CSV de movimientos de un ERP o de otro programa se convierte (en la web) a la
 -- PLANTILLA DEL LABORATORIO y entra en una EMPRESA NUEVA, con sus ejercicios, subcuentas, aperturas y cierres.
 -- Después, balance, PyG, sumas y saldos, mayor, saldos anómalos y cierre funcionan igual que con lo registrado a mano.
 --
@@ -24,7 +24,7 @@
 --   · los importes negativos ("anular en negativo") pasan al lado contrario en positivo;
 --   · los asientos descuadrados por céntimos (≤ 1 €) se cuadran con 678 / 778 "redondeos"; si es más, no se importa;
 --   · los asientos históricos no se bloquean por saldos inversos: se SEÑALAN en el informe de saldos anómalos.
--- Como los paquetes de configuración / "Import G/L Entries" de BC o la LSMW de SAP para los saldos iniciales.
+-- Como los paquetes de configuración o las herramientas de migración de un ERP para los saldos iniciales.
 -- =====================================================================
 
 -- Cuentas del PGC que faltaban en la plantilla (aparecen en diarios importados)
@@ -407,7 +407,7 @@ end $$;
 -- 5) TERMINAR: cierra UN ejercicio por llamada (el más antiguo pendiente, salvo el último del fichero);
 --    cuando no queda ninguno, borra las filas temporales y da el lote por importado. Devuelve {year, …, done}.
 --    · si el año siguiente trae su APERTURA: se cierra con los asientos del propio fichero
---    · si no (Dynamics BC no hace cierre ni apertura): se cierra con nuestro asistente, que los genera
+--    · si no (el CSV de movimientos no trae cierre ni apertura): se cierra con nuestro asistente, que los genera
 -- ---------------------------------------------------------------------
 create or replace function erp.import_finish(p_batch uuid)
 returns jsonb language plpgsql security definer set search_path = erp, public as $$

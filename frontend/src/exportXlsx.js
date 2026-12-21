@@ -1,7 +1,7 @@
 // EXPORTAR A EXCEL los informes (Balance, PyG, EFE, sumas y saldos, mayor, diario)
 // Los importes van como NÚMEROS con formato #.##0,00 (no como texto): en Excel se pueden sumar, filtrar y llevar a una
 // tabla dinámica o a Power BI. Las fechas, como fechas. Encima de la tabla: título, empresa y filtros, como en un
-// informe de Business Central exportado a Excel.
+// informe de un ERP exportado a Excel.
 // La librería xlsx (SheetJS) solo se descarga cuando alguien pulsa "Excel".
 
 //   columns: [{ header, key, type: 'text' | 'money' | 'date' | 'int' | 'pct', width }]

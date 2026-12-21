@@ -7,8 +7,8 @@
 --
 -- Principio (ver ideas-pendientes.md): LA IA CLASIFICA, LA BASE DE DATOS CONTABILIZA.
 --
--- 1) La FICHA DEL TERCERO manda, como el maestro del acreedor en SAP (tipo de retención) o la ficha del proveedor
---    en la localización española de Business Central:
+-- 1) La FICHA DEL TERCERO manda, como el maestro del acreedor (tipo de retención) o la ficha del proveedor
+--    de un ERP:
 --      legal_form        persona física (individual) o entidad (company). Si no se indica, sale del NIF:
 --                        NIF / NIE → persona física · CIF → entidad.
 --      withholding_code  retención que se le practica por defecto (IRPF15, IRPF7, IRPF19). Solo proveedores y

@@ -2,8 +2,8 @@
 -- 0004 · JOURNAL ENTRIES & LINES · Asientos y apuntes
 -- ---------------------------------------------------------------------
 -- Equivalencias / Equivalents:
---   journal_entries (header)  ≈ SAP BKPF  ≈ BC "Document No." grouping G/L Entries   · asiento (cabecera)
---   journal_lines   (lines)   ≈ SAP BSEG  ≈ BC "G/L Entry"                            · apunte (línea)
+--   journal_entries (header)  · asiento (cabecera del documento)
+--   journal_lines   (lines)   · apunte (línea)
 --
 -- Vocabulario: debit = Debe · credit = Haber · posting date = fecha contable ·
 --              post = contabilizar · reverse = anular (con contraasiento) · balanced = cuadrado

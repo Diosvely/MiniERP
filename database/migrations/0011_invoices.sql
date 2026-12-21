@@ -1,14 +1,14 @@
 -- =====================================================================
 -- 0011 · INVOICES · Registro de facturas recibidas y emitidas (modelo gestoría)
 -- ---------------------------------------------------------------------
--- Como el registro de facturas de una gestoría o las transacciones FB60 / FB70 de SAP:
+-- Como el registro de facturas de una gestoría o las transacciones de factura de un ERP:
 -- la factura se registra desde contabilidad (sin artículos ni stock) y genera SU asiento contabilizado.
 --
 --   erp.invoices            → cabecera: tercero, nº de factura, fechas, tipo (factura / rectificativa)
 --   erp.invoice_lines       → líneas: cuenta de base (grupo 2/6 compras · grupo 7 ventas), importe, tipo de impuesto
 --   erp.invoice_tax_lines   → resumen por tipo de impuesto: base y cuota → LIBRO REGISTRO DE FACTURAS
 --
---   erp.preview_invoice(json) → asiento que se generaría (sin guardar nada)  ≈ "Vista previa" de BC
+--   erp.preview_invoice(json) → asiento que se generaría (sin guardar nada)  ≈ «Vista previa» de un ERP
 --   erp.post_invoice(json)    → registra factura + asiento contabilizado, todo o nada
 --
 -- REGLA DEL LADO (la misma para todas las facturas):

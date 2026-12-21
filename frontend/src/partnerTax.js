@@ -1,6 +1,6 @@
 // DATOS FISCALES DEL TERCERO (v0.31.0): forma jurídica y retención por defecto.
 // La base de datos es quien decide (0033); aquí solo se replica la regla para que el formulario no ofrezca lo que
-// luego rechazaría. Como en la ficha del proveedor de Business Central o el maestro del acreedor de SAP.
+// luego rechazaría. Como en la ficha del proveedor de un ERP.
 
 const clean = (v) => String(v ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '')
 

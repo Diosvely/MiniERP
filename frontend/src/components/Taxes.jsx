@@ -7,7 +7,7 @@ import ErrorBox from './ErrorBox'
 const rateText = (n, language) => `${Number(n).toLocaleString(language === 'en' ? 'en-GB' : 'es-ES')} %`
 
 // Configuración de impuestos: qué subcuenta usa cada tipo de IVA/IGIC
-// (como "VAT Posting Setup" de Business Central o la OB40 de SAP)
+// (como la configuración de registro de IVA de un ERP)
 export default function Taxes({ company, readOnly, onChanged }) {
   const { t, language } = useI18n()
   const canEdit = !readOnly && company.my_role === 'admin'

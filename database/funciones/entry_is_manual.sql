@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.entry_is_manual · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0036_controlled_accounts 0041_fixed_assets 0043_year_end_adjustments 0045_provisions 0046_asset_impairment 0047_inventory_closing 0049_payroll 0058_corporate_tax_posting 0060_equity_operations 0062_loans 0064_grants 0106_bills_portfolio 0111_process_costing 0112_process_costing_wip 0120_stock_kardex 0121_job_order_costing 0129_fixed_assets_leasing 0130_foreign_currency   →   la vigente es la de 0130_foreign_currency
+-- Definida en: 0036_controlled_accounts 0041_fixed_assets 0043_year_end_adjustments 0045_provisions 0046_asset_impairment 0047_inventory_closing 0049_payroll 0058_corporate_tax_posting 0060_equity_operations 0062_loans 0064_grants 0106_bills_portfolio 0111_process_costing 0112_process_costing_wip 0120_stock_kardex 0121_job_order_costing 0129_fixed_assets_leasing 0130_foreign_currency 0131_retail_case   →   la vigente es la de 0131_retail_case
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.entry_is_manual(p_entry uuid)
@@ -36,6 +36,7 @@ AS $function$
      and not exists (select 1 from erp.order_months om where om.entry_id = e.id)   -- v0.82.0: cierre de pedidos
      and not exists (select 1 from erp.asset_operations ao where e.id = any (ao.entry_ids))   -- v0.90.0: permuta y compra de un negocio
      and not exists (select 1 from erp.invoice_fx_revaluations fx where fx.entry_id = e.id)   -- v0.91.0: diferencias de cambio del cierre
+     and not exists (select 1 from erp.goods_counts gc where e.id in (gc.entry_id, gc.undo_entry_id))   -- v0.92.0: recuento mensual del comercio
   from erp.journal_entries e where e.id = p_entry;
 $function$
 ;

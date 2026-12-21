@@ -1,4 +1,4 @@
-// FECHA DE TRABAJO de cada empresa (la "Work Date" de Business Central)
+// FECHA DE TRABAJO de cada empresa (la «fecha de trabajo» de los ERP)
 // Es la fecha que proponen todos los filtros y formularios: el año de los informes, el "Desde" del diario,
 // el trimestre de las liquidaciones y la fecha de los asientos y facturas nuevos.
 //   · Empresa al día (tiene un ejercicio ABIERTO que incluye hoy) → hoy.

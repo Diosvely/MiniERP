@@ -14,7 +14,7 @@ import ErrorBox from './ErrorBox'
 // explotación; la reintegrable como deuda (522 / 172) hasta que se cumple la condición; y cada cierre la parte del año
 // a resultados (840 / 746) con la amortización del activo que financia. Al cierre del ejercicio los grupos 8 y 9 se
 // regularizan contra la 130, y la baja del activo en Inmovilizado imputa lo que quede.
-// En BC y SAP no hay módulo estándar de subvenciones: se registran en el diario general.
+// En los ERP habituales no hay módulo estándar de subvenciones: se registran en el diario general.
 export default function Grants({ company, readOnly }) {
   const { t, language } = useI18n()
   const today = workDate(company)

@@ -8,7 +8,7 @@
 --      Casos: servicios de empresas de otro país de la UE o de fuera, obras de construcción, chatarra…
 --             (en Canarias: servicios de empresas de la Península o del extranjero → ISP de IGIC)
 --      Subcuentas propias: 472x8… / 477x8… (AIB) · 472x9… / 477x9… (ISP)
---    BC: "VAT Calculation Type = Reverse Charge VAT" · SAP: códigos de impuesto de autorrepercusión (tipo "E"/"I")
+--    En los ERP: un tipo de cálculo de IVA «inversión del sujeto pasivo» o códigos de impuesto de autorrepercusión
 --
 -- 2) RECARGO DE EQUIVALENCIA (RE) · comercio minorista de personas físicas en la Península (no existe en el IGIC)
 --      Mayorista (régimen general) que vende a un cliente en RE: IVA + recargo (5,2 / 1,4 / 0,5 %) → 4770x7…

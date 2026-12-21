@@ -15,6 +15,7 @@
 --   6. regresión: una factura y un cobro en euros dan lo mismo que antes (tipo 1, sin diferencias);
 --   7. RLS: otra empresa no ve las puestas al día ni las facturas; el borrado completo deja 0 filas.
 -- La conversión y la diferencia como funciones puras las comprueba Vitest (tests/fx.test.js).
+--   v0.92.0 · AF-131: un anticipo en divisa se paga o se cobra al tipo de su factura, con aviso (5 bis).
 -- =====================================================================
 \set ON_ERROR_STOP 1
 \set QUIET 1
@@ -241,6 +242,27 @@ do $$ declare e uuid := (select v from public.ctx where k = 'E'); c uuid; f uuid
   select * into i from erp.invoices where id = f;
   assert i.total_base = 909.09 and i.total_tax = 63.64 and i.total_amount = 972.73, 'IGIC 7 % sobre 909,09 € = 63,64';
   assert i.total_amount_fc = 1070.00, 'en divisa: 1.000 + 63,64 × 1,10 = 1.070,00 USD';
+end $$;
+
+-- ---------- 5 bis. v0.92.0 · AF-131: un anticipo se paga al tipo de su factura, con aviso ----------
+do $$ declare e uuid := (select v from public.ctx where k = 'E'); ch uuid := (select v from public.ctx where k = 'CH'); f uuid; r record; begin
+  select invoice_id into f from erp.post_invoice(jsonb_build_object('company_id', e, 'invoice_type', 'purchase', 'document_kind', 'invoice',
+    'partner_id', ch, 'invoice_date', '2026-12-10', 'external_document_no', 'CG-2026-1210', 'is_advance', true,
+    'description', 'Otro anticipo de chiles · 1.000 USD a 1,07 (tipo ficticio)', 'currency_code', 'USD', 'fx_rate', 1.07,
+    'lines', jsonb_build_array(jsonb_build_object('account_no', (select g.account_no from erp.gl_accounts g where g.company_id = e
+      and g.account_type = 'posting' and g.account_no like '407%' order by g.account_no limit 1), 'amount', 1000, 'tax_code', 'IGIC_NS'))));
+  assert (select total_amount from erp.invoices where id = f) = 934.58, 'el anticipo: 1.000 USD a 1,07 = 934,58';
+  -- se paga otro día, a otro tipo (1,03): sale al tipo de su factura y avisa
+  select * into r from erp.post_payment_fx(jsonb_build_object('company_id', e, 'payment_type', 'payment', 'partner_id', ch,
+    'payment_date', '2026-12-12', 'cash_account_no', '57200001', 'currency_code', 'USD', 'fx_rate', 1.03,
+    'applications', jsonb_build_array(jsonb_build_object('invoice_id', f, 'amount_fc', 1000))));
+  assert r.warnings @> '[{"code": "advance_at_invoice_rate"}]', 'avisa: el anticipo va al tipo de su factura';
+  assert (r.warnings->0->>'rate_given')::numeric = 1.03 and (r.warnings->0->>'invoice_rate')::numeric = 1.07, 'con el tipo escrito y el de la factura';
+  assert public.lineas(e, '2026-12-12', 'Pago factura CG-2026-1210%') = '400 D 934.58 · 572 H 934.58', 'sin diferencia de cambio: 934,58';
+  assert (select fx_difference from erp.payment_applications where invoice_id = f) = 0, 'diferencia 0';
+  assert (select amount || '/' || fx_rate from erp.payments where entry_id = (select je.id from erp.journal_entries je where je.company_id = e
+          and je.posting_date = '2026-12-12' and je.description ilike 'Pago factura CG-2026-1210%')) = '934.58/1.070000', 'el pago: 934,58 al tipo 1,07';
+  -- una factura normal sigue al tipo del día, sin aviso (la regla de siempre)
 end $$;
 
 -- ---------- 6. Regresión: en euros, todo igual ----------

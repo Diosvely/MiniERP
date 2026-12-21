@@ -8,10 +8,10 @@ import Loading from './Loading'
 import ErrorBox from './ErrorBox'
 
 // FICHA DE UN ASIENTO: se llega desde el nº de asiento del libro mayor (#/empresa/<id>/asiento/<año>/<nº>).
-// Es el "rastro contable" que siguen los ERP: en SAP, del mayor (FBL3N) se abre el documento (FB03) con doble clic;
-// en Business Central, desde los movimientos de una cuenta se "navega" al asiento y a su documento.
+// Es el "rastro contable" que siguen los ERP: del mayor se abre el documento con doble clic;
+// desde los movimientos de una cuenta se "navega" al asiento y a su documento.
 // Desde aquí se sigue el rastro: cada cuenta lleva a SU libro mayor, y una anulación lleva a su asiento pareja.
-// Se identifica por ejercicio + nº de asiento, igual que en SAP (sociedad + nº de documento + ejercicio).
+// Se identifica por ejercicio + nº de asiento, como en los ERP grandes (sociedad + nº de documento + ejercicio).
 export default function EntryDetail({ company, year, entryNo }) {
   const { t, language } = useI18n()
   const [lines, setLines] = useState(null)

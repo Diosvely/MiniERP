@@ -6,7 +6,7 @@
 -- PyG, pero no para el Balance:
 --   · PyG (flujos del periodo)   → mismo periodo del año anterior: 01/01-30/06/2025.
 --   · Balance (foto a una fecha) → cierre del ejercicio anterior: 31/12/2025, el último balance aprobado.
--- Es el criterio de los estados financieros intermedios (NIC 34, apartado 20) y el que siguen Business Central y SAP
+-- Es el criterio de los estados financieros intermedios (NIC 34, apartado 20) y el que siguen los ERP grandes
 -- en sus informes comparativos. Sin fecha de corte no cambia nada: las dos columnas son ejercicios completos.
 -- Re-ejecutable.
 -- =====================================================================

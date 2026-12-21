@@ -61,6 +61,12 @@ export const SCREENS = [
   { id: 'abc', group: 'menuCosts', basic: true },   // v0.83.0 · costes ABC: los indirectos por actividades (ADR 0094)
   { id: 'decisions', group: 'menuCosts', basic: true },   // v0.84.0 · decisiones a corto plazo: cinco simuladores (ADR 0095)
   { id: 'forecast', group: 'menuCosts', basic: true },   // v0.86.0 · previsión de gestión del cierre de mes (ADR 0097)
+  // v0.92.0 · comercio: caja diaria, recuento y mermas, margen por familia, ficha del sector (ADR 0103)
+  { id: 'retail_cash', group: 'menuCosts', basic: true },
+  { id: 'retail_count', group: 'menuCosts', basic: true },
+  { id: 'retail_margin', group: 'menuCosts', basic: true },
+  { id: 'retail_sector', group: 'menuCosts', basic: true },
+  { id: 'retail_behind', group: 'menuCosts', basic: true },
   // Ficha de un asiento: no sale en ningún menú, se llega desde el libro mayor (#/…/asiento/<año>/<nº>)
   { id: 'asiento', group: 'menuAccounting', basic: 'hidden', menu: false },
 ]

@@ -37,6 +37,13 @@ export const AREAS = [
     { id: 'funding', items: ['financing', 'grants'] },
     { id: 'company', items: ['equity'] },
   ] },
+  // v0.92.0 · COMERCIO (ADR 0103): la caja del día, el recuento por familias y los indicadores del sector. Sirve a
+  // cualquier tienda u hostelería, no solo al caso del supermercado
+  { id: 'retail', groups: [
+    { id: 'till', items: ['retail_cash'] },
+    { id: 'stockcount', items: ['retail_count', 'retail_margin'] },
+    { id: 'sector', items: ['retail_sector', 'retail_behind'] },
+  ] },
   // v0.78.0 · PERSONAL, área propia (antes un grupo de Gestión empresarial, que se hacía demasiado largo): la nómina del mes,
   // el recibo y el IRPF; el convenio y las horas; y el coste de personal (ADR 0089)
   { id: 'people', groups: [

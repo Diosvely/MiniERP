@@ -1,13 +1,13 @@
 -- =====================================================================
 -- 0001 · CORE: companies, company users, fiscal years, accounting periods
 -- ---------------------------------------------------------------------
--- Nombres en inglés al estilo de Business Central (BC) y SAP. Comentarios en español.
+-- Nombres en inglés al estilo de los ERP internacionales. Comentarios en español.
 --
 -- Equivalencias / Equivalents:
---   companies            ≈ BC "Company"             ≈ SAP "Company Code" (T001 / BUKRS)   · Empresa / sociedad
---   company_users        ≈ BC "User Permissions"    ≈ SAP authorizations per company code · Usuarios por empresa
---   fiscal_years         ≈ BC "Accounting Periods"  ≈ SAP "Fiscal Year Variant"            · Ejercicio contable
---   accounting_periods   ≈ BC period (month)        ≈ SAP "Posting Periods" (OB52)         · Periodo contable (mes)
+--   companies            · Empresa / sociedad
+--   company_users        · Usuarios por empresa (permisos por sociedad)
+--   fiscal_years         · Ejercicio contable
+--   accounting_periods   · Periodo contable (mes)
 -- Todo vive en el schema "erp" para no mezclarse con otras apps del mismo proyecto de Supabase.
 -- =====================================================================
 

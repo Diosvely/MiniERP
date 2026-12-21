@@ -1,0 +1,637 @@
+import { useCallback, useEffect, useState } from 'react'
+import { supabase } from '../supabase'
+import { useI18n } from '../i18n'
+import { money, shortDate } from '../format'
+import { useNotice } from '../notice'
+import { companyPath } from '../router'
+import { monthLabel } from '../costs'
+import { monthNames } from '../reportPeriod'
+import { cashDifference, cashSplit, cardFee, dailyTotal, marginGap } from '../retail'
+import ErrorBox from './ErrorBox'
+import Link from './Link'
+import Loading from './Loading'
+
+// v0.92.0 · COMERCIO (ADR 0103): cinco pantallas que sirven a cualquier tienda u hostelería. «Caja diaria» (un asiento
+// resumen por día), «Recuento y mermas» (inventario periódico por familia), «Margen por familia» (el método del margen),
+// «Ficha del sector» (los indicadores) y «Lo que hay detrás» (cómo funciona el negocio). Todo se calcula en SQL
+// (erp.post_daily_sales, erp.goods_margin, erp.sector_kpis, 0131); la pantalla pregunta, confirma y dibuja.
+const num = (v) => Number(String(v ?? '').replace(',', '.'))
+const REASONS = ['expired', 'breakage', 'breakdown', 'other']
+
+function useRpc(fn, args, deps) {
+  const [state, setState] = useState({ data: null, error: '', loaded: false })
+  useEffect(() => {
+    let alive = true
+    supabase.rpc(fn, args).then(({ data, error }) => {
+      if (!alive) return
+      setState({ data, loaded: true, error: error ? (error.code === 'PGRST202' || error.code === '42883' ? 'dbMissing' : error.message) : '' })
+    })
+    return () => { alive = false }
+  }, deps)   // eslint-disable-line react-hooks/exhaustive-deps
+  return state
+}
+
+// El ejercicio y el mes de la pantalla: por defecto, el primer ejercicio abierto y su enero
+function usePeriod(company) {
+  const [years, setYears] = useState([])
+  const [year, setYear] = useState(null)
+  const [month, setMonth] = useState(1)
+  useEffect(() => {
+    let alive = true
+    supabase.from('fiscal_years').select('year, status').eq('company_id', company.id).order('year').then(({ data }) => {
+      if (!alive) return
+      const ys = (data ?? []).map((y) => y.year)
+      setYears(ys)
+      setYear((data ?? []).find((y) => y.status === 'open')?.year ?? ys[ys.length - 1] ?? new Date().getFullYear())
+    })
+    return () => { alive = false }
+  }, [company.id])
+  return { years, year, setYear, month, setMonth }
+}
+
+function PeriodBar({ period }) {
+  const { t, language } = useI18n()
+  const names = monthNames(language)
+  return (
+    <div className="fila comercio-periodo no-imprimir">
+      {period.years.length > 1 && (
+        <label>{t('rt.year')}
+          <select value={period.year ?? ''} onChange={(e) => period.setYear(Number(e.target.value))}>
+            {period.years.map((y) => <option key={y} value={y}>{y}</option>)}
+          </select>
+        </label>)}
+      <div className="barra-meses" role="group" aria-label={t('rt.month')}>
+        {names.map((n, i) => (
+          <button key={n} type="button" aria-pressed={period.month === i + 1} className={period.month === i + 1 ? 'activa' : ''}
+                  onClick={() => period.setMonth(i + 1)}>{n}</button>))}
+      </div>
+    </div>
+  )
+}
+
+function Confirm({ text, label, busy, onCancel, onOk }) {
+  const { t } = useI18n()
+  return (
+    <div className="anular">
+      <p>{text}</p>
+      <div className="fila">
+        <button type="button" className="secundario" onClick={onCancel}>{t('cancel')}</button>
+        <button type="button" disabled={busy} onClick={onOk}>{label}</button>
+      </div>
+    </div>
+  )
+}
+
+function Failure({ title, error, company }) {
+  const { t } = useI18n()
+  return <section className="tarjeta ancho"><h2>{title}</h2>{error === 'dbMissing' ? <p>{t('rt.dbMissing')}</p> : <ErrorBox error={error} company={company} />}</section>
+}
+
+function NoFamilies({ company }) {
+  const { t } = useI18n()
+  return (
+    <section className="tarjeta ancho">
+      <p>{t('rt.noFamilies')}</p>
+      <p><Link to={companyPath(company.id, 'retail_count')} className="enlace">{t('rt.goFamilies')} →</Link></p>
+    </section>
+  )
+}
+
+const canWriteIn = (company, readOnly) => !readOnly && ['admin', 'accountant'].includes(company.my_role)
+const pctText = (v, language) => (v == null ? '—' : `${Number(v).toLocaleString(language === 'en' ? 'en-GB' : 'es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} %`)
+const familyName = (f, language) => (language === 'en' && f.name_en ? f.name_en : f.name)
+
+// ---------------------------------------------------------------------------------------------------------------------
+// CAJA DIARIA
+export function RetailCash({ company, readOnly }) {
+  const { t, language } = useI18n()
+  const period = usePeriod(company)
+  const [reload, setReload] = useState(0)
+  const { data, error, loaded } = useRpc('daily_sales_month', { p_company: company.id, p_year: period.year, p_month: period.month },
+    [company.id, period.year, period.month, reload])
+  if (error) return <Failure title={t('rt.cash.title')} error={error} company={company} />
+  if (!loaded || !period.year) return <Loading />
+  const m = (v) => money(v, language)
+  const tot = data?.totals ?? {}
+  const days = data?.days ?? []
+  const families = data?.families ?? []
+  const when = monthLabel(period.year, period.month, language)
+  return (
+    <>
+      <section className="tarjeta ancho">
+        <h2>{t('rt.cash.title')}</h2>
+        <p className="ayuda">{t('rt.cash.intro')}</p>
+        <PeriodBar period={period} />
+        {families.length === 0 && <NoFamilies company={company} />}
+        {days.length === 0 && families.length > 0 && <p>{t('rt.cash.empty').replace('{m}', when)}</p>}
+        {days.length > 0 && (
+          <>
+            <div className="comercio-cifras">
+              <Figure label={t('rt.cash.sales')} value={`${m(tot.base)} €`} help={t('rt.cash.salesHelp').replace('{n}', tot.days)} />
+              <Figure label={t('rt.cash.tax')} value={`${m(tot.tax)} €`} help={t('rt.cash.taxHelp')} />
+              <Figure label={t('rt.cash.cash')} value={`${m(tot.cash_counted)} €`} help={t('rt.cash.cashHelp').replace('{a}', m(tot.cash))} />
+              <Figure label={t('rt.cash.cardNet')} value={`${m(tot.card_net)} €`} help={t('rt.cash.cardHelp').replace('{a}', m(tot.card)).replace('{f}', m(tot.card_fee))} />
+              <Figure label={t('rt.cash.diff')} value={`${m(Number(tot.surplus) - Number(tot.shortage))} €`}
+                      help={Number(tot.shortage) > 0 || Number(tot.surplus) > 0 ? t('rt.cash.diffHelp').replace('{s}', m(tot.shortage)).replace('{o}', m(tot.surplus)) : t('rt.cash.diffNone')}
+                      tone={Number(tot.shortage) > 0 ? 'mal' : ''} />
+              <Figure label={t('rt.cash.ticket')} value={`${m(tot.avg_ticket)} €`} help={t('rt.cash.ticketHelp').replace('{n}', Number(tot.tickets).toLocaleString(language === 'en' ? 'en-GB' : 'es-ES'))} />
+            </div>
+            <p className="leccion">{t('rt.cash.entryLesson')}</p>
+            <div className="dos-columnas">
+              <div className="tabla-ancha">
+                <table className="tabla-costes">
+                  <caption>{t('rt.cash.byFamily')}</caption>
+                  <thead><tr><th>{t('rt.col.family')}</th><th className="num">{t('rt.col.salesNet')}</th></tr></thead>
+                  <tbody>{(data.by_family ?? []).map((f) => <tr key={f.code}><td><span className="codigo">{f.code}</span> {familyName(f, language)}</td><td className="num">{m(f.base)}</td></tr>)}</tbody>
+                  <tfoot><tr className="total"><td>{t('rt.col.total')}</td><td className="num">{m(tot.base)}</td></tr></tfoot>
+                </table>
+              </div>
+              <div className="tabla-ancha">
+                <table className="tabla-costes">
+                  <caption>{t('rt.cash.byTax')}</caption>
+                  <thead><tr><th>{t('rt.col.rate')}</th><th className="num">{t('rt.col.base')}</th><th className="num">{t('rt.col.tax')}</th></tr></thead>
+                  <tbody>{(data.by_tax ?? []).map((x) => <tr key={x.tax_code}><td>IGIC {pctText(x.rate, language)}</td><td className="num">{m(x.base)}</td><td className="num">{m(x.tax)}</td></tr>)}</tbody>
+                </table>
+              </div>
+            </div>
+            <div className="tabla-ancha">
+              <table className="tabla-costes comercio-dias">
+                <caption>{t('rt.cash.days').replace('{m}', when)}</caption>
+                <thead><tr><th>{t('rt.col.date')}</th><th className="num">{t('rt.col.tickets')}</th><th className="num">{t('rt.col.total')}</th>
+                  <th className="num">{t('rt.col.cash')}</th><th className="num">{t('rt.col.counted')}</th><th className="num">{t('rt.col.diff')}</th>
+                  <th className="num">{t('rt.col.cardNet')}</th><th className="num">{t('rt.col.fee')}</th><th className="num">{t('rt.col.entry')}</th></tr></thead>
+                <tbody>
+                  {days.map((d) => (
+                    <tr key={d.date} className={Number(d.cash_difference) !== 0 ? 'resaltada' : ''}>
+                      <td>{shortDate(d.date)}</td><td className="num">{d.tickets}</td><td className="num">{m(d.total)}</td>
+                      <td className="num">{m(d.cash)}</td><td className="num">{m(d.cash_counted)}</td>
+                      <td className={`num${Number(d.cash_difference) < 0 ? ' negativo' : ''}`}>{Number(d.cash_difference) === 0 ? '—' : m(d.cash_difference)}</td>
+                      <td className="num">{m(d.card_net)}</td><td className="num">{m(d.card_fee)}</td><td className="num">{d.entry_no}</td>
+                    </tr>))}
+                </tbody>
+                <tfoot><tr className="total"><td>{t('rt.col.total')}</td><td className="num">{Number(tot.tickets).toLocaleString(language === 'en' ? 'en-GB' : 'es-ES')}</td><td className="num">{m(tot.total)}</td>
+                  <td className="num">{m(tot.cash)}</td><td className="num">{m(tot.cash_counted)}</td><td className="num">{m(Number(tot.surplus) - Number(tot.shortage))}</td>
+                  <td className="num">{m(tot.card_net)}</td><td className="num">{m(tot.card_fee)}</td><td /></tr></tfoot>
+              </table>
+            </div>
+          </>)}
+      </section>
+      {canWriteIn(company, readOnly) && families.length > 0 && (
+        <NewDay company={company} families={families} year={period.year} month={period.month} onDone={() => setReload((x) => x + 1)} />)}
+    </>
+  )
+}
+
+function Figure({ label, value, help, tone = '' }) {
+  return (
+    <article className={`comercio-cifra ${tone}`}>
+      <h3>{label}</h3>
+      <p className="cifra-grande">{value}</p>
+      {help && <p className="ayuda">{help}</p>}
+    </article>
+  )
+}
+
+function NewDay({ company, families, year, month, onDone }) {
+  const { t, language } = useI18n()
+  const notice = useNotice()
+  const [rates, setRates] = useState({})
+  const first = `${year}-${String(month).padStart(2, '0')}-01`
+  const [f, setF] = useState({ date: first, tickets: '', bases: {}, cash: '', fee: '0.4', counted: '' })
+  const [confirming, setConfirming] = useState(false)
+  const [busy, setBusy] = useState(false)
+  useEffect(() => {
+    let alive = true
+    supabase.from('tax_codes').select('code, rate_pct').then(({ data }) => {
+      if (alive) setRates(Object.fromEntries((data ?? []).map((x) => [x.code, Number(x.rate_pct)])))
+    })
+    return () => { alive = false }
+  }, [])
+  const lines = families.map((x) => ({ family: x.code, base: f.bases[x.code] ?? '', tax_code: x.tax_code }))
+  const calc = dailyTotal(lines, rates)
+  const cash = f.cash === '' ? cashSplit(calc.total, 35).cash : num(f.cash)
+  const card = Math.round((calc.total - cash) * 100) / 100
+  const fee = cardFee(card, f.fee)
+  const counted = f.counted === '' ? cash : num(f.counted)
+  const diff = cashDifference(counted, cash)
+  const m = (v) => money(v, language)
+  const valid = f.date && num(f.tickets) > 0 && calc.total > 0 && card >= 0 && cash >= 0
+  const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.value }))
+  async function save() {
+    setBusy(true)
+    const { data, error } = await supabase.rpc('post_daily_sales', { p: {
+      company_id: company.id, date: f.date, tickets: num(f.tickets), card_fee_pct: num(f.fee),
+      lines: lines.filter((l) => l.base !== '').map((l) => ({ family: l.family, base: num(l.base) })),
+      cash, card, cash_counted: counted } })
+    setBusy(false); setConfirming(false)
+    if (error) return notice.error(error, { company })
+    notice.success({ title: t('rt.cash.posted').replace('{d}', shortDate(f.date)), lines: [
+      t('rt.cash.postedEntry').replace('{n}', data.entry_no).replace('{a}', m(data.total)),
+      Number(data.cash_difference) !== 0 ? t(Number(data.cash_difference) < 0 ? 'rt.cash.postedShort' : 'rt.cash.postedOver').replace('{a}', m(Math.abs(data.cash_difference))) : t('rt.cash.postedOk'),
+    ] })
+    setF((x) => ({ ...x, tickets: '', bases: {}, cash: '', counted: '' }))
+    onDone()
+  }
+  return (
+    <section className="tarjeta ancho">
+      <h3>{t('rt.cash.newTitle')}</h3>
+      <p className="ayuda">{t('rt.cash.newHelp')}</p>
+      <div className="fila formulario-almacen">
+        <label>{t('rt.col.date')}<input type="date" value={f.date} onChange={set('date')} /></label>
+        <label>{t('rt.col.tickets')}<input inputMode="numeric" value={f.tickets} onChange={set('tickets')} /></label>
+        {families.map((x) => (
+          <label key={x.code}>{familyName(x, language)} <small>({x.tax_code})</small>
+            <input inputMode="decimal" value={f.bases[x.code] ?? ''} onChange={(e) => setF((y) => ({ ...y, bases: { ...y.bases, [x.code]: e.target.value } }))} />
+          </label>))}
+      </div>
+      <p>{t('rt.cash.totalLine').replace('{b}', m(calc.base)).replace('{t}', m(calc.tax)).replace('{a}', m(calc.total))}</p>
+      <div className="fila formulario-almacen">
+        <label>{t('rt.col.cash')}<input inputMode="decimal" value={f.cash} placeholder={m(cash)} onChange={set('cash')} /></label>
+        <label>{t('rt.col.card')}<input value={m(card)} readOnly /></label>
+        <label>{t('rt.col.feePct')}<input inputMode="decimal" value={f.fee} onChange={set('fee')} /></label>
+        <label>{t('rt.col.counted')}<input inputMode="decimal" value={f.counted} placeholder={m(cash)} onChange={set('counted')} /></label>
+      </div>
+      <p className="ayuda">{t('rt.cash.preview').replace('{c}', m(counted)).replace('{n}', m(card - fee)).replace('{f}', m(fee))
+        + (diff === 0 ? '' : ' ' + t(diff < 0 ? 'rt.cash.previewShort' : 'rt.cash.previewOver').replace('{a}', m(Math.abs(diff))))}</p>
+      {!confirming && <button type="button" disabled={!valid || busy} onClick={() => setConfirming(true)}>{t('rt.cash.post')}</button>}
+      {confirming && <Confirm busy={busy} label={t('rt.cash.post')} onCancel={() => setConfirming(false)} onOk={save}
+        text={t('rt.cash.confirm').replace('{d}', shortDate(f.date)).replace('{a}', m(calc.total)).replace('{n}', f.tickets)} />}
+    </section>
+  )
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// RECUENTO Y MERMAS
+export function RetailCount({ company, readOnly }) {
+  const { t, language } = useI18n()
+  const notice = useNotice()
+  const period = usePeriod(company)
+  const [reload, setReload] = useState(0)
+  const refresh = useCallback(() => setReload((x) => x + 1), [])
+  const { data, error, loaded } = useRpc('goods_margin', { p_company: company.id, p_year: period.year, p_month: period.month },
+    [company.id, period.year, period.month, reload])
+  const [finals, setFinals] = useState({})
+  const [confirming, setConfirming] = useState('')
+  const [busy, setBusy] = useState(false)
+  if (error) return <Failure title={t('rt.count.title')} error={error} company={company} />
+  if (!loaded || !period.year) return <Loading />
+  const m = (v) => money(v, language)
+  const fams = data?.families ?? []
+  const canWrite = canWriteIn(company, readOnly)
+  const when = monthLabel(period.year, period.month, language)
+  const isLast = data?.last_count && data.last_count.year === period.year && data.last_count.month === period.month
+  const value = (c) => finals[`${period.year}-${period.month}-${c}`] ?? ''
+  const complete = fams.length > 0 && fams.every((x) => value(x.code) !== '')
+  const variation = fams.reduce((s, x) => s + num(x.initial) - num(value(x.code)), 0)
+  async function count() {
+    setBusy(true)
+    const { data: r, error: e } = await supabase.rpc('post_goods_count', { p_company: company.id, p_year: period.year, p_month: period.month,
+      p_counts: fams.map((x) => ({ family: x.code, final_value: num(value(x.code)) })) })
+    setBusy(false); setConfirming('')
+    if (e) return notice.error(e, { company })
+    notice.success({ title: t('rt.count.posted').replace('{m}', when), lines: [
+      r.entry_no ? t('rt.count.postedEntry').replace('{n}', r.entry_no).replace('{a}', m(r.variation)) : t('rt.count.postedNone'),
+      t('rt.count.postedNext')] })
+    refresh()
+  }
+  async function undo() {
+    setBusy(true)
+    const { error: e } = await supabase.rpc('undo_goods_count', { p_company: company.id, p_year: period.year, p_month: period.month })
+    setBusy(false); setConfirming('')
+    if (e) return notice.error(e, { company })
+    notice.success({ title: t('rt.count.undone').replace('{m}', when) })
+    refresh()
+  }
+  return (
+    <>
+      <section className="tarjeta ancho">
+        <h2>{t('rt.count.title')}</h2>
+        <p className="ayuda">{t('rt.count.intro')}</p>
+        <PeriodBar period={period} />
+        {fams.length === 0 && <p>{t('rt.noFamilies')}</p>}
+        {fams.length > 0 && (
+          <>
+            <p><span className={`insignia ${data.counted ? 'cerrado' : ''}`}>{data.counted ? t('rt.count.counted').replace('{d}', shortDate(data.count_date)) : t('rt.count.notCounted')}</span></p>
+            <div className="tabla-ancha">
+              <table className="tabla-costes">
+                <thead><tr><th>{t('rt.col.family')}</th><th className="num">{t('rt.col.target')}</th><th className="num">{t('rt.col.payDays')}</th>
+                  <th className="num">{t('rt.col.initial')}</th><th className="num">{t('rt.col.purchases')}</th><th className="num">{t('rt.col.known')}</th><th className="num">{t('rt.col.final')}</th></tr></thead>
+                <tbody>
+                  {fams.map((x) => (
+                    <tr key={x.code}>
+                      <td><span className="codigo">{x.code}</span> {familyName(x, language)}</td>
+                      <td className="num">{pctText(x.target_margin, language)}</td>
+                      <td className="num">{x.payment_days}</td>
+                      <td className="num">{m(x.initial)}</td><td className="num">{m(x.purchases)}</td><td className="num">{m(x.known_shrink)}</td>
+                      <td className="num">{data.counted ? m(x.final)
+                        : canWrite && data.month_open ? <input className="num" inputMode="decimal" aria-label={t('rt.col.final') + ' ' + x.code} value={value(x.code)}
+                            onChange={(e) => setFinals((f) => ({ ...f, [`${period.year}-${period.month}-${x.code}`]: e.target.value }))} /> : '—'}</td>
+                    </tr>))}
+                </tbody>
+              </table>
+            </div>
+            {!data.counted && canWrite && data.month_open && (
+              <>
+                <p className="ayuda">{t('rt.count.how')}</p>
+                {complete && <p>{t('rt.count.variationPreview').replace('{a}', m(variation))}</p>}
+                {confirming !== 'count' && <button type="button" disabled={!complete || busy} onClick={() => setConfirming('count')}>{t('rt.count.post')}</button>}
+                {confirming === 'count' && <Confirm busy={busy} label={t('rt.count.post')} onCancel={() => setConfirming('')} onOk={count}
+                  text={t('rt.count.confirm').replace('{m}', when).replace('{a}', m(variation))} />}
+              </>)}
+            {!data.month_open && !data.counted && <p className="aviso-suave">{t('rt.count.monthClosed')}</p>}
+            {data.counted && isLast && canWrite && (
+              <>
+                {confirming !== 'undo' && <button type="button" className="secundario" onClick={() => setConfirming('undo')}>{t('rt.count.undo')}</button>}
+                {confirming === 'undo' && <Confirm busy={busy} label={t('rt.count.undo')} onCancel={() => setConfirming('')} onOk={undo}
+                  text={t('rt.count.confirmUndo').replace('{m}', when)} />}
+              </>)}
+          </>)}
+      </section>
+      {fams.length > 0 && (
+        <section className="tarjeta ancho">
+          <h3>{t('rt.shrink.title').replace('{m}', when)}</h3>
+          <p className="ayuda">{t('rt.shrink.intro')}</p>
+          {(data.shrinkage ?? []).length === 0 ? <p>{t('rt.shrink.none')}</p> : (
+            <div className="tabla-ancha">
+              <table className="tabla-costes">
+                <thead><tr><th>{t('rt.col.date')}</th><th>{t('rt.col.family')}</th><th>{t('rt.col.reason')}</th><th className="num">{t('rt.col.amount')}</th></tr></thead>
+                <tbody>{data.shrinkage.map((s, i) => (
+                  <tr key={i}><td>{shortDate(s.date)}</td><td>{familyName(s, language)}</td><td>{t(`rt.reason.${s.reason}`)}{s.note ? ` · ${s.note}` : ''}</td><td className="num">{m(s.amount)}</td></tr>))}</tbody>
+              </table>
+            </div>)}
+          {canWrite && !data.counted && data.month_open && <NewShrink company={company} families={fams} year={period.year} month={period.month} onDone={refresh} />}
+        </section>)}
+      {canWrite && <NewFamily company={company} onDone={refresh} empty={fams.length === 0} />}
+    </>
+  )
+}
+
+function NewShrink({ company, families, year, month, onDone }) {
+  const { t, language } = useI18n()
+  const notice = useNotice()
+  const [f, setF] = useState({ family: families[0]?.code ?? '', date: `${year}-${String(month).padStart(2, '0')}-15`, amount: '', reason: 'expired', note: '' })
+  const [confirming, setConfirming] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.value }))
+  const valid = f.family && f.date && num(f.amount) > 0
+  async function save() {
+    setBusy(true)
+    const { error } = await supabase.rpc('record_shrinkage', { p: { company_id: company.id, ...f, amount: num(f.amount) } })
+    setBusy(false); setConfirming(false)
+    if (error) return notice.error(error, { company })
+    notice.success({ title: t('rt.shrink.saved'), lines: [t('rt.shrink.savedHelp')] })
+    setF((x) => ({ ...x, amount: '', note: '' }))
+    onDone()
+  }
+  const fam = families.find((x) => x.code === f.family)
+  return (
+    <div className="bloque">
+      <h4>{t('rt.shrink.newTitle')}</h4>
+      <div className="fila formulario-almacen">
+        <label>{t('rt.col.family')}<select value={f.family} onChange={set('family')}>{families.map((x) => <option key={x.code} value={x.code}>{familyName(x, language)}</option>)}</select></label>
+        <label>{t('rt.col.date')}<input type="date" value={f.date} onChange={set('date')} /></label>
+        <label>{t('rt.col.amountCost')}<input inputMode="decimal" value={f.amount} onChange={set('amount')} /></label>
+        <label>{t('rt.col.reason')}<select value={f.reason} onChange={set('reason')}>{REASONS.map((r) => <option key={r} value={r}>{t(`rt.reason.${r}`)}</option>)}</select></label>
+        <label className="ancho">{t('rt.col.note')}<input value={f.note} maxLength={200} onChange={set('note')} /></label>
+      </div>
+      {!confirming && <button type="button" disabled={!valid || busy} onClick={() => setConfirming(true)}>{t('rt.shrink.save')}</button>}
+      {confirming && <Confirm busy={busy} label={t('rt.shrink.save')} onCancel={() => setConfirming(false)} onOk={save}
+        text={t('rt.shrink.confirm').replace('{a}', money(num(f.amount), language)).replace('{f}', fam ? familyName(fam, language) : f.family).replace('{r}', t(`rt.reason.${f.reason}`))} />}
+    </div>
+  )
+}
+
+function NewFamily({ company, onDone, empty }) {
+  const { t } = useI18n()
+  const notice = useNotice()
+  const [f, setF] = useState({ code: '', name: '', target_margin: '', tax_code: 'IGIC7', payment_days: '60' })
+  const [confirming, setConfirming] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.value }))
+  const valid = f.code.trim() && f.name.trim() && f.target_margin !== ''
+  async function save() {
+    setBusy(true)
+    const { error } = await supabase.rpc('save_goods_family', { p: { company_id: company.id, ...f, code: f.code.toUpperCase(),
+      target_margin: num(f.target_margin), payment_days: num(f.payment_days) } })
+    setBusy(false); setConfirming(false)
+    if (error) return notice.error(error, { company })
+    notice.success({ title: t('rt.family.saved').replace('{c}', f.code.toUpperCase()), lines: [t('rt.family.savedHelp')] })
+    setF({ code: '', name: '', target_margin: '', tax_code: f.tax_code, payment_days: f.payment_days })
+    onDone()
+  }
+  return (
+    <details className="tarjeta ancho" open={empty}>
+      <summary>{t('rt.family.title')}</summary>
+      <p className="ayuda">{t('rt.family.help')}</p>
+      <div className="fila formulario-almacen">
+        <label>{t('rt.col.code')}<input value={f.code} maxLength={8} onChange={set('code')} placeholder="FRE" /></label>
+        <label className="ancho">{t('rt.col.name')}<input value={f.name} maxLength={60} onChange={set('name')} /></label>
+        <label>{t('rt.col.target')}<input inputMode="decimal" value={f.target_margin} onChange={set('target_margin')} placeholder="28" /></label>
+        <label>{t('rt.col.rate')}<input value={f.tax_code} onChange={set('tax_code')} /></label>
+        <label>{t('rt.col.payDays')}<input inputMode="numeric" value={f.payment_days} onChange={set('payment_days')} /></label>
+      </div>
+      {!confirming && <button type="button" disabled={!valid || busy} onClick={() => setConfirming(true)}>{t('rt.family.save')}</button>}
+      {confirming && <Confirm busy={busy} label={t('rt.family.save')} onCancel={() => setConfirming(false)} onOk={save}
+        text={t('rt.family.confirm').replace('{c}', f.code.toUpperCase()).replace('{n}', f.name).replace('{m}', f.target_margin).replace('{d}', f.payment_days)} />}
+    </details>
+  )
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// MARGEN POR FAMILIA
+export function RetailMargin({ company }) {
+  const { t, language } = useI18n()
+  const period = usePeriod(company)
+  const { data, error, loaded } = useRpc('goods_margin', { p_company: company.id, p_year: period.year, p_month: period.month },
+    [company.id, period.year, period.month])
+  if (error) return <Failure title={t('rt.margin.title')} error={error} company={company} />
+  if (!loaded || !period.year) return <Loading />
+  const m = (v) => (v == null ? '—' : money(v, language))
+  const fams = data?.families ?? []
+  const tot = data?.totals ?? {}
+  const when = monthLabel(period.year, period.month, language)
+  const gaps = fams.map((f) => ({ f, g: marginGap(f) })).filter((x) => x.g && x.g.target - x.g.real >= 1)
+  return (
+    <section className="tarjeta ancho">
+      <h2>{t('rt.margin.title')}</h2>
+      <p className="ayuda">{t('rt.margin.intro')}</p>
+      <PeriodBar period={period} />
+      {fams.length === 0 && <NoFamilies company={company} />}
+      {fams.length > 0 && !data.counted && <p className="aviso-suave">{t('rt.margin.notCounted').replace('{m}', when)}</p>}
+      {fams.length > 0 && (
+        <>
+          {data.counted && <MarginBars families={fams} />}
+          {gaps.length > 0 && (
+            <div className="leccion">
+              <p><strong>{t('rt.margin.whyTitle')}</strong></p>
+              <ul>{gaps.map(({ f, g }) => (
+                <li key={f.code}>{t('rt.margin.why').replace('{f}', familyName(f, language)).replace('{r}', pctText(g.real, language))
+                  .replace('{o}', pctText(g.target, language)).replace('{k}', pctText(g.known, language)).replace('{u}', pctText(g.unknown, language))}</li>))}
+              </ul>
+            </div>)}
+          <div className="tabla-ancha">
+            <table className="tabla-costes comercio-margen">
+              <caption>{when}</caption>
+              <thead><tr><th>{t('rt.col.family')}</th><th className="num">{t('rt.col.salesNet')}</th><th className="num">{t('rt.col.theoretical')}</th>
+                <th className="num">{t('rt.col.realCost')}</th><th className="num">{t('rt.col.margin')}</th><th className="num">{t('rt.col.marginPct')}</th>
+                <th className="num">{t('rt.col.target')}</th><th className="num">{t('rt.col.known')}</th><th className="num">{t('rt.col.unknown')}</th>
+                <th className="num">{t('rt.col.rebates')}</th></tr></thead>
+              <tbody>{fams.map((f) => (
+                <tr key={f.code} className={f.margin_pct != null && Number(f.target_margin) - Number(f.margin_pct) >= 1 ? 'resaltada' : ''}>
+                  <td><span className="codigo">{f.code}</span> {familyName(f, language)}</td>
+                  <td className="num">{m(f.sales)}</td><td className="num">{m(f.theoretical_cost)}</td><td className="num">{m(f.real_cost)}</td>
+                  <td className="num">{data.counted ? m(f.margin) : '—'}</td><td className="num">{pctText(f.margin_pct, language)}</td>
+                  <td className="num">{pctText(f.target_margin, language)}</td><td className="num">{m(f.known_shrink)}</td>
+                  <td className="num">{m(f.unknown_shrink)}</td><td className="num">{Number(f.rebates) ? m(f.rebates) : '—'}</td>
+                </tr>))}</tbody>
+              <tfoot><tr className="total"><td>{t('rt.col.total')}</td><td className="num">{m(tot.sales)}</td><td className="num">{m(tot.theoretical_cost)}</td>
+                <td className="num">{m(tot.real_cost)}</td><td className="num">{m(tot.margin)}</td><td className="num">{pctText(tot.margin_pct, language)}</td>
+                <td className="num">{pctText(tot.target_margin_pct, language)}</td><td className="num">{m(tot.known_shrink)}</td>
+                <td className="num">{m(tot.unknown_shrink)}</td><td className="num">{Number(tot.rebates) ? m(tot.rebates) : '—'}</td></tr></tfoot>
+            </table>
+          </div>
+          <p className="nota-fuente">{t('rt.margin.formula')}</p>
+        </>)}
+    </section>
+  )
+}
+
+// Barras: margen real frente al objetivo, por familia (SVG a mano)
+function MarginBars({ families }) {
+  const { t, language } = useI18n()
+  const max = Math.max(50, ...families.map((f) => Number(f.target_margin)), ...families.map((f) => Number(f.margin_pct ?? 0)))
+  const W = 420; const row = 34; const left = 100; const H = families.length * row + 30
+  const x = (v) => left + (Math.max(0, Number(v)) / max) * (W - left - 70)
+  return (
+    <figure className="comercio-barras">
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t('rt.margin.chart')}>
+        {families.map((f, i) => {
+          const y = 10 + i * row
+          const low = f.margin_pct != null && Number(f.target_margin) - Number(f.margin_pct) >= 1
+          return (
+            <g key={f.code}>
+              <text x={left - 8} y={y + 15} textAnchor="end" className="etiqueta">{familyName(f, language)}</text>
+              <rect x={left} y={y + 4} width={Math.max(1, x(f.margin_pct ?? 0) - left)} height={16} rx="3" className={low ? 'barra-mal' : 'barra-real'} />
+              <line x1={x(f.target_margin)} x2={x(f.target_margin)} y1={y} y2={y + 24} className="marca-objetivo" />
+              <text x={x(Math.max(Number(f.margin_pct ?? 0), Number(f.target_margin))) + 6} y={y + 16} className="valor">{pctText(f.margin_pct, language)}</text>
+            </g>)
+        })}
+      </svg>
+      <figcaption className="ayuda">{t('rt.margin.legend')}</figcaption>
+    </figure>
+  )
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// FICHA DEL SECTOR
+const UNIT = { pct: (v, l) => pctText(v, l), days: (v, l) => (v == null ? '—' : `${Number(v).toLocaleString(l === 'en' ? 'en-GB' : 'es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`),
+  eur: (v, l) => (v == null ? '—' : `${money(v, l)} €`) }
+
+export function RetailSector({ company, readOnly }) {
+  const { t, language } = useI18n()
+  const period = usePeriod(company)
+  const [reload, setReload] = useState(0)
+  const { data, error, loaded } = useRpc('sector_kpis', { p_company: company.id, p_year: period.year, p_month: period.month },
+    [company.id, period.year, period.month, reload])
+  if (error) return <Failure title={t('rt.sector.title')} error={error} company={company} />
+  if (!loaded || !period.year) return <Loading />
+  const when = monthLabel(period.year, period.month, language)
+  const facts = data?.facts ?? {}
+  const kpis = data?.kpis ?? []
+  const fill = (s, parts) => Object.entries(parts ?? {}).reduce((acc, [k, v]) => acc.replaceAll(`{${k}}`,
+    v == null ? '—' : Number.isNaN(Number(v)) ? v : money(v, language).replace(/[.,]00$/, '')), s)
+  return (
+    <>
+      <section className="tarjeta ancho">
+        <h2>{t('rt.sector.title')}</h2>
+        <p className="ayuda">{t('rt.sector.intro').replace('{t}', t(`rt.template.${data?.template ?? 'retail'}`))}</p>
+        <PeriodBar period={period} />
+        <p>{t('rt.sector.facts').replace('{m}', when.charAt(0).toUpperCase() + when.slice(1)).replace('{s}', facts.surface_m2 ?? '—').replace('{d}', facts.open_days ?? 0)
+          .replace('{n}', Number(facts.tickets ?? 0).toLocaleString(language === 'en' ? 'en-GB' : 'es-ES'))}</p>
+        {!data?.counted && <p className="aviso-suave">{t('rt.sector.notCounted')}</p>}
+        <div className="comercio-indicadores">
+          {kpis.map((k) => {
+            const bad = k.code === 'working_capital' && Number(k.value) < 0
+            return (
+              <article key={k.code} className={`comercio-indicador${bad ? ' negativo-bueno' : ''}`}>
+                <h3>{t(`rt.kpi.${k.code}.label`)}</h3>
+                <p className="cifra-grande">{UNIT[k.unit](k.value, language)}{k.unit === 'days' && k.value != null ? <small> {t('rt.days')}</small> : null}</p>
+                <p className="ayuda">{fill(t(`rt.kpi.${k.code}.formula`), k.parts)}</p>
+                <p>{t(bad ? 'rt.kpi.working_capital.negative' : `rt.kpi.${k.code}.help`)}</p>
+              </article>)
+          })}
+        </div>
+      </section>
+      {canWriteIn(company, readOnly) && <Facts company={company} year={period.year} surface={facts.surface_m2} onDone={() => setReload((x) => x + 1)} />}
+    </>
+  )
+}
+
+function Facts({ company, year, surface, onDone }) {
+  const { t } = useI18n()
+  const notice = useNotice()
+  const [f, setF] = useState({ surface: '' })
+  const [confirming, setConfirming] = useState(false)
+  const [busy, setBusy] = useState(false)
+  async function save() {
+    setBusy(true)
+    const { error } = await supabase.rpc('save_business_facts', { p: { company_id: company.id, year, surface_m2: num(f.surface) } })
+    setBusy(false); setConfirming(false)
+    if (error) return notice.error(error, { company })
+    notice.success({ title: t('rt.sector.saved'), lines: [t('rt.sector.savedHelp').replace('{s}', f.surface).replace('{y}', year)] })
+    setF({ surface: '' })
+    onDone()
+  }
+  return (
+    <section className="tarjeta ancho">
+      <h3>{t('rt.sector.factsTitle')}</h3>
+      <div className="fila formulario-almacen">
+        <label>{t('rt.sector.surface')}<input inputMode="decimal" value={f.surface} placeholder={surface ?? ''} onChange={(e) => setF({ surface: e.target.value })} /></label>
+      </div>
+      {!confirming && <button type="button" disabled={!(num(f.surface) > 0) || busy} onClick={() => setConfirming(true)}>{t('rt.sector.save')}</button>}
+      {confirming && <Confirm busy={busy} label={t('rt.sector.save')} onCancel={() => setConfirming(false)} onOk={save}
+        text={t('rt.sector.confirm').replace('{s}', f.surface).replace('{y}', year)} />}
+    </section>
+  )
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// LO QUE HAY DETRÁS
+export function RetailBehind({ company }) {
+  const { t } = useI18n()
+  const points = [1, 2, 3, 4, 5]
+  return (
+    <section className="tarjeta ancho comercio-detras">
+      <h2>{t('rt.behind.title')}</h2>
+      <p className="ayuda">{t('rt.behind.intro')}</p>
+      <ol className="comercio-puntos">
+        {points.map((n) => (
+          <li key={n}><h3>{t(`rt.behind.p${n}.title`)}</h3><p>{t(`rt.behind.p${n}.text`)}</p></li>))}
+      </ol>
+      <CycleLine />
+      <p className="nota-fuente">{t('rt.behind.note')}</p>
+      {company.case_key === 'tajinaste_rojo' && <p><Link to={companyPath(company.id, 'case')} className="enlace">{t('rt.behind.toCase')} →</Link></p>}
+    </section>
+  )
+}
+
+// El ciclo del dinero en una línea: compra (día 0), venta y cobro (día 17), pago (día 48)
+function CycleLine() {
+  const { t } = useI18n()
+  const W = 600; const x = (d) => 30 + (d / 50) * (W - 60)
+  return (
+    <figure className="comercio-ciclo">
+      <svg viewBox={`0 0 ${W} 120`} role="img" aria-label={t('rt.behind.cycleAria')}>
+        <line x1={x(0)} x2={x(50)} y1="60" y2="60" className="eje" />
+        <rect x={x(17)} y="52" width={x(48) - x(17)} height="16" rx="3" className="tramo-financiado" />
+        {[[0, 'buy'], [17, 'sell'], [48, 'pay']].map(([d, k]) => (
+          <g key={k}>
+            <circle cx={x(d)} cy="60" r="6" className="hito" />
+            <text x={x(d)} y="40" textAnchor="middle" className="etiqueta">{t(`rt.behind.cycle.${k}`)}</text>
+            <text x={x(d)} y="92" textAnchor="middle" className="valor">{t('rt.behind.cycle.day').replace('{d}', d)}</text>
+          </g>))}
+        <text x={(x(17) + x(48)) / 2} y="112" textAnchor="middle" className="valor">{t('rt.behind.cycle.financed')}</text>
+      </svg>
+    </figure>
+  )
+}

@@ -9,7 +9,7 @@
 --   · no crea empresas (límite 0 y error explícito)
 --   · can_write / is_admin devuelven siempre false → no escribe en ninguna tabla ni función
 --   · puede guardar su idioma (user_settings), como cualquier visitante
--- Equivale a la empresa demo CRONUS de Business Central o al sistema IDES de SAP: se ven, no se tocan.
+-- Equivale a la empresa demo o al sistema de demostración de un ERP: se ven, no se tocan.
 --
 -- Requisito en Supabase: Authentication → Sign In / Providers → "Allow anonymous sign-ins" = ON
 -- Limpieza periódica (SQL Editor):  delete from auth.users where is_anonymous and created_at < now() - interval '30 days';

@@ -2,6 +2,32 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [0.92.0] - 2026-12-21
+### Añadido
+- **Caso 1 de 5: supermercado «Autoservicio Tajinaste Rojo» (ficticio)** y el **área Comercio** (ADR 0103, diseño
+  v0.92.0; criterios pendientes de validar):
+  - **caja diaria** (`daily_sales`, `erp.post_daily_sales`, `erp.daily_sales_month`): un asiento al día por familias e
+    IGIC, efectivo contado, tarjeta neta, comisión a la 626 y descuadre a la 678 / 778; el resumen va al libro registro
+    (`document_kind = 'daily_summary'`). Una caja por día;
+  - **recuento por familias** (`goods_families`, `goods_counts`, `erp.post_goods_count`, `erp.undo_goods_count`), mermas
+    conocidas (`erp.record_shrinkage`) y **margen por familia** con la merma desconocida por el método del margen
+    (`erp.goods_margin`);
+  - **ficha del sector** (`business_facts`, `erp.save_business_facts`, `erp.sector_kpis`);
+  - el caso `tajinaste_rojo` (16 pasos, enero exacto y febrero a diciembre por regla), cargado **por meses**
+    (`case_loads`, `erp.case_continue`) para no pasar el tope de tiempo de cada llamada.
+- Pantallas «Caja diaria», «Recuento y mermas», «Margen por familia», «Ficha del sector» y «Lo que hay detrás», con
+  diálogo de confirmación en todo lo que crea. `src/retail.js` con sus pruebas.
+- Migración **0131**; pruebas **fase 115** y `tests/retail.test.js`.
+### Cambiado
+- **AF-131:** un cobro o pago en divisa aplicado a una factura de anticipo sale al tipo de esa factura, con aviso en la
+  pantalla de cobros y pagos (prueba en la fase 114).
+- **AF-133:** el paso del caso de salsas con la compra fuera de la UE avisa de que la importación paga el IGIC en la
+  aduana.
+- **AF-128:** los comentarios del código y de las migraciones ya no nombran programas comerciales.
+- **AF-129 / AF-132:** notas en los ADR 0100 a 0102 (numeración de las normas del plan PYMES según fuente secundaria;
+  el fondo de comercio y sus 10 años, del Código de Comercio).
+- Cargar un caso desde el Inicio sigue mes a mes cuando el caso lo pide, con «quedan N meses».
+
 ## [0.91.0] - 2026-12-20
 ### Añadido
 - **Financiera III: moneda extranjera, plan PYMES** (ADR 0102, diseño v0.91.0; criterios de Control AF-127b,

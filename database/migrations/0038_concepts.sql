@@ -8,7 +8,7 @@
 -- Estas filas se generan desde él (frontend/tests/glossarySql.js) y frontend/tests/glossary.test.js falla si las dos
 -- copias se separan. Para cambiar un término: edita glossary.js y añade una migración nueva con sus filas.
 --
---   erp.concepts                     → término, definición y ejemplo (es / en), nombre en BC y SAP, cuentas del PGC
+--   erp.concepts                     → término, definición y ejemplo (es / en), nombre en dos ERP de referencia, cuentas del PGC
 --   erp.concepts_for_account(cuenta) → conceptos de una subcuenta (por prefijo; el más largo primero)
 --   erp.audit_checks.concept         → el concepto que explica cada comprobación (0037)
 -- Re-ejecutable.

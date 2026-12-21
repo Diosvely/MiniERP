@@ -1,7 +1,7 @@
 -- =====================================================================
 -- 0049 · NÓMINAS: empleados, cotizaciones, asiento de la nómina, pagas extra y pagos · v0.38.0
 -- ---------------------------------------------------------------------
--- La nómina mensual de una pyme con su asiento del PGC (como el módulo de RR. HH. de Business Central o HCM de SAP,
+-- La nómina mensual de una pyme con su asiento del PGC (como el módulo de RR. HH. de un ERP,
 -- pero para aprender el asiento, no para sustituir a un programa de nóminas):
 --   · base de cotización = salario del mes + PRORRATA de las pagas extra (art. 147 LGSS), con el tope máximo del año;
 --   · cuotas: tabla de TIPOS del año (Orden PJC/297/2026 para 2026) + el tipo de AT / EP del puesto (tarifa de primas,

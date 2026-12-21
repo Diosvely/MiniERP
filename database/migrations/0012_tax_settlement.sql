@@ -6,7 +6,7 @@
 --     = positivo → 4750 Hacienda acreedora (a ingresar)
 --     = negativo → 4700 Hacienda deudora (a compensar en los siguientes; o a devolver en el 4T)
 --
--- Como "Calc. and Post VAT Settlement" de BC o el informe RFUMSV00 + traspaso de saldos de SAP.
+-- Como el «calcular y registrar la liquidación de IVA» de un ERP, con el traspaso de saldos.
 --
 --   erp.tax_settlement_calc(...)  → borrador: casillas por tipo, cuadre libro registro ↔ contabilidad y asiento
 --   erp.post_tax_settlement(...)  → contabiliza el asiento y bloquea el trimestre

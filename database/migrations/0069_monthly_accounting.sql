@@ -2,11 +2,11 @@
 -- 0069 · CONTABILIDAD MES A MES · v0.47.0 (mejoras de uso 7)
 -- ---------------------------------------------------------------------
 -- Cada ejercicio ya tenía sus 12 periodos abiertos o cerrados, y el motor ya rechazaba un asiento en un periodo cerrado
--- (como la OB52 de SAP). Aquí se añade lo que faltaba para llevar una empresa mes a mes:
+-- (como el cierre de periodos de un ERP). Aquí se añade lo que faltaba para llevar una empresa mes a mes:
 --   · Fecha de inicio de la contabilidad (companies.start_date) y modo mes a mes (companies.monthly), al crear la
 --     empresa (erp.start_accounting). Los meses anteriores al de inicio quedan cerrados.
 --   · MES DE TRABAJO (erp.work_month): el primer mes abierto. En el modo mes a mes, solo se contabiliza en él, como la
---     ventana «Permitir registro desde / hasta» de Business Central. El cierre y la apertura del ejercicio no cuentan.
+--     ventana «Permitir registro desde / hasta» de un ERP. El cierre y la apertura del ejercicio no cuentan.
 --   · Cerrar el mes (erp.month_close_preview y erp.close_month), con avisos de lo que suele faltar: borradores, la
 --     nómina del mes y, al cerrar un trimestre, la liquidación del IVA / IGIC. Diciembre lo cierra el Cierre del
 --     ejercicio.

@@ -15,8 +15,8 @@ import Aging from './Aging'
 import { fcText, fxPayment, fxPreviewEntry, parseRate, rateText } from '../fx'
 
 // COBROS Y PAGOS (v0.32.0): se paga o se cobra CONTRA EL TERCERO Y SUS FACTURAS, y el ERP hace el asiento.
-// Como el diario de pagos de Business Central (tipo de cuenta Proveedor + liquidar) o la compensación de partidas
-// abiertas de SAP (F-53 / F-28). Nada de "410 a 572" a mano: la factura sabe si está pagada.
+// Como el diario de pagos de un ERP (tipo de cuenta Proveedor + liquidar) o la compensación de partidas
+// abiertas. Nada de "410 a 572" a mano: la factura sabe si está pagada.
 //   · Pestañas: Pagos (facturas recibidas) · Cobros (facturas emitidas)
 //   · Registrar: tercero → sus facturas pendientes (la más vencida arriba) → importes → banco o caja → asiento
 //   · ¿Ya lo pagaste con un asiento manual? Se VINCULA a sus facturas sin crear otro asiento
@@ -131,6 +131,17 @@ export default function Payments({ company, readOnly }) {
                   : { applications: apps }) } }).single()
     setBusy(false)
     if (error) return setError(error.message)
+    // v0.92.0 · AF-131: un anticipo en divisa se paga al tipo de su factura (0131). Si la base de datos usó otro tipo,
+    // se avisa y no hay diferencia de cambio
+    if (foreign && data.payment_id) {
+      const { data: row } = await supabase.from('payments').select('fx_rate').eq('id', data.payment_id).maybeSingle()
+      if (row && Number(row.fx_rate) !== Number(String(fxRate).replace(',', '.'))) {
+        setMessage(t(type === 'payment' ? 'pay.postedPayment' : 'pay.postedCollection').replace('{n}', data.entry_no).replace('{a}', m(total))
+          + ' ' + t('fx.advanceRate').replace('{r}', String(row.fx_rate).replace('.', ',')))
+        setSelected({}); setForm({ ...form, description: '', fxRate: '' })
+        return load()
+      }
+    }
     const diffText = fxCalc && (fxCalc.gain || fxCalc.loss)
       ? ` ${t('fx.postedDiff').replace('{d}', [fxCalc.gain ? `+${m(fxCalc.gain)} (768)` : '', fxCalc.loss ? `−${m(fxCalc.loss)} (668)` : ''].filter(Boolean).join(' · '))}` : ''
     setMessage(t(type === 'payment' ? 'pay.postedPayment' : 'pay.postedCollection').replace('{n}', data.entry_no).replace('{a}', m(total)) + diffText)

@@ -2,6 +2,35 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [0.93.0] - 2026-12-21
+### Añadido
+- **Caso 2 de 5: «Hotel Cardón Azul» (ficticio)**, 100 habitaciones en Tenerife Sur (ADR 0104, diseño v0.93.0;
+  criterios pendientes de validar):
+  - **estancias** (`stays`, `stay_accruals`, `erp.save_stay`, `erp.stay_month_end`, `erp.stay_checkout`,
+    `erp.stay_no_show`, `erp.stay_nights`): depósito a la 438, lo dormido sin facturar a la 4309 a fin de mes (se da la
+    vuelta al facturar), factura de salida con el depósito aplicado y no-show a la 759;
+  - **paquetes** (`bundles`, `bundle_parts`, `erp.save_bundle`, `erp.bundle_split`, `erp.bundles_list`): el precio se
+    reparte por precios sueltos con un solo redondeo; una línea de factura por parte;
+  - **departamentos** (`departments`, `account_departments`, `erp.setup_hotel_departments`,
+    `erp.assign_account_department`, `erp.post_internal_consumption`, `erp.departmental_pl`): cuenta por departamentos
+    con el GOP, que cuadra con la PyG; comidas de personal (649) y invitaciones (627) al coste;
+  - **ficha del hotel** (`erp.hotel_kpis` desde `erp.sector_kpis`, plantilla `hotel` en `business_facts`): ocupación,
+    ADR, RevPAR, GOPPAR, margen GOP, coste de comida y bebida, de personal y comisiones;
+  - el caso `cardon_azul` (17 pasos, enero exacto y febrero a diciembre por regla), cargado por meses.
+- Pantallas «Estancias», «Paquetes» y «Cuenta por departamentos» (grupo «Hotel»), la ficha del sector con plantilla de
+  hotel y la pestaña de hotel en «Lo que hay detrás», con diálogo de confirmación en todo lo que crea. `src/hotel.js` con
+  sus pruebas; `src/retailKit.js` reúne lo que comparten Comercio y Hotel.
+- Migración **0132**; pruebas **fase 116** y `tests/hotel.test.js`.
+### Cambiado
+- El área «Comercio» pasa a llamarse **«Comercio y hostelería»**.
+- **AF-134:** el modelo 347 no recoge los resúmenes diarios de tiques (prueba en la fase 115).
+- **AF-135:** el aviso de la familia de mercancía cita el art. 17.3 de la Ley 7/1996; `erp.save_goods_family` admite
+  ventas en la 705.
+- **AF-136:** «Caja diaria» y «Lo que hay detrás» dicen «un asiento por día, no uno por tique; el tique es una factura
+  simplificada».
+- **AF-132:** el ADR 0102 cita la NRV 13.ª del plan PYMES (fuente secundaria, pendiente de validar).
+- La fase 80 conoce los parámetros nuevos (`p_bundle`, `p_stay`).
+
 ## [0.92.0] - 2026-12-21
 ### Añadido
 - **Caso 1 de 5: supermercado «Autoservicio Tajinaste Rojo» (ficticio)** y el **área Comercio** (ADR 0103, diseño

@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.save_goods_family · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0131_retail_case   →   la vigente es la de 0131_retail_case
+-- Definida en: 0131_retail_case 0132_hotel_case   →   la vigente es la de 0132_hotel_case
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.save_goods_family(p jsonb)
@@ -25,7 +25,7 @@ begin
   if nullif(v_name, '') is null then raise exception 'Name the family'; end if;
   if v_margin is null or v_margin < 0 or v_margin >= 100 then raise exception 'The target margin is a percentage from 0 to 99.99'; end if;
   if v_days < 0 or v_days > 60 then
-    raise exception 'Payment days from 0 to 60 (Law 3/2004: 60 days at most; 30 for perishable food)';
+    raise exception 'Payment days from 0 to 60 (Law 3/2004: 60 days at most; Law 7/1996, art. 17.3: 30 days for perishable food)';
   end if;
   select case when tax_territory = 'canary_islands' then 'IGIC' else 'VAT' end into v_tt from erp.companies where id = v_company;
   if not exists (select 1 from erp.tax_codes t where t.code = v_tax and t.tax_type = v_tt) then
@@ -36,7 +36,7 @@ begin
   values (v_company, v_code, v_name, nullif(btrim(p->>'name_en'), ''),
           erp.retail_account(v_company, p->>'stock_account_no', '300', 'Mercaderías · ' || v_name),
           erp.retail_account(v_company, p->>'purchase_account_no', '600', 'Compras · ' || v_name),
-          erp.retail_account(v_company, p->>'sales_account_no', '700', 'Ventas · ' || v_name),
+          erp.retail_account(v_company, p->>'sales_account_no', case when btrim(p->>'sales_account_no') like '705%' then '705' else '700' end, 'Ventas · ' || v_name),
           erp.retail_account(v_company, p->>'variation_account_no', '610', 'Variación de existencias · ' || v_name),
           case when nullif(btrim(p->>'rebate_account_no'), '') is not null
                then erp.retail_account(v_company, p->>'rebate_account_no', '609', 'Rappels por compras · ' || v_name) end,

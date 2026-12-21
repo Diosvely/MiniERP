@@ -9,7 +9,7 @@
 ## Contexto
 
 Hasta ahora todo estaba en euros. Una pyme que exporta o compra fuera de la zona euro factura en otra divisa, y el
-temario (NRV 11.ª del plan PYMES) enseña tres ideas: la misma factura vale distinto cada día; al cierre, lo que se
+temario (NRV 13.ª del plan PYMES (fuente secundaria, pendiente de validar)) enseña tres ideas: la misma factura vale distinto cada día; al cierre, lo que se
 debe o se cobra en divisa se pone al día; y lo que ya se pagó (un anticipo, una máquina) no cambia.
 
 ## Decisión
@@ -110,3 +110,5 @@ pagar en dólares. Por eso se queda en 1.869,16 € aunque el dólar suba o baje
 - **AF-129 · numeración de las normas.** Las normas de registro y valoración del plan PYMES se citan aquí con el número
   (NRV 8.ª, 11.ª…) que da una **fuente secundaria** (manuales y resúmenes del RD 1515/2007). **Pendiente de validar por
   Diosvely** con el texto del BOE: si el número no coincide, se corrige el número y no cambia el cálculo.
+- **AF-132 (v0.93.0) · número de la norma.** La moneda extranjera es la **NRV 13.ª del plan PYMES** (la 11.ª es la del
+  PGC normal). Se corrige el número en el contexto. Sigue siendo una **fuente secundaria, pendiente de validar**.

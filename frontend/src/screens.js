@@ -67,6 +67,9 @@ export const SCREENS = [
   { id: 'retail_margin', group: 'menuCosts', basic: true },
   { id: 'retail_sector', group: 'menuCosts', basic: true },
   { id: 'retail_behind', group: 'menuCosts', basic: true },
+  { id: 'hotel_stays', group: 'menuCosts', basic: true },
+  { id: 'hotel_bundles', group: 'menuCosts', basic: true },
+  { id: 'hotel_departments', group: 'menuCosts', basic: true },
   // Ficha de un asiento: no sale en ningún menú, se llega desde el libro mayor (#/…/asiento/<año>/<nº>)
   { id: 'asiento', group: 'menuAccounting', basic: 'hidden', menu: false },
 ]

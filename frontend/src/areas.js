@@ -42,6 +42,7 @@ export const AREAS = [
   { id: 'retail', groups: [
     { id: 'till', items: ['retail_cash'] },
     { id: 'stockcount', items: ['retail_count', 'retail_margin'] },
+    { id: 'hotel', items: ['hotel_stays', 'hotel_bundles', 'hotel_departments'] },
     { id: 'sector', items: ['retail_sector', 'retail_behind'] },
   ] },
   // v0.78.0 · PERSONAL, área propia (antes un grupo de Gestión empresarial, que se hacía demasiado largo): la nómina del mes,

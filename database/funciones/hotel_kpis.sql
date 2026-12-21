@@ -1,0 +1,59 @@
+-- =====================================================================
+-- erp.hotel_kpis · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
+-- Definida en: 0132_hotel_case   →   la vigente es la de 0132_hotel_case
+-- =====================================================================
+
+CREATE OR REPLACE FUNCTION erp.hotel_kpis(p_company uuid, p_year integer, p_month integer)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'erp', 'public'
+ SET jit TO 'off'
+AS $function$
+declare
+  v_from date; v_to date; v_days int; v_facts erp.business_facts; v_av numeric; v_occ numeric; d jsonb; t jsonb;
+  v_rooms_rev numeric := 0; v_fb_rev numeric := 0; v_fb_cost numeric := 0; v_staff numeric := 0; v_comm numeric := 0;
+  v_rev numeric; v_gop numeric;
+begin
+  if not erp.can_read(p_company) then return null; end if;
+  if p_month is null or p_month not between 1 and 12 then raise exception 'Choose a month from 1 to 12'; end if;
+  v_from := make_date(p_year, p_month, 1); v_to := (v_from + interval '1 month')::date - 1; v_days := v_to - v_from + 1;
+  select * into v_facts from erp.business_facts where company_id = p_company and year = p_year and month = p_month;
+  v_av := coalesce(v_facts.available_nights, v_facts.rooms * v_days);
+  v_occ := coalesce(v_facts.occupied_nights, (select coalesce(sum(s.rooms * erp.stay_nights_in(s.check_in, s.check_out, v_from, v_to)), 0)
+             from erp.stays s where s.company_id = p_company and s.status not in ('no_show', 'cancelled')));
+  d := erp.departmental_pl(p_company, p_year, p_month); t := d->'totals';
+  v_rev := (t->>'operating_revenue')::numeric; v_gop := (t->>'gop')::numeric;
+  select coalesce(sum((x->>'revenue')::numeric) filter (where x->>'role' = 'rooms'), 0),
+         coalesce(sum((x->>'revenue')::numeric) filter (where x->>'role' = 'food_beverage'), 0)
+    into v_rooms_rev, v_fb_rev from jsonb_array_elements(d->'departments') x;
+  -- coste de lo vendido en alimentos y bebidas: compras y variación de existencias (60 y 61) del departamento
+  select coalesce(sum((l->>'cost')::numeric), 0) into v_fb_cost from jsonb_array_elements(d->'departments') x,
+    jsonb_array_elements(x->'lines') l where x->>'role' = 'food_beverage' and l->>'account_no' ~ '^6[01]';
+  -- personal: sueldos, indemnizaciones y Seguridad Social de la empresa (640 a 644; las comidas de personal, 649, no)
+  select coalesce(sum((l->>'cost')::numeric), 0) into v_staff from jsonb_array_elements(d->'departments') x,
+    jsonb_array_elements(x->'lines') l where l->>'account_no' ~ '^64[0-4]';
+  select coalesce(sum((l->>'cost')::numeric), 0) into v_comm from jsonb_array_elements(d->'departments') x,
+    jsonb_array_elements(x->'lines') l where x->>'role' = 'rooms' and l->>'account_no' ~ '^623';
+  return jsonb_build_object('year', p_year, 'month', p_month, 'days', v_days, 'template', 'hotel', 'counted', true,
+    'facts', jsonb_build_object('rooms', v_facts.rooms, 'available', v_av, 'occupied', v_occ, 'revenue', v_rev, 'gop', v_gop,
+                                'rooms_revenue', v_rooms_rev, 'fb_revenue', v_fb_rev),
+    'kpis', jsonb_build_array(
+      jsonb_build_object('code', 'occupancy', 'unit', 'pct', 'value', case when v_av > 0 then round(v_occ / v_av * 100, 2) end,
+        'parts', jsonb_build_object('occupied', v_occ, 'available', v_av)),
+      jsonb_build_object('code', 'adr', 'unit', 'eur', 'value', case when v_occ > 0 then round(v_rooms_rev / v_occ, 2) end,
+        'parts', jsonb_build_object('rooms_revenue', v_rooms_rev, 'occupied', v_occ)),
+      jsonb_build_object('code', 'revpar', 'unit', 'eur', 'value', case when v_av > 0 then round(v_rooms_rev / v_av, 2) end,
+        'parts', jsonb_build_object('rooms_revenue', v_rooms_rev, 'available', v_av)),
+      jsonb_build_object('code', 'goppar', 'unit', 'eur', 'value', case when v_av > 0 then round(v_gop / v_av, 2) end,
+        'parts', jsonb_build_object('gop', v_gop, 'available', v_av)),
+      jsonb_build_object('code', 'gop_margin', 'unit', 'pct', 'value', case when v_rev > 0 then round(v_gop / v_rev * 100, 2) end,
+        'parts', jsonb_build_object('gop', v_gop, 'revenue', v_rev)),
+      jsonb_build_object('code', 'fb_cost', 'unit', 'pct', 'value', case when v_fb_rev > 0 then round(v_fb_cost / v_fb_rev * 100, 2) end,
+        'parts', jsonb_build_object('fb_cost', v_fb_cost, 'fb_revenue', v_fb_rev)),
+      jsonb_build_object('code', 'staff_cost', 'unit', 'pct', 'value', case when v_rev > 0 then round(v_staff / v_rev * 100, 2) end,
+        'parts', jsonb_build_object('staff', v_staff, 'revenue', v_rev)),
+      jsonb_build_object('code', 'commissions', 'unit', 'pct', 'value', case when v_rooms_rev > 0 then round(v_comm / v_rooms_rev * 100, 2) end,
+        'parts', jsonb_build_object('commissions', v_comm, 'rooms_revenue', v_rooms_rev))));
+end $function$
+;

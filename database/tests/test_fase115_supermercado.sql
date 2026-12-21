@@ -13,6 +13,7 @@
 --      un mes ya contado y una merma en un mes contado; deshacer el último recuento;
 --   7. «hasta el cierre»: el recuento de diciembre queda para quien estudia;
 --   8. RLS: otra empresa no ve nada; 9. las funciones puras.
+--   v0.93.0 (AF-134): el modelo 347 no lleva los resúmenes de tiques.
 -- =====================================================================
 \set ON_ERROR_STOP 1
 \set QUIET 1
@@ -173,6 +174,13 @@ do $$ declare e uuid := (select v from public.ctx where k = 'E'); begin
   assert (select count(*) from erp.tax_settlements where company_id = e and status = 'posted' and year = 2026) = 4, 'cuatro liquidaciones';
   assert (select sum(abs(register_difference)) from erp.tax_settlements where company_id = e) = 0, 'sin diferencias con la contabilidad';
   assert public.mov(e, '477', '2026-01-01', '2026-12-31') = 0, 'la 477 queda liquidada';
+end $$;
+
+-- ---------- 5 bis. AF-134 (v0.93.0): el modelo 347 no lleva los resúmenes de tiques ----------
+do $$ declare e uuid := (select v from public.ctx where k = 'E'); begin
+  assert not exists (select 1 from erp.form_347(e, 2026) f join erp.business_partners bp on bp.id = f.partner_id
+                     where bp.name = 'Clientes de contado (tiques)'), 'AF-134: los tiques no son operaciones con un tercero identificado';
+  assert exists (select 1 from erp.form_347(e, 2026) f where f.op_key = 'A'), 'las compras a los proveedores siguen en el 347';
 end $$;
 
 -- ---------- 6. Errores ----------

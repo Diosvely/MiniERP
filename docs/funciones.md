@@ -1,4 +1,4 @@
-# Qué hace MiniERP hoy (v0.92.0)
+# Qué hace MiniERP hoy (v0.93.0)
 
 La lista completa de funciones, por áreas. Antes estaba en el README. Volver al [README](../README.md) · capturas en la
 [galería](capturas/README.md) · cambios de cada versión en el [CHANGELOG](../CHANGELOG.md).
@@ -278,7 +278,7 @@ La lista completa de funciones, por áreas. Antes estaba en el README. Volver al
   cuadra y «Ojo»), las 23 normas de valoración y los 6 principios. En Nuevo asiento, el ⓘ de cada línea (o «?») abre
   la ficha en un panel lateral sin perder el asiento.
 
-**Comercio** (v0.92.0, ADR 0103)
+**Comercio y hostelería** (v0.92.0, ADR 0103; hotel v0.93.0, ADR 0104)
 - **Caja diaria:** un asiento por día con las ventas de cada familia, el IGIC por tipo, el efectivo contado (570), la
   tarjeta neta (572) y su comisión (626); el descuadre va a la 678 o la 778. El resumen entra en el libro registro, así
   que la liquidación del IGIC cuadra. Una caja por día, con confirmación.
@@ -289,8 +289,19 @@ La lista completa de funciones, por áreas. Antes estaba en el README. Volver al
   por el método del margen, con un «¿por qué?» para las familias que quedan por debajo.
 - **Ficha del sector:** margen bruto, merma, días de stock, plazos de pago y cobro, ciclo de caja, ventas por m², tique
   medio, margen neto y fondo de maniobra, cada uno con su cuenta.
-- **Lo que hay detrás:** cómo funciona un comercio en cinco ideas y el ciclo del dinero dibujado.
+- **Lo que hay detrás:** cómo funciona un comercio o un hotel en cinco ideas, con el ciclo del dinero o los 100 € del hotel dibujados.
 - **Caso «Autoservicio Tajinaste Rojo» (ficticio):** un supermercado de Canarias durante 2026, que se carga mes a mes.
+- **Estancias:** reservas por canal (turoperador, directo, agencia online), con su paquete y su depósito (572 a 438). A
+  fin de mes, lo dormido sin facturar va a la 4309; al facturar la salida se da la vuelta, cada parte del paquete va a
+  su cuenta y el depósito se aplica a la factura. Si el cliente no viene, se retiene el depósito (759). Ocupación del
+  mes dibujada por canal.
+- **Paquetes:** todo incluido, media pensión o lo que se cree, con el precio suelto de cada parte; el reparto de una
+  noche y de cualquier importe, con un solo redondeo.
+- **Cuenta por departamentos:** ingresos y gastos de habitaciones, alimentos y bebidas y los no distribuidos hasta el
+  **GOP**, y debajo el resto; comprueba que cuadra con la PyG. Se asigna cada subcuenta a su departamento y se
+  contabiliza el consumo interno de la cocina (comidas de personal e invitaciones).
+- **Ficha del hotel:** ocupación, ADR, RevPAR, GOPPAR, margen GOP, coste de comida y bebida, de personal y comisiones.
+- **Caso «Hotel Cardón Azul» (ficticio):** 100 habitaciones en Tenerife Sur durante 2026, que se carga mes a mes.
 
 **Estados financieros e informes (mirada de auditor)**
 - **Balance de situación** en los tres modelos del PGC (PYMES por defecto, abreviado y normal; RD 1515/2007 y

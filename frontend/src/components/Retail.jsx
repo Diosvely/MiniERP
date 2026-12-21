@@ -7,7 +7,9 @@ import { companyPath } from '../router'
 import { monthLabel } from '../costs'
 import { monthNames } from '../reportPeriod'
 import { cashDifference, cashSplit, cardFee, dailyTotal, marginGap } from '../retail'
+import { canWriteIn, pctText, usePeriod, useRpc } from '../retailKit'
 import ErrorBox from './ErrorBox'
+import { HotelBehindBar } from './Hotel'
 import Link from './Link'
 import Loading from './Loading'
 
@@ -18,38 +20,7 @@ import Loading from './Loading'
 const num = (v) => Number(String(v ?? '').replace(',', '.'))
 const REASONS = ['expired', 'breakage', 'breakdown', 'other']
 
-function useRpc(fn, args, deps) {
-  const [state, setState] = useState({ data: null, error: '', loaded: false })
-  useEffect(() => {
-    let alive = true
-    supabase.rpc(fn, args).then(({ data, error }) => {
-      if (!alive) return
-      setState({ data, loaded: true, error: error ? (error.code === 'PGRST202' || error.code === '42883' ? 'dbMissing' : error.message) : '' })
-    })
-    return () => { alive = false }
-  }, deps)   // eslint-disable-line react-hooks/exhaustive-deps
-  return state
-}
-
-// El ejercicio y el mes de la pantalla: por defecto, el primer ejercicio abierto y su enero
-function usePeriod(company) {
-  const [years, setYears] = useState([])
-  const [year, setYear] = useState(null)
-  const [month, setMonth] = useState(1)
-  useEffect(() => {
-    let alive = true
-    supabase.from('fiscal_years').select('year, status').eq('company_id', company.id).order('year').then(({ data }) => {
-      if (!alive) return
-      const ys = (data ?? []).map((y) => y.year)
-      setYears(ys)
-      setYear((data ?? []).find((y) => y.status === 'open')?.year ?? ys[ys.length - 1] ?? new Date().getFullYear())
-    })
-    return () => { alive = false }
-  }, [company.id])
-  return { years, year, setYear, month, setMonth }
-}
-
-function PeriodBar({ period }) {
+export function PeriodBar({ period }) {
   const { t, language } = useI18n()
   const names = monthNames(language)
   return (
@@ -69,7 +40,7 @@ function PeriodBar({ period }) {
   )
 }
 
-function Confirm({ text, label, busy, onCancel, onOk }) {
+export function Confirm({ text, label, busy, onCancel, onOk }) {
   const { t } = useI18n()
   return (
     <div className="anular">
@@ -82,7 +53,7 @@ function Confirm({ text, label, busy, onCancel, onOk }) {
   )
 }
 
-function Failure({ title, error, company }) {
+export function Failure({ title, error, company }) {
   const { t } = useI18n()
   return <section className="tarjeta ancho"><h2>{title}</h2>{error === 'dbMissing' ? <p>{t('rt.dbMissing')}</p> : <ErrorBox error={error} company={company} />}</section>
 }
@@ -97,8 +68,6 @@ function NoFamilies({ company }) {
   )
 }
 
-const canWriteIn = (company, readOnly) => !readOnly && ['admin', 'accountant'].includes(company.my_role)
-const pctText = (v, language) => (v == null ? '—' : `${Number(v).toLocaleString(language === 'en' ? 'en-GB' : 'es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} %`)
 const familyName = (f, language) => (language === 'en' && f.name_en ? f.name_en : f.name)
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -182,7 +151,7 @@ export function RetailCash({ company, readOnly }) {
   )
 }
 
-function Figure({ label, value, help, tone = '' }) {
+export function Figure({ label, value, help, tone = '' }) {
   return (
     <article className={`comercio-cifra ${tone}`}>
       <h3>{label}</h3>
@@ -538,6 +507,7 @@ export function RetailSector({ company, readOnly }) {
   const when = monthLabel(period.year, period.month, language)
   const facts = data?.facts ?? {}
   const kpis = data?.kpis ?? []
+  const hotel = data?.template === 'hotel'
   const fill = (s, parts) => Object.entries(parts ?? {}).reduce((acc, [k, v]) => acc.replaceAll(`{${k}}`,
     v == null ? '—' : Number.isNaN(Number(v)) ? v : money(v, language).replace(/[.,]00$/, '')), s)
   return (
@@ -546,8 +516,12 @@ export function RetailSector({ company, readOnly }) {
         <h2>{t('rt.sector.title')}</h2>
         <p className="ayuda">{t('rt.sector.intro').replace('{t}', t(`rt.template.${data?.template ?? 'retail'}`))}</p>
         <PeriodBar period={period} />
-        <p>{t('rt.sector.facts').replace('{m}', when.charAt(0).toUpperCase() + when.slice(1)).replace('{s}', facts.surface_m2 ?? '—').replace('{d}', facts.open_days ?? 0)
-          .replace('{n}', Number(facts.tickets ?? 0).toLocaleString(language === 'en' ? 'en-GB' : 'es-ES'))}</p>
+        {hotel
+          ? <p>{t('rt.sector.factsHotel').replace('{m}', when.charAt(0).toUpperCase() + when.slice(1)).replace('{r}', facts.rooms ?? '—')
+            .replace('{a}', Number(facts.available ?? 0).toLocaleString(language === 'en' ? 'en-GB' : 'es-ES'))
+            .replace('{o}', Number(facts.occupied ?? 0).toLocaleString(language === 'en' ? 'en-GB' : 'es-ES'))}</p>
+          : <p>{t('rt.sector.facts').replace('{m}', when.charAt(0).toUpperCase() + when.slice(1)).replace('{s}', facts.surface_m2 ?? '—').replace('{d}', facts.open_days ?? 0)
+            .replace('{n}', Number(facts.tickets ?? 0).toLocaleString(language === 'en' ? 'en-GB' : 'es-ES'))}</p>}
         {!data?.counted && <p className="aviso-suave">{t('rt.sector.notCounted')}</p>}
         <div className="comercio-indicadores">
           {kpis.map((k) => {
@@ -562,35 +536,42 @@ export function RetailSector({ company, readOnly }) {
           })}
         </div>
       </section>
-      {canWriteIn(company, readOnly) && <Facts company={company} year={period.year} surface={facts.surface_m2} onDone={() => setReload((x) => x + 1)} />}
+      {canWriteIn(company, readOnly) && <Facts company={company} year={period.year} surface={facts.surface_m2} rooms={facts.rooms}
+        template={data?.template ?? 'retail'} onDone={() => setReload((x) => x + 1)} />}
     </>
   )
 }
 
-function Facts({ company, year, surface, onDone }) {
+function Facts({ company, year, surface, rooms, template, onDone }) {
   const { t } = useI18n()
   const notice = useNotice()
-  const [f, setF] = useState({ surface: '' })
+  const [f, setF] = useState({ value: '' })
   const [confirming, setConfirming] = useState(false)
   const [busy, setBusy] = useState(false)
+  const hotel = template === 'hotel'
+  const valid = hotel ? Number.isInteger(num(f.value)) && num(f.value) > 0 : num(f.value) > 0
+  const key = hotel ? 'rooms' : 'surface'
   async function save() {
     setBusy(true)
-    const { error } = await supabase.rpc('save_business_facts', { p: { company_id: company.id, year, surface_m2: num(f.surface) } })
+    const { error } = await supabase.rpc('save_business_facts', { p: hotel
+      ? { company_id: company.id, year, template: 'hotel', rooms: num(f.value) }
+      : { company_id: company.id, year, surface_m2: num(f.value) } })
     setBusy(false); setConfirming(false)
     if (error) return notice.error(error, { company })
-    notice.success({ title: t('rt.sector.saved'), lines: [t('rt.sector.savedHelp').replace('{s}', f.surface).replace('{y}', year)] })
-    setF({ surface: '' })
+    notice.success({ title: t('rt.sector.saved'), lines: [t(`rt.sector.savedHelp${hotel ? 'Hotel' : ''}`).replace('{s}', f.value).replace('{y}', year)] })
+    setF({ value: '' })
     onDone()
   }
   return (
     <section className="tarjeta ancho">
-      <h3>{t('rt.sector.factsTitle')}</h3>
+      <h3>{t(`rt.sector.factsTitle${hotel ? 'Hotel' : ''}`)}</h3>
       <div className="fila formulario-almacen">
-        <label>{t('rt.sector.surface')}<input inputMode="decimal" value={f.surface} placeholder={surface ?? ''} onChange={(e) => setF({ surface: e.target.value })} /></label>
+        <label>{t(`rt.sector.${key}`)}<input inputMode={hotel ? 'numeric' : 'decimal'} value={f.value} placeholder={(hotel ? rooms : surface) ?? ''}
+          onChange={(e) => setF({ value: e.target.value })} /></label>
       </div>
-      {!confirming && <button type="button" disabled={!(num(f.surface) > 0) || busy} onClick={() => setConfirming(true)}>{t('rt.sector.save')}</button>}
+      {!confirming && <button type="button" disabled={!valid || busy} onClick={() => setConfirming(true)}>{t('rt.sector.save')}</button>}
       {confirming && <Confirm busy={busy} label={t('rt.sector.save')} onCancel={() => setConfirming(false)} onOk={save}
-        text={t('rt.sector.confirm').replace('{s}', f.surface).replace('{y}', year)} />}
+        text={t(`rt.sector.confirm${hotel ? 'Hotel' : ''}`).replace('{s}', f.value).replace('{y}', year)} />}
     </section>
   )
 }
@@ -599,18 +580,27 @@ function Facts({ company, year, surface, onDone }) {
 // LO QUE HAY DETRÁS
 export function RetailBehind({ company }) {
   const { t } = useI18n()
+  const [tab, setTab] = useState(company.case_key === 'cardon_azul' ? 'hotel' : 'retail')
   const points = [1, 2, 3, 4, 5]
+  const ns = tab === 'hotel' ? 'ht.behind' : 'rt.behind'
+  const caseKey = tab === 'hotel' ? 'cardon_azul' : 'tajinaste_rojo'
   return (
     <section className="tarjeta ancho comercio-detras">
       <h2>{t('rt.behind.title')}</h2>
-      <p className="ayuda">{t('rt.behind.intro')}</p>
+      <div className="pestanas no-imprimir" role="tablist">
+        {['retail', 'hotel'].map((k) => (
+          <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? 'activa' : ''} onClick={() => setTab(k)}>
+            {t(`rt.behind.tab.${k}`)}
+          </button>))}
+      </div>
+      <p className="ayuda">{t(`${ns}.intro`)}</p>
       <ol className="comercio-puntos">
         {points.map((n) => (
-          <li key={n}><h3>{t(`rt.behind.p${n}.title`)}</h3><p>{t(`rt.behind.p${n}.text`)}</p></li>))}
+          <li key={n}><h3>{t(`${ns}.p${n}.title`)}</h3><p>{t(`${ns}.p${n}.text`)}</p></li>))}
       </ol>
-      <CycleLine />
-      <p className="nota-fuente">{t('rt.behind.note')}</p>
-      {company.case_key === 'tajinaste_rojo' && <p><Link to={companyPath(company.id, 'case')} className="enlace">{t('rt.behind.toCase')} →</Link></p>}
+      {tab === 'hotel' ? <HotelBehindBar /> : <CycleLine />}
+      <p className="nota-fuente">{t(`${ns}.note`)}</p>
+      {company.case_key === caseKey && <p><Link to={companyPath(company.id, 'case')} className="enlace">{t('rt.behind.toCase')} →</Link></p>}
     </section>
   )
 }

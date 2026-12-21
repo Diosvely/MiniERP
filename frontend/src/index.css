@@ -3275,3 +3275,20 @@ button.importe-tipo { position: relative; }
 .fila-activo-negocio { align-items: end; }
 .operaciones-inmovilizado .sucesos-activo li { display: block; }
 .operaciones-inmovilizado .sucesos-activo li span { color: inherit; font-size: inherit; }
+
+/* v0.91.0 · Financiera III: moneda extranjera (ADR 0102) */
+.insignia.divisa { background: var(--borde); color: var(--texto); margin-right: 4px; }
+.divisa-linea { display: block; font-size: .85rem; margin-top: 2px; }
+.ficha-divisa { margin: 8px 0 4px; padding: 10px 12px; border: 1px solid var(--borde); border-radius: 8px; }
+.ficha-divisa h3 { margin: 0 0 4px; font-size: 1rem; }
+.datos-divisa, .calculo-divisa { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px 16px; margin: 8px 0; }
+.datos-divisa div, .calculo-divisa div { display: flex; flex-direction: column; }
+.datos-divisa dt, .calculo-divisa dt { font-size: .75rem; color: var(--texto-suave, inherit); opacity: .8; }
+.datos-divisa dd, .calculo-divisa dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.divisa-pago { margin: 8px 0; padding: 10px 12px; border: 1px solid var(--borde); border-radius: 8px; }
+.divisa-pago label { max-width: 220px; }
+:is(.ficha-divisa, .calculo-divisa, .cierre-divisa) .positivo { color: var(--exito); }
+:is(.ficha-divisa, .calculo-divisa, .cierre-divisa) .negativo { color: var(--error); }
+.cierre-divisa .monetaria { margin: 8px 0 12px; padding: 10px 12px; border-left: 3px solid var(--borde); }
+.cierre-divisa .monetaria ul { margin: 4px 0; padding-left: 18px; }
+.resumen-divisa { margin: 8px 0; }

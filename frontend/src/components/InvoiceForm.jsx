@@ -8,6 +8,7 @@ import { accountName, money, taxLabel } from '../format'
 import Link from './Link'
 import { companyPath } from '../router'
 import ErrorBox from './ErrorBox'
+import { CURRENCIES, fcText, parseRate, rateText } from '../fx'
 
 const emptyLine = () => ({ account_no: '', amount: '', tax_code: '', description: '' })
 // Cuentas que REDUCEN la factura (regla del lado): devoluciones, rappels y pronto pago
@@ -20,6 +21,7 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
   const emptyHeader = () => ({
     document_kind: 'invoice', partner_id: '', external_document_no: '', invoice_date: workDate(company),
     posting_date: '', description: '', corrected_invoice_id: '', corrected_reference: '', withholding_code: '', is_advance: false,
+    currency_code: 'EUR', fx_rate: '',   // v0.91.0 · moneda extranjera (ADR 0102)
   })
   const [header, setHeader] = useState(emptyHeader())
   const [lines, setLines] = useState([emptyLine()])
@@ -105,10 +107,17 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
   const credit = header.document_kind === 'credit_memo'
   const reduces = (l) => credit || Boolean(l.advance_invoice_id) || REDUCING.includes(byNo(l.account_no)?.template_account)
 
-  // Totales orientativos en pantalla (el cálculo oficial lo hace la base de datos)
+  // v0.91.0 · en divisa, los importes se escriben en la divisa y el ERP los pasa a euros (importe / tipo)
+  const foreign = header.currency_code !== 'EUR'
+  const fxRate = foreign ? parseRate(header.fx_rate) : 1
+  const eurOf = (c) => (fxRate ? Math.round(c / fxRate) : 0)   // céntimos de divisa → céntimos de euro (orientativo)
+
+  // Totales orientativos en pantalla (el cálculo oficial lo hace la base de datos). En divisa, en euros: el impuesto va
+  // sobre la base en euros
   const usedLines = lines.filter((l) => l.account_no.trim() && cents(l.amount) > 0)
   const byTax = {}
-  for (const l of usedLines) byTax[l.tax_code] = (byTax[l.tax_code] ?? 0) + (reduces(l) ? -1 : 1) * cents(l.amount)
+  for (const l of usedLines) byTax[l.tax_code] = (byTax[l.tax_code] ?? 0) + (reduces(l) ? -1 : 1) * (foreign ? eurOf(cents(l.amount)) : cents(l.amount))
+  const baseFc = usedLines.reduce((s, l) => s + (reduces(l) ? -1 : 1) * cents(l.amount), 0)
   const base = Object.values(byTax).reduce((s, v) => s + v, 0)
   // En ISP / adquisición intracomunitaria la cuota la declara la empresa (no la cobra el proveedor): no suma al total
   const selfAssessedCode = (code) => ['reverse_charge', 'intra_eu_acquisition'].includes(taxes.find((x) => x.tax_code === code)?.rate_category)
@@ -139,6 +148,8 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
       withholding_code: header.withholding_code || null,
       posting_date: header.posting_date || header.invoice_date,
       lines: usedLines.map((l) => ({ ...l, amount: cents(l.amount) / 100 })),
+      currency_code: header.currency_code,
+      fx_rate: foreign ? fxRate : 1,
     }
   }
 
@@ -248,6 +259,21 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
                      onChange={(d) => { setHeader((h) => ({ ...h, posting_date: d })); setPreview(null) }} />
         </label>
       </div>
+      <div className="rejilla-cabecera divisa-factura">
+        <label>{t('fx.currency')}
+          <select value={header.currency_code} onChange={(e) => { setHeader({ ...header, currency_code: e.target.value, fx_rate: '' }); setPreview(null) }}>
+            {CURRENCIES.map((c) => <option key={c} value={c}>{c}</option>)}
+          </select>
+        </label>
+        {foreign && (
+          <label>{t('fx.rate')}
+            <input inputMode="decimal" placeholder={t('fx.ratePlaceholder')} value={header.fx_rate} onChange={set('fx_rate')}
+                   aria-describedby="ayuda-tipo" className={header.fx_rate && !fxRate ? 'invalido' : ''} />
+          </label>
+        )}
+      </div>
+      {foreign && <p className="ayuda" id="ayuda-tipo">💱 {t('fx.rateHelp').replaceAll('{c}', header.currency_code)}</p>}
+      {foreign && <p className="ayuda">{t('fx.linesInCurrency').replace('{c}', header.currency_code)}</p>}
       <input placeholder={t('invoiceDescription')} value={header.description} onChange={set('description')} />
       {withholdings.length > 0 && (
         <label className="retencion">{t('withholding')}
@@ -304,6 +330,8 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
       </button>
 
       <div className="totales">
+        {foreign && <span>{t('fx.totalFc').replace('{c}', header.currency_code)}: <strong>{fcText((baseFc + Math.round((tax + surcharge) * (fxRate ?? 0))) / 100, header.currency_code, language)}</strong></span>}
+        {foreign && <span className="ayuda">{t('fx.inEuros').replace('{r}', fxRate ? rateText(fxRate, language) : '—')}:</span>}
         <span>{t('taxBase')}: <strong>{money(base / 100, language)}</strong></span>
         <span>{t('taxAmount')}: <strong>{money(tax / 100, language)}</strong></span>
         {surcharge > 0 && <span>{t('equivalenceSurcharge')}: <strong>{money(surcharge / 100, language)}</strong></span>}

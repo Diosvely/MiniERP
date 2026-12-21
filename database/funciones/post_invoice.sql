@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.post_invoice · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0011_invoices 0018_withholding_exempt 0019_reverse_charge_surcharge 0020_pro_rata 0103_treasury_accounts_transfers_advances 0105_bank_reconciliation 0120_stock_kardex 0125_management_forecast   →   la vigente es la de 0125_management_forecast
+-- Definida en: 0011_invoices 0018_withholding_exempt 0019_reverse_charge_surcharge 0020_pro_rata 0103_treasury_accounts_transfers_advances 0105_bank_reconciliation 0120_stock_kardex 0125_management_forecast 0130_foreign_currency   →   la vigente es la de 0130_foreign_currency
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.post_invoice(p jsonb)
@@ -35,7 +35,15 @@ declare
   v_wh_base   numeric;
   v_wh_amt    numeric;
   v_surcharge numeric;
+  -- 0130 · moneda extranjera
+  v_cur       text;
+  v_rate      numeric;
+  v_base_fc   numeric;
 begin
+  -- 0130 · v0.91.0: en divisa, cada línea se pasa a euros al tipo del día (importe en divisa / tipo, al céntimo) y desde
+  -- ahí todo sigue igual: el IGIC o el IVA se calcula sobre la base en euros. En euros no cambia nada (tipo 1).
+  p := erp.fx_invoice_payload(p);
+  v_cur := p->>'currency_code'; v_rate := (p->>'fx_rate')::numeric;
   if not erp.can_write(v_company) then
     raise exception 'No permission to register invoices in this company';
   end if;
@@ -61,6 +69,9 @@ begin
       if c.id is null or c.company_id <> v_company or c.partner_id <> v_partner.id
          or c.invoice_type <> v_type or c.document_kind <> 'invoice' then
         raise exception 'The corrected invoice must be an invoice of the same partner';
+      end if;
+      if c.currency_code <> v_cur then   -- 0130
+        raise exception 'The credit memo must be in the currency of the invoice it corrects (%)', c.currency_code;
       end if;
     end if;
   end if;
@@ -128,16 +139,24 @@ begin
     into v_base, v_tax, v_surcharge
   from jsonb_to_recordset(v_taxes) as x(tax_base numeric, tax_amount numeric, surcharge_amount numeric, reverse_charge boolean);
   v_tax := coalesce(v_tax, 0); v_surcharge := coalesce(v_surcharge, 0);
+  -- 0130 · el total en divisa: la base tal como se escribió (con su signo) + el impuesto pasado a divisa al mismo tipo
+  if v_cur <> 'EUR' then
+    select sum(e.sign * nullif(p->'lines'->(e.src_line - 1)->>'amount_fc', '')::numeric) into v_base_fc
+    from jsonb_to_recordset(v_lines) as e(src_line int, sign int, line_role text) where e.line_role = 'base';
+    v_base_fc := round(v_base_fc + (v_tax + v_surcharge) * v_rate, 2);
+  end if;
 
   perform set_config('erp.invoice_engine', 'on', true);
   insert into erp.invoices (company_id, fiscal_year_id, invoice_type, document_kind, invoice_no, external_document_no,
                             partner_id, invoice_date, posting_date, description, corrected_invoice_id, corrected_reference,
                             total_base, total_tax, total_amount, entry_id,
-                            withholding_code, withholding_base, withholding_amount, total_surcharge, is_advance)
+                            withholding_code, withholding_base, withholding_amount, total_surcharge, is_advance,
+                            currency_code, fx_rate, book_fx_rate, total_amount_fc)
   values (v_company, v_fy.id, v_type, v_kind, v_no, v_ext, v_partner.id, v_date, v_posting,
           coalesce(v_desc, ''), v_corr, v_corr_ref, v_base, v_tax, v_base + v_tax + v_surcharge, v_entry,
           case when v_wh_amt is not null then v_wh_code end, v_wh_base, coalesce(v_wh_amt, 0), v_surcharge,
-          erp.invoice_is_advance(p))   -- 0103: factura de anticipo
+          erp.invoice_is_advance(p),   -- 0103: factura de anticipo
+          v_cur, v_rate, v_rate, v_base_fc)   -- 0130: divisa, tipo inicial, tipo en libros y total en divisa
   returning id into v_inv;
 
   insert into erp.invoice_lines (invoice_id, company_id, line_no, gl_account_id, description, amount, tax_code, sign,

@@ -12,6 +12,7 @@ import Link from './Link'
 import Empty from './Empty'
 import ErrorBox from './ErrorBox'
 import Aging from './Aging'
+import { fcText, fxPayment, fxPreviewEntry, parseRate, rateText } from '../fx'
 
 // COBROS Y PAGOS (v0.32.0): se paga o se cobra CONTRA EL TERCERO Y SUS FACTURAS, y el ERP hace el asiento.
 // Como el diario de pagos de Business Central (tipo de cuenta Proveedor + liquidar) o la compensación de partidas
@@ -30,7 +31,9 @@ export default function Payments({ company, readOnly }) {
   const [cashAccounts, setCashAccounts] = useState([])
   const [partnerId, setPartnerId] = useState('')
   const [selected, setSelected] = useState({})               // { invoice_id: importe }
-  const [form, setForm] = useState({ date: workDate(company), cash: '', description: '' })
+  const [form, setForm] = useState({ date: workDate(company), cash: '', description: '', fxRate: '' })
+  const [fxItems, setFxItems] = useState({})                 // v0.91.0 · facturas en divisa: { invoice_id: pendiente en divisa… }
+  const [fxPays, setFxPays] = useState({})                   // v0.91.0 · cobros y pagos en divisa: { id: divisa, tipo, importe }
   const [linkMode, setLinkMode] = useState(false)
   const [candidates, setCandidates] = useState([])
   const [linkEntry, setLinkEntry] = useState('')
@@ -46,9 +49,14 @@ export default function Payments({ company, readOnly }) {
       .order('payment_date', { ascending: false }).order('entry_no', { ascending: false }),
     fetchAll(() => supabase.from('gl_accounts').select('account_no, name, blocked, cash_accounts(active)')
       .eq('company_id', company.id).eq('account_type', 'posting').like('account_no', '57%').order('account_no')),
+    supabase.rpc('fx_open_items', { p_company: company.id, p_date: '9999-12-31' }),
+    supabase.from('payments').select('id, currency_code, fx_rate, amount_fc').eq('company_id', company.id).neq('currency_code', 'EUR'),
   ])
-  function show([o, p, c]) {
+  function show([o, p, c, f, fp]) {
     const failed = o.error || p.error || c.error
+    // v0.91.0 · si la 0130 aún no está en Supabase, todo sigue en euros
+    setFxItems(f.error ? {} : Object.fromEntries((f.data ?? []).map((x) => [x.invoice_id, x])))
+    setFxPays(fp.error ? {} : Object.fromEntries((fp.data ?? []).map((x) => [x.id, x])))
     if (failed) return setError(failed.code === 'PGRST202' ? t('pay.dbMissing') : failed.message)
     setItems(o.data ?? [])
     setPayments(p.data ?? [])
@@ -62,9 +70,21 @@ export default function Payments({ company, readOnly }) {
 
   const partners = partnersWithPending(items, invoiceType)
   const partner = partners.find((p) => p.partner_id === partnerId)
+  // v0.91.0 · una factura en divisa enseña y aplica lo pendiente en su divisa (pending = pendiente en divisa)
   const partnerItems = items.filter((i) => i.partner_id === partnerId && i.invoice_type === invoiceType && Number(i.pending) > 0)
     .sort((a, b) => (a.due_date < b.due_date ? -1 : a.due_date > b.due_date ? 1 : 0))
-  const { apps, total, errors } = buildApplications(selected, partnerItems)
+    .map((i) => (fxItems[i.invoice_id] ? { ...i, pending: fxItems[i.invoice_id].pending_fc, pending_eur: i.pending, currency: fxItems[i.invoice_id].currency_code } : { ...i, currency: 'EUR' }))
+  const { apps, total: totalSel, errors } = buildApplications(selected, partnerItems)
+  const currencies = [...new Set(partnerItems.filter((i) => i.invoice_id in selected).map((i) => i.currency))]
+  const mixed = currencies.length > 1
+  const currency = currencies.length === 1 ? currencies[0] : (partnerItems.some((i) => i.currency !== 'EUR') && partnerItems.every((i) => i.currency === partnerItems[0].currency) ? partnerItems[0].currency : 'EUR')
+  const foreign = currency !== 'EUR'
+  const fxRate = foreign ? parseRate(form.fxRate) : 1
+  const fxCalc = foreign && fxRate && !mixed
+    ? fxPayment(type, fxRate, partnerItems.map((i) => ({ invoice_id: i.invoice_id, pending_fc: i.pending, pending_eur: i.pending_eur })),
+                Object.fromEntries(apps.map((a) => [a.invoice_id, a.amount])))
+    : null
+  const total = foreign ? (fxCalc?.cash ?? 0) : totalSel   // en euros: lo que entra o sale del banco
   const m = (v) => money(v, language)
   const list = payments.filter((p) => p.payment_type === type)
 
@@ -106,11 +126,15 @@ export default function Payments({ company, readOnly }) {
     setError(''); setMessage(''); setBusy(true)
     const { data, error } = await supabase.rpc('post_payment', { p: {
       company_id: company.id, payment_type: type, partner_id: partnerId, payment_date: form.date,
-      cash_account_no: form.cash, description: form.description || null, applications: apps } }).single()
+      cash_account_no: form.cash, description: form.description || null,
+      ...(foreign ? { currency_code: currency, fx_rate: fxRate, applications: apps.map((a) => ({ invoice_id: a.invoice_id, amount_fc: a.amount })) }
+                  : { applications: apps }) } }).single()
     setBusy(false)
     if (error) return setError(error.message)
-    setMessage(t(type === 'payment' ? 'pay.postedPayment' : 'pay.postedCollection').replace('{n}', data.entry_no).replace('{a}', m(total)))
-    setSelected({}); setForm({ ...form, description: '' })
+    const diffText = fxCalc && (fxCalc.gain || fxCalc.loss)
+      ? ` ${t('fx.postedDiff').replace('{d}', [fxCalc.gain ? `+${m(fxCalc.gain)} (768)` : '', fxCalc.loss ? `−${m(fxCalc.loss)} (668)` : ''].filter(Boolean).join(' · '))}` : ''
+    setMessage(t(type === 'payment' ? 'pay.postedPayment' : 'pay.postedCollection').replace('{n}', data.entry_no).replace('{a}', m(total)) + diffText)
+    setSelected({}); setForm({ ...form, description: '', fxRate: '' })
     load()
   }
 
@@ -139,7 +163,8 @@ export default function Payments({ company, readOnly }) {
 
   const entryLink = (year, no) => <Link to={companyPath(company.id, `asiento/${year}/${no}`)} className="num-asiento">{no}</Link>
   const overdue = (d) => (d > 0 ? <span className="vencida">{t('pay.overdue').replace('{d}', d)}</span> : <span className="ayuda">{t('pay.notDue')}</span>)
-  const canPost = apps.length > 0 && errors.length === 0 && total > 0
+  const canPost = apps.length > 0 && errors.length === 0 && total > 0 && !mixed && (!foreign || Boolean(fxRate))
+  const amountText = (i, v) => (i.currency !== 'EUR' ? fcText(v, i.currency, language) : m(v))
 
   return (
     <>
@@ -192,8 +217,9 @@ export default function Payments({ company, readOnly }) {
                     <div className="partida-info">
                       <strong>{doc}{i.status === 'partial' && <span className="insignia">{t('pay.partial')}</span>}</strong>
                       <span>{i.external_document_no && `${i.invoice_no} · `}{shortDate(i.invoice_date)} · {t('pay.due')} {shortDate(i.due_date)} · {overdue(i.days_overdue)}</span>
+                      {i.currency !== 'EUR' && <span className="ayuda">{m(i.pending_eur)} · {t('fx.bookRate').replace('{r}', rateText(fxItems[i.invoice_id]?.book_fx_rate, language))}</span>}
                     </div>
-                    <span className="partida-pendiente">{m(i.pending)}</span>
+                    <span className="partida-pendiente">{amountText(i, i.pending)}</span>
                     {!readOnly && on && (
                       <input className="importe" inputMode="decimal" value={selected[i.invoice_id]} aria-label={`${t('pay.amount')} ${doc}`}
                              onChange={(e) => setSelected({ ...selected, [i.invoice_id]: e.target.value })} />
@@ -203,6 +229,7 @@ export default function Payments({ company, readOnly }) {
               })}
             </ul>
             {errors.map((e) => <p key={e.invoice} className="aviso">⚠ {t(`pay.err.${e.code}`).replace('{i}', e.invoice)}</p>)}
+            {mixed && <p className="aviso">⚠ {t('fx.mixed')}</p>}
 
             {!readOnly && !linkMode && (
               <>
@@ -214,6 +241,28 @@ export default function Payments({ company, readOnly }) {
                     </select>
                   </label>
                 </div>
+                {foreign && !mixed && (
+                  <div className="divisa-pago">
+                    <p className="ayuda">💱 {t('fx.payCurrency').replaceAll('{c}', currency)}</p>
+                    <label>{t('fx.rate')}
+                      <input inputMode="decimal" placeholder={t('fx.ratePlaceholder')} value={form.fxRate} aria-describedby="ayuda-tipo-pago"
+                             className={form.fxRate && !fxRate ? 'invalido' : ''} onChange={(e) => setForm({ ...form, fxRate: e.target.value })} />
+                    </label>
+                    <p className="ayuda" id="ayuda-tipo-pago">{t('fx.rateHelp').replaceAll('{c}', currency)}</p>
+                    {fxCalc && fxCalc.rows.length > 0 && (
+                      <dl className="calculo-divisa" aria-live="polite">
+                        <div><dt>{t('fx.amountFc').replace('{c}', currency)}</dt><dd>{fcText(fxCalc.amountFc, currency, language)}</dd></div>
+                        <div><dt>{t('fx.cashEur')}</dt><dd>{m(fxCalc.cash)}</dd></div>
+                        <div><dt>{t('fx.bookEur')}</dt><dd>{m(fxCalc.book)}</dd></div>
+                        <div className={fxCalc.gain > fxCalc.loss ? 'positivo' : fxCalc.loss > 0 ? 'negativo' : ''}>
+                          <dt>{t('fx.difference')}</dt>
+                          <dd>{fxCalc.gain ? `+${m(fxCalc.gain)} · ${t('fx.gain')}` : ''}{fxCalc.gain && fxCalc.loss ? ' · ' : ''}{fxCalc.loss ? `−${m(fxCalc.loss)} · ${t('fx.loss')}` : ''}{!fxCalc.gain && !fxCalc.loss ? t('fx.noDiff') : ''}</dd>
+                        </div>
+                      </dl>
+                    )}
+                    <p className="ayuda">{t('fx.diffHelp')}</p>
+                  </div>
+                )}
                 <input placeholder={t('pay.descriptionOptional')} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
                 {cashAccounts.length === 0 && <p className="aviso">⚠ {t('pay.noCash')}</p>}
                 {cashWarnNow && (
@@ -224,16 +273,16 @@ export default function Payments({ company, readOnly }) {
                 {canPost && (
                   <div className="vista-asiento" aria-live="polite">
                     <strong>{t('pay.preview')}</strong>
-                    {previewEntry(type, partner.account_no, form.cash, total).map((l) => (
+                    {(fxCalc ? fxPreviewEntry(type, partner.account_no, form.cash, fxCalc) : previewEntry(type, partner.account_no, form.cash, total)).map((l) => (
                       <span key={l.account_no}><span className="codigo">{l.account_no}</span> {l.debit ? `${t('debit')} ${m(l.debit)}` : `${t('credit')} ${m(l.credit)}`}</span>
                     ))}
                   </div>
                 )}
                 <div className="fila-botones">
                   <button type="button" disabled={!canPost || !form.cash || busy} onClick={post}>
-                    {t(type === 'payment' ? 'pay.post' : 'pay.postCollection').replace('{a}', m(total))}
+                    {t(type === 'payment' ? 'pay.post' : 'pay.postCollection').replace('{a}', foreign ? fcText(totalSel, currency, language) : m(total))}
                   </button>
-                  <button type="button" className="secundario" onClick={openLink}>{t('pay.linkOpen')}</button>
+                  {!foreign && <button type="button" className="secundario" onClick={openLink}>{t('pay.linkOpen')}</button>}
                 </div>
               </>
             )}
@@ -273,6 +322,7 @@ export default function Payments({ company, readOnly }) {
             <li key={p.id}>
               <strong>
                 {shortDate(p.payment_date)} · {p.partner_name} · {m(p.amount)}
+                {fxPays[p.id] && <span className="insignia divisa">{t('fx.paidIn').replace('{a}', fcText(fxPays[p.id].amount_fc, fxPays[p.id].currency_code, language)).replace('{r}', rateText(fxPays[p.id].fx_rate, language))}</span>}
                 {p.linked && <span className="insignia">{t('pay.linkedBadge')}</span>}
                 {(p.cancel_entry_no || p.cancelled_on) && <span className="insignia">{t('cancelled')}</span>}
               </strong>

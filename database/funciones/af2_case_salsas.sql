@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.af2_case_salsas · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0129_fixed_assets_leasing   →   la vigente es la de 0129_fixed_assets_leasing
+-- Definida en: 0129_fixed_assets_leasing 0130_foreign_currency   →   la vigente es la de 0130_foreign_currency
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.af2_case_salsas(e uuid)
@@ -67,5 +67,7 @@ begin
     'cash_paid', 6000, 'tax_code', 'IGIC7', 'new_name', 'Carretilla elevadora eléctrica (nueva)', 'new_asset_account_no', '21300004',
     'useful_life_months', 120, 'creditor_id', dealer_c, 'debtor_id', dealer_d, 'external_document_no', 'CFS-1101'));
   perform erp.case_mark(e, 47);
+  -- v0.91.0 · 50 a 54. La moneda extranjera (§3 del diseño v0.91.0)
+  perform erp.fx_case_salsas(e);
 end $function$
 ;

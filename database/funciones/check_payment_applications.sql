@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.check_payment_applications · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0035_payments   →   la vigente es la de 0035_payments
+-- Definida en: 0035_payments 0130_foreign_currency   →   la vigente es la de 0130_foreign_currency
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.check_payment_applications(p_company uuid, p_partner uuid, p_type text, p_apps jsonb)
@@ -34,6 +34,10 @@ begin
     if v_inv.invoice_type <> (case p_type when 'payment' then 'purchase' else 'sale' end) then
       raise exception 'Invoice % is not a % invoice', v_inv.invoice_no,
         case p_type when 'payment' then 'received' else 'issued' end;
+    end if;
+    -- 0130 · v0.91.0: un cobro o pago en euros no se aplica a una factura en divisa (ni un vínculo, ni un efecto)
+    if v_inv.currency_code <> 'EUR' then
+      raise exception 'Invoice % is in %: a payment in EUR cannot be applied to it', v_inv.invoice_no, v_inv.currency_code;
     end if;
     if a.amount is null or a.amount <= 0 then
       raise exception 'The amount applied to invoice % must be greater than zero', v_inv.invoice_no;

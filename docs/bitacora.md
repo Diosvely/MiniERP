@@ -2414,6 +2414,21 @@ portada; el glosario, el README y once ADR.
   y si van dos seguidos, uno hacia cada lado. La regla está en `flowLabels` (nomina.js), con su prueba.
 - **Lo aprendido:** un umbral en % no basta en el móvil: 9 % de una barra de 340 px son 30 px, menos que «574,41».
 
+## 2026-12-20 · v0.91.0 · Financiera III: moneda extranjera (plan PYMES)
+- **Por qué:** era lo último del temario financiero antes del hotel. Una exportación en dólares enseña tres ideas
+  sencillas: la misma factura vale distinto cada día, al cierre lo que se debe en divisa se pone al día y lo que ya se
+  pagó no cambia.
+- **Qué se hizo:** la migración 0130 (divisa y tipo en facturas, cobros y pagos; diferencias 768 / 668 por factura;
+  `erp.fx_year_end` con su vista previa; paso 12 del asistente de cierre), las operaciones en dólares del caso de las
+  salsas, la fase 114 y la divisa en las pantallas de facturas, cobros y pagos y cierre.
+- **Lo aprendido:** todas las cifras del diseño salen exactas sin ajustar ninguna, también el cobro de 2027 a 1,12
+  (3.571,43 y −132,27, desde el tipo en libros 1,08). Pasar la factura a euros línea a línea antes del cálculo de
+  siempre hace que el impuesto, el libro registro y el modelo 420 no necesiten saber nada de divisas. Para que no
+  queden céntimos sueltos, cuando se cobra todo lo pendiente sale todo lo pendiente en euros, no la proporción
+  redondeada. El asiento del cierre mueve la 430, que es una cuenta controlada: había que decirle al modo estricto que
+  ese asiento lo hace el ERP. Y el anticipo del diseño («407 a 572») se hace con la factura de anticipo de siempre y su
+  pago: suma lo mismo y la 407 sigue moviéndose solo con facturas.
+
 ## 2026-12-20 · v0.90.0 · Financiera II: inmovilizado completo y leasing (plan PYMES)
 - **Por qué:** faltaban tres operaciones del temario del inmovilizado: decidir si un leasing es financiero u operativo,
   la permuta y la compra de un negocio con su fondo de comercio.

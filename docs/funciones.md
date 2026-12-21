@@ -1,4 +1,4 @@
-# Qué hace MiniERP hoy (v0.88.0)
+# Qué hace MiniERP hoy (v0.91.0)
 
 La lista completa de funciones, por áreas. Antes estaba en el README. Volver al [README](../README.md) · capturas en la
 [galería](capturas/README.md) · cambios de cada versión en el [CHANGELOG](../CHANGELOG.md).
@@ -89,6 +89,11 @@ La lista completa de funciones, por áreas. Antes estaba en el README. Volver al
   se paga o se cobra una o varias facturas, entera o en parte, y el ERP hace el asiento. Los pagos hechos a mano se
   **vinculan** sin asiento nuevo. **Antigüedad de saldos** a una fecha, con el saldo contable al lado para detectar
   movimientos sin vincular. Días de pago del tercero, vencimiento y estado de cada factura.
+- **Moneda extranjera** (v0.91.0): facturas, cobros y pagos en otra divisa con el tipo «1 € = x divisa» que escribe quien
+  estudia. La factura pasa a euros al tipo del día (el IGIC o el IVA, sobre la base en euros); cada cobro o pago saca de
+  libros su parte al tipo en libros y la diferencia va a la 768 o la 668. Al cierre, «Tipos de cambio al 31-12» pone al
+  día los clientes y proveedores en divisa con vista previa; el anticipo, el inmovilizado y las existencias se quedan
+  al tipo histórico. La ficha de la factura enseña su tipo inicial, su tipo en libros y cada diferencia.
 - **Tesorería** (v0.62.0): la ficha de cada caja, banco o póliza (IBAN siempre inventado, límite, abierta o cerrada),
   su saldo y lo disponible, **traspasos** entre cuentas propias y **anticipos con su factura** (438 y 407, con su
   IVA/IGIC) que se descuentan en la factura final. Un pago anulado conserva su fecha y su motivo. **Previsión a 13
@@ -117,7 +122,7 @@ La lista completa de funciones, por áreas. Antes estaba en el README. Volver al
   negocio**, con el fondo de comercio (204) por diferencia, amortizado en 10 años y con deterioro que no se revierte.
 - **Ajustes de cierre**: periodificaciones (480 / 485 / 4009 / 4309) con su reversión, deterioro de clientes
   (694 / 490 / 794 y 650), provisiones (141 / 142 / 529 / 499 y 795), deterioro del inmovilizado (69x / 29x / 79x, con la
-  amortización recalculada), inventario del cierre (61x / 71x y 39x) y un **asistente de cierre** con los once pasos en
+  amortización recalculada), inventario del cierre (61x / 71x y 39x) y un **asistente de cierre** con los quince pasos en
   orden, con los avisos fiscales del Impuesto sobre Sociedades (arts. 13.1 y 104 LIS).
 - **Nóminas**: empleados ficticios, tipos de cotización del año (2026: Orden PJC/297/2026), recibo de salarios
   con la base de cotización y la prorrata de las pagas extra (art. 147 LGSS), asiento 640 / 642 contra 476 / 4751 / 465

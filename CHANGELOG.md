@@ -2,6 +2,35 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [0.91.0] - 2026-12-20
+### Añadido
+- **Financiera III: moneda extranjera, plan PYMES** (ADR 0102, diseño v0.91.0; criterios de Control AF-127b,
+  pendientes de validar):
+  - **divisa y tipo** en facturas, cobros y pagos (`currency_code`, `fx_rate`, `book_fx_rate`, `total_amount_fc`,
+    `amount_fc`; EUR y tipo 1 por defecto). El tipo se escribe «1 € = x divisa» y lo escribe quien estudia;
+  - `erp.post_invoice` y `erp.preview_invoice` pasan cada línea a euros (importe / tipo) y calculan el IGIC o el IVA
+    sobre la base en euros (`erp.fx_invoice_payload`);
+  - **cobro o pago en divisa** (`erp.post_payment_fx`, desde `erp.post_payment`): la parte cobrada o pagada sale al tipo
+    en libros y la diferencia va a la **768** o la **668**, por factura;
+  - **cierre** (`erp.fx_year_end`, `erp.fx_year_end_preview`, `erp.fx_year_end_undo`): las partidas monetarias vivas, al
+    tipo del 31-12, con un asiento por divisa y su detalle por factura (`invoice_fx_revaluations`); el anticipo (407) no
+    se toca;
+  - `erp.fx_open_items` (lo pendiente en divisa y en euros) e `erp.invoice_fx_history` (la ficha de la factura);
+  - validaciones: un cobro en divisa solo se aplica a facturas de esa divisa, uno en euros no se aplica a una factura en
+    divisa, y la divisa de una factura no cambia.
+- El **asistente de cierre** gana el paso 12 «Diferencias de cambio»; en la pantalla del cierre, «Tipos de cambio al
+  31-12» con vista previa, diálogo de confirmación y la explicación de monetaria y no monetaria.
+- Facturas, cobros y pagos: selector de divisa y campo de tipo con su ayuda; la ficha de la factura enseña su divisa, el
+  tipo inicial, el tipo en libros y las diferencias; el cobro o pago enseña lo que entra, lo que sale de libros y la
+  diferencia antes de contabilizar.
+- Caso «Salsas Laurisilva» (pasos 50 a 55): exportación de 10.000 USD, cobro parcial, compra, anticipo y pago en
+  dólares, con empresas «(ficticio)». El 31-12 lo hace quien estudia desde el cierre.
+- Migración **0130**; pruebas **fase 114** y `tests/fx.test.js`.
+### Cambiado
+- `erp.open_items` suma las puestas al día del cierre (en euros no cambia nada).
+- El asistente de cierre tiene 15 pasos: las comprobaciones, el Impuesto sobre Sociedades y el cierre pasan a 13, 14 y
+  15 (fases 42, 54, 58 y 60 ajustadas).
+
 ## [0.90.0] - 2026-12-20
 ### Añadido
 - **Financiera II: inmovilizado completo y leasing, plan PYMES** (ADR 0101, diseño v0.90.0; criterios de Control

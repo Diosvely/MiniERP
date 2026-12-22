@@ -2,6 +2,26 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [0.95.0] - 2026-12-22
+### Añadido
+- **Caso 4 de 5: «Construcciones Jable Oscuro» (ficticio)** (ADR 0106, diseño v0.95.0; criterios pendientes de validar):
+  - **contratos largos** (`contracts`, `contract_revisions`, `contract_months`, `erp.save_contract`,
+    `erp.contract_month_end`, `erp.contract_revise`, `erp.contract_certify`, `erp.contract_close`,
+    `erp.contracts_month`): ingreso por grado de avance medido con los costes (705), hecho sin certificar en la 4309,
+    certificado de más en la 4999 y provisión de la pérdida prevista (6954, 79544 y 4994);
+  - **retenciones de garantía** en facturas emitidas y recibidas (`retentions`, `retention_moves`,
+    `erp.release_retention`, `erp.retentions_reclass`, `erp.retentions_list`), en su propia subcuenta y separando lo que
+    vence a más de un año;
+  - **venta con inversión del sujeto pasivo** (`IGIC_ISP_V`): se activa al crear un contrato que la use;
+  - **ficha de constructora** (plantilla `construction`): cartera, margen previsto y real, falta por gastar y saldos;
+  - el caso `jable_oscuro`, 2026 completo con dos obras, cargado por meses.
+- Pantallas «Contratos» y «Retenciones de garantía» (Facturación), la retención y el contrato en el formulario de
+  facturas, la ficha y la pestaña de «Lo que hay detrás», con diálogo de confirmación en todo lo que crea.
+  `src/contracts.js` con sus pruebas.
+- Migración **0134**; pruebas **fase 118** y `tests/contracts.test.js`. La fase 80 (permisos) conoce los contratos.
+### Corregido
+- `erp.create_partner` numera bien la subcuenta de un tercero cuando el grupo tiene subcuentas que no son de terceros.
+
 ## [0.94.0] - 2026-12-21
 ### Añadido
 - **Caso 3 de 5: tienda online «Malpaís Cosmética» (ficticio)** (ADR 0105, diseño v0.94.0; criterios pendientes de

@@ -41,6 +41,7 @@ import Stock from './Stock'
 import Orders from './Orders'
 import { RetailBehind, RetailCash, RetailCount, RetailMargin, RetailSector } from './Retail'
 import { HotelBundles, HotelDepartments, HotelStays } from './Hotel'
+import { Contracts, Retentions } from './Contracts'
 import { OnlineReturns, OnlineSettlements } from './Online'
 import Abc from './Abc'
 import Decisions from './Decisions'
@@ -351,6 +352,8 @@ export default function CompanyView({ company: base, readOnly, canPublish, isOwn
         {section === 'hotel_bundles' && <HotelBundles company={company} readOnly={readOnly} />}
         {section === 'hotel_departments' && <HotelDepartments company={company} readOnly={readOnly} />}
         {section === 'online_settlements' && <OnlineSettlements company={company} readOnly={readOnly} />}
+        {section === 'contracts' && <Contracts company={company} readOnly={readOnly} />}
+        {section === 'retentions' && <Retentions company={company} readOnly={readOnly} />}
         {section === 'online_returns' && <OnlineReturns company={company} readOnly={readOnly} />}
         {section === 'cost_centers' && <CostCenters company={company} readOnly={readOnly} />}
         {section === 'cost_month' && <CostMonth company={company} readOnly={readOnly} />}

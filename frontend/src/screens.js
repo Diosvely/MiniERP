@@ -28,6 +28,9 @@ export const SCREENS = [
   { id: 'personnel', group: 'menuAccounting' },           // v0.77.0 · zoom en gastos de personal (PyG → horas)
   { id: 'invoices', group: 'menuInvoices', basic: true },
   { id: 'payments', group: 'menuInvoices', basic: true },
+  // v0.95.0 · contratos largos (avance, certificaciones, pérdidas) y retenciones de garantía (ADR 0106)
+  { id: 'contracts', group: 'menuInvoices', basic: true },
+  { id: 'retentions', group: 'menuInvoices', basic: true },
   { id: 'treasury', group: 'menuInvoices' },
   { id: 'investments', group: 'menuInvoices' },   // v0.89.0 · inversiones financieras: las tres categorías del plan PYMES (ADR 0100)
   { id: 'settlement', group: 'menuTaxes', basic: true },

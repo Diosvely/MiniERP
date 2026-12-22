@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.invoice_entry_lines · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0011_invoices 0018_withholding_exempt 0019_reverse_charge_surcharge 0020_pro_rata 0041_fixed_assets 0061_equity_integration 0063_financing_integration 0103_treasury_accounts_transfers_advances 0105_bank_reconciliation 0133_online_store_case   →   la vigente es la de 0133_online_store_case
+-- Definida en: 0011_invoices 0018_withholding_exempt 0019_reverse_charge_surcharge 0020_pro_rata 0041_fixed_assets 0061_equity_integration 0063_financing_integration 0103_treasury_accounts_transfers_advances 0105_bank_reconciliation 0133_online_store_case 0134_construction_case   →   la vigente es la de 0134_construction_case
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.invoice_entry_lines(p jsonb)
@@ -37,7 +37,14 @@ declare
   v_posting   date := coalesce(nullif(p->>'posting_date', ''), p->>'invoice_date')::date;
   v_pr        numeric;              -- prorrata provisional del año (null = deducción total)
   v_ded       numeric;
+  v_con_acc   uuid;                 -- 0134: la 4309 del contrato que se certifica
+  v_ret_amt   numeric := 0;         -- 0134: retención de garantía
 begin
+  -- 0134 · v0.95.0: el contrato y la retención de garantía (también los que hereda una rectificativa)
+  p := erp.contract_invoice_payload(p);
+  if v_type = 'sale' and nullif(p->>'contract_id', '') is not null then
+    select k.asset_account_id into v_con_acc from erp.contracts k where k.id = (p->>'contract_id')::uuid;
+  end if;
   if v_type is null or v_type not in ('purchase', 'sale') then
     raise exception 'Invalid invoice type: %', v_type;
   end if;
@@ -125,9 +132,15 @@ begin
        and not (a.account_no ~ '^(174|524|527|528)' and coalesce(current_setting('erp.loan_engine', true), '') = 'on') then
       raise exception 'Line %: account % is not valid in a received invoice (use group 6 or 2, or 113 for incorporation or capital increase costs)', r.n, a.account_no;
     end if;
+    -- 0134: la certificación de un contrato no es ingreso (lo pone el avance): reduce lo pendiente de certificar (4309)
+    if v_con_acc is not null and r.adv is null and not erp.invoice_is_advance(p) and a.id <> v_con_acc then
+      raise exception 'Line %: a certification goes to the account of its contract (%), not to %', r.n,
+        (select g.account_no from erp.gl_accounts g where g.id = v_con_acc), a.account_no;
+    end if;
     -- v0.35.0: la venta de un inmovilizado se factura a su cuenta (20x / 21x / 22x); la baja la hace el módulo
     if v_type = 'sale' and not erp.invoice_is_advance(p) and r.adv is null
        and left(a.account_no, 1) <> '7' and left(a.account_no, 2) not in ('20', '21', '22')
+       and a.id is distinct from v_con_acc   -- 0134
        -- 0133 · AF-138: el depósito de la apertura (su IGIC se declaró al cobrarlo), solo desde la salida de una estancia
        and not (a.account_no like '438%' and coalesce(current_setting('erp.stay_engine', true), '') = 'on') then
       raise exception 'Line %: account % is not valid in an issued invoice (use group 7, or the asset account to sell a fixed asset)', r.n, a.account_no;
@@ -162,6 +175,13 @@ begin
     -- Inversión del sujeto pasivo y adquisición intracomunitaria: solo en compras
     if tc.rate_category in ('reverse_charge', 'intra_eu_acquisition') and v_type <> 'purchase' then
       raise exception 'Line %: % (reverse charge) is only for received invoices', r.n, r.code;
+    end if;
+    -- 0134: la venta con inversión del sujeto pasivo, solo en facturas emitidas y a un empresario (con su NIF)
+    if tc.rate_category = 'reverse_charge_sale' and v_type <> 'sale' then
+      raise exception 'Line %: % (sale under the reverse charge) is only for issued invoices', r.n, r.code;
+    end if;
+    if tc.rate_category = 'reverse_charge_sale' and nullif(btrim(v_partner.vat_registration_no), '') is null then
+      raise exception 'Line %: a sale under the reverse charge needs a business customer with its tax ID', r.n;
     end if;
     if tc.rate_category = 'intra_eu_acquisition' and v_partner.tax_territory <> 'eu' then
       raise exception 'Line %: an intra-EU acquisition (%) needs a vendor from another EU country', r.n, r.code;
@@ -342,6 +362,27 @@ begin
       return next;
     end if;
   end if;
+
+  -- 0134 · 3 bis) Retención de garantía sobre la base: se queda en su subcuenta (4305 / 4306 · 4005 / 4006) hasta que acaba la garantía
+  if nullif(p->>'retention_pct', '') is not null then
+    v_ret_amt := round(v_base_total * (p->>'retention_pct')::numeric / 100, 2);
+    if v_ret_amt <> 0 then
+      v_n := v_n + 1;
+      line_no := v_n;
+      select ra.account_id into gl_account_id from erp.retention_accounts ra
+      where ra.partner_id = v_partner.id and ra.is_long = (p->>'retention_long')::boolean;
+      -- en la vista previa puede no existir aún: se crea al registrar la primera factura con retención
+      select g.account_no, g.name into account_no, account_name from erp.gl_accounts g where g.id = gl_account_id;
+      account_no := coalesce(account_no, left(v_pacc.account_no, 3) || case when (p->>'retention_long')::boolean then '6' else '5' end || '…');
+      account_name := coalesce(account_name, 'Retención de garantía · ' || v_partner.name);
+      debit  := case when (v_type = 'purchase') = (v_ret_amt > 0) then 0 else abs(v_ret_amt) end;
+      credit := case when (v_type = 'purchase') = (v_ret_amt > 0) then abs(v_ret_amt) else 0 end;
+      tax_code := null; tax_base := null; line_role := 'retention';
+      src_line := null; amount := null; sign := null; description := null;
+      return next;
+    end if;
+  end if;
+  v_wh_amt := v_wh_amt + v_ret_amt;   -- 0134: al tercero, ni una ni otra
 
   -- 4) Tercero: lado contrario, por el total menos la retención (lo que realmente se paga o se cobra)
   if v_total = 0 then

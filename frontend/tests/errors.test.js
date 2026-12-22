@@ -16,6 +16,14 @@ describe('friendlyError · errores de la base de datos en lenguaje claro', () =>
     expect(f.to).toBe('partners')
     expect(friendlyError('Withholding only applies to vendors and creditors', tEn, 'en').title).toContain('vendors and creditors')
   })
+  it('contratos y retenciones de garantía (v0.95.0)', () => {
+    const f = friendlyError('Contract OBRAA has a price of 1200000.00 and 700000.00 is already certified: only 500000.00 is left', tEs, 'es')
+    expect(f.title).toBe('De OBRAA solo quedan 500.000,00 € por certificar')
+    expect(f.to).toBe('contracts')
+    expect(friendlyError('Contract OBRAB has already spent 100.00 of the 90.00 estimated: revise its cost first', tEs, 'es').title).toContain('90,00 € previstos')
+    expect(friendlyError('Line 1: a sale under the reverse charge needs a business customer with its tax ID', tEs, 'es').to).toBe('partners')
+    expect(friendlyError('Only 35000.00 is retained with Almacenes Ficticios SL: you cannot release 40000.00', tEs, 'es').to).toBe('retentions')
+  })
   it('cobros y pagos (v0.32.0)', () => {
     const f = friendlyError('Invoice C-2026-0001 only has 560.00 pending (you applied 600.00)', tEs, 'es')
     expect(f.title).toBe('La factura C-2026-0001 solo tiene 560,00 pendientes (has aplicado 600,00)')

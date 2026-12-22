@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.create_partner · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0009_partners   →   la vigente es la de 0009_partners
+-- Definida en: 0009_partners 0134_construction_case   →   la vigente es la de 0134_construction_case
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.create_partner(p_company uuid, p_type text, p_name text, p_vat_no text DEFAULT NULL::text, p_territory text DEFAULT NULL::text, p_account_no text DEFAULT NULL::text, p_email text DEFAULT NULL::text)
@@ -38,7 +38,10 @@ begin
       into v_next
     from erp.gl_accounts g
     where g.company_id = p_company and g.account_type = 'posting'
-      and g.account_no like v_prefix || '%' and length(g.account_no) = v_digits;
+      and g.account_no like v_prefix || '%' and length(g.account_no) = v_digits
+      -- 0134: ni las de retención de garantía (5 y 6) ni las pendientes de formalizar (9), que no son de un tercero
+      and not (v_digits >= 7 and substr(g.account_no, 4, 1) in ('5', '6', '9')
+               and not exists (select 1 from erp.business_partners bp where bp.gl_account_id = g.id));
     v_no := lpad(v_next::text, v_digits, '0');
     if left(v_no, length(v_prefix)) <> v_prefix then
       raise exception 'No free accounts left under %', v_prefix;

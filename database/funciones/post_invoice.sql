@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.post_invoice · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0011_invoices 0018_withholding_exempt 0019_reverse_charge_surcharge 0020_pro_rata 0103_treasury_accounts_transfers_advances 0105_bank_reconciliation 0120_stock_kardex 0125_management_forecast 0130_foreign_currency   →   la vigente es la de 0130_foreign_currency
+-- Definida en: 0011_invoices 0018_withholding_exempt 0019_reverse_charge_surcharge 0020_pro_rata 0103_treasury_accounts_transfers_advances 0105_bank_reconciliation 0120_stock_kardex 0125_management_forecast 0130_foreign_currency 0134_construction_case   →   la vigente es la de 0134_construction_case
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.post_invoice(p jsonb)
@@ -39,6 +39,7 @@ declare
   v_cur       text;
   v_rate      numeric;
   v_base_fc   numeric;
+  v_ret       numeric;   -- 0134: retención de garantía
 begin
   -- 0130 · v0.91.0: en divisa, cada línea se pasa a euros al tipo del día (importe en divisa / tipo, al céntimo) y desde
   -- ahí todo sigue igual: el IGIC o el IVA se calcula sobre la base en euros. En euros no cambia nada (tipo 1).
@@ -82,12 +83,21 @@ begin
     raise exception 'No fiscal year for date %', v_posting;
   end if;
 
+  -- 0134 · v0.95.0: el contrato y la retención de garantía, con su subcuenta creada si es la primera vez
+  p := erp.contract_invoice_payload(p);
+  if nullif(p->>'retention_pct', '') is not null then
+    perform erp.retention_account(v_partner.id, (p->>'retention_long')::boolean);
+  end if;
+
   -- Cálculo (valida líneas, cuentas, tipos y regla del lado)
   select jsonb_agg(to_jsonb(e)) into v_lines from erp.invoice_entry_lines(p) e;
   select e.tax_base, case when v_type = 'purchase' then e.credit - e.debit else e.debit - e.credit end
     into v_wh_base, v_wh_amt
   from jsonb_to_recordset(v_lines) as e(tax_base numeric, debit numeric, credit numeric, line_role text)
   where e.line_role = 'withholding';
+
+  select case when v_type = 'purchase' then e.credit - e.debit else e.debit - e.credit end into v_ret   -- 0134
+  from jsonb_to_recordset(v_lines) as e(debit numeric, credit numeric, line_role text) where e.line_role = 'retention';
 
   -- Numeración correlativa por serie y ejercicio (F/R ventas · C/CR compras), sin huecos
   v_prefix := case v_type || '/' || v_kind
@@ -151,12 +161,15 @@ begin
                             partner_id, invoice_date, posting_date, description, corrected_invoice_id, corrected_reference,
                             total_base, total_tax, total_amount, entry_id,
                             withholding_code, withholding_base, withholding_amount, total_surcharge, is_advance,
-                            currency_code, fx_rate, book_fx_rate, total_amount_fc)
+                            currency_code, fx_rate, book_fx_rate, total_amount_fc,
+                            contract_id, retention_pct, retention_amount, retention_due_date)   -- 0134
   values (v_company, v_fy.id, v_type, v_kind, v_no, v_ext, v_partner.id, v_date, v_posting,
           coalesce(v_desc, ''), v_corr, v_corr_ref, v_base, v_tax, v_base + v_tax + v_surcharge, v_entry,
           case when v_wh_amt is not null then v_wh_code end, v_wh_base, coalesce(v_wh_amt, 0), v_surcharge,
           erp.invoice_is_advance(p),   -- 0103: factura de anticipo
-          v_cur, v_rate, v_rate, v_base_fc)   -- 0130: divisa, tipo inicial, tipo en libros y total en divisa
+          v_cur, v_rate, v_rate, v_base_fc,   -- 0130: divisa, tipo inicial, tipo en libros y total en divisa
+          nullif(p->>'contract_id', '')::uuid, case when v_ret is not null then (p->>'retention_pct')::numeric end, coalesce(v_ret, 0),   -- 0134
+          case when v_ret is not null then (p->>'retention_due_date')::date end)
   returning id into v_inv;
 
   insert into erp.invoice_lines (invoice_id, company_id, line_no, gl_account_id, description, amount, tax_code, sign,
@@ -179,6 +192,7 @@ begin
          case when v_type = 'purchase' then x.deductible_amount else 0 end
   from jsonb_to_recordset(v_taxes) as x(tax_code text, tax_base numeric, tax_amount numeric, surcharge_amount numeric,
                                         deductible boolean, deductible_amount numeric);
+  if v_ret is not null then perform erp.retention_register(v_inv); end if;   -- 0134
   -- 0120 · la factura de compra con material crea su entrada en el kárdex
   if exists (select 1 from jsonb_array_elements(coalesce(p->'lines', '[]')) x where nullif(btrim(x->>'material'), '') is not null) then
     perform erp.stock_invoice_lines(v_inv, p);

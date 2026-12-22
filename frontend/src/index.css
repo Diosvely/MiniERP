@@ -3364,3 +3364,36 @@ button.importe-tipo { position: relative; }
 .pedido-left { fill: var(--tablero-verde, #2e7d32); background: var(--tablero-verde, #2e7d32); }
 .liquidacion { margin: 10px 0; }
 .liquidacion p { margin: 0 0 8px; }
+
+/* v0.95.0 · CONTRATOS LARGOS (ADR 0106): avance, saldo con el cliente y perdida prevista */
+.contrato-avance { margin: 6px 0 10px; }
+.contrato-avance .pista { height: 14px; border-radius: 7px; background: color-mix(in srgb, var(--suave) 22%, var(--tarjeta)); overflow: hidden; }
+.contrato-avance .hecho { height: 100%; background: var(--primario); }
+.contrato-avance figcaption { margin-top: 4px; font-size: .9rem; }
+.contrato-saldo, .contrato-margen { margin: 10px 0; }
+.contrato-saldo svg, .contrato-margen svg { width: 100%; max-width: 640px; height: auto; display: block; }
+.contrato-saldo .eje { stroke: var(--suave); stroke-width: 1.5; }
+.contrato-saldo .pendiente, .contrato-margen .suma { fill: var(--primario); }
+.contrato-saldo .de-mas, .contrato-margen .resta { fill: var(--tablero-ambar, #b26a00); }
+.contrato-margen .queda { fill: var(--tablero-verde, #2e7d32); }
+:is(.contrato-saldo, .contrato-margen) .etiqueta { fill: var(--suave); font-size: 12px; }
+:is(.contrato-saldo, .contrato-margen) .valor { fill: var(--texto); font-size: 12px; font-variant-numeric: tabular-nums; }
+.contrato-margen .etiqueta { fill: var(--texto); }
+.muestra.saldo-pendiente { background: var(--primario); }
+.muestra.saldo-de-mas { background: var(--tablero-ambar, #b26a00); }
+.contrato-perdida { border: 1px solid var(--borde); border-left: 4px solid var(--aviso); border-radius: 10px; padding: 10px 14px; margin: 12px 0; }
+.contrato-perdida h3 { margin: 0 0 6px; font-size: 1rem; }
+.cuenta-vertical { margin: 6px 0; max-width: 560px; }
+.cuenta-vertical > div { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; border-bottom: 1px solid var(--borde); }
+.cuenta-vertical dt { color: var(--suave); }
+.cuenta-vertical dd { margin: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cuenta-vertical .total { border-bottom: 0; border-top: 2px solid var(--borde); font-weight: 700; }
+.cuenta-vertical .total dt { color: var(--texto); }
+.cuenta-vertical dd.desfavorable { color: var(--aviso); font-weight: 600; }
+.contrato-costes { border: 1px solid var(--borde); border-radius: 8px; display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 8px 12px; }
+.contrato-costes legend { font-size: .85rem; color: var(--suave); }
+.contrato-costes label.casilla { flex-direction: row; align-items: center; gap: 6px; }
+.contrato-costes input { width: auto; margin: 0; }
+@media (max-width: 640px) {   /* en el movil el dibujo se encoge: letra mas grande dentro del SVG para que se lea */
+  :is(.contrato-saldo, .contrato-margen) :is(.etiqueta, .valor) { font-size: 19px; }
+}

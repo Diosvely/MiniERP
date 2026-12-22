@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.tax_form_boxes · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0051_tax_forms   →   la vigente es la de 0051_tax_forms
+-- Definida en: 0051_tax_forms 0134_construction_case   →   la vigente es la de 0134_construction_case
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.tax_form_boxes(p_company uuid, p_year integer, p_quarter integer DEFAULT NULL::integer)
@@ -180,9 +180,10 @@ begin
     -- información adicional
     for r in select * from (values ('info_eu', '59', '—', 'Entregas intracomunitarias exentas', 'Exempt intra-EU supplies'),
                                    ('info_exp', '60', '46', 'Exportaciones y operaciones asimiladas', 'Exports and similar operations'),
+                                   ('info_isp', '—', '—', 'Ventas con inversión del sujeto pasivo: las declara el cliente (casilla por comprobar)', 'Sales under the reverse charge: declared by the customer (box to be checked)'),   -- 0134
                                    ('info_ns', '120', '47', 'Operaciones no sujetas por reglas de localización', 'Not subject (place-of-supply rules)')) as x(k, b303, b420, c, ce) loop
       select coalesce(sum(base), 0) into v_x from jsonb_to_recordset(v_l) as tf_lines(kind text, rate numeric, base numeric, quota numeric) where kind = r.k;
-      if v_x = 0 or (v_form = '420' and r.b420 = '—') then continue; end if;
+      if v_x = 0 or (v_form = '420' and r.b420 = '—' and r.k <> 'info_isp') then continue; end if;
       v_out := v_out || jsonb_build_array(erp.tf_row(500 + v_n, 'informacion', case v_form when '303' then r.b303 else r.b420 end, r.c, r.ce, 'base', v_x));
       v_n := v_n + 1;
     end loop;
@@ -202,9 +203,10 @@ begin
                                    ('info_exp', '104', '122', 'Exportaciones y otras operaciones exentas con derecho a deducción', 'Exports and other exempt operations with deduction'),
                                    ('info_exempt', '105', '126', 'Operaciones exentas sin derecho a deducción', 'Exempt operations without deduction'),
                                    ('info_re_retail', '102', '—', 'Operaciones en régimen especial del recargo de equivalencia', 'Operations under the equivalence surcharge regime'),
+                                   ('info_isp', '—', '—', 'Ventas con inversión del sujeto pasivo (casilla por comprobar)', 'Sales under the reverse charge (box to be checked)'),   -- 0134
                                    ('info_ns', '110', '—', 'Operaciones no sujetas por reglas de localización', 'Not subject (place-of-supply rules)')) as x(k, b390, b425, c, ce) loop
       select coalesce(sum(base), 0) into v_y from jsonb_to_recordset(v_l) as tf_lines(kind text, rate numeric, base numeric, quota numeric) where kind = r.k;
-      if v_y = 0 or (v_form = '425' and r.b425 = '—') then continue; end if;
+      if v_y = 0 or (v_form = '425' and r.b425 = '—' and r.k <> 'info_isp') then continue; end if;
       v_out := v_out || jsonb_build_array(erp.tf_row(610 + v_n, 'volumen', case v_form when '390' then r.b390 else r.b425 end, r.c, r.ce, 'base', v_y));
       v_n := v_n + 1; v_x := v_x + v_y;
     end loop;

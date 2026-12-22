@@ -124,6 +124,13 @@ La lista completa de funciones, por áreas. Antes estaba en el README. Volver al
   (694 / 490 / 794 y 650), provisiones (141 / 142 / 529 / 499 y 795), deterioro del inmovilizado (69x / 29x / 79x, con la
   amortización recalculada), inventario del cierre (61x / 71x y 39x) y un **asistente de cierre** con los quince pasos en
   orden, con los avisos fiscales del Impuesto sobre Sociedades (arts. 13.1 y 104 LIS).
+- **Corregir otro año** (Ajustes de cierre; v0.98.0, ADR 0109): un **error** de un año cerrado o un **cambio de criterio** va a
+  reservas (113 o 121), neto de su impuesto, y no toca la PyG. El método del almacén (FIFO o precio medio) calcula solo la
+  diferencia. Un **cambio de estimación** (vida útil o valor residual) solo cambia la amortización futura. Todo se puede deshacer.
+- **Hechos posteriores** (v0.98.0): si ya existía el 31-12, ajusta las cuentas; si es nuevo, solo sale en la memoria. Hasta
+  la formulación (tres meses, art. 253 LSC).
+- **Partes vinculadas** (v0.98.0): la factura se registra a valor de mercado y la diferencia va a la 113. La memoria las lista y
+  avisa al pasar de 250.000 € con la misma persona en el año. No hace el modelo 232.
 - **Nóminas**: empleados ficticios, tipos de cotización del año (2026: Orden PJC/297/2026), recibo de salarios
   con la base de cotización y la prorrata de las pagas extra (art. 147 LGSS), asiento 640 / 642 contra 476 / 4751 / 465
   con las pagas devengadas cada mes, pago del líquido y de los seguros sociales, y el IRPF de las nóminas en el

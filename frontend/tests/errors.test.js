@@ -83,4 +83,9 @@ describe('friendlyError · errores de la base de datos en lenguaje claro', () =>
     const msg = 'Account 46500001 is controlled by payroll: register it from that screen (or switch the company to guided mode)'
     expect(friendlyError(msg, tEs, 'es').to).toBe('payroll')
   })
+  it('Financiera IV (v0.98.0): qué pasa y dónde se arregla', () => {
+    expect(friendlyError('Fiscal year 2027 is still open: correct the entry itself, not the reserves', tEs, 'es').title).toBe('El año 2027 aún está abierto')
+    expect(friendlyError('This entry belongs to a subsequent event: undo it from its screen', tEs, 'es').to).toBe('subsequent')
+    expect(friendlyError('The method of the warehouse was already changed from 2027-01-01', tEs, 'es').title).toMatch(/ya se cambió/)
+  })
 })

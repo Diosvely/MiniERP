@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.load_case · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0066_complete_case 0067_case_screen 0111_process_costing 0121_job_order_costing 0131_retail_case 0132_hotel_case 0133_online_store_case 0134_construction_case 0135_advisory_case   →   la vigente es la de 0135_advisory_case
+-- Definida en: 0066_complete_case 0067_case_screen 0111_process_costing 0121_job_order_costing 0131_retail_case 0132_hotel_case 0133_online_store_case 0134_construction_case 0135_advisory_case 0137_errors_estimates_related   →   la vigente es la de 0137_errors_estimates_related
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.load_case(p_company uuid, p_case text DEFAULT 'taller_atlantico'::text, p_mode text DEFAULT 'full'::text)
@@ -86,8 +86,11 @@ begin
   if p_case = 'salsas_laurisilva' then
     update erp.companies set case_key = p_case, case_mode = p_mode, industry = 'manufacturing' where id = e;
     perform erp.cost_case_salsas(e, p_mode);
+    -- 0137 · v0.98.0: el cierre de 2026 y lo que pasa después se cargan por tandas (erp.case_continue)
+    perform erp.fin4_case_start(e, p_mode);
     return jsonb_build_object('company_id', e, 'case', p_case, 'mode', p_mode,
-      'entries', (select count(*) from erp.journal_entries j where j.company_id = e and j.status = 'posted'));
+      'entries', (select count(*) from erp.journal_entries j where j.company_id = e and j.status = 'posted'),
+      'left', (select greatest(l.last_month - l.next_month + 1, 0) from erp.case_loads l where l.company_id = e));
   end if;
 
   -- Preparación: ejercicios, impuestos, retenciones, cuentas y terceros

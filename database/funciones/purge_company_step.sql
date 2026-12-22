@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.purge_company_step · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0072_temporary_companies 0103_treasury_accounts_transfers_advances 0105_bank_reconciliation 0106_bills_portfolio 0110_annual_report_notes 0111_process_costing   →   la vigente es la de 0111_process_costing
+-- Definida en: 0072_temporary_companies 0103_treasury_accounts_transfers_advances 0105_bank_reconciliation 0106_bills_portfolio 0110_annual_report_notes 0111_process_costing 0137_errors_estimates_related   →   la vigente es la de 0137_errors_estimates_related
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.purge_company_step(p_company uuid, p_batch integer DEFAULT 5000)
@@ -17,6 +17,10 @@ begin
   perform set_config('erp.deleting_company', 'on', true);   -- solo dura esta transacción
 
   -- Documentos que apuntan a asientos (en la primera tanda; en las siguientes ya no hay nada)
+  delete from erp.subsequent_events      where company_id = p_company;   -- v0.98.0
+  delete from erp.prior_period_adjustments where company_id = p_company; -- v0.98.0 (lo imputado y el cambio de método, en cascada)
+  delete from erp.related_party_operations where company_id = p_company; -- v0.98.0
+  delete from erp.related_parties        where company_id = p_company;   -- v0.98.0
   delete from erp.cost_months            where company_id = p_company;   -- v0.72.0 (el parte y la valoración, en cascada)
   delete from erp.cost_centers           where company_id = p_company;   -- v0.72.0
   delete from erp.cost_products          where company_id = p_company;   -- v0.72.0

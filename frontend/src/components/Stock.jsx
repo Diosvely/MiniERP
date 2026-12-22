@@ -151,13 +151,14 @@ function StockStart({ company, canWrite, onDone }) {
   )
 }
 
-const KIND_ICON = { purchase: '＋', issue: '−', return: '↩', count: '⚖' }
+const KIND_ICON = { purchase: '＋', issue: '−', return: '↩', count: '⚖', method_change: '⇄' }
 
 // El nombre de un movimiento: «Compra», «Vale al centro 02», «Devolución del centro 02», «Recuento: 255 kg (−5 kg)»
 function moveLabel(x, t, language, unit) {
   if (x.kind === 'issue' && x.order) return t('stock.issueOrder').replace('{o}', x.order).replace('{c}', x.center)   // v0.82.0
   if (x.kind === 'issue') return t('stock.mv.issue').replace('{c}', x.center)
   if (x.kind === 'return') return t('stock.mv.return').replace('{c}', x.center)
+  if (x.kind === 'method_change') return t('stock.mv.method_change').replace('{m}', t(`stock.method.${x.method}`))   // v0.98.0
   if (x.kind === 'count') {
     return t('stock.mv.count').replace('{q}', quantity(x.qty_input, language)).replace('{u}', unit)
       .replace('{d}', `${Number(x.qty) > 0 ? '+' : ''}${quantity(x.qty, language)}`)
@@ -210,9 +211,9 @@ function Kardex({ company, material, mat, year, month, method }) {
             <tr className="fila-inicial"><td colSpan={5}>{t('stock.opening')}</td>
               <td className="num">{quantity(tot.opening_qty, language)}</td><td className="num">{m(tot.opening_value)}</td><td /></tr>
             {(data.moves ?? []).map((x) => (
-              <tr key={x.id} className={`mov-${x.kind}`}>
+              <tr key={x.id ?? x.date} className={`mov-${x.kind}`}>
                 <td>{shortDate(x.date)}</td>
-                <td><span aria-hidden="true">{KIND_ICON[x.kind]} </span>{moveLabel(x, t, language, unit)}{x.note ? <small className="ayuda"> · {x.note}</small> : null}</td>
+                <td><span aria-hidden="true">{KIND_ICON[x.kind]} </span>{moveLabel({ method: data.method, ...x }, t, language, unit)}{x.note ? <small className="ayuda"> · {x.note}</small> : null}</td>
                 <td className="num">{Number(x.qty) > 0 ? '+' : ''}{quantity(x.qty, language)}</td>
                 <td className="num">{x.unit_cost != null ? unitMoney(x.unit_cost, language, 6) : ''}</td>
                 <td className="num">{m(x.amount)}</td>
@@ -533,7 +534,7 @@ function Compare({ company, material, mat, year, month, method }) {
               {(data.moves_fifo ?? []).map((x) => (
                 <tr key={x.id}>
                   <td>{shortDate(x.date)}</td>
-                  <td>{moveLabel(x, t, language, unit)} · {quantity(Math.abs(x.qty), language)} {unit}</td>
+                  <td>{moveLabel({ method: data.method, ...x }, t, language, unit)} · {quantity(Math.abs(x.qty), language)} {unit}</td>
                   <td>{x.kind === 'purchase' ? t('stock.newLot') : x.kind === 'return' ? t('stock.backTo').replace('{l}', lotsText(x.lots, (q) => quantity(q, language), (c) => unitMoney(c, language, 6)))
                     : lotsText(x.lots, (q) => quantity(q, language), (c) => unitMoney(c, language, 6)) || '—'}</td>
                   <td className="num">{m(x.amount)}</td>

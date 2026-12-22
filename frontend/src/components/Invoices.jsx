@@ -18,6 +18,7 @@ export default function Invoices({ company, readOnly }) {
   const [open, setOpen] = useState({})   // estado de cobro / pago de cada factura (partidas abiertas, 0035)
   const [fx, setFx] = useState({})       // v0.91.0 · las facturas en divisa: divisa, tipo inicial y en libros, pendiente
   const [fxOpen, setFxOpen] = useState(null)   // la ficha de divisa abierta
+  const [related, setRelated] = useState({})   // v0.98.0 · las facturas con parte vinculada: valor razonable y diferencia
   const [error, setError] = useState('')
 
   // v0.88.0 · leer (sin tocar el estado) y enseñar, por separado: el efecto solo pone en marcha la lectura
@@ -34,6 +35,9 @@ export default function Invoices({ company, readOnly }) {
     const f = await supabase.from('invoices').select('id, currency_code, fx_rate, book_fx_rate, total_amount_fc')
       .eq('company_id', company.id).eq('invoice_type', invoiceType).neq('currency_code', 'EUR')
     if (!f.error) setFx(Object.fromEntries((f.data ?? []).map((x) => [x.id, x])))
+    // v0.98.0 · si la 0137 aún no está en Supabase, igual
+    const r = await supabase.from('related_party_operations').select('invoice_id, fair_value, difference').eq('company_id', company.id)
+    if (!r.error) setRelated(Object.fromEntries((r.data ?? []).map((x) => [x.invoice_id, x])))
   }
   const load = () => read().then(show)
 
@@ -72,6 +76,7 @@ export default function Invoices({ company, readOnly }) {
                 {Number(i.withholding_amount) !== 0 && ` · ${t('withholding')} ${money(i.withholding_amount, language)} · ${invoiceType === 'purchase' ? t('amountToPay') : t('amountToCollect')} ${money(i.amount_due, language)}`}
                 {Number(i.retention_amount) > 0 && ` · ${t('ret.inv.line').replace('{a}', money(i.retention_amount, language)).replace('{d}', shortDate(i.retention_due_date))}`}
                 {Number(i.outlay_amount) > 0 && ` · ${t('srv.inv.line').replace('{a}', money(i.outlay_amount, language)).replace('{b}', money(i.amount_due, language))}`}
+                {related[i.id] && ` · ${t('rel.line').replace('{f}', money(related[i.id].fair_value, language)).replace('{d}', money(Math.abs(related[i.id].difference), language))}`}
                 {i.contract_code && ` · ${t('ret.inv.contract')} ${i.contract_code}`}
                 {' · '}{t('entry')} <Link to={companyPath(company.id, `asiento/${i.fiscal_year}/${i.entry_no}`)} className="num-asiento">{i.entry_no}</Link>
                 {i.document_kind === 'credit_memo' && ` · ${t('corrects')} ${i.corrected_reference ?? i.corrected_invoice_no ?? '—'}`}

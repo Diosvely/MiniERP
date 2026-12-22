@@ -139,8 +139,8 @@ export default function Companies({ session }) {
     let left = Number(data.left ?? 0)
     let entries = Number(data.entries ?? 0)
     while (left > 0) {
-      setLoadingProgress(t('cs.loadingMonths').replace('{n}', left))
-      const r = await supabase.rpc('case_continue', { p_company: data.company_id, p_months: key === 'mareta_alta' ? 2 : 3 })
+      setLoadingProgress(t(key === 'salsas_laurisilva' ? 'cs.loadingSteps' : 'cs.loadingMonths').replace('{n}', left))   // v0.98.0: aquí, por tandas
+      const r = await supabase.rpc('case_continue', { p_company: data.company_id, p_months: key === 'mareta_alta' ? 2 : key === 'salsas_laurisilva' ? 1 : 3 })
       if (r.error) { setLoadingCase(null); setLoadingProgress(''); return notice.error(r.error) }
       left = Number(r.data.left)
       entries = Number(r.data.entries ?? entries)

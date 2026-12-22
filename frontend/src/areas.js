@@ -14,7 +14,7 @@ export const AREAS = [
   { id: 'accounting', groups: [
     { id: 'record', items: ['entries'] },
     { id: 'consult', items: ['journal', 'reports', 'accounts'] },
-    { id: 'close', items: ['adjustments', 'closing'] },   // v0.70.0 · sin accesos ↗: el Balance y la PyG viven en Informes
+    { id: 'close', items: ['adjustments', 'subsequent', 'closing'] },   // v0.70.0 · sin accesos ↗: el Balance y la PyG viven en Informes
   ] },
   { id: 'billing', groups: [
     { id: 'documents', items: ['invoices', 'recurring', 'outlays'] },   // v0.96.0 · facturas periódicas y suplidos (ADR 0107)

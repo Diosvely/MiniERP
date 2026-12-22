@@ -19,6 +19,7 @@ export const SCREENS = [
   { id: 'grants', group: 'menuAccounting' },   // v0.44.0 · subvenciones
   { id: 'assets', group: 'menuAccounting', basic: 'hidden' },
   { id: 'adjustments', group: 'menuAccounting' },
+  { id: 'subsequent', group: 'menuAccounting' },   // v0.98.0 · hechos posteriores al cierre (ADR 0109)
   { id: 'payroll', group: 'menuAccounting' },   // v0.38.0
   { id: 'payroll_agreement', group: 'menuAccounting' },   // v0.77.0 · el convenio por año (ADR 0088)
   { id: 'payroll_hours', group: 'menuAccounting' },       // v0.77.0 · horas por centro de coste

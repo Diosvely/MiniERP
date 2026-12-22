@@ -3447,3 +3447,21 @@ button.importe-tipo { position: relative; }
 .comprobaciones-balance .bien { color: var(--tablero-verde); }
 @media (max-width: 900px) { .balance-dos { grid-template-columns: 1fr; } }
 @media (max-width: 640px) { .meses-fijos th:first-child { max-width: 46vw; white-space: normal; } }
+
+/* v0.98.0 · corregir otro año, hechos posteriores y partes vinculadas (ADR 0109) */
+.boton-opcion { background: var(--tarjeta); color: var(--texto); text-align: left; font-weight: 400; }
+.boton-opcion strong { color: var(--primario); }
+.panel-otro-anio, .vinculada-factura { display: grid; gap: 10px; margin: 12px 0; padding: 12px; border: 1px solid var(--borde); border-radius: 8px; }
+.panel-otro-anio > *, .vinculada-factura > * { margin: 0; min-width: 0; }
+.otro-anio label.casilla, .vinculada-factura label.casilla { display: flex; flex-direction: row; gap: 8px; align-items: flex-start; }
+.otro-anio label.casilla input, .vinculada-factura label.casilla input { width: auto; flex: none; margin-top: 3px; }
+.correcciones li > .acciones { display: flex; flex-wrap: wrap; gap: 8px; }
+.correcciones li > .anular { align-self: stretch; }
+.lineas-correccion { width: 100%; max-width: 34em; }
+.lista-activos .lineas-correccion li { flex-direction: row; justify-content: space-between; gap: 12px; padding: 2px 0; border: 0; }
+.lineas-correccion .num { white-space: nowrap; font-variant-numeric: tabular-nums; }
+:is(.otro-anio, .hechos-posteriores) label.opcion-modo { flex-direction: row; font-size: inherit; color: var(--texto); }
+:is(.otro-anio, .hechos-posteriores) label.opcion-modo input { width: auto; flex: none; }
+.otro-anio .opciones-modo { grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
+.hechos-posteriores { display: grid; gap: 10px; }
+.hechos-posteriores > * { margin-block: 0; min-width: 0; }

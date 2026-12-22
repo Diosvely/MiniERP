@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.corporate_tax_proposals · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0057_corporate_tax 0059_corporate_tax_integration 0061_equity_integration   →   la vigente es la de 0061_equity_integration
+-- Definida en: 0057_corporate_tax 0059_corporate_tax_integration 0061_equity_integration 0137_errors_estimates_related   →   la vigente es la de 0137_errors_estimates_related
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.corporate_tax_proposals(p_company uuid, p_year integer)
@@ -124,6 +124,7 @@ begin
            join erp.journal_lines l on l.entry_id = e.id join erp.gl_accounts g on g.id = l.gl_account_id
            where inv.company_id = p_company and e.fiscal_year_id = v_fy.id and e.status = 'posted' and e.reversed_by is null
              and g.account_no like '113%'
+             and not exists (select 1 from erp.related_party_operations ro where ro.invoice_id = inv.id)   -- 0137: un reparto al socio no es un gasto
            group by inv.id, inv.external_document_no, inv.invoice_no having sum(l.debit - l.credit) > 0 loop
     origin := 'equity_costs'; source_id := i.id; kind := 'permanent'; direction := 'decrease';
     concept := format('Gastos de constitución o ampliación cargados a reservas (113) · factura %s', i.doc);

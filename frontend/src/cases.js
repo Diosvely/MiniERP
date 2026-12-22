@@ -37,6 +37,7 @@ export function progress(steps) {
     total: s.length,
     year: s.filter((x) => x.phase === 'year'),
     closing: s.filter((x) => x.phase === 'closing'),
+    after: s.filter((x) => x.phase === 'after'),   // v0.98.0 · lo que pasa en el ejercicio siguiente
   }
 }
 

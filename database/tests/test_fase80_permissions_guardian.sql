@@ -121,6 +121,13 @@ do $$ declare r record; c uuid; fy uuid; a uuid; begin
   -- v0.97.0 · un presupuesto por motores
   perform erp.save_budget_model(jsonb_build_object('company_id', (select e from public.ctx where k = 'S'), 'year', 2027, 'engine', 'services',
     'assumptions', '{"hours": 100, "rate": 50, "tax": 7}'::jsonb));
+  -- v0.98.0 · una corrección de un error, un cambio de estimación (2026, cerrado) y un hecho posterior (2026, abierto)
+  perform erp.prior_period_adjustment(jsonb_build_object('company_id', (select e from public.ctx where k = 'Z'), 'kind', 'error', 'affected_year', 2026, 'date', '2027-02-01',
+    'description', 'Un error', 'account_no', '485', 'amount', 100));
+  perform erp.estimate_change(jsonb_build_object('asset_id', (select id from erp.fixed_assets where company_id = (select e from public.ctx where k = 'Z') order by code limit 1),
+    'date', '2027-01-01', 'new_life_months', 96, 'reason', 'Durará menos'));
+  perform erp.register_subsequent_event(jsonb_build_object('company_id', (select e from public.ctx where k = 'S'), 'year', 2026, 'event_date', '2027-02-01', 'kind', 'disclosure',
+    'description', 'Una inundación', 'estimated_effect', 10));
   -- una importación empezada (la víctima es miembro: la importa en permanente)
   select * into r from erp.import_start('Importada', 8, 'mainland', 'services', 'sage', 'diario.csv');
   insert into public.ctx values ('I', r.company_id), ('LOTE', r.batch_id);
@@ -181,7 +188,8 @@ insert into public.mapa (param, tabla) values
   ('p_bundle', 'bundles'), ('p_stay', 'stays'),   -- v0.93.0
   ('p_contract', 'contracts'),   -- v0.95.0
   ('p_job', 'service_jobs'),   -- v0.96.0
-  ('p_model', 'budget_models');   -- v0.97.0
+  ('p_model', 'budget_models'),   -- v0.97.0
+  ('p_correction', 'prior_period_adjustments'), ('p_change', 'asset_estimate_changes'), ('p_event', 'subsequent_events');   -- v0.98.0
 -- v0.60.6 (H-079): un justificante de IA de la víctima (erp.ai_refund no debe devolvérselo a otro)
 insert into erp.ai_calls (user_id, used_on) values ('00000000-0000-0000-0000-0000000000b1', current_date);
 update public.mapa m set real = case

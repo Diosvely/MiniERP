@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.invoice_entry_lines · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0011_invoices 0018_withholding_exempt 0019_reverse_charge_surcharge 0020_pro_rata 0041_fixed_assets 0061_equity_integration 0063_financing_integration 0103_treasury_accounts_transfers_advances 0105_bank_reconciliation 0133_online_store_case 0134_construction_case 0135_advisory_case   →   la vigente es la de 0135_advisory_case
+-- Definida en: 0011_invoices 0018_withholding_exempt 0019_reverse_charge_surcharge 0020_pro_rata 0041_fixed_assets 0061_equity_integration 0063_financing_integration 0103_treasury_accounts_transfers_advances 0105_bank_reconciliation 0133_online_store_case 0134_construction_case 0135_advisory_case 0137_errors_estimates_related   →   la vigente es la de 0137_errors_estimates_related
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.invoice_entry_lines(p jsonb)
@@ -98,7 +98,8 @@ begin
     select x.ord::int as n, btrim(x.l->>'account_no') as acc_no, x.l->>'amount' as amount_txt,
            x.l->>'tax_code' as code, nullif(btrim(x.l->>'description'), '') as descr,
            nullif(x.l->>'advance_invoice_id', '')::uuid as adv,   -- 0103: la línea que descuenta un anticipo
-           coalesce((x.l->>'outlay')::boolean, false) as outlay, coalesce((x.l->>'discount')::boolean, false) as discount   -- 0135
+           coalesce((x.l->>'outlay')::boolean, false) as outlay, coalesce((x.l->>'discount')::boolean, false) as discount,   -- 0135
+           coalesce((x.l->>'related_diff')::int, 0) as rel   -- 0137: la diferencia con el valor razonable
     from jsonb_array_elements(p->'lines') with ordinality as x(l, ord)
   loop
     -- 0135 · suplido: ni cuenta, ni impuesto, ni base. Solo cuánto se le pide al cliente de lo que se pagó por él
@@ -110,7 +111,9 @@ begin
       continue;
     end if;
     select * into a from erp.gl_accounts g where g.company_id = v_company and g.account_no = r.acc_no;
-    if not found then
+    if not found and r.rel <> 0 then   -- 0137: en la vista previa la 113 puede no existir aún (se crea al registrar)
+      a.id := null; a.account_no := r.acc_no; a.name := 'Reservas voluntarias'; a.account_type := 'posting'; a.template_account := '113';
+    elsif not found then
       raise exception 'Line %: account % does not exist', r.n, coalesce(r.acc_no, '');
     end if;
     if a.account_type <> 'posting' then
@@ -151,6 +154,7 @@ begin
     -- v0.35.0: la venta de un inmovilizado se factura a su cuenta (20x / 21x / 22x); la baja la hace el módulo
     if v_type = 'sale' and not erp.invoice_is_advance(p) and r.adv is null
        and left(a.account_no, 1) <> '7' and left(a.account_no, 2) not in ('20', '21', '22')
+       and r.rel = 0                         -- 0137
        and a.id is distinct from v_con_acc   -- 0134
        and a.id::text <> v_job_acc           -- 0135: el trabajo en curso, solo desde erp.bill_hours
        -- 0133 · AF-138: el depósito de la apertura (su IGIC se declaró al cobrarlo), solo desde la salida de una estancia
@@ -214,7 +218,8 @@ begin
     end if;
 
     -- Regla del lado: reducen las cuentas 606/608/609 · 706/708/709 y todas las líneas de una rectificativa
-    v_sign := case when v_kind = 'credit_memo'
+    v_sign := case when r.rel <> 0 then r.rel * case when v_kind = 'credit_memo' then -1 else 1 end   -- 0137
+                   when v_kind = 'credit_memo'
                      or a.template_account in ('606', '608', '609', '706', '708', '709')
                      or (v_type = 'sale' and a.account_no like '438%' and not erp.invoice_is_advance(p))   -- 0133
                      or (r.discount and v_job_acc <> '')   -- 0135: el descuento sobre la tarifa

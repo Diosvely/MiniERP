@@ -10,6 +10,7 @@ import Link from './Link'
 import { companyPath } from '../router'
 import ErrorBox from './ErrorBox'
 import { CURRENCIES, fcText, parseRate, rateText } from '../fx'
+import { RELATIONS, amountOf, relatedSplit } from '../restatements'
 
 const emptyLine = () => ({ account_no: '', amount: '', tax_code: '', description: '' })
 // Cuentas que REDUCEN la factura (regla del lado): devoluciones, rappels y pronto pago
@@ -25,6 +26,7 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
     posting_date: '', description: '', corrected_invoice_id: '', corrected_reference: '', withholding_code: '', is_advance: false,
     currency_code: 'EUR', fx_rate: '',   // v0.91.0 · moneda extranjera (ADR 0102)
     retention_pct: '', retention_due_date: '', contract_id: '',   // v0.95.0 · retención de garantía (ADR 0106)
+    related_party: false, relation: 'shareholder_company', fair_value: '',   // v0.98.0 · parte vinculada (ADR 0109)
   })
   const [header, setHeader] = useState(emptyHeader())
   const [lines, setLines] = useState([emptyLine()])
@@ -36,6 +38,7 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
   const [contracts, setContracts] = useState([])   // v0.95.0: contratos abiertos (una subcontrata puede ser de uno)
   const [outlays, setOutlays] = useState([])       // v0.96.0: suplidos pagados por clientes y aún sin pedir (ADR 0107)
   const [outlay, setOutlay] = useState('')
+  const [relatedParties, setRelatedParties] = useState([])   // v0.98.0: quién está marcado como parte vinculada
   const [preview, setPreview] = useState(null)
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
@@ -95,6 +98,12 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
     if (purchase) return
     supabase.rpc('outlays_list', { p_company: company.id }).then(({ data }) => setOutlays((data?.rows ?? []).filter((r) => Number(r.pending) > 0)))
   }, [company.id, purchase, message])
+  // v0.98.0 · las partes vinculadas (sin la 0137 en Supabase, el formulario funciona igual, solo que sin la casilla)
+  const [canRelate, setCanRelate] = useState(false)
+  useEffect(() => {
+    supabase.from('related_parties').select('partner_id, relation').eq('company_id', company.id)
+      .then(({ data, error: e }) => { setCanRelate(!e); setRelatedParties(data ?? []) })
+  }, [company.id, message])
   const outlayPending = purchase ? 0 : outlays.filter((r) => r.partner_id === header.partner_id).reduce((s, r) => s + cents(r.pending), 0) / 100
   // Descontar un anticipo: una línea a su cuenta, con su impuesto y lo que queda pendiente (se puede bajar)
   const deductAdvance = (a) => {
@@ -109,7 +118,8 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
   const choosePartner = (e) => {
     const p = partners.find((x) => x.id === e.target.value)
     setOutlay('')
-    setHeader({ ...header, partner_id: e.target.value,
+    const rel = relatedParties.find((x) => x.partner_id === e.target.value)
+    setHeader({ ...header, partner_id: e.target.value, related_party: Boolean(rel), relation: rel?.relation ?? 'shareholder_company', fair_value: '',
                 withholding_code: purchase ? p?.withholding_code ?? '' : header.withholding_code })
     setPreview(null)
   }
@@ -161,6 +171,10 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
   // v0.96.0 · suplidos: se cobran con la factura, pero no son base ni llevan impuesto ni retención
   const withOutlay = !purchase && header.document_kind === 'invoice' && !header.is_advance && !foreign && outlayPending > 0
   const outlayCents = withOutlay ? cents(outlay) : 0
+  // v0.98.0 · con una parte vinculada, a valor razonable: la diferencia con el precio va a reservas
+  const withRelated = canRelate && !foreign && !(header.is_advance && !credit)
+  const related = withRelated && header.related_party
+  const split = related && amountOf(header.fair_value) > 0 && base !== 0 ? relatedSplit(invoiceType, Math.abs(base) / 100, amountOf(header.fair_value)) : null
   const foreignPartner = partner && partner.tax_territory !== company.tax_territory
   const taxOf = (code) => taxes.find((x) => x.tax_code === code)
   const descr = (x) => (language === 'en' ? x.description_en || x.description : x.description)
@@ -179,6 +193,7 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
       lines: [...usedLines.map((l) => ({ ...l, amount: cents(l.amount) / 100 })), ...(outlayCents > 0 ? [{ outlay: true, amount: outlayCents / 100, description: 'Suplidos' }] : [])],
       currency_code: header.currency_code,
       fx_rate: foreign ? fxRate : 1,
+      related_party: related, relation: related ? header.relation : null, fair_value: related ? amountOf(header.fair_value) || null : null,
     }
   }
 
@@ -391,6 +406,26 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
             <input inputMode="decimal" placeholder="0" value={outlay} onChange={(e) => { setOutlay(e.target.value); setPreview(null) }} />
           </label>
           <button type="button" className="secundario" onClick={() => { setOutlay(String(outlayPending)); setPreview(null) }}>{t('srv.inv.addAll')}</button>
+        </div>
+      )}
+
+      {withRelated && (
+        <div className="vinculada-factura">
+          <label className="casilla">
+            <input type="checkbox" checked={header.related_party} onChange={(e) => { setHeader({ ...header, related_party: e.target.checked }); setPreview(null) }} />
+            {' '}{t('rel.isRelated')}
+          </label>
+          {related && (<>
+            <p className="ayuda">{t(purchase ? 'rel.helpPurchase' : 'rel.helpSale')}</p>
+            <div className="rejilla-cabecera">
+              <label>{t('rel.relation')}
+                <select value={header.relation} onChange={set('relation')}>{RELATIONS.map((r) => <option key={r} value={r}>{t(`rel.relationIs.${r}`)}</option>)}</select>
+              </label>
+              <label>{t('rel.fairValue')}<input inputMode="decimal" value={header.fair_value} onChange={set('fair_value')} /></label>
+            </div>
+            {split && <p className="vista-asiento" role="status">{t(`rel.${split.effect}.${invoiceType}`).replace('{f}', money(split.fair, language)).replace('{d}', money(split.difference, language))}</p>}
+            <p className="ayuda">{t('rel.taxOnPrice').replaceAll('{t}', company.tax_territory === 'canary_islands' ? 'IGIC' : 'IVA')}</p>
+          </>)}
         </div>
       )}
 

@@ -13,6 +13,7 @@ import Reports from './Reports'
 import Checks from './Checks'
 import Assets from './Assets'
 import Adjustments from './Adjustments'
+import SubsequentEvents from './SubsequentEvents'
 import Payroll from './Payroll'
 import PayrollAgreement from './PayrollAgreement'
 import PayrollHours from './PayrollHours'
@@ -377,6 +378,7 @@ export default function CompanyView({ company: base, readOnly, canPublish, isOwn
         {section === 'treasury' && <Treasury company={company} readOnly={readOnly} tab={params[0]} />}
         {section === 'assets' && <Assets company={company} readOnly={readOnly} />}
         {section === 'adjustments' && <Adjustments company={company} readOnly={readOnly} />}
+        {section === 'subsequent' && <SubsequentEvents company={company} readOnly={readOnly} />}
         {section === 'payroll' && <Payroll company={company} readOnly={readOnly} />}
         {section === 'payroll_agreement' && <PayrollAgreement company={company} readOnly={readOnly} />}
         {section === 'payroll_hours' && <PayrollHours company={company} readOnly={readOnly} />}

@@ -1,9 +1,10 @@
 // v0.65.1 · LA MEMORIA (ADR 0077): las cifras de cada nota a partir de erp.memory_data. Los saldos llegan con su signo
 // contable (deudor +, acreedor −); aquí se ponen como se leen en la memoria.
-export const NOTE_KEYS = ['activity', 'basis', 'result', 'policies', 'fixed_assets', 'fin_assets', 'fin_liabilities',
-  'equity', 'tax', 'income', 'grants', 'related', 'other', 'payment_period']
+// v0.98.0 (ADR 0109): comparativos reexpresados y hechos posteriores, y las vinculadas ya con sus operaciones
+export const NOTE_KEYS = ['activity', 'basis', 'comparatives', 'result', 'policies', 'fixed_assets', 'fin_assets', 'fin_liabilities',
+  'equity', 'tax', 'income', 'grants', 'subsequent', 'related', 'other', 'payment_period']
 // Las notas que solo escribe el alumno (sin cifras del ERP)
-export const TEXT_ONLY = ['activity', 'policies', 'related']
+export const TEXT_ONLY = ['activity', 'policies']
 
 const mv = (d, p) => d?.moves?.[p] ?? { opening: 0, debit: 0, credit: 0, closing: 0 }
 const sum = (d, prefixes, f) => prefixes.reduce((s, p) => s + Number(mv(d, p)[f] ?? 0), 0)
@@ -36,5 +37,8 @@ export const EQUITY = [['capital', ['100', '102', '103', '104']], ['reserves', [
 
 export const credit = (d, prefixes, f = 'closing') => r2(-sum(d, prefixes, f))
 export const debit = (d, prefixes, f = 'closing') => r2(sum(d, prefixes, f))
+// Un concepto de los fondos propios al cierre. Los movimientos no llevan el asiento de regularización, así que el resultado
+// del año se suma aparte: sin él, la nota decía 0,00 (arreglado en la v0.98.0)
+export const equityClosing = (d, key, prefixes) => r2(credit(d, prefixes) + (key === 'result' ? Number(d?.pyg?.PD ?? 0) : 0))
 // Gasto o ingreso del año (debe − haber de los asientos normales)
 export const flow = (d, prefixes) => r2(sum(d, prefixes, 'debit') - sum(d, prefixes, 'credit'))

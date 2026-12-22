@@ -2414,6 +2414,16 @@ portada; el glosario, el README y once ADR.
   y si van dos seguidos, uno hacia cada lado. La regla está en `flowLabels` (nomina.js), con su prueba.
 - **Lo aprendido:** un umbral en % no basta en el móvil: 9 % de una barra de 340 px son 30 px, menos que «574,41».
 
+## 2026-12-22 · v0.98.0 · Financiera IV: errores, estimaciones, hechos posteriores y vinculadas
+- **Por qué:** faltaba lo que pasa cuando el año ya está cerrado o a punto de cerrarse. Es la última pieza del plan.
+- **Qué se hizo:** la migración 0137, los pasos 56 a 64 de Salsas Laurisilva (con el cierre de 2026), la fase 121, tres botones
+  en «Ajustes de cierre», la pantalla «Hechos posteriores», la casilla «parte vinculada» y tres notas de la memoria.
+- **Lo aprendido:** el caso no cerraba 2026 en ningún paso, así que el cierre se añadió. El cliente que más debía era
+  Supermercados Ficticios Isleños, con 174.388,60 €: su concurso deja la empresa en pérdidas y con patrimonio neto negativo.
+  Por eso el impuesto del error (600 €) sigue el diseño, pero la pantalla avisa de que en la realidad no se pagaría. Y el caso
+  ya valoraba a precio medio: el cambio de criterio va al revés que en el diseño, de precio medio a FIFO.
+- **Un fallo viejo:** la nota de fondos propios de la memoria enseñaba el resultado del año a 0,00. Se vio en las capturas.
+
 ## 2026-12-22 · v0.97.0 · Presupuesto general por motores
 - **Por qué:** a los cinco casos les faltaba lo mismo, un presupuesto que no fuera de cajas de fábrica.
 - **Qué se hizo:** la migración 0136 (cinco motores, tesorería y balance previsto), el presupuesto de 2027 de cada caso, la fase

@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.audit_lines · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0037_audit_checks 0041_fixed_assets 0043_year_end_adjustments 0045_provisions 0046_asset_impairment 0047_inventory_closing 0049_payroll 0058_corporate_tax_posting 0060_equity_operations 0062_loans 0064_grants 0076_performance 0077_large_companies 0078_company_isolation 0103_treasury_accounts_transfers_advances 0133_online_store_case 0134_construction_case 0135_advisory_case   →   la vigente es la de 0135_advisory_case
+-- Definida en: 0037_audit_checks 0041_fixed_assets 0043_year_end_adjustments 0045_provisions 0046_asset_impairment 0047_inventory_closing 0049_payroll 0058_corporate_tax_posting 0060_equity_operations 0062_loans 0064_grants 0076_performance 0077_large_companies 0078_company_isolation 0103_treasury_accounts_transfers_advances 0133_online_store_case 0134_construction_case 0135_advisory_case 0137_errors_estimates_related   →   la vigente es la de 0137_errors_estimates_related
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.audit_lines(p_company uuid, p_year integer, p_to_date date DEFAULT NULL::date)
@@ -27,6 +27,10 @@ AS $function$
     -- 0134 · v0.95.0: el grado de avance de los contratos y las retenciones de garantía
     union all select x, 4, 'accrual' from erp.contract_months cm, unnest(cm.entry_ids) x where cm.company_id = p_company
     union all select rv.entry_id, 13, 'payment' from erp.retention_moves rv where rv.company_id = p_company
+    -- 0137 · v0.98.0: errores y cambios de criterio (con lo que se imputa después) y hechos posteriores
+    union all select pa.entry_id, 4, 'accrual' from erp.prior_period_adjustments pa where pa.company_id = p_company and pa.entry_id is not null
+    union all select pr2.entry_id, 4, 'accrual' from (select distinct x.entry_id from erp.prior_period_releases x where x.company_id = p_company) pr2
+    union all select x, 4, 'accrual' from erp.subsequent_events se, unnest(se.entry_ids) x where se.company_id = p_company and cardinality(se.impairment_ids) = 0
     -- 0135 · v0.96.0: el trabajo en curso por horas y los suplidos
     union all select x, 4, 'accrual' from erp.job_months jm, unnest(jm.entry_ids) x where jm.company_id = p_company
     union all select ol.entry_id, 13, 'payment' from erp.outlays ol where ol.company_id = p_company

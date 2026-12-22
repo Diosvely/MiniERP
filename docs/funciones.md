@@ -278,6 +278,15 @@ La lista completa de funciones, por áreas. Antes estaba en el README. Volver al
   cuadra y «Ojo»), las 23 normas de valoración y los 6 principios. En Nuevo asiento, el ⓘ de cada línea (o «?») abre
   la ficha en un panel lateral sin perder el asiento.
 
+**Presupuesto general** (Costes › Presupuesto; v0.97.0, ADR 0108)
+- La misma pantalla para una fábrica, un comercio, una tienda online, un hotel, una empresa de servicios o una constructora.
+  Cada negocio estima sus ingresos y costes variables a su manera; los costes fijos, la tesorería y el balance son comunes.
+- **Hipótesis**: un valor para todo el año o uno por mes. Lo que no se escribe sale de los datos reales (ventas del año
+  anterior, facturas periódicas, contratos y habitaciones).
+- **Resultado** mes a mes (en el hotel, con GOP y RevPAR), **tesorería** con el mes más bajo marcado y **balance previsto** a fin
+  de cada mes, con sus comprobaciones. Si falta dinero, sale como necesidad de financiación.
+- Es una previsión de gestión: no crea asientos. No incluye los pagos fraccionados del impuesto sobre sociedades.
+
 **Comercio y hostelería** (v0.92.0, ADR 0103; hotel v0.93.0, ADR 0104; tienda online v0.94.0, ADR 0105; constructora v0.95.0, ADR 0106; asesoría v0.96.0, ADR 0107)
 - **Caja diaria:** un asiento por día con las ventas de cada familia, el IGIC por tipo, el efectivo contado (570), la
   tarjeta neta (572) y su comisión (626); el descuadre va a la 678 o la 778. El resumen entra en el libro registro, así

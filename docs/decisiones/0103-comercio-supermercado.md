@@ -76,7 +76,7 @@ Meses 2 a 12, tal como salen de la regla (sin ajustar nada):
 | Gestión | 0/4 | 3/4 |
 
 Queda con apaño el **presupuesto de comercio**: se puede hacer con el presupuesto de costes (por familias como
-productos), pero no tiene pantalla propia.
+productos), pero no tiene pantalla propia. **Desde la v0.97.0 está cubierto** (ADR 0108).
 
 ## Cómo explicarlo
 

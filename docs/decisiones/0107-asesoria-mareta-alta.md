@@ -106,7 +106,7 @@ ese margen. En la revisión ya cobrada, con el descuento, el margen baja del 51 
 | 12 | Coste por hora | no | **cubierta** (P4) |
 | 13 | Rentabilidad por cliente y capacidad ociosa | no | **cubierta** (P4) |
 | 14 | Utilización y realización | no | **cubierta** (P4) |
-| 15 | Presupuesto | con apaño | con apaño |
+| 15 | Presupuesto | con apaño | con apaño (**cubierta** desde la v0.97.0, ADR 0108) |
 | 16 | Cierre e impuesto sobre sociedades | cubierta | cubierta |
 
 | Parte | Antes | Después |
@@ -129,6 +129,7 @@ Sumado con lo que dejó escrito cada caso en su ADR (0103 a 0107), no con la pre
 | **Los cinco** | **39 / 83 (47 %)** | **78 / 83 (94 %)** | **37 → 61 de 61 (61 % → 100 %)** | **2 → 17 de 22 (9 % → 77 %)** |
 
 Las cinco que faltan son la misma, una por caso: el **presupuesto** de un negocio que no es una fábrica.
+**Desde la v0.97.0 están cubiertas: 83 de 83** (ADR 0108).
 
 El medidor cuenta operaciones, no dice que el criterio esté validado. Lo pendiente de validar está en cada ADR.
 

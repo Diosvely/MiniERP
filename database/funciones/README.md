@@ -1,6 +1,6 @@
 # Funciones del esquema erp (versión vigente)
 
-Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0135`.
+Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0136`.
 No se edita a mano: el código fuente son las migraciones. Esto es para **estudiar** cada función en su forma
 actual sin rastrear sus redefiniciones.
 
@@ -9,7 +9,7 @@ actual sin rastrear sus redefiniciones.
 - **Tipo:** *invoker* (se ejecuta con los permisos de quien llama: manda la RLS), *security definer* (con los del
   dueño: comprueba ella misma los permisos) o *trigger*.
 
-751 funciones.
+774 funciones.
 
 | Función | Versiones | Vigente en | Tipo |
 |---|---|---|---|
@@ -79,6 +79,11 @@ actual sin rastrear sus redefiniciones.
 | [`bill_unpaid`](bill_unpaid.sql) | 3 | 0127_closing_cleanup | security definer |
 | [`bill_unpaid_account`](bill_unpaid_account.sql) | 1 | 0127_closing_cleanup | security definer |
 | [`bills_risk`](bills_risk.sql) | 1 | 0107_bills_discount_factoring | security definer |
+| [`budget_at`](budget_at.sql) | 1 | 0136_budget_engines | invoker |
+| [`budget_balance`](budget_balance.sql) | 1 | 0136_budget_engines | security definer |
+| [`budget_build`](budget_build.sql) | 1 | 0136_budget_engines | security definer |
+| [`budget_case_assumptions`](budget_case_assumptions.sql) | 1 | 0136_budget_engines | invoker |
+| [`budget_case_model`](budget_case_model.sql) | 1 | 0136_budget_engines | security definer |
 | [`budget_cash`](budget_cash.sql) | 1 | 0124_master_budget | security definer |
 | [`budget_cash_at`](budget_cash_at.sql) | 1 | 0124_master_budget | security definer |
 | [`budget_cash_build`](budget_cash_build.sql) | 2 | 0125_management_forecast | security definer |
@@ -88,10 +93,27 @@ actual sin rastrear sus redefiniciones.
 | [`budget_cash_row`](budget_cash_row.sql) | 1 | 0124_master_budget | invoker |
 | [`budget_cash_rule_defaults`](budget_cash_rule_defaults.sql) | 2 | 0125_management_forecast | invoker |
 | [`budget_cash_rules_of`](budget_cash_rules_of.sql) | 1 | 0124_master_budget | security definer |
+| [`budget_check_assumptions`](budget_check_assumptions.sql) | 1 | 0136_budget_engines | invoker |
+| [`budget_check_engine`](budget_check_engine.sql) | 1 | 0136_budget_engines | security definer |
+| [`budget_check_range`](budget_check_range.sql) | 1 | 0136_budget_engines | invoker |
+| [`budget_due`](budget_due.sql) | 1 | 0136_budget_engines | invoker |
+| [`budget_engine_construction`](budget_engine_construction.sql) | 1 | 0136_budget_engines | security definer |
+| [`budget_engine_hotel`](budget_engine_hotel.sql) | 1 | 0136_budget_engines | security definer |
+| [`budget_engine_online`](budget_engine_online.sql) | 1 | 0136_budget_engines | security definer |
+| [`budget_engine_retail`](budget_engine_retail.sql) | 1 | 0136_budget_engines | security definer |
+| [`budget_engine_services`](budget_engine_services.sql) | 1 | 0136_budget_engines | security definer |
 | [`budget_flexible`](budget_flexible.sql) | 1 | 0124_master_budget | security definer |
 | [`budget_get`](budget_get.sql) | 1 | 0115_budget | security definer |
+| [`budget_items_at`](budget_items_at.sql) | 1 | 0136_budget_engines | security definer |
 | [`budget_lines_guard`](budget_lines_guard.sql) | 1 | 0115_budget | trigger |
+| [`budget_model_cash`](budget_model_cash.sql) | 1 | 0136_budget_engines | security definer |
+| [`budget_model_defaults`](budget_model_defaults.sql) | 1 | 0136_budget_engines | security definer |
+| [`budget_model_fill`](budget_model_fill.sql) | 1 | 0136_budget_engines | security definer |
+| [`budget_model_get`](budget_model_get.sql) | 1 | 0136_budget_engines | security definer |
+| [`budget_model_kpis`](budget_model_kpis.sql) | 1 | 0136_budget_engines | security definer |
 | [`budget_month_variance`](budget_month_variance.sql) | 2 | 0119_labour_variance | security definer |
+| [`budget_opening`](budget_opening.sql) | 1 | 0136_budget_engines | security definer |
+| [`budget_part`](budget_part.sql) | 1 | 0136_budget_engines | invoker |
 | [`budget_pyg`](budget_pyg.sql) | 1 | 0115_budget | security definer |
 | [`budget_sales_lines`](budget_sales_lines.sql) | 1 | 0115_budget | security definer |
 | [`budget_vs_actual`](budget_vs_actual.sql) | 1 | 0115_budget | security definer |
@@ -122,7 +144,7 @@ actual sin rastrear sus redefiniciones.
 | [`card_fee`](card_fee.sql) | 1 | 0131_retail_case | invoker |
 | [`case_balance`](case_balance.sql) | 1 | 0066_complete_case | invoker |
 | [`case_compare`](case_compare.sql) | 3 | 0068_case_labels | invoker |
-| [`case_continue`](case_continue.sql) | 5 | 0135_advisory_case | security definer |
+| [`case_continue`](case_continue.sql) | 6 | 0136_budget_engines | security definer |
 | [`case_entry`](case_entry.sql) | 1 | 0066_complete_case | invoker |
 | [`case_invoice`](case_invoice.sql) | 1 | 0066_complete_case | invoker |
 | [`case_mark`](case_mark.sql) | 1 | 0067_case_screen | security definer |
@@ -588,6 +610,7 @@ actual sin rastrear sus redefiniciones.
 | [`save_budget`](save_budget.sql) | 1 | 0115_budget | security definer |
 | [`save_budget_cash_opening`](save_budget_cash_opening.sql) | 1 | 0124_master_budget | security definer |
 | [`save_budget_cash_rules`](save_budget_cash_rules.sql) | 2 | 0125_management_forecast | security definer |
+| [`save_budget_model`](save_budget_model.sql) | 1 | 0136_budget_engines | security definer |
 | [`save_bundle`](save_bundle.sql) | 1 | 0132_hotel_case | security definer |
 | [`save_business_facts`](save_business_facts.sql) | 5 | 0135_advisory_case | security definer |
 | [`save_cash_account`](save_cash_account.sql) | 1 | 0103_treasury_accounts_transfers_advances | security definer |

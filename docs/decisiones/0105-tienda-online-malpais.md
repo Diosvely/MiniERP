@@ -88,7 +88,7 @@ sale algo mejor de lo que fue. No se ha tocado: si hay que provisionar el porte,
 | 10 | Publicidad y programa | cubierta | cubierta |
 | 11 | Margen por canal | cubierta | cubierta |
 | 12 | Contribución por pedido e indicadores | no | **cubierta** (E4) |
-| 13 | Presupuesto | con apaño | con apaño |
+| 13 | Presupuesto | con apaño | con apaño (**cubierta** desde la v0.97.0, ADR 0108) |
 | 14 | Cierre e impuesto sobre sociedades | cubierta | cubierta |
 | 15 | Nómina | cubierta | cubierta |
 

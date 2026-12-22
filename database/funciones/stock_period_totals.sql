@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.stock_period_totals · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0120_stock_kardex   →   la vigente es la de 0120_stock_kardex
+-- Definida en: 0120_stock_kardex 0137_errors_estimates_related   →   la vigente es la de 0137_errors_estimates_related
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.stock_period_totals(p_rows jsonb, p_from date, p_to date)
@@ -10,7 +10,8 @@ CREATE OR REPLACE FUNCTION erp.stock_period_totals(p_rows jsonb, p_from date, p_
 AS $function$
   with r as (select x, (x->>'date')::date as d, x->>'kind' as k, (x->>'amount')::numeric as a, (x->>'qty')::numeric as q
              from jsonb_array_elements(coalesce(p_rows, '[]')) x),
-  op as (select x from r where d < p_from order by d desc, (x->>'n')::int desc limit 1),
+  op as (select x from r where d < p_from or (d = p_from and k = 'method_change')   -- 0137: el cambio de criterio, en el saldo inicial
+         order by d desc, (x->>'n')::int desc limit 1),
   cl as (select x from r where d <= p_to order by d desc, (x->>'n')::int desc limit 1)
   select jsonb_build_object(
     'opening_qty', coalesce((select (x->>'balance_qty')::numeric from op), 0),

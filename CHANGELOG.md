@@ -2,6 +2,25 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [0.98.0] - 2026-12-22
+### Añadido
+- **Financiera IV** (ADR 0109, diseño v0.98.0; criterios AF-145, pendientes de validar):
+  - **errores de otro año y cambios de criterio** (`erp.prior_period_adjustment`, `erp.inventory_method_change`): contra
+    reservas (113 o 121) y netos de impuesto (4752 / 4709). Lo que es de meses futuros se reparte con
+    `erp.prior_period_release`;
+  - **cambios de estimación** (`erp.estimate_change`): nueva vida útil o valor residual, solo de aquí en adelante;
+  - **hechos posteriores al cierre** (`erp.register_subsequent_event`, `erp.formulate_accounts`): ajustan las cuentas o solo
+    van a la memoria, hasta que se formulan (tres meses como mucho);
+  - **partes vinculadas**: la factura va a valor de mercado y la diferencia con el precio, a reservas (113).
+- «Ajustes de cierre» tiene tres botones nuevos, cada uno con lo que lo distingue de los otros dos. Pantalla nueva «Hechos
+  posteriores», con la pregunta «¿Esto ya existía el 31-12?». Casilla «parte vinculada» en las facturas.
+- Memoria: notas «Hechos posteriores al cierre» y «Comparación con el año anterior», y las operaciones vinculadas con sus
+  cifras.
+- Caso Salsas Laurisilva: pasos 56 a 64. En el modo completo, 2026 queda cerrado y se ve qué pasa en 2027.
+- Migración **0137**; pruebas **fase 121** y `tests/restatements.test.js`. La fase 80 (permisos) conoce los parámetros nuevos.
+### Corregido
+- Memoria, nota «Fondos propios»: el resultado del año salía a 0,00 en el saldo final. Con su prueba.
+
 ## [0.97.0] - 2026-12-22
 ### Añadido
 - **Presupuesto general por motores** (ADR 0108, diseño v0.97.0): comercio, tienda online, hotel, servicios y obra, además de

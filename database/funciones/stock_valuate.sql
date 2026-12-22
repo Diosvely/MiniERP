@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.stock_valuate · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0120_stock_kardex   →   la vigente es la de 0120_stock_kardex
+-- Definida en: 0120_stock_kardex 0137_errors_estimates_related   →   la vigente es la de 0137_errors_estimates_related
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.stock_valuate(p_material uuid, p_method text DEFAULT NULL::text)
@@ -12,7 +12,7 @@ CREATE OR REPLACE FUNCTION erp.stock_valuate(p_material uuid, p_method text DEFA
 AS $function$
 #variable_conflict use_variable
 declare
-  r record; v_co uuid; v_method text; v_new text; v_year int;
+  r record; chg record; v_co uuid; v_method text; v_new text; v_year int;
   bq numeric := 0; bv numeric := 0; av numeric;
   l_id uuid[] := '{}'; l_date date[] := '{}'; l_cost numeric[] := '{}'; l_left numeric[] := '{}'; l_in numeric[] := '{}';
   taken jsonb := '{}'; tk jsonb; e jsonb; out_lots jsonb;
@@ -20,12 +20,19 @@ declare
 begin
   select m.company_id into v_co from erp.materials m where m.id = p_material;
   if v_co is null then return; end if;
-  for r in select * from erp.stock_moves sm where sm.material_id = p_material order by sm.move_date, sm.seq loop
+  -- 0137: los movimientos y, si hubo un cambio de criterio, su fila del 1 de enero (con el método nuevo en r.new_method)
+  for r in select sm.id, sm.move_date, sm.kind, sm.seq, sm.qty_input, sm.amount_input, sm.return_of, null::text as new_method
+           from erp.stock_moves sm where sm.material_id = p_material
+           union all
+           select null, make_date(c.year, 1, 1), 'method_change', 0, null, null, null, c.method
+           from erp.stock_method_changes c where c.company_id = v_co and p_method is null
+           order by 2, 8 nulls last, 4 loop
+    continue when r.kind = 'method_change' and v_year is null;   -- aún no había nada en el almacén
     -- El método del año (al cambiar de año con otro método, el saldo pasa entero de uno a otro)
     if v_year is distinct from extract(year from r.move_date)::int then
       v_year := extract(year from r.move_date)::int;
       v_new := coalesce(p_method, erp.stock_method(v_co, v_year));
-      if v_method is not null and v_new <> v_method and bq > 0 then
+      if v_method is not null and v_new <> v_method and bq > 0 and r.kind <> 'method_change' then
         if v_new = 'fifo' then
           l_id := array[null::uuid]; l_date := array[make_date(v_year, 1, 1)]; l_cost := array[round(bv / bq, 6)];
           l_left := array[bq]; l_in := array[bq];
@@ -38,7 +45,21 @@ begin
     end if;
 
     out_lots := null; a := 0; uc := null;
-    if r.kind = 'purchase' then
+    if r.kind = 'method_change' then
+      -- 0137 · cambio de criterio: el saldo pasa a ser el que habría con el método nuevo desde el principio
+      select x.balance_value as bv, x.avg_cost as av, x.state as st into chg
+      from erp.stock_valuate(p_material, r.new_method) with ordinality x where x.move_date < r.move_date order by x.ordinality desc limit 1;
+      q := 0; a := chg.bv - bv; bv := chg.bv; taken := '{}';
+      l_id := '{}'; l_date := '{}'; l_cost := '{}'; l_left := '{}'; l_in := '{}';
+      if v_method = 'fifo' then
+        select coalesce(array_agg(nullif(s->>'move_id', '')::uuid order by (s->>'lot')::int), '{}'), coalesce(array_agg((s->>'date')::date order by (s->>'lot')::int), '{}'),
+               coalesce(array_agg((s->>'cost')::numeric order by (s->>'lot')::int), '{}'), coalesce(array_agg((s->>'qty')::numeric order by (s->>'lot')::int), '{}'),
+               coalesce(array_agg((s->>'qty_in')::numeric order by (s->>'lot')::int), '{}')
+          into l_id, l_date, l_cost, l_left, l_in
+        from jsonb_array_elements(chg.st) s;
+      else av := chg.av; end if;
+
+    elsif r.kind = 'purchase' then
       q := r.qty_input; a := r.amount_input; uc := round(a / q, 6);
       if v_method = 'average' then
         av := case when bq <= 0 or av is null then uc else round((bq * av + a) / (bq + q), 6) end;

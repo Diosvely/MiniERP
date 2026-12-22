@@ -105,6 +105,10 @@ export default function CaseStudy({ company }) {
         <ol className="pasos-cierre">{pr.year.map(step)}</ol>
         <h3>{t('cs.closingTitle')}</h3>
         <ol className="pasos-cierre">{pr.closing.map(step)}</ol>
+        {pr.after.length > 0 && (<>
+          <h3>{t('cs.afterTitle').replace('{y}', year + 1)}</h3>
+          <ol className="pasos-cierre">{pr.after.map(step)}</ol>
+        </>)}
       </section>
 
       <section className="tarjeta">

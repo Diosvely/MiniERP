@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.memory_data · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0110_annual_report_notes   →   la vigente es la de 0110_annual_report_notes
+-- Definida en: 0110_annual_report_notes 0137_errors_estimates_related   →   la vigente es la de 0137_errors_estimates_related
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.memory_data(p_company uuid, p_year integer)
@@ -18,6 +18,7 @@ declare
   mv    jsonb;
   v_dist jsonb;
   v_staff numeric;
+  v_new jsonb;   -- 0137
   v_paid numeric; v_paid_days numeric; v_pend numeric; v_pend_days numeric;
 begin
   if not erp.can_report(p_company) then raise exception 'Not allowed to read this company'; end if;
@@ -71,7 +72,22 @@ begin
   from erp.open_items(p_company, v_fy.ending_date) o join erp.invoices i on i.id = o.invoice_id
   where o.invoice_type = 'purchase' and o.pending > 0;
 
-  return jsonb_build_object(
+  -- 0137 · v0.98.0: hechos posteriores, partes vinculadas, comparativos reexpresados y cambios de estimación
+  v_new := jsonb_build_object(
+    'subsequent', coalesce((select jsonb_agg(jsonb_build_object('date', s.event_date, 'description', s.description, 'kind', s.kind, 'effect', s.estimated_effect,
+        'notes', s.notes, 'partner', (select bp.name from erp.business_partners bp where bp.id = s.partner_id)) order by s.event_date, s.created_at)
+      from erp.subsequent_events s where s.company_id = p_company and s.year = p_year and s.status = 'active'), '[]'),
+    'formulated_on', (select f.formulated_on from erp.accounts_formulations f where f.company_id = p_company and f.year = p_year),
+    'related', erp.related_party_summary(p_company, p_year),
+    'restatements', coalesce((select jsonb_agg(jsonb_build_object('code', a.code, 'kind', a.kind, 'affected_year', a.affected_year, 'date', a.adjustment_date,
+        'description', a.description, 'gross', a.gross, 'tax', a.tax, 'net', a.net, 'restate', a.restate_comparatives) order by a.code)
+      from erp.prior_period_adjustments a where a.company_id = p_company and a.status = 'active' and a.adjustment_date between v_fy.starting_date and v_fy.ending_date), '[]'),
+    'estimates', coalesce((select jsonb_agg(jsonb_build_object('asset', fa.name, 'date', c.effective_date, 'old_life_months', c.old_life_months, 'new_life_months', c.new_life_months,
+        'old_residual', c.old_residual, 'new_residual', c.new_residual, 'old_monthly', c.old_monthly, 'new_monthly', c.new_monthly, 'reason', c.reason) order by c.effective_date, fa.code)
+      from erp.asset_estimate_changes c join erp.fixed_assets fa on fa.id = c.asset_id
+      where c.company_id = p_company and c.effective_date between v_fy.starting_date and v_fy.ending_date), '[]'));
+
+  return v_new || jsonb_build_object(
     'company', jsonb_build_object('name', v_co.name, 'vat_no', v_co.vat_registration_no, 'legal_form', v_co.legal_form,
                                   'currency', v_co.currency_code, 'territory', v_co.tax_territory),
     'year', p_year, 'starting_date', v_fy.starting_date, 'ending_date', v_fy.ending_date, 'status', v_fy.status,

@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.case_continue · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0131_retail_case 0132_hotel_case 0133_online_store_case 0134_construction_case 0135_advisory_case 0136_budget_engines   →   la vigente es la de 0136_budget_engines
+-- Definida en: 0131_retail_case 0132_hotel_case 0133_online_store_case 0134_construction_case 0135_advisory_case 0136_budget_engines 0137_errors_estimates_related   →   la vigente es la de 0137_errors_estimates_related
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.case_continue(p_company uuid, p_months integer DEFAULT 1)
@@ -22,6 +22,7 @@ begin
     elsif l.case_key = 'malpais_cosmetica' then perform erp.online_case_month(p_company, l.next_month, l.mode);   -- v0.94.0
     elsif l.case_key = 'jable_oscuro' then perform erp.construction_case_month(p_company, l.next_month, l.mode);   -- v0.95.0
     elsif l.case_key = 'mareta_alta' then perform erp.advisory_case_month(p_company, l.next_month, l.mode);   -- v0.96.0
+    elsif l.case_key = 'salsas_laurisilva' then perform erp.fin4_case_stage(p_company, l.next_month, l.mode);   -- v0.98.0: por tandas
     else raise exception 'Case % does not load by months', l.case_key; end if;
     l.next_month := l.next_month + 1; i := i + 1;
   end loop;

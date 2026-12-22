@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.post_invoice · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0011_invoices 0018_withholding_exempt 0019_reverse_charge_surcharge 0020_pro_rata 0103_treasury_accounts_transfers_advances 0105_bank_reconciliation 0120_stock_kardex 0125_management_forecast 0130_foreign_currency 0134_construction_case 0135_advisory_case   →   la vigente es la de 0135_advisory_case
+-- Definida en: 0011_invoices 0018_withholding_exempt 0019_reverse_charge_surcharge 0020_pro_rata 0103_treasury_accounts_transfers_advances 0105_bank_reconciliation 0120_stock_kardex 0125_management_forecast 0130_foreign_currency 0134_construction_case 0135_advisory_case 0137_errors_estimates_related   →   la vigente es la de 0137_errors_estimates_related
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.post_invoice(p jsonb)
@@ -44,6 +44,9 @@ declare
 begin
   -- 0130 · v0.91.0: en divisa, cada línea se pasa a euros al tipo del día (importe en divisa / tipo, al céntimo) y desde
   -- ahí todo sigue igual: el IGIC o el IVA se calcula sobre la base en euros. En euros no cambia nada (tipo 1).
+  -- 0137 · v0.98.0: con parte vinculada, las líneas van a valor razonable y la diferencia a reservas (113)
+  p := erp.related_invoice_payload(p);
+  if p ? 'related_price' then perform erp.related_account(v_company); end if;
   p := erp.fx_invoice_payload(p);
   v_cur := p->>'currency_code'; v_rate := (p->>'fx_rate')::numeric;
   if not erp.can_write(v_company) then
@@ -71,6 +74,9 @@ begin
       if c.id is null or c.company_id <> v_company or c.partner_id <> v_partner.id
          or c.invoice_type <> v_type or c.document_kind <> 'invoice' then
         raise exception 'The corrected invoice must be an invoice of the same partner';
+      end if;
+      if not p ? 'related_price' and exists (select 1 from erp.related_party_operations o where o.invoice_id = v_corr) then   -- 0137
+        raise exception 'Invoice % is with a related party: tick the box and write the fair value here too', c.invoice_no;
       end if;
       if c.currency_code <> v_cur then   -- 0130
         raise exception 'The credit memo must be in the currency of the invoice it corrects (%)', c.currency_code;
@@ -197,6 +203,7 @@ begin
                                         deductible boolean, deductible_amount numeric);
   if v_ret is not null then perform erp.retention_register(v_inv); end if;   -- 0134
   if v_outlay > 0 then perform erp.outlay_register(v_inv); end if;   -- 0135
+  if p ? 'related_price' then perform erp.related_register(v_inv, p); end if;   -- 0137
   -- 0120 · la factura de compra con material crea su entrada en el kárdex
   if exists (select 1 from jsonb_array_elements(coalesce(p->'lines', '[]')) x where nullif(btrim(x->>'material'), '') is not null) then
     perform erp.stock_invoice_lines(v_inv, p);

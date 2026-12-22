@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.run_audit_checks · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0037_audit_checks 0039_review_fixes 0042_assets_integration 0044_adjustments_integration 0046_asset_impairment 0048_closing_integration 0050_payroll_integration 0053_forms_integration 0061_equity_integration 0063_financing_integration 0065_grants_integration 0077_large_companies 0078_company_isolation 0079_checks_relevant_lines 0095_equity_and_company_rules 0103_treasury_accounts_transfers_advances 0105_bank_reconciliation 0107_bills_discount_factoring 0132_hotel_case 0133_online_store_case 0134_construction_case 0135_advisory_case   →   la vigente es la de 0135_advisory_case
+-- Definida en: 0037_audit_checks 0039_review_fixes 0042_assets_integration 0044_adjustments_integration 0046_asset_impairment 0048_closing_integration 0050_payroll_integration 0053_forms_integration 0061_equity_integration 0063_financing_integration 0065_grants_integration 0077_large_companies 0078_company_isolation 0079_checks_relevant_lines 0095_equity_and_company_rules 0103_treasury_accounts_transfers_advances 0105_bank_reconciliation 0107_bills_discount_factoring 0132_hotel_case 0133_online_store_case 0134_construction_case 0135_advisory_case 0137_errors_estimates_related   →   la vigente es la de 0137_errors_estimates_related
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.run_audit_checks(p_company uuid, p_year integer, p_to_date date DEFAULT NULL::date)
@@ -343,6 +343,12 @@ begin
           and (make_date(m.year, m.month, 1) + interval '1 month')::date - 1 <= v_to order by m.year desc, m.month desc limit 1) cm on true
         where k.company_id = p_company
         union all
+        -- 0137 · v0.98.0: lo corregido de otro año en esas cuentas, menos lo ya imputado
+        select pa.account_id, pa.gross - sign(pa.gross) * coalesce((select sum(r2.amount) from erp.prior_period_releases r2 join erp.journal_entries e2 on e2.id = r2.entry_id
+               where r2.adjustment_id = pa.id and e2.posting_date <= v_to), 0)
+        from erp.prior_period_adjustments pa join erp.gl_accounts pg on pg.id = pa.account_id
+        where pa.company_id = p_company and pa.status = 'active' and pa.adjustment_date <= v_to and pg.account_no ~ '^(480|485|4009|4309|490)'
+        union all
         -- 0135 · v0.96.0: el trabajo hecho y sin facturar de cada trabajo por horas (lo apuntado − lo que ya salió en sus facturas)
         select sj.asset_account_id,
                coalesce((select sum(jm.move) from erp.job_months jm where jm.job_id = sj.id and (make_date(jm.year, jm.month, 1) + interval '1 month')::date - 1 <= v_to), 0)
@@ -414,6 +420,8 @@ begin
                        or exists (select 1 from erp.goods_counts gc where e.id in (gc.entry_id, gc.undo_entry_id))
                        or exists (select 1 from erp.sales_returns sr where e.id in (sr.entry_id, sr.stock_entry_id))
                        or exists (select 1 from erp.return_months rm where e.id = any (rm.entry_ids))
+                       -- v0.98.0: el cambio de método del almacén (31) y las correcciones de otro año
+                       or exists (select 1 from erp.prior_period_adjustments pa where pa.entry_id in (e.id, e.reversal_of))
                        -- v0.95.0: el grado de avance de los contratos (4999 y 4994)
                        or exists (select 1 from erp.contract_months cm where e.id = any (cm.entry_ids))) as module
         from erp.journal_lines jl join erp.journal_entries e on e.id = jl.entry_id

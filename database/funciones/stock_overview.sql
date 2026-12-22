@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.stock_overview · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0120_stock_kardex 0121_job_order_costing   →   la vigente es la de 0121_job_order_costing
+-- Definida en: 0120_stock_kardex 0121_job_order_costing 0137_errors_estimates_related   →   la vigente es la de 0137_errors_estimates_related
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.stock_overview(p_company uuid)
@@ -20,8 +20,8 @@ AS $function$
                      'last_date', l.move_date, 'moves', (select count(*) from erp.stock_moves x where x.material_id = ma.id))
                      order by ma.sort, ma.code)
                    from erp.materials ma
-                   left join lateral (select m.balance_qty, m.balance_value, m.avg_cost, m.move_date from erp.stock_moves m
-                                      where m.material_id = ma.id order by m.move_date desc, m.seq desc limit 1) l on true
+                   left join lateral (select v.balance_qty, v.balance_value, v.avg_cost, v.move_date from erp.stock_valuate(ma.id) with ordinality v
+                                      order by v.ordinality desc limit 1) l on true   -- 0137: también tras un cambio de criterio
                    where ma.company_id = p_company), '[]'),
     'centers', coalesce((select jsonb_agg(jsonb_build_object('code', c.code, 'name', c.name, 'name_en', c.name_en) order by c.sort, c.code)
                          from erp.cost_centers c where c.company_id = p_company and c.kind = 'production'), '[]'),

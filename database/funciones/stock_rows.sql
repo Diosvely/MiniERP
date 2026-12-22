@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.stock_rows · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0120_stock_kardex 0121_job_order_costing   →   la vigente es la de 0121_job_order_costing
+-- Definida en: 0120_stock_kardex 0121_job_order_costing 0137_errors_estimates_related   →   la vigente es la de 0137_errors_estimates_related
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.stock_rows(p_material uuid, p_method text DEFAULT NULL::text)
@@ -19,7 +19,7 @@ AS $function$
            'returnable', case when m.kind = 'issue' then m.qty_input - coalesce((select sum(x.qty_input) from erp.stock_moves x where x.return_of = m.id), 0) end)
            order by v.n), '[]')
   from (select row_number() over () as n, s.* from erp.stock_valuate(p_material, p_method) s) v
-  join erp.stock_moves m on m.id = v.move_id
+  left join erp.stock_moves m on m.id = v.move_id   -- 0137: la fila del cambio de criterio no es un movimiento
   left join erp.cost_centers c on c.id = m.center_id
   left join erp.stock_moves ri on ri.id = m.return_of
   left join erp.invoices i on i.id = m.invoice_id;

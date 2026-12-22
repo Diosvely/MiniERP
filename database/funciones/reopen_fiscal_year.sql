@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.reopen_fiscal_year · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0017_year_closing   →   la vigente es la de 0017_year_closing
+-- Definida en: 0017_year_closing 0137_errors_estimates_related   →   la vigente es la de 0137_errors_estimates_related
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.reopen_fiscal_year(p_company uuid, p_year integer)
@@ -23,6 +23,12 @@ begin
   end if;
   if exists (select 1 from erp.fiscal_years where company_id = p_company and year = p_year + 1 and status = 'closed') then
     raise exception 'Reopen fiscal year % first', p_year + 1;
+  end if;
+
+  -- 0137: lo que se corrigió o se cambió contando con ese cierre va antes
+  if exists (select 1 from erp.prior_period_adjustments a where a.company_id = p_company and a.status = 'active' and a.affected_year = p_year)
+     or exists (select 1 from erp.asset_estimate_changes c where c.company_id = p_company and c.effective_date > v_fy.ending_date) then
+    raise exception 'Fiscal year % has later corrections or changes of estimate: undo them first (Year-end adjustments)', p_year;
   end if;
 
   perform set_config('erp.year_closing_engine', 'on', true);

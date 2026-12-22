@@ -12,6 +12,7 @@ import Empty from './Empty'
 import Term from './Term'
 import ProvisionsPanel from './ProvisionsPanel'
 import InventoryPanel from './InventoryPanel'
+import Restatements from './Restatements'
 import ErrorBox from './ErrorBox'
 
 const KINDS = Object.keys(ACCRUAL_KINDS)
@@ -160,6 +161,9 @@ export default function Adjustments({ company, readOnly }) {
         {message && <p className="exito" role="status">✓ {message}</p>}
         {warnings.map((w) => <p key={w.code} className="aviso">⚠ {warningText(w)}</p>)}
       </section>
+
+      {/* v0.98.0 · un error o un criterio de otro año, o una estimación que cambia (ADR 0109) */}
+      <Restatements company={company} readOnly={readOnly} />
 
       {/* ---------------- Periodificaciones ---------------- */}
       <section className="tarjeta">

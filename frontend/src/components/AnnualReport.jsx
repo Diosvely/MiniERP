@@ -6,7 +6,7 @@ import { money, shortDate } from '../format'
 import { workYear } from '../workDate'
 import { useNotice } from '../notice'
 import ErrorBox from './ErrorBox'
-import { EQUITY, FIN_ASSETS, FIN_LIABILITIES, FIXED_ASSETS, NOTE_KEYS, TEXT_ONLY, assetMoves, credit, debit, flow } from '../annualReport'
+import { EQUITY, FIN_ASSETS, FIN_LIABILITIES, FIXED_ASSETS, NOTE_KEYS, TEXT_ONLY, assetMoves, credit, debit, equityClosing, flow } from '../annualReport'
 
 // v0.65.1 · LA MEMORIA DE LAS CUENTAS ANUALES, modelo PYMES (ADR 0077, H5). Cada nota tiene lo que el ERP rellena solo
 // (erp.memory_data) y lo que escribe el alumno (erp.memory_notes, por ejercicio). Se imprime o se guarda en PDF desde el
@@ -49,6 +49,9 @@ export default function AnnualReport({ company, readOnly }) {
     load()
   }
 
+  // v0.98.0 · un hecho con sus cifras debajo: en el móvil se lee entero, sin desplazar una tabla
+  const figures = (key, title, pairs) => (
+    <p key={key}><strong>{title}</strong><br />{pairs.map(([k, v]) => `${t(`mem.col.${k}`)}: ${m(v)}`).join(' · ')}</p>)
   const table = (head, rows) => (
     <div className="tabla-ancha"><table className="informe">
       <thead><tr>{head.map((h, i) => <th key={i} className={i ? 'num' : ''}>{h}</th>)}</tr></thead>
@@ -62,6 +65,39 @@ export default function AnnualReport({ company, readOnly }) {
     switch (key) {
       case 'basis': return <p>{t('mem.auto.basis').replace('{from}', shortDate(d.starting_date)).replace('{to}', shortDate(d.ending_date))
         .replace('{cur}', d.company?.currency ?? 'EUR')}</p>
+      // v0.98.0 · las cifras del año anterior, tal como se declararon, y lo que cambiaría en ellas
+      case 'comparatives': {
+        const rs = (d.restatements ?? []).filter((x) => x.restate)
+        const es = d.estimates ?? []
+        if (rs.length + es.length === 0) return <p>{t('mem.auto.noRestatements')}</p>
+        return (<>
+          {rs.length > 0 && <p>{t('mem.auto.restated')}</p>}
+          {rs.map((x) => figures(x.code, `${t(`rst.kind.${x.kind}`)} · ${x.affected_year} · ${x.description}`,
+            [['gross', x.gross], ['tax', -x.tax], ['reserves', x.net]]))}
+          {es.map((x) => <p key={`${x.asset}${x.date}`}>{t('mem.auto.estimate').replace('{a}', x.asset).replace('{d}', shortDate(x.date))
+            .replace('{o}', m(x.old_monthly)).replace('{n}', m(x.new_monthly)).replace('{r}', x.reason)}</p>)}
+        </>)
+      }
+      case 'subsequent': {
+        const ev = d.subsequent ?? []
+        return (<>
+          {ev.length === 0 && <p>{t('mem.auto.noSubsequent')}</p>}
+          {ev.map((x) => (
+            <p key={`${x.date}${x.description}`}><strong>{shortDate(x.date)} · {x.description}.</strong>{' '}
+              {t(`mem.auto.subsequent.${x.kind}`).replace('{m}', m(x.effect)).replaceAll('{y}', d.year)}{x.partner && ` ${x.partner}.`}{x.notes && ` ${x.notes}`}</p>))}
+          {d.formulated_on && <p>{t('mem.auto.formulated').replace('{d}', shortDate(d.formulated_on))}</p>}
+        </>)
+      }
+      case 'related': {
+        const rel = d.related ?? []
+        if (rel.length === 0) return <p>{t('mem.auto.noRelated')}</p>
+        return (<>
+          {rel.flatMap((p) => p.operations.map((o) => figures(o.invoice_id, `${p.name} · ${t(`rel.relationIs.${p.relation}`)} · ${o.description || o.invoice_no}`,
+            [['price', o.price], ['fair', o.fair_value], ['reserves', o.type === 'purchase' ? -o.difference : o.difference]])))}
+          <p>{t('mem.auto.related')}</p>
+          {rel.filter((p) => p.over_threshold).map((p) => <p key={p.partner_id} className="aviso">⚠ {t('mem.auto.threshold').replace('{p}', p.name).replace('{m}', m(p.threshold))}</p>)}
+        </>)
+      }
       case 'result': return (<>
         {table([t('mem.col.base'), t('mem.col.amount')], [[t('mem.auto.resultOfYear'), Number(d.result)]])}
         {d.distribution.length
@@ -74,7 +110,7 @@ export default function AnnualReport({ company, readOnly }) {
       case 'fin_liabilities': return table([t('mem.col.item'), t('mem.col.long'), t('mem.col.short')],
         FIN_LIABILITIES.map(([k, lp, cp]) => [t(`mem.liab.${k}`), credit(d, lp), credit(d, cp)]))
       case 'equity': return table([t('mem.col.item'), t('mem.col.opening'), t('mem.col.closing')],
-        EQUITY.map(([k, p]) => [t(`mem.eq.${k}`), credit(d, p, 'opening'), credit(d, p)]))
+        EQUITY.map(([k, p]) => [t(`mem.eq.${k}`), credit(d, p, 'opening'), equityClosing(d, k, p)]))
       case 'tax': return table([t('mem.col.item'), t('mem.col.amount')], [
         [t('mem.tax.before'), Number(pg.PC ?? 0)], [t('mem.tax.expense'), Number(pg.P18 ?? 0)], [t('mem.tax.result'), Number(pg.PD ?? 0)],
         [t('mem.tax.payable'), credit(d, ['4752'])], [t('mem.tax.withheld'), debit(d, ['473'])],

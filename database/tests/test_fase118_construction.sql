@@ -12,6 +12,7 @@
 --   8. el arreglo de erp.create_partner: el siguiente tercero no salta detrás de la 4309 ni de las retenciones;
 --   9. «hasta el cierre»: el avance de diciembre es de quien estudia;
 --   10. RLS; 11. las funciones puras.
+-- v0.96.0 (migración 0135) · AF-142: la inversión del sujeto pasivo pide cliente promotor o contratista y obra de edificación.
 -- =====================================================================
 \set ON_ERROR_STOP 1
 \set QUIET 1
@@ -68,6 +69,9 @@ do $$ declare r jsonb; e uuid; begin
   assert (r->>'left')::int = 11, 'nace con la apertura y enero: faltan 11 meses';
   assert (select name from erp.companies where id = e) = 'Construcciones Jable Oscuro, S. L. (ficticio)', 'el nombre, con «(ficticio)»';
   assert (select count(*) from erp.contracts where company_id = e) = 2, 'dos obras, dos contratos';
+  -- v0.96.0 · AF-142: la nave sigue con inversión (el cliente promueve su nave y es edificación); la vivienda, de un particular, no
+  assert exists (select 1 from erp.contracts where company_id = e and code = 'OBRAA' and customer_promoter and building_work and tax_code = 'IGIC_ISP_V')
+     and exists (select 1 from erp.contracts where company_id = e and code = 'OBRAB' and not customer_promoter and building_work and tax_code = 'IGIC7'), 'AF-142: las dos respuestas de cada obra';
 end $$;
 select format('select erp.case_continue(%L, 2)', (select v from public.ctx where k = 'E')) from generate_series(1, 6) \gexec
 do $$ declare e uuid := (select v from public.ctx where k = 'E'); begin
@@ -200,10 +204,32 @@ do $$ declare e uuid; cli uuid; prov uuid; c uuid; r jsonb; i uuid; v uuid; n in
   perform erp.create_posting_account(e, '57200001', 'Banco');
   select partner_id into cli from erp.create_partner(e, 'customer', 'Cliente Ficticio SL', 'B38241055');
   select partner_id into prov from erp.create_partner(e, 'vendor', 'Montajes Ficticios SL', 'B38241063');
+  -- v0.96.0 · AF-142: la inversión pide las dos cosas, cliente promotor o contratista y obra de edificación
+  assert public.falla(format('select erp.save_contract(%L)', jsonb_build_object('company_id', e, 'code', 'X1', 'name', 'Sin responder', 'partner_id', cli, 'price', 1000, 'estimated_cost', 800,
+    'start_date', '2026-10-01', 'end_date', '2026-12-31', 'tax_code', 'IGIC_ISP_V')), 'reverse charge needs'), 'AF-142: sin las dos respuestas, no hay inversión';
+  assert public.falla(format('select erp.save_contract(%L)', jsonb_build_object('company_id', e, 'code', 'X1', 'name', 'Reparar una máquina', 'partner_id', cli, 'price', 1000, 'estimated_cost', 800,
+    'start_date', '2026-10-01', 'end_date', '2026-12-31', 'tax_code', 'IGIC_ISP_V', 'customer_promoter', true, 'building_work', false)), 'reverse charge needs'), 'AF-142: si no es edificación, tampoco';
+  c := (erp.save_contract(jsonb_build_object('company_id', e, 'code', 'NOPRO', 'name', 'Reforma para una empresa que no promueve', 'partner_id', cli, 'price', 1000, 'estimated_cost', 800,
+    'start_date', '2026-10-01', 'end_date', '2026-12-31', 'tax_code', 'IGIC7', 'customer_promoter', false, 'building_work', true))->>'id')::uuid;
+  assert (select tax_code from erp.contracts where id = c) = 'IGIC7', 'AF-142: el cliente no es promotor, así que lleva el IGIC normal';
+  assert (erp.contract_certify(jsonb_build_object('contract_id', c, 'date', '2026-10-05', 'amount', 100))->>'tax')::numeric = 7, 'y su factura, el 7 %';
+  assert not exists (select 1 from erp.tax_setup where company_id = e and tax_code = 'IGIC_ISP_V'), 'y el código de la inversión sigue sin activarse';
+  delete from public.ctx where k = 'T';
+  -- otra empresa, para que las cuentas de lo que sigue empiecen de cero
+  insert into erp.companies (name, industry, tax_territory, created_by) values ('Instalaciones Dos (ficticio)', 'services', 'canary_islands', auth.uid()) returning id into e;
+  insert into public.ctx values ('T', e);
+  perform erp.create_fiscal_year(e, 2026); perform erp.create_fiscal_year(e, 2027);
+  perform erp.setup_taxes(e);
+  perform erp.create_posting_account(e, '57200001', 'Banco');
+  select partner_id into cli from erp.create_partner(e, 'customer', 'Cliente Ficticio SL', 'B38241055');
+  select partner_id into prov from erp.create_partner(e, 'vendor', 'Montajes Ficticios SL', 'B38241063');
+  -- con dos síes, la inversión es obligatoria: aunque se elija el 7 %, el contrato va con IGIC_ISP_V
   c := (erp.save_contract(jsonb_build_object('company_id', e, 'code', 'inst', 'name', 'Instalación', 'partner_id', cli, 'price', 1000, 'estimated_cost', 800,
-    'start_date', '2026-10-01', 'end_date', '2026-12-31', 'tax_code', 'IGIC_ISP_V', 'retention_pct', 10, 'warranty_months', 6, 'cost_accounts', '["607"]'::jsonb))->>'id')::uuid;
+    'customer_promoter', true, 'building_work', true,
+    'start_date', '2026-10-01', 'end_date', '2026-12-31', 'tax_code', 'IGIC7', 'retention_pct', 10, 'warranty_months', 6, 'cost_accounts', '["607"]'::jsonb))->>'id')::uuid;
   insert into public.ctx values ('C', c);
   assert exists (select 1 from erp.tax_setup where company_id = e and tax_code = 'IGIC_ISP_V'), 'se activa con el primer contrato que la usa';
+  assert (select tax_code from erp.contracts where id = c) = 'IGIC_ISP_V', 'AF-142: promotor y edificación, inversión del sujeto pasivo';
   -- octubre: 200 de coste, 400 certificados
   perform erp.case_invoice(e, 'purchase', prov, '2026-10-20', 'M-1', 'Montaje', '[{"account_no": "60700001", "amount": 200, "tax_code": "IGIC7"}]');
   r := erp.contract_certify(jsonb_build_object('contract_id', c, 'date', '2026-10-31', 'amount', 400));

@@ -24,6 +24,16 @@ describe('friendlyError · errores de la base de datos en lenguaje claro', () =>
     expect(friendlyError('Line 1: a sale under the reverse charge needs a business customer with its tax ID', tEs, 'es').to).toBe('partners')
     expect(friendlyError('Only 35000.00 is retained with Almacenes Ficticios SL: you cannot release 40000.00', tEs, 'es').to).toBe('retentions')
   })
+  it('horas, facturas periodicas y suplidos (v0.96.0)', () => {
+    const f = friendlyError('Only 600.00 of outlays is pending with Constructora Ficticia SL: you cannot invoice 700.00', tEs, 'es')
+    expect(f.title).toBe('Constructora Ficticia SL solo tiene 600,00 € de suplidos pendientes, no 700,00')
+    expect(f.to).toBe('outlays')
+    expect(friendlyError('Contract PREC already has 100.00 hours of the 90.00 estimated: revise its hours first', tEs, 'es').to).toBe('contracts')
+    expect(friendlyError('The reverse charge needs a customer who is the developer or main contractor and building work: use the normal IGIC', tEs, 'es').title).toContain('no vale aquí')
+    expect(friendlyError("It is not an outlay if the invoice is not in the customer's name: record it as your own expense and invoice it with its tax", tEs, 'es').title).toBe('No es un suplido')
+    expect(friendlyError('Job REV is not invoiced by hours', tEn, 'en').to).toBe('recurring')
+    expect(friendlyError('Those hours are already invoiced', tEn, 'en').title).toBe('Those hours are already invoiced')
+  })
   it('cobros y pagos (v0.32.0)', () => {
     const f = friendlyError('Invoice C-2026-0001 only has 560.00 pending (you applied 600.00)', tEs, 'es')
     expect(f.title).toBe('La factura C-2026-0001 solo tiene 560,00 pendientes (has aplicado 600,00)')

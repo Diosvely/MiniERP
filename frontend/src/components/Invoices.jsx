@@ -71,6 +71,7 @@ export default function Invoices({ company, readOnly }) {
                 {i.reverse_charge_sale && ` · ${t('ret.inv.reverseShort')}`}
                 {Number(i.withholding_amount) !== 0 && ` · ${t('withholding')} ${money(i.withholding_amount, language)} · ${invoiceType === 'purchase' ? t('amountToPay') : t('amountToCollect')} ${money(i.amount_due, language)}`}
                 {Number(i.retention_amount) > 0 && ` · ${t('ret.inv.line').replace('{a}', money(i.retention_amount, language)).replace('{d}', shortDate(i.retention_due_date))}`}
+                {Number(i.outlay_amount) > 0 && ` · ${t('srv.inv.line').replace('{a}', money(i.outlay_amount, language)).replace('{b}', money(i.amount_due, language))}`}
                 {i.contract_code && ` · ${t('ret.inv.contract')} ${i.contract_code}`}
                 {' · '}{t('entry')} <Link to={companyPath(company.id, `asiento/${i.fiscal_year}/${i.entry_no}`)} className="num-asiento">{i.entry_no}</Link>
                 {i.document_kind === 'credit_memo' && ` · ${t('corrects')} ${i.corrected_reference ?? i.corrected_invoice_no ?? '—'}`}

@@ -2414,6 +2414,17 @@ portada; el glosario, el README y once ADR.
   y si van dos seguidos, uno hacia cada lado. La regla está en `flowLabels` (nomina.js), con su prueba.
 - **Lo aprendido:** un umbral en % no basta en el móvil: 9 % de una barra de 340 px son 30 px, menos que «574,41».
 
+## 2026-12-22 · v0.96.0 · Caso 5 de 5: la asesoría Mareta Alta
+- **Por qué:** una asesoría vende tiempo y casi nunca sabe qué cliente le deja dinero. Faltaba apuntar horas, facturar cada
+  mes las cuotas, separar los suplidos y calcular lo que cuesta una hora.
+- **Qué se hizo:** la migración 0135 (partes de horas, facturas periódicas, suplidos y ficha de asesoría), el caso cargado por
+  meses, la fase 119, cuatro pantallas nuevas en «Facturación» y las dos preguntas del contrato de AF-142.
+- **Lo aprendido:** enero sale exacto. Febrero cambia en 135 € por una sola cosa: el diseño ponía la retención del 15 % a una
+  S. L., y esa retención es para quien factura como persona física. Si el margen se calcula con los gastos reales del mes,
+  la suma de los clientes menos las horas ociosas da el resultado de la PyG, sin restos. Y con 80 facturas al mes salió un
+  freno viejo: cobrar una factura recorría todas las de la empresa.
+- **Balance de los cinco casos:** de 39 a 78 operaciones de 83. Las cinco que faltan son el mismo presupuesto.
+
 ## 2026-12-22 · v0.95.0 · Caso 4 de 5: la constructora Jable Oscuro
 - **Por qué:** una obra dura meses, se factura a un ritmo y se hace a otro, y el cliente se guarda una parte hasta que
   acaba la garantía. Faltaba ganar según se avanza, anotar una pérdida en cuanto se sabe y seguir el margen obra a obra.

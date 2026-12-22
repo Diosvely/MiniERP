@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../supabase'
 import { fetchAll } from '../paging'
 import { useI18n } from '../i18n'
+import { useNotice } from '../notice'
 import { workDate } from '../workDate'
 import DateField from './DateField'
 import { accountName, money, taxLabel } from '../format'
@@ -18,6 +19,7 @@ const cents = (v) => Math.round((parseFloat(String(v).replace(',', '.')) || 0) *
 // Registro de una factura recibida (purchase) o emitida (sale), como el de una gestoría
 export default function InvoiceForm({ company, invoiceType, invoices, onPosted }) {
   const { t, language } = useI18n()
+  const notice = useNotice()
   const emptyHeader = () => ({
     document_kind: 'invoice', partner_id: '', external_document_no: '', invoice_date: workDate(company),
     posting_date: '', description: '', corrected_invoice_id: '', corrected_reference: '', withholding_code: '', is_advance: false,
@@ -32,6 +34,8 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
   const [taxes, setTaxes] = useState([])
   const [withholdings, setWithholdings] = useState([])
   const [contracts, setContracts] = useState([])   // v0.95.0: contratos abiertos (una subcontrata puede ser de uno)
+  const [outlays, setOutlays] = useState([])       // v0.96.0: suplidos pagados por clientes y aún sin pedir (ADR 0107)
+  const [outlay, setOutlay] = useState('')
   const [preview, setPreview] = useState(null)
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
@@ -44,7 +48,7 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
   const [formForBefore, setFormForBefore] = useState(formFor)
   if (formFor !== formForBefore) {
     setFormForBefore(formFor)
-    setHeader(emptyHeader()); setLines([emptyLine()]); setPreview(null); setError(''); setMessage('')
+    setHeader(emptyHeader()); setLines([emptyLine()]); setOutlay(''); setPreview(null); setError(''); setMessage('')
   }
 
   useEffect(() => {
@@ -86,6 +90,12 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
     supabase.rpc('pending_advances', { p_company: company.id, p_partner: header.partner_id, p_type: invoiceType })
       .then(({ data }) => setAdvances(data ?? []))
   }, [header.partner_id, company.id, invoiceType])
+  // v0.96.0 · los suplidos pendientes (sin la 0135 en Supabase, el formulario funciona igual, solo que sin ellos)
+  useEffect(() => {
+    if (purchase) return
+    supabase.rpc('outlays_list', { p_company: company.id }).then(({ data }) => setOutlays((data?.rows ?? []).filter((r) => Number(r.pending) > 0)))
+  }, [company.id, purchase, message])
+  const outlayPending = purchase ? 0 : outlays.filter((r) => r.partner_id === header.partner_id).reduce((s, r) => s + cents(r.pending), 0) / 100
   // Descontar un anticipo: una línea a su cuenta, con su impuesto y lo que queda pendiente (se puede bajar)
   const deductAdvance = (a) => {
     const line = { account_no: a.account_no ?? '', amount: String(a.pending), tax_code: a.tax_code ?? '', description: '', advance_invoice_id: a.invoice_id }
@@ -98,6 +108,7 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
   // Al elegir el tercero de una factura recibida, su retención por defecto (la ficha manda, como en los ERP)
   const choosePartner = (e) => {
     const p = partners.find((x) => x.id === e.target.value)
+    setOutlay('')
     setHeader({ ...header, partner_id: e.target.value,
                 withholding_code: purchase ? p?.withholding_code ?? '' : header.withholding_code })
     setPreview(null)
@@ -147,6 +158,9 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
   const surcharge = addsSurcharge ? Object.entries(byTax).reduce((s, [code, b]) =>
     s + Math.round((b * Number(taxes.find((x) => x.tax_code === code)?.equivalence_surcharge_pct ?? 0)) / 100), 0) : 0
   const total = base + tax + surcharge
+  // v0.96.0 · suplidos: se cobran con la factura, pero no son base ni llevan impuesto ni retención
+  const withOutlay = !purchase && header.document_kind === 'invoice' && !header.is_advance && !foreign && outlayPending > 0
+  const outlayCents = withOutlay ? cents(outlay) : 0
   const foreignPartner = partner && partner.tax_territory !== company.tax_territory
   const taxOf = (code) => taxes.find((x) => x.tax_code === code)
   const descr = (x) => (language === 'en' ? x.description_en || x.description : x.description)
@@ -162,7 +176,7 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
       retention_due_date: retentionPct ? header.retention_due_date || null : null,
       contract_id: (purchase && header.contract_id) || null,
       posting_date: header.posting_date || header.invoice_date,
-      lines: usedLines.map((l) => ({ ...l, amount: cents(l.amount) / 100 })),
+      lines: [...usedLines.map((l) => ({ ...l, amount: cents(l.amount) / 100 })), ...(outlayCents > 0 ? [{ outlay: true, amount: outlayCents / 100, description: 'Suplidos' }] : [])],
       currency_code: header.currency_code,
       fx_rate: foreign ? fxRate : 1,
     }
@@ -180,8 +194,10 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
     const { data, error } = await supabase.rpc('post_invoice', { p: payload() }).single()
     setBusy(false)
     if (error) return setError(error.message)
-    setMessage(t('invoicePosted').replace('{no}', data.invoice_no).replace('{entry}', data.entry_no))
-    setHeader(emptyHeader()); setLines([emptyLine()]); setPreview(null)
+    const done = t('invoicePosted').replace('{no}', data.invoice_no).replace('{entry}', data.entry_no)
+    setMessage(done)
+    notice.success({ title: done, lines: outlayCents > 0 ? [t('srv.inv.line').replace('{a}', money(outlayCents / 100, language)).replace('{b}', money((total - withheld - retained + outlayCents) / 100, language))] : [] })
+    setHeader(emptyHeader()); setLines([emptyLine()]); setOutlay(''); setPreview(null)
     onPosted?.()
   }
 
@@ -368,6 +384,15 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
       <button type="button" className="secundario" onClick={() => setLines([...lines, emptyLine()])}>
         + {t('addLine')}
       </button>
+      {withOutlay && (
+        <div className="suplidos-factura">
+          <p>{t('srv.inv.pending').replace('{a}', money(outlayPending, language))}</p>
+          <label>{t('srv.inv.amount')}
+            <input inputMode="decimal" placeholder="0" value={outlay} onChange={(e) => { setOutlay(e.target.value); setPreview(null) }} />
+          </label>
+          <button type="button" className="secundario" onClick={() => { setOutlay(String(outlayPending)); setPreview(null) }}>{t('srv.inv.addAll')}</button>
+        </div>
+      )}
 
       <div className="totales">
         {foreign && <span>{t('fx.totalFc').replace('{c}', header.currency_code)}: <strong>{fcText((baseFc + Math.round((tax + surcharge) * (fxRate ?? 0))) / 100, header.currency_code, language)}</strong></span>}
@@ -378,8 +403,9 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
         <span>{t('invoiceTotal')}: <strong>{money(total / 100, language)}</strong></span>
         {whRate > 0 && <span>{t('withholding')}: <strong>− {money(withheld / 100, language)}</strong></span>}
         {retained > 0 && <span>{t('ret.inv.amount')}: <strong>− {money(retained / 100, language)}</strong></span>}
-        {(whRate > 0 || retained > 0) && (
-          <span>{purchase ? t('amountToPay') : t('amountToCollect')}: <strong>{money((total - withheld - retained) / 100, language)}</strong></span>
+        {outlayCents > 0 && <span>{t('srv.inv.outlays')}: <strong>+ {money(outlayCents / 100, language)}</strong></span>}
+        {(whRate > 0 || retained > 0 || outlayCents > 0) && (
+          <span>{purchase ? t('amountToPay') : t('amountToCollect')}: <strong>{money((total - withheld - retained + outlayCents) / 100, language)}</strong></span>
         )}
         {selfAssessed !== 0 && <span>{t('selfAssessed')}: <strong>{money(selfAssessed / 100, language)}</strong></span>}
       </div>

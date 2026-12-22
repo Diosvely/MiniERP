@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.sector_kpis · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0131_retail_case 0132_hotel_case 0133_online_store_case 0134_construction_case   →   la vigente es la de 0134_construction_case
+-- Definida en: 0131_retail_case 0132_hotel_case 0133_online_store_case 0134_construction_case 0135_advisory_case   →   la vigente es la de 0135_advisory_case
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.sector_kpis(p_company uuid, p_year integer, p_month integer)
@@ -29,6 +29,10 @@ begin
   -- 0134 · v0.95.0: y la de constructora (erp.construction_kpis)
   if (select bf.template from erp.business_facts bf where bf.company_id = p_company and bf.year = p_year and bf.month = p_month) = 'construction' then
     return erp.construction_kpis(p_company, p_year, p_month);
+  end if;
+  -- 0135 · v0.96.0: y la de asesoría (erp.advisory_kpis)
+  if (select bf.template from erp.business_facts bf where bf.company_id = p_company and bf.year = p_year and bf.month = p_month) = 'advisory' then
+    return erp.advisory_kpis(p_company, p_year, p_month);
   end if;
   v_from := make_date(p_year, p_month, 1); v_to := (v_from + interval '1 month')::date - 1; v_days := v_to - v_from + 1;
   select * into v_fy from erp.fiscal_years where company_id = p_company and v_to between starting_date and ending_date;

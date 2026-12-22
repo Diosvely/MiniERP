@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.contract_revise · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0134_construction_case   →   la vigente es la de 0134_construction_case
+-- Definida en: 0134_construction_case 0135_advisory_case   →   la vigente es la de 0135_advisory_case
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.contract_revise(p_contract uuid, p_cost numeric, p_date date)
@@ -28,8 +28,11 @@ begin
   from erp.account_departments ad join erp.gl_accounts g on g.id = ad.gl_account_id and g.account_no like '6%' and g.account_no not like '69%'
   join erp.journal_lines jl on jl.gl_account_id = g.id join erp.journal_entries j on j.id = jl.entry_id
   where ad.company_id = k.company_id and ad.department_id = k.department_id and j.status = 'posted' and j.entry_type = 'normal' and j.posting_date <= p_date;
+  if k.measure = 'hours' then   -- 0135
+    select coalesce(sum(t.hours), 0) into v_spent from erp.service_jobs sj join erp.timesheets t on t.job_id = sj.id where sj.contract_id = k.id and t.work_date <= p_date;
+  end if;
   if p_cost < v_spent then raise exception 'Contract % has already spent %: the estimated cost cannot be lower', k.code, v_spent; end if;
   insert into erp.contract_revisions (company_id, contract_id, revision_date, estimated_cost) values (k.company_id, k.id, p_date, round(p_cost, 2));
-  return jsonb_build_object('contract', k.code, 'before', v_last.estimated_cost, 'after', round(p_cost, 2), 'loss', greatest(round(p_cost, 2) - k.price, 0));
+  return jsonb_build_object('contract', k.code, 'before', v_last.estimated_cost, 'after', round(p_cost, 2), 'loss', case k.measure when 'hours' then 0 else greatest(round(p_cost, 2) - k.price, 0) end);
 end $function$
 ;

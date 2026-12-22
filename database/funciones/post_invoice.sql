@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.post_invoice · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0011_invoices 0018_withholding_exempt 0019_reverse_charge_surcharge 0020_pro_rata 0103_treasury_accounts_transfers_advances 0105_bank_reconciliation 0120_stock_kardex 0125_management_forecast 0130_foreign_currency 0134_construction_case   →   la vigente es la de 0134_construction_case
+-- Definida en: 0011_invoices 0018_withholding_exempt 0019_reverse_charge_surcharge 0020_pro_rata 0103_treasury_accounts_transfers_advances 0105_bank_reconciliation 0120_stock_kardex 0125_management_forecast 0130_foreign_currency 0134_construction_case 0135_advisory_case   →   la vigente es la de 0135_advisory_case
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.post_invoice(p jsonb)
@@ -40,6 +40,7 @@ declare
   v_rate      numeric;
   v_base_fc   numeric;
   v_ret       numeric;   -- 0134: retención de garantía
+  v_outlay    numeric;   -- 0135: suplidos
 begin
   -- 0130 · v0.91.0: en divisa, cada línea se pasa a euros al tipo del día (importe en divisa / tipo, al céntimo) y desde
   -- ahí todo sigue igual: el IGIC o el IVA se calcula sobre la base en euros. En euros no cambia nada (tipo 1).
@@ -98,6 +99,8 @@ begin
 
   select case when v_type = 'purchase' then e.credit - e.debit else e.debit - e.credit end into v_ret   -- 0134
   from jsonb_to_recordset(v_lines) as e(debit numeric, credit numeric, line_role text) where e.line_role = 'retention';
+
+  select e.credit into v_outlay from jsonb_to_recordset(v_lines) as e(credit numeric, line_role text) where e.line_role = 'outlay';   -- 0135
 
   -- Numeración correlativa por serie y ejercicio (F/R ventas · C/CR compras), sin huecos
   v_prefix := case v_type || '/' || v_kind
@@ -162,14 +165,14 @@ begin
                             total_base, total_tax, total_amount, entry_id,
                             withholding_code, withholding_base, withholding_amount, total_surcharge, is_advance,
                             currency_code, fx_rate, book_fx_rate, total_amount_fc,
-                            contract_id, retention_pct, retention_amount, retention_due_date)   -- 0134
+                            contract_id, retention_pct, retention_amount, retention_due_date, outlay_amount)   -- 0134 y 0135
   values (v_company, v_fy.id, v_type, v_kind, v_no, v_ext, v_partner.id, v_date, v_posting,
           coalesce(v_desc, ''), v_corr, v_corr_ref, v_base, v_tax, v_base + v_tax + v_surcharge, v_entry,
           case when v_wh_amt is not null then v_wh_code end, v_wh_base, coalesce(v_wh_amt, 0), v_surcharge,
           erp.invoice_is_advance(p),   -- 0103: factura de anticipo
           v_cur, v_rate, v_rate, v_base_fc,   -- 0130: divisa, tipo inicial, tipo en libros y total en divisa
           nullif(p->>'contract_id', '')::uuid, case when v_ret is not null then (p->>'retention_pct')::numeric end, coalesce(v_ret, 0),   -- 0134
-          case when v_ret is not null then (p->>'retention_due_date')::date end)
+          case when v_ret is not null then (p->>'retention_due_date')::date end, coalesce(v_outlay, 0))
   returning id into v_inv;
 
   insert into erp.invoice_lines (invoice_id, company_id, line_no, gl_account_id, description, amount, tax_code, sign,
@@ -193,6 +196,7 @@ begin
   from jsonb_to_recordset(v_taxes) as x(tax_code text, tax_base numeric, tax_amount numeric, surcharge_amount numeric,
                                         deductible boolean, deductible_amount numeric);
   if v_ret is not null then perform erp.retention_register(v_inv); end if;   -- 0134
+  if v_outlay > 0 then perform erp.outlay_register(v_inv); end if;   -- 0135
   -- 0120 · la factura de compra con material crea su entrada en el kárdex
   if exists (select 1 from jsonb_array_elements(coalesce(p->'lines', '[]')) x where nullif(btrim(x->>'material'), '') is not null) then
     perform erp.stock_invoice_lines(v_inv, p);

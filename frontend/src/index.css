@@ -3397,3 +3397,22 @@ button.importe-tipo { position: relative; }
 @media (max-width: 640px) {   /* en el movil el dibujo se encoge: letra mas grande dentro del SVG para que se lea */
   :is(.contrato-saldo, .contrato-margen) :is(.etiqueta, .valor) { font-size: 17px; }
 }
+
+/* v0.96.0 · EMPRESAS DE SERVICIOS (ADR 0107): horas del equipo, suplidos de la factura y preguntas del contrato */
+.contrato-margen .cero { stroke: var(--suave); stroke-width: 1.5; }
+.horas-equipo { margin: 8px 0 12px; max-width: 760px; }
+.horas-persona { display: grid; grid-template-columns: minmax(150px, 1fr) minmax(120px, 2fr) minmax(130px, auto); align-items: center; gap: 4px 14px; padding: 7px 0; border-bottom: 1px solid var(--borde); }
+.horas-persona .quien small { display: block; }
+.horas-persona .pista { height: 12px; border-radius: 6px; background: color-mix(in srgb, var(--suave) 22%, var(--tarjeta)); overflow: hidden; }
+.horas-persona .hecho { height: 100%; background: var(--primario); }
+.horas-persona .cuanto { text-align: right; font-variant-numeric: tabular-nums; }
+.detalle-horas { margin: 10px 0; }
+.detalle-horas > summary { cursor: pointer; padding: 6px 0; font-weight: 600; }
+.contrato-preguntas { border: 1px solid var(--borde); border-radius: 8px; padding: 8px 12px; }
+.contrato-preguntas legend { font-size: .85rem; color: var(--suave); }
+.suplidos-factura { margin: 10px 0; padding: 10px 12px; border: 1px solid var(--borde); border-left: 4px solid var(--primario); border-radius: 8px; }
+.suplidos-factura p { margin: 0 0 8px; }
+@media (max-width: 640px) {
+  .horas-persona { grid-template-columns: 1fr auto; }
+  .horas-persona .pista { grid-column: 1 / -1; grid-row: 2; }
+}

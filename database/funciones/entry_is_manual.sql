@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.entry_is_manual · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0036_controlled_accounts 0041_fixed_assets 0043_year_end_adjustments 0045_provisions 0046_asset_impairment 0047_inventory_closing 0049_payroll 0058_corporate_tax_posting 0060_equity_operations 0062_loans 0064_grants 0106_bills_portfolio 0111_process_costing 0112_process_costing_wip 0120_stock_kardex 0121_job_order_costing 0129_fixed_assets_leasing 0130_foreign_currency 0131_retail_case 0132_hotel_case 0133_online_store_case 0134_construction_case   →   la vigente es la de 0134_construction_case
+-- Definida en: 0036_controlled_accounts 0041_fixed_assets 0043_year_end_adjustments 0045_provisions 0046_asset_impairment 0047_inventory_closing 0049_payroll 0058_corporate_tax_posting 0060_equity_operations 0062_loans 0064_grants 0106_bills_portfolio 0111_process_costing 0112_process_costing_wip 0120_stock_kardex 0121_job_order_costing 0129_fixed_assets_leasing 0130_foreign_currency 0131_retail_case 0132_hotel_case 0133_online_store_case 0134_construction_case 0135_advisory_case   →   la vigente es la de 0135_advisory_case
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.entry_is_manual(p_entry uuid)
@@ -45,6 +45,8 @@ AS $function$
      and not exists (select 1 from erp.return_months rm where e.id = any (rm.entry_ids))   -- v0.94.0: devoluciones esperadas
      and not exists (select 1 from erp.contract_months cm2 where e.id = any (cm2.entry_ids))   -- v0.95.0: grado de avance de los contratos
      and not exists (select 1 from erp.retention_moves rmv where rmv.entry_id = e.id)   -- v0.95.0: retenciones de garantía
+     and not exists (select 1 from erp.job_months jm where e.id = any (jm.entry_ids))   -- v0.96.0: trabajo en curso por horas
+     and not exists (select 1 from erp.outlays ol where ol.entry_id = e.id)   -- v0.96.0: suplidos
   from erp.journal_entries e where e.id = p_entry;
 $function$
 ;

@@ -2,6 +2,28 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [0.96.0] - 2026-12-22
+### Añadido
+- **Caso 5 de 5: «Asesores Mareta Alta» (ficticio)** (ADR 0107, diseño v0.96.0; criterios pendientes de validar):
+  - **partes de horas** (`rate_cards`, `service_staff`, `service_jobs`, `timesheets`, `erp.save_timesheet`,
+    `erp.wip_month_end`, `erp.bill_hours`): lo hecho y sin facturar, a tarifa, en la 4309 contra la 705; al facturar se da de
+    baja y la diferencia va a la 705;
+  - **facturas periódicas** (`recurring_invoices`, `erp.run_recurring`): todas las del mes de una vez, sin repetir ninguna;
+  - **suplidos** (`outlays`, `erp.post_outlay`): del banco a la 440 y, en la factura, una línea sin impuesto ni retención;
+  - **ficha de asesoría** (plantilla `advisory`, `erp.service_profitability`): coste por hora, rentabilidad por trabajo y por
+    cliente, capacidad ociosa, utilización y realización;
+  - los **contratos** pueden medir su avance en horas;
+  - el caso `mareta_alta`, 2026 completo, cargado por meses.
+- Pantallas «Partes de horas», «Rentabilidad por cliente», «Facturas periódicas» y «Suplidos» (Facturación), los suplidos en
+  el formulario de facturas, la ficha y la pestaña de «Lo que hay detrás». `src/services.js` con sus pruebas.
+- Migración **0135**; pruebas **fase 119** y `tests/services.test.js`. La fase 80 (permisos) conoce las tablas nuevas.
+- Medidor de los cinco casos en el ADR 0107: de 39 a 78 operaciones cubiertas de 83.
+### Cambiado
+- Registrar una factura en el formulario de «Facturas» también confirma con un diálogo.
+- Un contrato pregunta si el cliente promueve o contrata la obra y si es de edificación (AF-142). Solo con dos síes la venta
+  va con inversión del sujeto pasivo. Pruebas en la fase 118.
+- `erp.invoice_pending` mira solo su factura: cobrar una factura es unas cinco veces más rápido.
+
 ## [0.95.0] - 2026-12-22
 ### Añadido
 - **Caso 4 de 5: «Construcciones Jable Oscuro» (ficticio)** (ADR 0106, diseño v0.95.0; criterios pendientes de validar):

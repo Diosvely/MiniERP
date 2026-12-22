@@ -40,8 +40,8 @@ generales: sirven a cualquier empresa que venda tiempo.
    venta usa `IGIC_ISP_V`. Con un no, el programa rechaza ese código.
 6. **Sin retención del 15 % en las facturas de este caso.** El diseño la ponía, pero la empresa es una S. L. La retención
    de profesionales se aplica cuando factura una **persona física**, y el ERP ya la rechaza en las compras a una sociedad
-   desde la v0.31.0. El caso va sin ella. Las cuentas con retención están abajo, por si se decide otra cosa: es un solo dato
-   en `erp.advisory_case_data`.
+   desde la v0.31.0. El caso va sin ella: **lo decidió Diosvely** (22-12-2026). Las cuentas con retención están abajo, para
+   comparar; es un solo dato en `erp.advisory_case_data`.
 7. **El caso `mareta_alta`:** Tenerife, IGIC. Seis personas, 60 pymes y 20 autónomos con iguala. Enero y febrero según el §3
    del diseño; de marzo a diciembre, con su regla. Se carga por meses. Un 2025 mínimo deja las dos cuotas del cliente que
    entra en concurso.
@@ -162,7 +162,7 @@ Si un mes pide el doble de horas, casi no deja nada, y la cuota no cambia.
 
 - **Criterios del §2 del diseño (AF-143):** la iguala como ingreso del mes; el trabajo en curso en la 4309 a tarifa
   estándar; el avance medido en horas; el descuento contra la 705.
-- **La retención** (punto 6 de la decisión). Son los art. 75 y 95 del Reglamento del IRPF (RD 439/2007). Se ha visto en una
+- **La fuente de la retención** (punto 6; la decisión ya está tomada). Son los art. 75 y 95 del Reglamento del IRPF (RD 439/2007). Se ha visto en una
   fuente secundaria y en lo que el ERP ya hacía, sin abrir el texto oficial.
 - **Suplidos:** art. 22 de la Ley 20/1991, visto en la consulta vinculante 1907 de la Agencia Tributaria Canaria
   (<https://www3.gobiernodecanarias.org/tributos/atc/documents/65729/2517902/Consulta_DIN18_1907.pdf/2ef333bd-9323-e123-c312-3f7d47c58b92>).

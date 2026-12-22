@@ -7,7 +7,7 @@ import { cashScale } from '../budgetCash'
 // mes (cobros en azul, pagos en ámbar) y la tesorería final como línea con puntos. Los meses con impuestos llevan su
 // texto encima («IGIC 2.º T · IRPF 2.º T»), nunca solo el color. Por debajo de 0, la tesorería es una necesidad de
 // financiación (la línea baja del eje y el punto lo dice). Cada mes tiene su título al pasar por encima; la tabla de
-// arriba es la vista en tabla. SVG a mano (sin librerías).
+// arriba es la vista en tabla. El mes con menos dinero (lowest, v0.97.0) lleva siempre su cifra y un punto más grande. SVG a mano (sin librerías).
 const PAD = { t: 34, r: 16, b: 34, l: 64 }
 
 export default function BudgetCashChart({ months, monthName, taxText, id = 'grafico-tesoreria' }) {
@@ -54,15 +54,15 @@ export default function BudgetCashChart({ months, monthName, taxText, id = 'graf
               {tax && <rect className="fondo-impuestos" x={c - band / 2 + 2} y={PAD.t} width={band - 4} height={H - PAD.t - PAD.b} rx={4} />}
               <path className="cobro" d={`M${c - gap / 2 - bar},${y0} V${yi + 4} q0,-4 4,-4 h${bar - 8} q4,0 4,4 V${y0} Z`} />
               <path className="pago" d={`M${c + gap / 2},${y0} V${yo + 4} q0,-4 4,-4 h${bar - 8} q4,0 4,4 V${y0} Z`} />
-              {tax && <text className="texto-impuestos" x={c} y={PAD.t - 18} textAnchor="middle">{narrow ? t('cost.mb.cash.taxShort') : taxText(x)}</text>}
-              <text className="mes" x={c} y={H - PAD.b + 18} textAnchor="middle">{monthName(x.year, x.month, narrow ? 'short' : 'long')}</text>
+              {tax && <text className="texto-impuestos" x={c} y={PAD.t - 18} textAnchor="middle">{narrow ? t(months.length > 6 ? 'cost.mb.cash.taxTiny' : 'cost.mb.cash.taxShort') : taxText(x)}</text>}
+              <text className="mes" style={narrow && months.length > 6 ? { fontSize: 10 } : undefined} x={c} y={H - PAD.b + 18} textAnchor="middle">{monthName(x.year, x.month, narrow ? 'short' : 'long')}</text>
             </g>)
         })}
         <polyline className="linea-tesoreria" points={pts.map((p) => p.join(',')).join(' ')} />
         {pts.map(([x, y], i) => (
-          <g key={i} className={Number(months[i].final) < 0 ? 'punto-tesoreria necesidad' : 'punto-tesoreria'}>
-            <circle cx={x} cy={y} r={5} />
-            {(i === pts.length - 1 || Number(months[i].final) < 0) && (
+          <g key={i} className={`punto-tesoreria ${Number(months[i].final) < 0 ? 'necesidad' : ''} ${months[i].lowest ? 'minimo' : ''}`}>
+            <circle cx={x} cy={y} r={months[i].lowest ? 7 : 5} />
+            {(i === pts.length - 1 || Number(months[i].final) < 0 || months[i].lowest) && (
               <text x={x} y={y - 10} textAnchor="middle">{Number(months[i].final) < 0 ? `−${short(-Number(months[i].final))}` : short(Number(months[i].final))}</text>)}
           </g>))}
       </svg>

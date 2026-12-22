@@ -10,13 +10,51 @@ import Loading from './Loading'
 import BudgetFlexible from './BudgetFlexible'
 import BudgetCash from './BudgetCash'
 import BudgetWorkingCapital from './BudgetWorkingCapital'
+import BudgetEngines from './BudgetEngines'
+import { ENGINES } from '../budgetEngines'
+import { useRpc } from '../retailKit'
 
 // v0.85.0 · PRESUPUESTO MAESTRO (ADR 0096): cuatro pestañas. «Presupuesto» (la rejilla de la v0.76.0), «Flexible»
 // (¿con qué comparo?), «Tesorería» (ganar dinero no es tener dinero) y «Circulante previsto» (lo que se deberá y nos
 // deberán a una fecha).
 const TABS = ['plan', 'flexible', 'cash', 'working']
 
+// v0.97.0 · PRESUPUESTO GENERAL (ADR 0108): la misma pantalla para cualquier negocio. Arriba se elige el motor, que es la forma
+// de estimar ingresos y costes variables. «Fábrica» son las cuatro pestañas de siempre; los demás, BudgetEngines. Si la ficha del
+// sector dice qué negocio es, solo se ofrece su motor (y el de fábrica si tiene presupuesto por cajas).
 export default function CostBudget({ company, readOnly }) {
+  const { t } = useI18n()
+  const [year, setYear] = useState(null)
+  const [picked, setPicked] = useState(null)
+  const [reload, setReload] = useState(0)
+  const { data, error, loaded } = useRpc('budget_model_get', { p_company: company.id, p_year: year }, [company.id, year, reload])
+  if (error === 'dbMissing') return <><p className="aviso-suave">{t('bm.dbMissing')}</p><FactoryBudget company={company} readOnly={readOnly} /></>
+  if (error) return <section className="tarjeta"><h2>{t('cost.bu.title')}</h2><ErrorBox error={error} company={company} /></section>
+  if (!loaded || (year && data.model && data.model.year !== year)) return <Loading />
+  const engine = picked ?? data.engine ?? (data.has_boxes ? 'factory' : null)
+  const options = data.expected ? ENGINES.filter((k) => k === data.expected || k === data.engine || (k === 'factory' && data.has_boxes)) : ENGINES
+  const shown = year ?? data.model?.year ?? data.suggested_year
+  return (
+    <>
+      {(options.length > 1 || !engine) && (
+        <section className="tarjeta ancho motor-presupuesto no-imprimir">
+          <label>{t('bm.engine')}
+            <select value={engine ?? ''} onChange={(e) => setPicked(e.target.value)}>
+              {!engine && <option value="">{t('bm.choose')}</option>}
+              {options.map((k) => <option key={k} value={k}>{t(`bm.engines.${k}`)}</option>)}
+            </select>
+          </label>
+          <p className="ayuda">{t(engine ? 'bm.engineNote' : 'bm.engineChoose')}</p>
+        </section>)}
+      {engine === 'factory' && <FactoryBudget company={company} readOnly={readOnly} />}
+      {engine && engine !== 'factory' && (
+        <BudgetEngines key={`${engine}-${shown}-${data.model?.id ?? 'nuevo'}`} company={company} readOnly={readOnly} engine={engine} data={data} year={shown}
+          onYear={(y) => { setPicked(engine); setYear(y) }} onSaved={(y) => { setYear(y); setPicked(null); setReload((n) => n + 1) }} />)}
+    </>
+  )
+}
+
+function FactoryBudget({ company, readOnly }) {
   const { t } = useI18n()
   const [tab, setTab] = useState('plan')
   return (

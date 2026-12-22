@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.case_continue · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0131_retail_case 0132_hotel_case 0133_online_store_case 0134_construction_case 0135_advisory_case   →   la vigente es la de 0135_advisory_case
+-- Definida en: 0131_retail_case 0132_hotel_case 0133_online_store_case 0134_construction_case 0135_advisory_case 0136_budget_engines   →   la vigente es la de 0136_budget_engines
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.case_continue(p_company uuid, p_months integer DEFAULT 1)
@@ -25,6 +25,7 @@ begin
     else raise exception 'Case % does not load by months', l.case_key; end if;
     l.next_month := l.next_month + 1; i := i + 1;
   end loop;
+  if l.next_month > l.last_month and i > 0 then perform erp.budget_case_model(p_company); end if;   -- v0.97.0 · con el año entero, su presupuesto del siguiente
   update erp.case_loads set next_month = l.next_month, updated_at = now() where company_id = p_company;
   return jsonb_build_object('company_id', p_company, 'case', l.case_key, 'next_month', l.next_month, 'last_month', l.last_month,
     'left', greatest(l.last_month - l.next_month + 1, 0), 'done', l.next_month > l.last_month,

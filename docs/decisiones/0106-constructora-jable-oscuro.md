@@ -94,7 +94,7 @@ casi en cero.
 | 13 | Nómina y amortización | cubierta | cubierta |
 | 14 | Margen por obra y coste a terminar | no | **cubierta** (K3) |
 | 15 | Cartera e indicadores | no | **cubierta** (K3) |
-| 16 | Presupuesto | con apaño | con apaño |
+| 16 | Presupuesto | con apaño | con apaño (**cubierta** desde la v0.97.0, ADR 0108) |
 | 17 | Cierre e impuesto sobre sociedades | cubierta | cubierta |
 
 | Parte | Antes | Después |

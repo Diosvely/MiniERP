@@ -2,6 +2,23 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [0.97.0] - 2026-12-22
+### Añadido
+- **Presupuesto general por motores** (ADR 0108, diseño v0.97.0): comercio, tienda online, hotel, servicios y obra, además de
+  la fábrica de siempre.
+  - `budget_models` y `budget_model_lines` guardan las hipótesis (un valor para el año o doce) y las líneas de cada mes;
+  - `erp.save_budget_model` y `erp.budget_build` calculan el resultado y la **tesorería**, con el mes más bajo marcado, y
+    leen los datos reales: ventas del año anterior, facturas periódicas, contratos y habitaciones;
+  - `erp.budget_balance`: **balance previsto** desde el cierre real, con la necesidad de financiación y tres comprobaciones;
+  - los cinco casos traen su presupuesto de 2027. Ninguno necesita financiación; la más justa es la constructora, en marzo.
+- La pantalla «Presupuesto» (Costes) sirve para cualquier negocio: hipótesis, resultado, tesorería y balance previsto. Avisa
+  de que no son cuentas anuales y de que faltan los pagos fraccionados del impuesto sobre sociedades.
+- Migración **0136**; pruebas **fase 120** y `tests/budgetEngines.test.js`. La fase 80 (permisos) conoce las tablas nuevas.
+- Medidor de los cinco casos en el ADR 0108: 83 operaciones cubiertas de 83.
+### Cambiado
+- El gráfico de tesorería marca el mes más bajo y se lee con doce meses en el móvil. La muestra de «Tesorería final» en su
+  leyenda vuelve a ser una línea.
+
 ## [0.96.0] - 2026-12-22
 ### Añadido
 - **Caso 5 de 5: «Asesores Mareta Alta» (ficticio)** (ADR 0107, diseño v0.96.0; criterios pendientes de validar):

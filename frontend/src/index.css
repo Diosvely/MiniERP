@@ -3103,7 +3103,7 @@ fieldset.modelo-145 legend { font-weight: 650; padding: 0 6px; }
 .grafico-tesoreria .punto-tesoreria text { fill: var(--texto); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .leyenda-costes .muestra.cobro { background: var(--serie-1); }
 .leyenda-costes .muestra.pago { background: var(--serie-2); }
-.leyenda-costes .muestra.linea { height: 2px; background: var(--texto); }
+.leyenda-costes .muestra.linea { height: 2px; padding: 0; border: 0; background: var(--texto); }
 .leyenda-costes .muestra.impuestos { background: color-mix(in srgb, var(--serie-2) 18%, transparent); border: 1px solid var(--serie-2); }
 .circulante-tabla td.necesidad { font-weight: 600; }
 @media (max-width: 700px) {
@@ -3416,3 +3416,34 @@ button.importe-tipo { position: relative; }
   .horas-persona { grid-template-columns: 1fr auto; }
   .horas-persona .pista { grid-column: 1 / -1; grid-row: 2; }
 }
+
+/* v0.97.0 · PRESUPUESTO GENERAL POR MOTORES (ADR 0108): hipótesis, resultado y tesorería por meses y balance previsto */
+.motor-presupuesto label { max-width: 320px; }
+.hipotesis-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 0 28px; }
+.hipotesis { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 10px; padding: 6px 0; border-bottom: 1px solid var(--borde); }
+.hipotesis .valor { white-space: nowrap; }
+.hipotesis input, .tabla-hipotesis td input[type=text] { width: 6em; margin: 0; padding: 4px 6px; text-align: right; font-variant-numeric: tabular-nums; }
+.hipotesis input.invalido, .tabla-hipotesis input.invalido { border-color: var(--error); outline: 1px solid var(--error); }
+.hipotesis > button.enlace { grid-column: 1 / -1; justify-self: end; width: auto; font-size: .8rem; }
+.hipotesis.por-meses { grid-column: 1 / -1; grid-template-columns: 1fr; }
+.hipotesis .doce { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 6px; }
+.hipotesis .doce label { font-size: .8rem; color: var(--suave); margin: 0; }
+.hipotesis .doce input { width: 100%; }
+.tabla-hipotesis th[scope=row] { text-align: left; font-weight: 600; min-width: 150px; }
+.tabla-hipotesis th[scope=row] input { min-width: 180px; margin: 0; padding: 4px 6px; }
+.tabla-hipotesis select { width: auto; margin: 0; padding: 4px 6px; }
+.boton-corto { width: auto; justify-self: start; align-self: flex-start; }
+.casilla-detalle { display: flex; flex-direction: row; align-items: center; gap: 8px; width: auto; }
+.casilla-detalle input { width: auto; margin: 0; }
+.al-mes { max-width: 160px; }
+.meses-fijos th small.bloque { display: block; font-weight: 600; }
+.grafico-tesoreria .punto-tesoreria.minimo text { paint-order: stroke; stroke: var(--tarjeta); stroke-width: 5px; stroke-linejoin: round; }
+/* La primera columna se queda a la vista al deslizar los doce meses */
+.meses-fijos th:first-child { position: sticky; left: 0; z-index: 1; background: var(--tarjeta); }
+.meses-fijos .mes-minimo { background: color-mix(in srgb, var(--tablero-ambar, #b26a00) 16%, transparent); font-weight: 600; }
+.balance-dos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 28px; align-items: start; margin: 12px 0; }
+.balance-previsto .num { white-space: nowrap; }
+.comprobaciones-balance { list-style: none; padding: 0; display: grid; gap: 6px; }
+.comprobaciones-balance .bien { color: var(--tablero-verde); }
+@media (max-width: 900px) { .balance-dos { grid-template-columns: 1fr; } }
+@media (max-width: 640px) { .meses-fijos th:first-child { max-width: 46vw; white-space: normal; } }

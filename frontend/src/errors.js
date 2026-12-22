@@ -177,6 +177,21 @@ const RULES = [
   [/^The cost of the goods goes from zero to what is returned$/, 'olGoods'],
   [/^The deposit must be less than the stay$/, 'stayDeposit'],
 
+  // Presupuesto por motores (v0.97.0, ADR 0108)
+  [/^Budget assumption (.+): it goes from (\S+) to (\S+) \(not (\S+)\)$/, 'bmRange'],
+  [/^Budget assumption (.+): (?:it must be a number|it must be a list|write one value or twelve, one per month)$/, 'bmNumber'],
+  [/^(?:Every (?:fixed cost|family|channel|monthly fee|new contract) needs its? (?:name|code)|Every fixed cost needs a name|Unknown kind of fixed cost: .+|A fixed cost is per month, day or year .+|Write the budget assumptions)$/, 'bmRow'],
+  [/^The assumption (\S+) does not belong to the \S+ engine$/, 'bmForeign'],
+  [/^The \S+ engine does not match this company: its sector is/, 'bmEngine'],
+  [/^Unknown budget engine/, 'bmUnknown'],
+  [/^The factory engine needs the (\d+) budget by boxes: create it first$/, 'bmFactory'],
+  [/^The (?:hotel engine needs the number of rooms|retail engine needs at least one family|online engine needs at least one channel|construction engine needs an open contract or a new one)$/, 'bmData'],
+  [/^Family (\S+) does not exist: write its sales and its margin$/, 'bmFamily'],
+  [/^The budget has no income: there is no data from (\d+)/, 'bmNoIncome'],
+  [/^New contract (.+): it costs more than its price/, 'bmLoss'],
+  [/^New contract (.+): (?:write its price|the last month is before|materials and subcontractors)/, 'bmContract'],
+  [/^(?:Budget not found|Choose a month of \d+ \(the budget year\)|Choose the year$)/, 'bmYear'],
+
   // Empresas de servicios (v0.96.0, ADR 0107): horas, facturas periódicas y suplidos
   [/^Contract (.+) already has (\S+) hours of the (\S+) estimated: revise its hours first$/, 'ctrOverHours', 'contracts'],
   [/^The reverse charge needs a customer who is the developer or main contractor/, 'ctrReverse'],
@@ -526,7 +541,9 @@ export function friendlyError(error, t, language = 'es') {
     const title = t(`err.${key}.title`)
     if (title === `err.${key}.title`) break               // sin traducción: se muestra el original
     const hint = t(`err.${key}.hint`)
-    const values = [...m].map((v) => word(v, t, language))
+    // v0.97.0 · en un error del presupuesto, el nombre de la hipótesis tal como sale en la pantalla (occupancy → Ocupación)
+    const assumption = (v) => (key.startsWith('bm') && t(`bm.f.${v}`) !== `bm.f.${v}` ? t(`bm.f.${v}`) : v)
+    const values = [...m].map((v) => word(assumption(v), t, language))
     return {
       title: fill(title, values),
       hint: hint === `err.${key}.hint` ? '' : fill(hint, values),

@@ -2414,6 +2414,15 @@ portada; el glosario, el README y once ADR.
   y si van dos seguidos, uno hacia cada lado. La regla está en `flowLabels` (nomina.js), con su prueba.
 - **Lo aprendido:** un umbral en % no basta en el móvil: 9 % de una barra de 340 px son 30 px, menos que «574,41».
 
+## 2026-12-22 · v0.97.0 · Presupuesto general por motores
+- **Por qué:** a los cinco casos les faltaba lo mismo, un presupuesto que no fuera de cajas de fábrica.
+- **Qué se hizo:** la migración 0136 (cinco motores, tesorería y balance previsto), el presupuesto de 2027 de cada caso, la fase
+  120 y la pantalla «Presupuesto» para cualquier negocio.
+- **Lo aprendido:** si todos los motores escriben la misma clase de línea (importe, impuesto, con quién y cuándo se cobra), la
+  tesorería y el balance se hacen una vez. El balance solo sirve de prueba si no se calcula por diferencia. Y la intuición
+  falló: la constructora no necesita financiación. Le quedan 31.287 € en marzo. Con cobros a 75 días sí le faltaría dinero.
+- **Balance de los cinco casos:** 83 de 83 operaciones. Es el 100 % de esa lista, no de todo lo que hace una pyme.
+
 ## 2026-12-22 · v0.96.0 · Caso 5 de 5: la asesoría Mareta Alta
 - **Por qué:** una asesoría vende tiempo y casi nunca sabe qué cliente le deja dinero. Faltaba apuntar horas, facturar cada
   mes las cuotas, separar los suplidos y calcular lo que cuesta una hora.

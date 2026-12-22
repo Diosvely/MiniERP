@@ -3395,5 +3395,5 @@ button.importe-tipo { position: relative; }
 .contrato-costes label.casilla { flex-direction: row; align-items: center; gap: 6px; }
 .contrato-costes input { width: auto; margin: 0; }
 @media (max-width: 640px) {   /* en el movil el dibujo se encoge: letra mas grande dentro del SVG para que se lea */
-  :is(.contrato-saldo, .contrato-margen) :is(.etiqueta, .valor) { font-size: 19px; }
+  :is(.contrato-saldo, .contrato-margen) :is(.etiqueta, .valor) { font-size: 17px; }
 }

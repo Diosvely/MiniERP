@@ -180,7 +180,7 @@ function ProgressBar({ pct, label }) {
 // El saldo con el cliente, mes a mes: hacia arriba, obra hecha y sin certificar; hacia abajo, certificado de más
 function BalanceChart({ months, names }) {
   const { t, language } = useI18n()
-  const W = 640; const H = 210; const mid = H / 2; const reach = 66
+  const W = 640; const H = 254; const mid = 124; const reach = 84
   const max = Math.max(1, ...months.map((x) => Math.abs(Number(x.balance))))
   const step = W / Math.max(months.length, 6); const w = Math.min(46, step * 0.6)
   const short = (v) => Math.round(Math.abs(v)).toLocaleString(language === 'en' ? 'en-GB' : 'es-ES', { useGrouping: 'always' })
@@ -193,7 +193,7 @@ function BalanceChart({ months, names }) {
             <g key={x.month}>
               <title>{`${names[x.month - 1]}: ${money(x.balance, language)} €`}</title>
               {h > 0 && <rect x={cx - w / 2} y={up ? mid - h : mid} width={w} height={h} rx="3" className={up ? 'pendiente' : 'de-mas'} />}
-              <text x={cx} y={up ? mid - h - 7 : mid + h + 15} textAnchor="middle" className="valor">{short(v)}</text>
+              <text x={cx} y={up ? mid - h - 8 : mid + h + 18} textAnchor="middle" className="valor">{short(v)}</text>
               <text x={cx} y={H - 4} textAnchor="middle" className="etiqueta">{names[x.month - 1].slice(0, 3)}</text>
             </g>)
         })}

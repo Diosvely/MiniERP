@@ -19,6 +19,7 @@ export const AREAS = [
   { id: 'billing', groups: [
     { id: 'documents', items: ['invoices'] },
     { id: 'partners', items: ['partners'] },
+    { id: 'contracts', items: ['contracts', 'retentions'] },   // v0.95.0 · contratos largos y retenciones de garantía (ADR 0106)
   ] },
   { id: 'treasury', groups: [
     { id: 'collect', items: ['payments'] },

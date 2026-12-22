@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.setup_taxes · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0010_tax_setup   →   la vigente es la de 0010_tax_setup
+-- Definida en: 0010_tax_setup 0134_construction_case   →   la vigente es la de 0134_construction_case
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.setup_taxes(p_company uuid, p_tax_type text DEFAULT NULL::text)
@@ -39,6 +39,7 @@ begin
     select * from erp.tax_codes c
     where c.tax_type = v_type and c.valid_from <= current_date
       and (c.valid_to is null or c.valid_to >= current_date)
+      and c.rate_category <> 'reverse_charge_sale'   -- 0134
     order by c.rate_pct
   loop
     if exists (select 1 from erp.tax_setup s where s.company_id = p_company and s.tax_code = t.code) then

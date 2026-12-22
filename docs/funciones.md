@@ -278,7 +278,7 @@ La lista completa de funciones, por áreas. Antes estaba en el README. Volver al
   cuadra y «Ojo»), las 23 normas de valoración y los 6 principios. En Nuevo asiento, el ⓘ de cada línea (o «?») abre
   la ficha en un panel lateral sin perder el asiento.
 
-**Comercio y hostelería** (v0.92.0, ADR 0103; hotel v0.93.0, ADR 0104; tienda online v0.94.0, ADR 0105)
+**Comercio y hostelería** (v0.92.0, ADR 0103; hotel v0.93.0, ADR 0104; tienda online v0.94.0, ADR 0105; constructora v0.95.0, ADR 0106)
 - **Caja diaria:** un asiento por día con las ventas de cada familia, el IGIC por tipo, el efectivo contado (570), la
   tarjeta neta (572) y su comisión (626); el descuadre va a la 678 o la 778. El resumen entra en el libro registro, así
   que la liquidación del IGIC cuadra. Una caja por día, con confirmación.
@@ -289,7 +289,7 @@ La lista completa de funciones, por áreas. Antes estaba en el README. Volver al
   por el método del margen, con un «¿por qué?» para las familias que quedan por debajo.
 - **Ficha del sector:** margen bruto, merma, días de stock, plazos de pago y cobro, ciclo de caja, ventas por m², tique
   medio, margen neto y fondo de maniobra, cada uno con su cuenta.
-- **Lo que hay detrás:** cómo funciona un comercio, un hotel o una tienda online en cinco ideas, cada uno con su dibujo.
+- **Lo que hay detrás:** cómo funciona un comercio, un hotel, una tienda online o una constructora en cinco ideas, cada uno con su dibujo.
 - **Caso «Autoservicio Tajinaste Rojo» (ficticio):** un supermercado de Canarias durante 2026, que se carga mes a mes.
 - **Estancias:** reservas por canal (turoperador, directo, agencia online), con su paquete y su depósito (438, con factura de anticipo e IGIC). A
   fin de mes, lo dormido sin facturar va a la 4309; al facturar la salida se da la vuelta, cada parte del paquete va a
@@ -311,6 +311,17 @@ La lista completa de funciones, por áreas. Antes estaba en el README. Volver al
 - **Ficha de tienda online:** lo que deja cada pedido por canal, devolución esperada y real, envío por pedido y comisiones.
   La «Cuenta por departamentos» da el margen de cada canal.
 - **Caso «Malpaís Cosmética» (ficticio):** una tienda online de Tenerife durante 2026, con su Black Friday.
+- **Ficha de constructora:** una tarjeta por contrato (avance, margen previsto y real, falta por gastar, cartera, saldo y
+  retención) y los totales de la empresa.
+- **Caso «Construcciones Jable Oscuro» (ficticio):** una nave que va bien y una vivienda que acaba en pérdidas, en 2026.
+
+**Contratos largos y retenciones de garantía** (Facturación; v0.95.0, ADR 0106)
+- **Contratos:** precio, coste previsto y una subcuenta de gasto por contrato. A fin de mes se anota lo ganado según el
+  avance (705), lo hecho sin certificar (4309) o lo certificado de más (4999). Se certifica desde la pantalla, se revisa
+  el coste previsto y, si hay pérdida, se provisiona entera (6954 y 4994). El saldo con el cliente, dibujado mes a mes.
+- **Retenciones de garantía:** lo que se guarda el cliente, o lo que la empresa guarda a un proveedor, con su fecha y
+  separado del resto. Se cobra o se paga al acabar la garantía y pasa a corto plazo cuando falta menos de un año.
+- **Venta con inversión del sujeto pasivo:** la factura sale sin cuota y lo dice. Casilla del modelo por comprobar.
 
 **Estados financieros e informes (mirada de auditor)**
 - **Balance de situación** en los tres modelos del PGC (PYMES por defecto, abreviado y normal; RD 1515/2007 y

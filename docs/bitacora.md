@@ -2414,6 +2414,17 @@ portada; el glosario, el README y once ADR.
   y si van dos seguidos, uno hacia cada lado. La regla está en `flowLabels` (nomina.js), con su prueba.
 - **Lo aprendido:** un umbral en % no basta en el móvil: 9 % de una barra de 340 px son 30 px, menos que «574,41».
 
+## 2026-12-22 · v0.95.0 · Caso 4 de 5: la constructora Jable Oscuro
+- **Por qué:** una obra dura meses, se factura a un ritmo y se hace a otro, y el cliente se guarda una parte hasta que
+  acaba la garantía. Faltaba ganar según se avanza, anotar una pérdida en cuanto se sabe y seguir el margen obra a obra.
+- **Qué se hizo:** la migración 0134 (contratos largos, retenciones de garantía, venta con inversión del sujeto pasivo y
+  ficha de constructora), el caso cargado por meses, la fase 118 y dos pantallas nuevas en «Facturación».
+- **Lo aprendido:** todas las cifras del diseño salen exactas. El ingreso se calcula siempre sobre el acumulado y el mes
+  es la diferencia: así una revisión se corrige sola y los céntimos no se arrastran. En septiembre la vivienda pasa de
+  ganar 30.000 a perder 20.000 €: la pérdida entera entra ese mes, una parte por el avance y otra por la provisión, y
+  desde octubre la vivienda ya no cambia el resultado. Con el libro delante, la provisión va a la 6954 y la 79544 del plan,
+  no a la 694 y la 794 que decía el diseño (lo decidió Diosvely).
+
 ## 2026-12-21 · v0.94.0 · Caso 3 de 5: la tienda online Malpaís Cosmética
 - **Por qué:** una tienda online cobra a través de otros, y parte de lo que vende vuelve. Faltaba anotar una liquidación,
   contar las devoluciones antes de que lleguen y saber cuánto deja cada pedido.

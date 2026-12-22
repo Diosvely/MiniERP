@@ -100,6 +100,11 @@ do $$ declare r record; c uuid; fy uuid; a uuid; begin
                      and partner_type in ('customer', 'both') order by name limit 1),
     'check_in', '2026-12-20', 'check_out', '2026-12-23', 'price', 120, 'deposit', 100, 'deposit_date', '2026-12-01'));
   perform erp.setup_hotel_departments((select e from public.ctx where k = 'S'));
+  -- v0.95.0: un contrato largo (nadie debe revisarle el coste, certificarlo ni cerrarlo a otro)
+  perform erp.save_contract(jsonb_build_object('company_id', (select e from public.ctx where k = 'S'), 'code', 'OBRA1', 'name', 'Obra de prueba',
+    'partner_id', (select id from erp.business_partners where company_id = (select e from public.ctx where k = 'S')
+                     and partner_type = 'customer' order by name limit 1),
+    'price', 1000, 'estimated_cost', 800, 'start_date', '2026-12-01', 'end_date', '2027-12-31', 'tax_code', 'IGIC7'));
   -- una importación empezada (la víctima es miembro: la importa en permanente)
   select * into r from erp.import_start('Importada', 8, 'mainland', 'services', 'sage', 'diario.csv');
   insert into public.ctx values ('I', r.company_id), ('LOTE', r.batch_id);
@@ -157,7 +162,8 @@ insert into public.mapa (param, tabla) values
   ('p_month', 'cost_months'),   -- v0.72.0
   ('p_budget', 'budgets'),   -- v0.76.0
   ('p_order', 'work_orders'),   -- v0.82.0
-  ('p_bundle', 'bundles'), ('p_stay', 'stays');   -- v0.93.0
+  ('p_bundle', 'bundles'), ('p_stay', 'stays'),   -- v0.93.0
+  ('p_contract', 'contracts');   -- v0.95.0
 -- v0.60.6 (H-079): un justificante de IA de la víctima (erp.ai_refund no debe devolvérselo a otro)
 insert into erp.ai_calls (user_id, used_on) values ('00000000-0000-0000-0000-0000000000b1', current_date);
 update public.mapa m set real = case
@@ -190,7 +196,7 @@ begin
                  ('fiscal_year_id', 'p_fy'), ('payment_id', 'p_payment'), ('loan_id', 'p_loan'),
                  ('employee_id', 'p_employee'), ('grant_id', 'p_grant'), ('provision_id', 'p_provision'),
                  ('batch_id', 'p_batch'), ('run_id', 'p_run'), ('accrual_id', 'p_accrual'),
-                 ('budget_id', 'p_budget'), ('order_id', 'p_order'), ('stay_id', 'p_stay')) v(k, param)
+                 ('budget_id', 'p_budget'), ('order_id', 'p_order'), ('stay_id', 'p_stay'), ('contract_id', 'p_contract')) v(k, param)
     join public.mapa using (param);
     return quote_literal((ids || jsonb_build_object('date', '2026-06-30', 'posting_date', '2026-06-30',
       'invoice_date', '2026-06-30', 'year', 2026, 'amount', 100, 'description', 'x', 'lines', '[]'::jsonb))::text) || '::jsonb';

@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.tax_form_lines · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0051_tax_forms   →   la vigente es la de 0051_tax_forms
+-- Definida en: 0051_tax_forms 0134_construction_case   →   la vigente es la de 0134_construction_case
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.tax_form_lines(p_company uuid, p_tax_type text, p_from date, p_to date)
@@ -42,14 +42,14 @@ AS $function$
   -- VENTAS
   select case when t.document_kind = 'credit_memo' then 'out_mod' else 'out_rate' end, t.rate_pct, t.tax_base, t.tax_amount
   from t where t.invoice_type = 'sale'
-    and t.rate_category not in ('intra_eu', 'export', 'not_subject', 'exempt', 'retail_surcharge')
+    and t.rate_category not in ('intra_eu', 'export', 'not_subject', 'exempt', 'retail_surcharge', 'reverse_charge_sale')
   union all
   select case when t.document_kind = 'credit_memo' then 'out_re_mod' else 'out_re' end, c.equivalence_surcharge_pct, t.tax_base, t.surcharge_amount
   from t join erp.tax_codes c on c.code = t.tax_code where t.invoice_type = 'sale' and t.surcharge_amount <> 0
   union all
   select case t.rate_category when 'intra_eu' then 'info_eu' when 'export' then 'info_exp' when 'not_subject' then 'info_ns'
-                              when 'exempt' then 'info_exempt' else 'info_re_retail' end, t.rate_pct, t.tax_base, 0
-  from t where t.invoice_type = 'sale' and t.rate_category in ('intra_eu', 'export', 'not_subject', 'exempt', 'retail_surcharge')
+                              when 'exempt' then 'info_exempt' when 'reverse_charge_sale' then 'info_isp' else 'info_re_retail' end, t.rate_pct, t.tax_base, 0
+  from t where t.invoice_type = 'sale' and t.rate_category in ('intra_eu', 'export', 'not_subject', 'exempt', 'retail_surcharge', 'reverse_charge_sale')
   union all
   -- entregas de bienes de inversión (venta de un activo: la línea a la cuenta 2x), para el volumen de operaciones
   select 'asset_sale', null, sum(l.amount * l.sign), 0

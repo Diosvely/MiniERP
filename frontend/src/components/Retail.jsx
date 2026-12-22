@@ -10,6 +10,7 @@ import { cashDifference, cashSplit, cardFee, dailyTotal, marginGap } from '../re
 import { canWriteIn, intText, pctText, usePeriod, useRpc } from '../retailKit'
 import ErrorBox from './ErrorBox'
 import { HotelBehindBar } from './Hotel'
+import { ConstructionBehindBars, ContractCards } from './Contracts'
 import { ChannelCards, NewOnlineDay, OnlineBehindBars } from './Online'
 import Link from './Link'
 import Loading from './Loading'
@@ -524,6 +525,7 @@ export function RetailSector({ company, readOnly }) {
   const kpis = data?.kpis ?? []
   const hotel = data?.template === 'hotel'
   const online = data?.template === 'online'
+  const construction = data?.template === 'construction'   // v0.95.0 · la ficha sale de los contratos (ADR 0106)
   const fill = (s, parts) => Object.entries(parts ?? {}).reduce((acc, [k, v]) => acc.replaceAll(`{${k}}`,
     v == null ? '—' : Number.isNaN(Number(v)) ? v : money(v, language).replace(/[.,]00$/, '')), s)
   return (
@@ -534,13 +536,17 @@ export function RetailSector({ company, readOnly }) {
         <PeriodBar period={period} />
         {online && <p>{t('ol.sheet.facts').replace('{m}', when.charAt(0).toUpperCase() + when.slice(1)).replace('{n}', UNIT.count(facts.orders, language))
           .replace('{p}', money(facts.product, language)).replace('{s}', money(facts.shipping, language))}</p>}
+        {construction && <p>{Number(facts.n) > 0
+          ? t('ctr.facts').replace('{m}', when.charAt(0).toUpperCase() + when.slice(1)).replace('{n}', facts.n).replace('{p}', money(facts.price, language)).replace('{i}', money(facts.income, language)).replace('{r}', money(facts.result, language))
+          : t('ctr.factsEmpty').replace('{m}', when)}</p>}
         {hotel && <p>{t('rt.sector.factsHotel').replace('{m}', when.charAt(0).toUpperCase() + when.slice(1)).replace('{r}', facts.rooms ?? '—')
             .replace('{a}', Number(facts.available ?? 0).toLocaleString(language === 'en' ? 'en-GB' : 'es-ES'))
             .replace('{o}', Number(facts.occupied ?? 0).toLocaleString(language === 'en' ? 'en-GB' : 'es-ES'))}</p>}
-        {!hotel && !online && <p>{t('rt.sector.facts').replace('{m}', when.charAt(0).toUpperCase() + when.slice(1)).replace('{s}', facts.surface_m2 ?? '—').replace('{d}', facts.open_days ?? 0)
+        {!hotel && !online && !construction && <p>{t('rt.sector.facts').replace('{m}', when.charAt(0).toUpperCase() + when.slice(1)).replace('{s}', facts.surface_m2 ?? '—').replace('{d}', facts.open_days ?? 0)
             .replace('{n}', Number(facts.tickets ?? 0).toLocaleString(language === 'en' ? 'en-GB' : 'es-ES'))}</p>}
-        {!data?.counted && <p className="aviso-suave">{t('rt.sector.notCounted')}</p>}
+        {!construction && !data?.counted && <p className="aviso-suave">{t('rt.sector.notCounted')}</p>}
         {online && (facts.channels ?? []).length > 0 && <ChannelCards channels={facts.channels} />}
+        {construction && (facts.contracts ?? []).length > 0 && <ContractCards contracts={facts.contracts} />}
         <div className="comercio-indicadores">
           {kpis.map((k) => {
             const bad = k.code === 'working_capital' && Number(k.value) < 0
@@ -554,7 +560,7 @@ export function RetailSector({ company, readOnly }) {
           })}
         </div>
       </section>
-      {canWriteIn(company, readOnly) && !online && <Facts company={company} year={period.year} surface={facts.surface_m2} rooms={facts.rooms}
+      {canWriteIn(company, readOnly) && !online && !construction && <Facts company={company} year={period.year} surface={facts.surface_m2} rooms={facts.rooms}
         template={data?.template ?? 'retail'} onDone={() => setReload((x) => x + 1)} />}
     </>
   )
@@ -600,6 +606,7 @@ const BEHIND = {
   retail: { ns: 'rt.behind', caseKey: 'tajinaste_rojo' },
   hotel: { ns: 'ht.behind', caseKey: 'cardon_azul' },
   online: { ns: 'ol.behind', caseKey: 'malpais_cosmetica' },
+  construction: { ns: 'ctr.behind', caseKey: 'jable_oscuro' },
 }
 
 export function RetailBehind({ company }) {
@@ -623,6 +630,7 @@ export function RetailBehind({ company }) {
       </ol>
       {tab === 'hotel' && <HotelBehindBar />}
       {tab === 'online' && <OnlineBehindBars />}
+      {tab === 'construction' && <ConstructionBehindBars />}
       {tab === 'retail' && <CycleLine />}
       <p className="nota-fuente">{t(`${ns}.note`)}</p>
       {company.case_key === caseKey && <p><Link to={companyPath(company.id, 'case')} className="enlace">{t('rt.behind.toCase')} →</Link></p>}

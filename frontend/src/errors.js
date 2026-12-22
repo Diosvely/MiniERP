@@ -156,6 +156,9 @@ const RULES = [
   [/^Invoices are created only with post_invoice/, 'invoiceImmutable'],
   [/^The corrected invoice must be an invoice of the same partner$/, 'creditMemoSamePartner'],
   [/^Tax code (\S+) needs an input \(472\) and an output \(477\) account$/, 'taxNeedsAccounts', 'taxes'],
+  [/^Line (\d+): a certification goes to the account of its contract \((\S+)\)/, 'ctrAccount', 'contracts'],
+  [/^Line (\d+): a sale under the reverse charge needs a business customer/, 'isvBusiness', 'partners'],
+  [/^Line (\d+): (\S+) \(sale under the reverse charge\) is only for issued invoices$/, 'isvSale'],
   // Casos especiales (ISP, intracomunitarias, exportaciones, recargo): la regla exacta va en el detalle técnico
   [/^Line (\d+): .*(?:is only for|needs a (?:vendor|customer) from|is not available|records its sales|is an intra-EU supply|is not set up \(Taxes)/, 'lineTaxNotApplicable'],
 
@@ -173,6 +176,26 @@ const RULES = [
   [/^Intermediary code: up to 8 letters or digits$/, 'olCode'],
   [/^The cost of the goods goes from zero to what is returned$/, 'olGoods'],
   [/^The deposit must be less than the stay$/, 'stayDeposit'],
+
+  // Contratos largos y retenciones de garantía (v0.95.0, ADR 0106)
+  [/^Code (\S+) is already used by a contract or a department$/, 'ctrCode'],
+  [/^Contract code: up to 8 letters or digits$/, 'ctrCodeFormat'],
+  [/^Contract (.+) has already spent (\S+) of the (\S+) estimated: revise its cost first$/, 'ctrOver', 'contracts'],
+  [/^Contract (.+) has already spent (\S+): the estimated cost cannot be lower$/, 'ctrSpent'],
+  [/^Contract (.+) has a price of (\S+) and (\S+) is already certified: only (\S+) is left$/, 'ctrPrice', 'contracts'],
+  [/^Contract (.+) is closed(?:: its cost cannot be revised)?$/, 'ctrClosed'],
+  [/^Contract (.+) is not finished: the income and the certified amount must reach its price \((\S+)\)$/, 'ctrNotFinished'],
+  [/^(?:A later month already has its contracts calculated|The closing date cannot be earlier than the last calculated month)$/, 'ctrLater'],
+  [/^That month already has its contracts calculated/, 'ctrDone'],
+  [/^The revision must be later than the last one \((\S+)\)$/, 'ctrRevision'],
+  [/^The estimated cost has not changed$/, 'ctrSame'],
+  [/^There is no open contract in that month$/, 'ctrNone'],
+  [/^Contract (.+) belongs to another customer$/, 'ctrCustomer'],
+  [/^The guarantee retention is a percentage/, 'retPercent'],
+  [/^Write when the guarantee ends/, 'retDue'],
+  [/^The guarantee cannot end before the invoice$/, 'retBefore'],
+  [/^A guarantee retention needs an invoice in euros/, 'retEuros'],
+  [/^Only (\S+) is retained with (.+): you cannot release (\S+)$/, 'retTooMuch', 'retentions'],
 
   // Cobros y pagos (v0.32.0)
   [/^Choose at least one invoice to apply the payment to$/, 'payNoInvoices'],

@@ -22,6 +22,7 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
     document_kind: 'invoice', partner_id: '', external_document_no: '', invoice_date: workDate(company),
     posting_date: '', description: '', corrected_invoice_id: '', corrected_reference: '', withholding_code: '', is_advance: false,
     currency_code: 'EUR', fx_rate: '',   // v0.91.0 · moneda extranjera (ADR 0102)
+    retention_pct: '', retention_due_date: '', contract_id: '',   // v0.95.0 · retención de garantía (ADR 0106)
   })
   const [header, setHeader] = useState(emptyHeader())
   const [lines, setLines] = useState([emptyLine()])
@@ -30,6 +31,7 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
   const [advances, setAdvances] = useState([])     // v0.62.0: anticipos del tercero pendientes de descontar
   const [taxes, setTaxes] = useState([])
   const [withholdings, setWithholdings] = useState([])
+  const [contracts, setContracts] = useState([])   // v0.95.0: contratos abiertos (una subcontrata puede ser de uno)
   const [preview, setPreview] = useState(null)
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
@@ -67,10 +69,17 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
       setAllAccounts(a.data.map((r) => ({ ...r, normal: groups.includes(r.account_no[0]) || (purchase && r.account_no.startsWith('113')) })))
       // Primero los tipos con cuota (de mayor a menor) y después las operaciones sin cuota con su causa
       const keys = Object.fromEntries(k.data.map((c) => [c.code, c.exemption_key]))
-      setTaxes(x.data.map((r) => ({ ...r, exemption_key: keys[r.tax_code] })))
+      // la venta con inversión del sujeto pasivo solo sirve en las emitidas (0134)
+      setTaxes(x.data.filter((r) => !purchase || r.rate_category !== 'reverse_charge_sale').map((r) => ({ ...r, exemption_key: keys[r.tax_code] })))
       setWithholdings(w.data)
     })
   }, [company.id, invoiceType, purchase])
+
+  // Si la 0134 aún no está en Supabase, el formulario funciona igual, solo que sin contratos
+  useEffect(() => {
+    if (!purchase) return
+    supabase.from('contracts').select('id, code, name, name_en').eq('company_id', company.id).eq('status', 'open').order('code').then(({ data }) => setContracts(data ?? []))
+  }, [company.id, purchase])
 
   useEffect(() => {
     if (!header.partner_id) return
@@ -128,6 +137,9 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
   // Retención IRPF sobre la base (sin el impuesto): se resta de lo que se paga o se cobra
   const whRate = Number(withholdings.find((w) => w.withholding_code === header.withholding_code)?.rate_pct ?? 0)
   const withheld = Math.round((base * whRate) / 100)
+  // v0.95.0 · retención de garantía sobre la base: no se paga (o no se cobra) hasta que acaba la garantía
+  const retentionPct = parseFloat(String(header.retention_pct).replace(',', '.')) || 0
+  const retained = Math.round((base * retentionPct) / 100)
   const partner = partners.find((p) => p.id === header.partner_id)
   // Recargo de equivalencia: venta a un cliente en recargo, o compra de una empresa en recargo
   const companyRE = company.vat_regime === 'equivalence_surcharge'
@@ -146,6 +158,9 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
       ...header,
       is_advance: header.document_kind === 'invoice' && header.is_advance,
       withholding_code: header.withholding_code || null,
+      retention_pct: retentionPct || null,
+      retention_due_date: retentionPct ? header.retention_due_date || null : null,
+      contract_id: (purchase && header.contract_id) || null,
       posting_date: header.posting_date || header.invoice_date,
       lines: usedLines.map((l) => ({ ...l, amount: cents(l.amount) / 100 })),
       currency_code: header.currency_code,
@@ -291,6 +306,31 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
         </label>
       )}
 
+      {!credit && !header.is_advance && (
+        <>
+          <div className="rejilla-cabecera">
+            <label>{t('ret.inv.pct')}
+              <input inputMode="decimal" placeholder="0" value={header.retention_pct} onChange={set('retention_pct')} aria-describedby="ayuda-garantia" />
+            </label>
+            {retentionPct > 0 && (
+              <label>{t('ret.inv.due')}
+                <input type="date" value={header.retention_due_date} onChange={set('retention_due_date')} />
+              </label>
+            )}
+            {purchase && contracts.length > 0 && (
+              <label>{t('ret.inv.contract')}
+                <select value={header.contract_id} onChange={set('contract_id')}>
+                  <option value="">{t('ret.inv.noContract')}</option>
+                  {contracts.map((c) => <option key={c.id} value={c.id}>{(language === 'en' && c.name_en) || c.name}</option>)}
+                </select>
+              </label>
+            )}
+          </div>
+          {retentionPct > 0 && <p className="ayuda" id="ayuda-garantia">{t(purchase ? 'ret.inv.helpPurchase' : 'ret.inv.helpSale')}</p>}
+        </>
+      )}
+      {usedLines.some((l) => taxOf(l.tax_code)?.rate_category === 'reverse_charge_sale') && <p className="ayuda">{t('ret.inv.reverse')}</p>}
+
       <p className="ayuda">{purchase ? t('purchaseLinesHelp') : t('salesLinesHelp')}</p>
       <datalist id={listId}>
         {accounts.map((a) => <option key={a.id} value={a.account_no} label={accountName(a, language)} />)}
@@ -337,8 +377,9 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
         {surcharge > 0 && <span>{t('equivalenceSurcharge')}: <strong>{money(surcharge / 100, language)}</strong></span>}
         <span>{t('invoiceTotal')}: <strong>{money(total / 100, language)}</strong></span>
         {whRate > 0 && <span>{t('withholding')}: <strong>− {money(withheld / 100, language)}</strong></span>}
-        {whRate > 0 && (
-          <span>{purchase ? t('amountToPay') : t('amountToCollect')}: <strong>{money((total - withheld) / 100, language)}</strong></span>
+        {retained > 0 && <span>{t('ret.inv.amount')}: <strong>− {money(retained / 100, language)}</strong></span>}
+        {(whRate > 0 || retained > 0) && (
+          <span>{purchase ? t('amountToPay') : t('amountToCollect')}: <strong>{money((total - withheld - retained) / 100, language)}</strong></span>
         )}
         {selfAssessed !== 0 && <span>{t('selfAssessed')}: <strong>{money(selfAssessed / 100, language)}</strong></span>}
       </div>
@@ -359,7 +400,7 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
               <tr key={r.line_no}>
                 <td><span className="codigo">{r.account_no}</span> {r.account_name}
                   {r.line_role !== 'base' && r.line_role !== 'partner' && (
-                    <span className="ayuda"> · {t(`previewRole.${r.line_role}`)} · {t('base')} {money(r.tax_base, language)}</span>
+                    <span className="ayuda"> · {t(`previewRole.${r.line_role}`)}{r.tax_base != null && <> · {t('base')} {money(r.tax_base, language)}</>}</span>
                   )}
                 </td>
                 <td className="num">{Number(r.debit) ? money(r.debit, language) : ''}</td>

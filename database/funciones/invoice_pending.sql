@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.invoice_pending · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0035_payments   →   la vigente es la de 0035_payments
+-- Definida en: 0035_payments 0135_advisory_case   →   la vigente es la de 0135_advisory_case
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.invoice_pending(p_invoice uuid)
@@ -8,7 +8,6 @@ CREATE OR REPLACE FUNCTION erp.invoice_pending(p_invoice uuid)
  LANGUAGE sql
  STABLE
 AS $function$
-  select pending from erp.open_items((select company_id from erp.invoices where id = p_invoice), '9999-12-31')
-  where invoice_id = p_invoice;
+  select o.pending from erp.invoices i cross join lateral erp.open_items(i.company_id, '9999-12-31') o where i.id = p_invoice and o.invoice_id = i.id;
 $function$
 ;

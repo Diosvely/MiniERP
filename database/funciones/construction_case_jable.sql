@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.construction_case_jable · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0134_construction_case   →   la vigente es la de 0134_construction_case
+-- Definida en: 0134_construction_case 0135_advisory_case   →   la vigente es la de 0135_advisory_case
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.construction_case_jable(e uuid, p_mode text)
@@ -34,10 +34,10 @@ begin
 
   -- 2. Los dos contratos, con su departamento y sus cuentas de gasto
   perform erp.save_contract(jsonb_build_object('company_id', e, 'code', 'OBRAA', 'name', 'Nave industrial', 'name_en', 'Industrial warehouse', 'partner_id', v_a,
-    'price', 1200000, 'estimated_cost', 1000000, 'start_date', '2026-03-01', 'end_date', '2027-06-30', 'tax_code', 'IGIC_ISP_V', 'retention_pct', k->'retention',
+    'price', 1200000, 'estimated_cost', 1000000, 'start_date', '2026-03-01', 'end_date', '2027-06-30', 'tax_code', 'IGIC7', 'customer_promoter', true, 'building_work', true, 'retention_pct', k->'retention',
     'warranty_months', 12, 'certification_amount', k->'cert_a', 'cost_accounts', '["601", "607", "640", "642"]'::jsonb));
   perform erp.save_contract(jsonb_build_object('company_id', e, 'code', 'OBRAB', 'name', 'Vivienda unifamiliar', 'name_en', 'Single-family house', 'partner_id', v_b,
-    'price', 300000, 'estimated_cost', 270000, 'start_date', '2026-06-01', 'end_date', '2027-03-31', 'tax_code', 'IGIC7', 'retention_pct', k->'retention',
+    'price', 300000, 'estimated_cost', 270000, 'start_date', '2026-06-01', 'end_date', '2027-03-31', 'tax_code', 'IGIC7', 'customer_promoter', false, 'building_work', true, 'retention_pct', k->'retention',
     'warranty_months', 12, 'certification_amount', k->'cert_b', 'cost_accounts', '["601", "640", "642"]'::jsonb));
 
   foreach c in array array['57200001:Banco', '21300001:Maquinaria de obra', '28130001:Amortización acumulada de maquinaria', '10000001:Capital social', '11300001:Reservas voluntarias',

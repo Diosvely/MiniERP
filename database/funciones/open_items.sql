@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.open_items · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0035_payments 0103_treasury_accounts_transfers_advances 0130_foreign_currency 0134_construction_case   →   la vigente es la de 0134_construction_case
+-- Definida en: 0035_payments 0103_treasury_accounts_transfers_advances 0130_foreign_currency 0134_construction_case 0135_advisory_case   →   la vigente es la de 0135_advisory_case
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.open_items(p_company uuid, p_date date DEFAULT NULL::date)
@@ -12,7 +12,7 @@ AS $function$
   base as (
     select i.id, i.invoice_type, i.invoice_no, i.external_document_no, i.partner_id, bp.name, g.account_no,
            i.invoice_date, i.posting_date, coalesce(i.due_date, i.invoice_date) as due,
-           i.total_amount - i.withholding_amount - i.retention_amount   -- 0134
+           i.total_amount - i.withholding_amount - i.retention_amount + i.outlay_amount   -- 0134 y 0135
              -- 0130 · v0.91.0: en divisa, lo que el cierre puso al día (en euros no hay filas)
              + coalesce((select sum(r.amount) from erp.invoice_fx_revaluations r
                          where r.invoice_id = i.id and r.revaluation_date <= d.d), 0) as due_amount,

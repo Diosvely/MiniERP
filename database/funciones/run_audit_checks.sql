@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.run_audit_checks · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0037_audit_checks 0039_review_fixes 0042_assets_integration 0044_adjustments_integration 0046_asset_impairment 0048_closing_integration 0050_payroll_integration 0053_forms_integration 0061_equity_integration 0063_financing_integration 0065_grants_integration 0077_large_companies 0078_company_isolation 0079_checks_relevant_lines 0095_equity_and_company_rules 0103_treasury_accounts_transfers_advances 0105_bank_reconciliation 0107_bills_discount_factoring 0132_hotel_case 0133_online_store_case 0134_construction_case   →   la vigente es la de 0134_construction_case
+-- Definida en: 0037_audit_checks 0039_review_fixes 0042_assets_integration 0044_adjustments_integration 0046_asset_impairment 0048_closing_integration 0050_payroll_integration 0053_forms_integration 0061_equity_integration 0063_financing_integration 0065_grants_integration 0077_large_companies 0078_company_isolation 0079_checks_relevant_lines 0095_equity_and_company_rules 0103_treasury_accounts_transfers_advances 0105_bank_reconciliation 0107_bills_discount_factoring 0132_hotel_case 0133_online_store_case 0134_construction_case 0135_advisory_case   →   la vigente es la de 0135_advisory_case
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.run_audit_checks(p_company uuid, p_year integer, p_to_date date DEFAULT NULL::date)
@@ -342,6 +342,12 @@ begin
         from erp.contracts k left join lateral (select m.income, m.balance from erp.contract_months m where m.contract_id = k.id
           and (make_date(m.year, m.month, 1) + interval '1 month')::date - 1 <= v_to order by m.year desc, m.month desc limit 1) cm on true
         where k.company_id = p_company
+        union all
+        -- 0135 · v0.96.0: el trabajo hecho y sin facturar de cada trabajo por horas (lo apuntado − lo que ya salió en sus facturas)
+        select sj.asset_account_id,
+               coalesce((select sum(jm.move) from erp.job_months jm where jm.job_id = sj.id and (make_date(jm.year, jm.month, 1) + interval '1 month')::date - 1 <= v_to), 0)
+               - coalesce((select sum(jb.wip_amount) from erp.job_bills jb where jb.job_id = sj.id and jb.bill_date <= v_to), 0)
+        from erp.service_jobs sj where sj.company_id = p_company and sj.kind = 'hourly'
       ), l as (
         -- saldo acumulado a la fecha (todos los ejercicios, sin cierres ni aperturas del propio ERP), como assets_ledger
         select g.id as acc, sum(jl.debit - jl.credit) as ledger

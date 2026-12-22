@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.contracts_month · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0134_construction_case   →   la vigente es la de 0134_construction_case
+-- Definida en: 0134_construction_case 0135_advisory_case   →   la vigente es la de 0135_advisory_case
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.contracts_month(p_company uuid, p_year integer, p_month integer)
@@ -16,16 +16,17 @@ begin
   if p_month is null or p_month not between 1 and 12 then raise exception 'Choose a month from 1 to 12'; end if;
   select coalesce(jsonb_agg(jsonb_build_object('id', c.id, 'code', c.code, 'name', c.name, 'name_en', c.name_en, 'customer', bp.name, 'price', c.price,
       'start_date', c.start_date, 'end_date', c.end_date, 'tax_code', c.tax_code, 'retention_pct', c.retention_pct, 'warranty_months', c.warranty_months,
-      'certification_amount', c.certification_amount, 'status', c.status, 'closed_on', c.closed_on,
+      'certification_amount', c.certification_amount, 'measure', c.measure, 'customer_promoter', c.customer_promoter, 'building_work', c.building_work,   -- 0135
+      'status', c.status, 'closed_on', c.closed_on,
       'estimated', f.estimated, 'first_estimate', f.first_estimate, 'cost', f.cost, 'cost_month', f.cost_month,
       'progress', erp.contract_progress(f.cost, f.estimated), 'income', f.income, 'income_month', f.income_month, 'certified', f.certified,
       'certified_month', f.certified_month, 'balance', f.balance, 'provision', f.provision, 'provision_move', f.provision_move,
-      'expected_margin', c.price - f.estimated, 'expected_margin_pct', round((c.price - f.estimated) / c.price * 100, 2),
-      'actual_margin', f.income - f.cost - f.provision, 'cost_to_finish', f.estimated - f.cost, 'backlog', c.price - f.income,
+      'expected_margin', case c.measure when 'cost' then c.price - f.estimated end, 'expected_margin_pct', case c.measure when 'cost' then round((c.price - f.estimated) / c.price * 100, 2) end,
+      'actual_margin', case c.measure when 'cost' then f.income - f.cost - f.provision end, 'cost_to_finish', f.estimated - f.cost, 'backlog', c.price - f.income,
       'done', f.done, 'later', f.later, 'to_post', f.to_post, 'over', f.cost > f.estimated,
       'retained', coalesce((select sum(r.amount - r.released) from erp.retentions r where r.contract_id = c.id and r.side = 'sale'
         and r.posting_date <= (make_date(p_year, p_month, 1) + interval '1 month')::date - 1), 0),
-      'revisions', (select jsonb_agg(jsonb_build_object('date', r.revision_date, 'cost', r.estimated_cost, 'margin', c.price - r.estimated_cost) order by r.revision_date)
+      'revisions', (select jsonb_agg(jsonb_build_object('date', r.revision_date, 'cost', r.estimated_cost, 'margin', case c.measure when 'cost' then c.price - r.estimated_cost end) order by r.revision_date)
         from erp.contract_revisions r where r.contract_id = c.id),
       'months', coalesce((select jsonb_agg(jsonb_build_object('year', m.year, 'month', m.month, 'estimated', m.estimated_cost, 'cost', m.cost,
           'income', m.income, 'income_month', m.income_month, 'certified', m.certified, 'balance', m.balance, 'provision', m.provision,

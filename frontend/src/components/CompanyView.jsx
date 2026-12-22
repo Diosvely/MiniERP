@@ -42,6 +42,7 @@ import Orders from './Orders'
 import { RetailBehind, RetailCash, RetailCount, RetailMargin, RetailSector } from './Retail'
 import { HotelBundles, HotelDepartments, HotelStays } from './Hotel'
 import { Contracts, Retentions } from './Contracts'
+import { Outlays, Recurring, ServiceMargin, Timesheets } from './Services'
 import { OnlineReturns, OnlineSettlements } from './Online'
 import Abc from './Abc'
 import Decisions from './Decisions'
@@ -352,6 +353,10 @@ export default function CompanyView({ company: base, readOnly, canPublish, isOwn
         {section === 'hotel_bundles' && <HotelBundles company={company} readOnly={readOnly} />}
         {section === 'hotel_departments' && <HotelDepartments company={company} readOnly={readOnly} />}
         {section === 'online_settlements' && <OnlineSettlements company={company} readOnly={readOnly} />}
+        {section === 'recurring' && <Recurring company={company} readOnly={readOnly} />}
+        {section === 'outlays' && <Outlays company={company} readOnly={readOnly} />}
+        {section === 'timesheets' && <Timesheets company={company} readOnly={readOnly} />}
+        {section === 'service_margin' && <ServiceMargin company={company} />}
         {section === 'contracts' && <Contracts company={company} readOnly={readOnly} />}
         {section === 'retentions' && <Retentions company={company} readOnly={readOnly} />}
         {section === 'online_returns' && <OnlineReturns company={company} readOnly={readOnly} />}

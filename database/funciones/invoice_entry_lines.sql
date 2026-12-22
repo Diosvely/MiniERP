@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.invoice_entry_lines · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0011_invoices 0018_withholding_exempt 0019_reverse_charge_surcharge 0020_pro_rata 0041_fixed_assets 0061_equity_integration 0063_financing_integration 0103_treasury_accounts_transfers_advances 0105_bank_reconciliation 0133_online_store_case 0134_construction_case   →   la vigente es la de 0134_construction_case
+-- Definida en: 0011_invoices 0018_withholding_exempt 0019_reverse_charge_surcharge 0020_pro_rata 0041_fixed_assets 0061_equity_integration 0063_financing_integration 0103_treasury_accounts_transfers_advances 0105_bank_reconciliation 0133_online_store_case 0134_construction_case 0135_advisory_case   →   la vigente es la de 0135_advisory_case
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.invoice_entry_lines(p jsonb)
@@ -39,6 +39,8 @@ declare
   v_ded       numeric;
   v_con_acc   uuid;                 -- 0134: la 4309 del contrato que se certifica
   v_ret_amt   numeric := 0;         -- 0134: retención de garantía
+  v_outlay    numeric := 0;         -- 0135: suplidos
+  v_job_acc   text := coalesce(current_setting('erp.job_engine', true), '');   -- 0135: la 4309 del trabajo que factura erp.bill_hours
 begin
   -- 0134 · v0.95.0: el contrato y la retención de garantía (también los que hereda una rectificativa)
   p := erp.contract_invoice_payload(p);
@@ -95,9 +97,18 @@ begin
   for r in
     select x.ord::int as n, btrim(x.l->>'account_no') as acc_no, x.l->>'amount' as amount_txt,
            x.l->>'tax_code' as code, nullif(btrim(x.l->>'description'), '') as descr,
-           nullif(x.l->>'advance_invoice_id', '')::uuid as adv   -- 0103: la línea que descuenta un anticipo
+           nullif(x.l->>'advance_invoice_id', '')::uuid as adv,   -- 0103: la línea que descuenta un anticipo
+           coalesce((x.l->>'outlay')::boolean, false) as outlay, coalesce((x.l->>'discount')::boolean, false) as discount   -- 0135
     from jsonb_array_elements(p->'lines') with ordinality as x(l, ord)
   loop
+    -- 0135 · suplido: ni cuenta, ni impuesto, ni base. Solo cuánto se le pide al cliente de lo que se pagó por él
+    if r.outlay then
+      if v_type <> 'sale' or v_kind <> 'invoice' or erp.invoice_is_advance(p) then raise exception 'Line %: outlays go only in an ordinary issued invoice', r.n; end if;
+      if upper(coalesce(nullif(btrim(p->>'currency_code'), ''), 'EUR')) <> 'EUR' then raise exception 'Line %: an outlay needs an invoice in euros in this lab', r.n; end if;
+      if coalesce(nullif(r.amount_txt, '')::numeric, 0) <= 0 then raise exception 'Line %: the amount must be greater than zero', r.n; end if;
+      v_outlay := v_outlay + round(r.amount_txt::numeric, 2);
+      continue;
+    end if;
     select * into a from erp.gl_accounts g where g.company_id = v_company and g.account_no = r.acc_no;
     if not found then
       raise exception 'Line %: account % does not exist', r.n, coalesce(r.acc_no, '');
@@ -141,6 +152,7 @@ begin
     if v_type = 'sale' and not erp.invoice_is_advance(p) and r.adv is null
        and left(a.account_no, 1) <> '7' and left(a.account_no, 2) not in ('20', '21', '22')
        and a.id is distinct from v_con_acc   -- 0134
+       and a.id::text <> v_job_acc           -- 0135: el trabajo en curso, solo desde erp.bill_hours
        -- 0133 · AF-138: el depósito de la apertura (su IGIC se declaró al cobrarlo), solo desde la salida de una estancia
        and not (a.account_no like '438%' and coalesce(current_setting('erp.stay_engine', true), '') = 'on') then
       raise exception 'Line %: account % is not valid in an issued invoice (use group 7, or the asset account to sell a fixed asset)', r.n, a.account_no;
@@ -205,6 +217,7 @@ begin
     v_sign := case when v_kind = 'credit_memo'
                      or a.template_account in ('606', '608', '609', '706', '708', '709')
                      or (v_type = 'sale' and a.account_no like '438%' and not erp.invoice_is_advance(p))   -- 0133
+                     or (r.discount and v_job_acc <> '')   -- 0135: el descuento sobre la tarifa
                      or r.adv is not null then -1 else 1 end;   -- 0103: descontar un anticipo también reduce
 
     v_work := v_work || jsonb_build_object(
@@ -214,6 +227,14 @@ begin
       'cat', tc.rate_category, 're_pct', tc.equivalence_surcharge_pct, 'ttype', tc.tax_type,
       'in_acc', s.input_account_id, 'out_acc', s.output_account_id, 're_acc', s.surcharge_account_id);
   end loop;
+
+  -- 0135 · suplidos: no más de lo pendiente de ese cliente, y siempre con algo propio que facturar
+  if v_outlay > 0 then
+    if jsonb_array_length(v_work) = 0 then raise exception 'An invoice needs at least one line of its own besides the outlays'; end if;
+    if v_outlay > erp.outlay_pending(v_company, v_partner.id, v_posting) then
+      raise exception 'Only % of outlays is pending with %: you cannot invoice %', erp.outlay_pending(v_company, v_partner.id, v_posting), v_partner.name, v_outlay;
+    end if;
+  end if;
 
   -- 1) Líneas de base: compras aumentan al DEBE · ventas aumentan al HABER
   for r in select * from jsonb_to_recordset(v_work)
@@ -383,6 +404,18 @@ begin
     end if;
   end if;
   v_wh_amt := v_wh_amt + v_ret_amt;   -- 0134: al tercero, ni una ni otra
+
+  -- 0135 · 3 ter) Suplidos: se recupera lo pagado por el cliente (440 H). Suma a lo que se le cobra, no al total de la factura
+  if v_outlay > 0 then
+    v_n := v_n + 1;
+    line_no := v_n;
+    select o.account_id into gl_account_id from erp.outlays o where o.company_id = v_company limit 1;
+    select g.account_no, g.name into account_no, account_name from erp.gl_accounts g where g.id = gl_account_id;
+    debit := 0; credit := v_outlay; tax_code := null; tax_base := null; line_role := 'outlay';
+    src_line := null; amount := null; sign := null; description := 'Suplidos';
+    return next;
+    v_wh_amt := v_wh_amt - v_outlay;
+  end if;
 
   -- 4) Tercero: lado contrario, por el total menos la retención (lo que realmente se paga o se cobra)
   if v_total = 0 then

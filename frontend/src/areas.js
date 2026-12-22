@@ -17,9 +17,10 @@ export const AREAS = [
     { id: 'close', items: ['adjustments', 'closing'] },   // v0.70.0 · sin accesos ↗: el Balance y la PyG viven en Informes
   ] },
   { id: 'billing', groups: [
-    { id: 'documents', items: ['invoices'] },
+    { id: 'documents', items: ['invoices', 'recurring', 'outlays'] },   // v0.96.0 · facturas periódicas y suplidos (ADR 0107)
     { id: 'partners', items: ['partners'] },
     { id: 'contracts', items: ['contracts', 'retentions'] },   // v0.95.0 · contratos largos y retenciones de garantía (ADR 0106)
+    { id: 'hours', items: ['timesheets', 'service_margin'] },   // v0.96.0 · horas del equipo y qué deja cada cliente (ADR 0107)
   ] },
   { id: 'treasury', groups: [
     { id: 'collect', items: ['payments'] },

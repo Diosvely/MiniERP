@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.integrity_checks · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0040_integrity_checks 0059_corporate_tax_integration 0078_company_isolation 0134_construction_case   →   la vigente es la de 0134_construction_case
+-- Definida en: 0040_integrity_checks 0059_corporate_tax_integration 0078_company_isolation 0134_construction_case 0135_advisory_case   →   la vigente es la de 0135_advisory_case
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.integrity_checks(p_company uuid, p_year integer)
@@ -103,7 +103,7 @@ begin
         where i.company_id = p_company and i.fiscal_year_id = v_fy.id
           and (select coalesce(sum(l.debit - l.credit), 0) from erp.journal_lines l
                where l.entry_id = i.entry_id and l.gl_account_id = bp.gl_account_id)
-              <> (i.total_amount - i.withholding_amount - i.retention_amount) * case i.invoice_type when 'sale' then 1 else -1 end) x;
+              <> (i.total_amount - i.withholding_amount - i.retention_amount + i.outlay_amount) * case i.invoice_type when 'sale' then 1 else -1 end) x;
   code := 'invoice_partner'; sort := 70; status := case when v_n = 0 then 'ok' else 'fail' end;
   expected := 0; actual := v_n; detail := v_det;
   title := 'En cada factura, el tercero queda por el total menos la retención';

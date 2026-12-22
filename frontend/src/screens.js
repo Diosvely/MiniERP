@@ -31,6 +31,11 @@ export const SCREENS = [
   // v0.95.0 · contratos largos (avance, certificaciones, pérdidas) y retenciones de garantía (ADR 0106)
   { id: 'contracts', group: 'menuInvoices', basic: true },
   { id: 'retentions', group: 'menuInvoices', basic: true },
+  // v0.96.0 · empresas de servicios: cuotas, suplidos, horas y rentabilidad (ADR 0107)
+  { id: 'recurring', group: 'menuInvoices', basic: true },
+  { id: 'outlays', group: 'menuInvoices', basic: true },
+  { id: 'timesheets', group: 'menuInvoices', basic: true },
+  { id: 'service_margin', group: 'menuInvoices', basic: true },
   { id: 'treasury', group: 'menuInvoices' },
   { id: 'investments', group: 'menuInvoices' },   // v0.89.0 · inversiones financieras: las tres categorías del plan PYMES (ADR 0100)
   { id: 'settlement', group: 'menuTaxes', basic: true },

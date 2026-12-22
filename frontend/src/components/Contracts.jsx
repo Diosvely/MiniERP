@@ -108,32 +108,34 @@ function ContractSheet({ c, when, year, month }) {
   const m = (v) => money(v, language)
   const names = monthNames(language)
   const balance = Number(c.balance)
-  const loss = Number(c.expected_margin) < 0
+  const loss = c.expected_margin != null && Number(c.expected_margin) < 0
   const revised = (c.revisions ?? []).length > 1
   const months = (c.months ?? []).filter((x) => x.year === year && x.month <= month)
   const inResults = Number(c.cost) - Number(c.income)
+  const hours = c.measure === 'hours'   // v0.96.0 · el avance se mide en horas: sin margen en euros (lo da «Rentabilidad por cliente»)
+  const spent = (v) => (hours ? t('ctr.hours').replace('{h}', m(v).replace(/[.,]00$/, '')) : `${m(v)} €`)
   return (
     <>
       <p>{t('ctr.sheet.line').replace('{c}', c.customer).replace('{p}', m(c.price)).replace('{a}', shortDate(c.start_date)).replace('{b}', shortDate(c.end_date))}
         {c.status === 'closed' && <span className="insignia">{t('ctr.closedOn').replace('{d}', shortDate(c.closed_on))}</span>}</p>
-      <ProgressBar pct={Number(c.progress)} label={t('ctr.sheet.progress').replace('{p}', pctText(c.progress, language)).replace('{c}', m(c.cost)).replace('{e}', m(c.estimated))} />
-      {c.over && <p className="aviso-suave">{t('ctr.sheet.over')}</p>}
+      <ProgressBar pct={Number(c.progress)} label={t(hours ? 'ctr.sheet.progressHours' : 'ctr.sheet.progress').replace('{p}', pctText(c.progress, language)).replace('{c}', hours ? spent(c.cost) : m(c.cost)).replace('{e}', hours ? spent(c.estimated) : m(c.estimated))} />
+      {c.over && <p className="aviso-suave">{t(hours ? 'ctr.sheet.overHours' : 'ctr.sheet.over')}</p>}
       <div className="comercio-cifras">
         <Figure label={t('ctr.fig.incomeMonth').replace('{m}', when)} value={`${m(c.income_month)} €`} help={t('ctr.fig.incomeMonthHelp').replace('{a}', m(c.income))} />
         <Figure label={t(balance >= 0 ? 'ctr.fig.toCertify' : 'ctr.fig.over')} value={`${m(Math.abs(balance))} €`} help={t(balance >= 0 ? 'ctr.fig.toCertifyHelp' : 'ctr.fig.overHelp')} tone={balance < 0 ? 'mal' : ''} />
-        <Figure label={t('ctr.fig.margin')} value={`${m(c.expected_margin)} €`} help={t('ctr.fig.marginHelp').replace('{p}', pctText(c.expected_margin_pct, language))} tone={loss ? 'mal' : ''} />
-        <Figure label={t('ctr.fig.actual')} value={`${m(c.actual_margin)} €`} help={t('ctr.fig.actualHelp')} tone={Number(c.actual_margin) < 0 ? 'mal' : ''} />
-        <Figure label={t('ctr.fig.toFinish')} value={`${m(c.cost_to_finish)} €`} help={t('ctr.fig.toFinishHelp').replace('{a}', m(c.backlog))} />
-        <Figure label={t('ctr.fig.retained')} value={`${m(c.retained)} €`} help={t('ctr.fig.retainedHelp').replace('{p}', pctText(c.retention_pct, language))} />
+        {!hours && <Figure label={t('ctr.fig.margin')} value={`${m(c.expected_margin)} €`} help={t('ctr.fig.marginHelp').replace('{p}', pctText(c.expected_margin_pct, language))} tone={loss ? 'mal' : ''} />}
+        {!hours && <Figure label={t('ctr.fig.actual')} value={`${m(c.actual_margin)} €`} help={t('ctr.fig.actualHelp')} tone={Number(c.actual_margin) < 0 ? 'mal' : ''} />}
+        <Figure label={t(hours ? 'ctr.fig.toFinishHours' : 'ctr.fig.toFinish')} value={spent(c.cost_to_finish)} help={t('ctr.fig.toFinishHelp').replace('{a}', m(c.backlog))} />
+        {Number(c.retention_pct) > 0 && <Figure label={t('ctr.fig.retained')} value={`${m(c.retained)} €`} help={t('ctr.fig.retainedHelp').replace('{p}', pctText(c.retention_pct, language))} />}
       </div>
       {revised && (
         <div className="tabla-ancha">
           <table className="tabla-costes contrato-revisiones">
             <caption>{t('ctr.rev.table')}</caption>
-            <thead><tr><th>{t('ctr.col.from')}</th><th className="num">{t('ctr.col.price')}</th><th className="num">{t('ctr.col.estimated')}</th><th className="num">{t('ctr.col.margin')}</th></tr></thead>
+            <thead><tr><th>{t('ctr.col.from')}</th><th className="num">{t('ctr.col.price')}</th><th className="num">{t(hours ? 'ctr.col.estimatedHours' : 'ctr.col.estimated')}</th>{!hours && <th className="num">{t('ctr.col.margin')}</th>}</tr></thead>
             <tbody>{c.revisions.map((r, i) => (
               <tr key={r.date}><td>{shortDate(r.date)}{i === 0 && <span className="insignia">{t('ctr.rev.first')}</span>}</td><td className="num">{m(c.price)}</td><td className="num">{m(r.cost)}</td>
-                <td className={`num ${Number(r.margin) < 0 ? 'desfavorable' : ''}`}>{m(r.margin)}</td></tr>))}</tbody>
+                {!hours && <td className={`num ${Number(r.margin) < 0 ? 'desfavorable' : ''}`}>{m(r.margin)}</td>}</tr>))}</tbody>
           </table>
         </div>)}
       {loss && (
@@ -155,7 +157,7 @@ function ContractSheet({ c, when, year, month }) {
           <div className="tabla-ancha">
             <table className="tabla-costes">
               <caption>{t('ctr.bal.table')}</caption>
-              <thead><tr><th>{t('ctr.col.month')}</th><th className="num">{t('ctr.col.cost')}</th><th className="num">{t('ctr.col.incomeMonth')}</th><th className="num">{t('ctr.col.income')}</th>
+              <thead><tr><th>{t('ctr.col.month')}</th><th className="num">{t(hours ? 'ctr.col.costHours' : 'ctr.col.cost')}</th><th className="num">{t('ctr.col.incomeMonth')}</th><th className="num">{t('ctr.col.income')}</th>
                 <th className="num">{t('ctr.col.certified')}</th><th className="num">{t('ctr.col.balance')}</th>{revised && <th className="num">{t('ctr.col.provision')}</th>}</tr></thead>
               <tbody>{months.map((x) => (
                 <tr key={x.month}><td>{names[x.month - 1]}</td><td className="num">{m(x.cost)}</td><td className="num">{m(x.income_month)}</td><td className="num">{m(x.income)}</td><td className="num">{m(x.certified)}</td>
@@ -247,24 +249,25 @@ function Revise({ company, c, year, month, onDone }) {
   // si el mes de la pantalla ya está calculado, la revisión va al siguiente
   const [f, setF] = useState({ date: c.done ? new Date(Date.UTC(year, month, 1)).toISOString().slice(0, 10) : lastDay(year, month), cost: '' })
   const m = (v) => money(v, language)
+  const hours = c.measure === 'hours'
   const r = revision(c.price, c.cost, f.cost)
   const valid = f.date && num(f.cost) > 0 && num(f.cost) !== Number(c.estimated)
   const onOk = () => save.run('contract_revise', { p_contract: c.id, p_cost: num(f.cost), p_date: f.date }, (d) => {
     onDone()
-    return { title: t('ctr.rev.saved').replace('{n}', nameOf(c, language)), lines: [t('ctr.rev.savedLine').replace('{a}', m(d.before)).replace('{b}', m(d.after)),
+    return { title: t('ctr.rev.saved').replace('{n}', nameOf(c, language)), lines: [t(hours ? 'ctr.rev.savedHours' : 'ctr.rev.savedLine').replace('{a}', m(d.before)).replace('{b}', m(d.after)),
       Number(d.loss) > 0 ? t('ctr.rev.savedLoss').replace('{a}', m(d.loss)) : t('ctr.rev.savedNext')] }
   })
   return (
     <section className="tarjeta ancho">
-      <h3>{t('ctr.rev.title')}</h3>
-      <p className="ayuda">{t('ctr.rev.help')}</p>
+      <h3>{t(hours ? 'ctr.rev.titleHours' : 'ctr.rev.title')}</h3>
+      <p className="ayuda">{t(hours ? 'ctr.rev.helpHours' : 'ctr.rev.help')}</p>
       <div className="fila formulario-almacen">
         <label>{t('ctr.col.from')}<input type="date" value={f.date} onChange={(e) => setF((y) => ({ ...y, date: e.target.value }))} /></label>
-        <label>{t('ctr.rev.cost')}<input inputMode="decimal" value={f.cost} placeholder={m(c.estimated)} onChange={(e) => setF((y) => ({ ...y, cost: e.target.value }))} /></label>
+        <label>{t(hours ? 'ctr.rev.hours' : 'ctr.rev.cost')}<input inputMode="decimal" value={f.cost} placeholder={m(c.estimated)} onChange={(e) => setF((y) => ({ ...y, cost: e.target.value }))} /></label>
       </div>
-      {valid && <p className={r.margin < 0 ? 'aviso-suave' : ''}>{t(r.margin < 0 ? 'ctr.rev.previewLoss' : 'ctr.rev.preview').replace('{a}', m(Math.abs(r.margin))).replace('{p}', m(r.provision))}</p>}
+      {valid && !hours && <p className={r.margin < 0 ? 'aviso-suave' : ''}>{t(r.margin < 0 ? 'ctr.rev.previewLoss' : 'ctr.rev.preview').replace('{a}', m(Math.abs(r.margin))).replace('{p}', m(r.provision))}</p>}
       <Action save={save} label={t('ctr.rev.save')} valid={valid} onOk={onOk}
-        text={t('ctr.rev.confirm').replace('{n}', nameOf(c, language)).replace('{a}', m(c.estimated)).replace('{b}', m(num(f.cost) || 0)).replace('{d}', shortDate(f.date))} />
+        text={t(hours ? 'ctr.rev.confirmHours' : 'ctr.rev.confirm').replace('{n}', nameOf(c, language)).replace('{a}', m(c.estimated)).replace('{b}', m(num(f.cost) || 0)).replace('{d}', shortDate(f.date))} />
     </section>
   )
 }
@@ -288,7 +291,8 @@ function Close({ company, c, date, onDone }) {
 function NewContract({ company, year, onDone }) {
   const { t, language } = useI18n()
   const save = useSave(company)
-  const empty = { code: '', name: '', partner: '', price: '', cost: '', start: `${year}-01-01`, end: `${year}-12-31`, tax: '', retention: '', warranty: '12', monthly: '', costs: ['601', '607'] }
+  const empty = { code: '', name: '', partner: '', price: '', cost: '', start: `${year}-01-01`, end: `${year}-12-31`, tax: '', retention: '', warranty: '12', monthly: '', costs: ['601', '607'],
+    measure: 'cost', promoter: '', building: '' }
   const [f, setF] = useState(empty)
   const [partners, setPartners] = useState([])
   const [taxes, setTaxes] = useState([])
@@ -303,21 +307,25 @@ function NewContract({ company, year, onDone }) {
       if (!alive) return
       const own = new Set((s.data ?? []).map((r) => r.tax_code))
       setPartners((p.data ?? []).filter((r) => !r.blocked))
-      // la venta con inversión del sujeto pasivo se puede elegir siempre: se activa al guardar el contrato
-      setTaxes((x.data ?? []).filter((r) => r.rate_category === 'reverse_charge_sale' || (own.has(r.code) && !['reverse_charge', 'intra_eu_acquisition', 'export', 'intra_eu'].includes(r.rate_category))))
+      // la venta con inversión del sujeto pasivo no se elige: sale de las dos preguntas (v0.96.0, AF-142)
+      setTaxes((x.data ?? []).filter((r) => own.has(r.code) && !['reverse_charge', 'reverse_charge_sale', 'intra_eu_acquisition', 'export', 'intra_eu'].includes(r.rate_category)))
     })
     return () => { alive = false }
   }, [company.id, company.tax_territory])
   const m = (v) => money(v, language)
   const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.value }))
   const toggle = (k) => setF((x) => ({ ...x, costs: x.costs.includes(k) ? x.costs.filter((y) => y !== k) : [...x.costs, k] }))
-  const valid = /^[0-9A-Za-z]{1,8}$/.test(f.code.trim()) && f.name.trim() && f.partner && num(f.price) > 0 && num(f.cost) > 0 && f.start && f.end >= f.start && f.tax
+  const canary = company.tax_territory === 'canary_islands'
+  const hours = f.measure === 'hours'
+  const reverse = canary && f.promoter === 'yes' && f.building === 'yes'
+  const valid = /^[0-9A-Za-z]{1,8}$/.test(f.code.trim()) && f.name.trim() && f.partner && num(f.price) > 0 && num(f.cost) > 0 && f.start && f.end >= f.start && (f.tax || reverse)
+    && (!canary || (f.promoter && f.building))
     && num(f.retention || 0) >= 0 && num(f.retention || 0) < 100 && num(f.warranty) >= 0
   const margin = num(f.price) - num(f.cost)
-  const onOk = () => save.run('save_contract', { p: { company_id: company.id, code: f.code, name: f.name, partner_id: f.partner, price: num(f.price), estimated_cost: num(f.cost), start_date: f.start,
-    end_date: f.end, tax_code: f.tax, retention_pct: num(f.retention || 0), warranty_months: num(f.warranty), certification_amount: f.monthly === '' ? null : num(f.monthly), cost_accounts: f.costs } }, () => {
+  const onOk = () => save.run('save_contract', { p: { company_id: company.id, code: f.code, name: f.name, partner_id: f.partner, price: num(f.price), measure: f.measure, [hours ? 'estimated_hours' : 'estimated_cost']: num(f.cost), start_date: f.start,
+    end_date: f.end, tax_code: reverse ? null : f.tax, customer_promoter: f.promoter === 'yes', building_work: f.building === 'yes', retention_pct: num(f.retention || 0), warranty_months: num(f.warranty), certification_amount: f.monthly === '' ? null : num(f.monthly), cost_accounts: hours ? [] : f.costs } }, () => {
     setF(empty); onDone()
-    return { title: t('ctr.new.saved').replace('{n}', f.name), lines: [t('ctr.new.savedLine'), t('ctr.new.savedNext')] }
+    return { title: t('ctr.new.saved').replace('{n}', f.name), lines: [t(hours ? 'ctr.new.savedHours' : 'ctr.new.savedLine'), t('ctr.new.savedNext')] }
   })
   return (
     <section className="tarjeta ancho">
@@ -328,21 +336,29 @@ function NewContract({ company, year, onDone }) {
         <label>{t('ctr.col.name')}<input value={f.name} onChange={set('name')} /></label>
         <label>{t('ctr.col.customer')}<select value={f.partner} onChange={set('partner')}><option value="">—</option>{partners.map((x) => <option key={x.id} value={x.id}>{x.account_no} · {x.name}</option>)}</select></label>
         <label>{t('ctr.col.price')}<input inputMode="decimal" value={f.price} onChange={set('price')} /></label>
-        <label>{t('ctr.col.estimated')}<input inputMode="decimal" value={f.cost} onChange={set('cost')} /></label>
+        <label>{t('ctr.new.measure')}<select value={f.measure} onChange={set('measure')}><option value="cost">{t('ctr.new.byCost')}</option><option value="hours">{t('ctr.new.byHours')}</option></select></label>
+        <label>{t(hours ? 'ctr.col.estimatedHours' : 'ctr.col.estimated')}<input inputMode="decimal" value={f.cost} onChange={set('cost')} /></label>
         <label>{t('ctr.col.start')}<input type="date" value={f.start} onChange={set('start')} /></label>
         <label>{t('ctr.col.end')}<input type="date" value={f.end} onChange={set('end')} /></label>
-        <label>{t('ctr.col.tax')}<select value={f.tax} onChange={set('tax')}><option value="">—</option>{taxes.map((x) => <option key={x.code} value={x.code}>{taxLabel(x, t, language)}</option>)}</select></label>
+        {!reverse && <label>{t('ctr.col.tax')}<select value={f.tax} onChange={set('tax')}><option value="">—</option>{taxes.map((x) => <option key={x.code} value={x.code}>{taxLabel(x, t, language)}</option>)}</select></label>}
         <label>{t('ctr.col.retention')}<input inputMode="decimal" value={f.retention} placeholder="0" onChange={set('retention')} /></label>
         <label>{t('ctr.col.warranty')}<input inputMode="numeric" value={f.warranty} onChange={set('warranty')} /></label>
         <label>{t('ctr.col.monthly')}<input inputMode="decimal" value={f.monthly} onChange={set('monthly')} /></label>
       </div>
-      <fieldset className="contrato-costes">
+      {canary && (
+        <fieldset className="contrato-preguntas">
+          <legend>{t('ctr.isp.title')}</legend>
+          {['promoter', 'building'].map((k) => (
+            <label key={k}>{t(`ctr.isp.${k}`)}<select value={f[k]} onChange={set(k)}><option value="">—</option><option value="yes">{t('ctr.isp.yes')}</option><option value="no">{t('ctr.isp.no')}</option></select></label>))}
+          {f.promoter && f.building && <p className="ayuda">{t(reverse ? 'ctr.isp.reverse' : 'ctr.isp.normal')}</p>}
+        </fieldset>)}
+      {!hours && <fieldset className="contrato-costes">
         <legend>{t('ctr.new.costs')}</legend>
         {COSTS.map((k) => <label key={k} className="casilla"><input type="checkbox" checked={f.costs.includes(k)} onChange={() => toggle(k)} /> {t(`ctr.cost.${k}`)}</label>)}
-      </fieldset>
-      {num(f.price) > 0 && num(f.cost) > 0 && <p className={margin < 0 ? 'aviso-suave' : ''}>{t(margin < 0 ? 'ctr.new.loss' : 'ctr.new.margin').replace('{a}', m(Math.abs(margin))).replace('{p}', pctText(margin / num(f.price) * 100, language))}</p>}
+      </fieldset>}
+      {!hours && num(f.price) > 0 && num(f.cost) > 0 && <p className={margin < 0 ? 'aviso-suave' : ''}>{t(margin < 0 ? 'ctr.new.loss' : 'ctr.new.margin').replace('{a}', m(Math.abs(margin))).replace('{p}', pctText(margin / num(f.price) * 100, language))}</p>}
       <Action save={save} label={t('ctr.new.save')} valid={valid} onOk={onOk}
-        text={t('ctr.new.confirm').replace('{n}', f.name).replace('{p}', m(num(f.price) || 0)).replace('{c}', m(num(f.cost) || 0))} />
+        text={t(hours ? 'ctr.new.confirmHours' : 'ctr.new.confirm').replace('{n}', f.name).replace('{p}', m(num(f.price) || 0)).replace('{c}', m(num(f.cost) || 0))} />
     </section>
   )
 }

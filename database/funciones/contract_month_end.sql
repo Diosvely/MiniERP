@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.contract_month_end · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0134_construction_case   →   la vigente es la de 0134_construction_case
+-- Definida en: 0134_construction_case 0135_advisory_case   →   la vigente es la de 0135_advisory_case
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.contract_month_end(p_company uuid, p_year integer, p_month integer)
@@ -29,6 +29,9 @@ begin
   for x in select f.* from erp.contract_figures(p_company, p_year, p_month) f join erp.contracts c on c.id = f.contract_id
            where c.status = 'open' order by c.code loop
     select * into k from erp.contracts where id = x.contract_id;
+    if x.cost > x.estimated and k.measure = 'hours' then   -- 0135
+      raise exception 'Contract % already has % hours of the % estimated: revise its hours first', k.code, x.cost, x.estimated;
+    end if;
     if x.cost > x.estimated then
       raise exception 'Contract % has already spent % of the % estimated: revise its cost first', k.code, x.cost, x.estimated;
     end if;

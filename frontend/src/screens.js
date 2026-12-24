@@ -9,6 +9,10 @@
 export const SCREENS = [
   { id: 'home', group: '', basic: true },
   { id: 'tableros', group: '', basic: 'hidden', menu: false },   // v0.52.0 · desde la barra superior (#/…/tableros/<código>)
+  // v0.99.0 · «Cada día es fin de mes»: el flash del día, el parte diario de la fábrica y el calendario (ADR 0110)
+  { id: 'today', group: 'menuCosts', basic: true },
+  { id: 'production_report', group: 'menuCosts', basic: true },
+  { id: 'work_calendar', group: 'menuCosts', basic: true },
   { id: 'entries', group: 'menuAccounting', basic: true },   // v0.47.0 · la pantalla principal: una fila por asiento
   { id: 'entry', group: 'menuAccounting', basic: true, write: true, menu: false },   // v0.47.0 · se abre desde «Asientos» (+ Nuevo)
   { id: 'journal', group: 'menuAccounting', basic: true },

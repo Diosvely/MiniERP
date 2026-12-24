@@ -43,6 +43,9 @@ import Orders from './Orders'
 import { RetailBehind, RetailCash, RetailCount, RetailMargin, RetailSector } from './Retail'
 import { HotelBundles, HotelDepartments, HotelStays } from './Hotel'
 import { Contracts, Retentions } from './Contracts'
+import ProductionReport from './ProductionReport'
+import Today from './Today'
+import WorkCalendar from './WorkCalendar'
 import { Outlays, Recurring, ServiceMargin, Timesheets } from './Services'
 import { OnlineReturns, OnlineSettlements } from './Online'
 import Abc from './Abc'
@@ -332,6 +335,9 @@ export default function CompanyView({ company: base, readOnly, canPublish, isOwn
         {work === null ? <Loading /> : (<Fragment key={`mes-${monthKey}`}>{/* v0.47.0 · al cerrar o reabrir un mes, las pantallas empiezan con la fecha nueva */}
         {section === 'tableros' && <Dashboard key={params[0] ?? 'resumen'} company={company} code={params[0] ?? 'resumen'} />}
         {section === 'home' && <Home company={company} readOnly={readOnly} mode={mode} onAuditor={() => setMode('auditor')} />}
+        {section === 'today' && <Today company={company} readOnly={readOnly} />}
+        {section === 'production_report' && <ProductionReport company={company} readOnly={readOnly} />}
+        {section === 'work_calendar' && <WorkCalendar company={company} readOnly={readOnly} />}
         {section === 'entry' && !readOnly && (
           <JournalEntryForm key={params[0] ?? 'nuevo'} company={company} draft={draft} editId={params[0]} onPosted={() => setRefreshKey((k) => k + 1)} />
         )}

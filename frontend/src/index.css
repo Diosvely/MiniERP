@@ -3465,3 +3465,85 @@ button.importe-tipo { position: relative; }
 .otro-anio .opciones-modo { grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
 .hechos-posteriores { display: grid; gap: 10px; }
 .hechos-posteriores > * { margin-block: 0; min-width: 0; }
+
+/* =====================================================================================================================
+   v0.99.0 · «CADA DÍA ES FIN DE MES» (ADR 0110): Hoy, Parte diario y Calendario. El color del semáforo va siempre con su
+   icono y su palabra.
+   ===================================================================================================================== */
+.etiqueta-gestion { margin: 0; font-size: .85rem; font-weight: 600; color: var(--suave); }
+.dia-elegido { align-items: flex-end; }
+.dia-elegido button { flex: none; }
+.semaforo { display: inline-flex; flex-direction: row; align-items: center; gap: 6px; border: 1px solid var(--borde); border-radius: 999px; padding: 2px 10px; font-size: .85rem; font-weight: 600; color: var(--texto); white-space: nowrap; }
+.semaforo span { font-size: .8em; }
+.semaforo.red, .hoy-tarjeta.red { border-color: var(--tablero-rojo); }
+.semaforo.amber, .hoy-tarjeta.amber { border-color: var(--tablero-ambar); }
+.semaforo.red span { color: var(--tablero-rojo); }
+.semaforo.amber span { color: var(--tablero-ambar); }
+.semaforo.green span { color: var(--tablero-verde); }
+.semaforo-resumen { display: flex; flex-wrap: wrap; gap: 8px; }
+.hoy-tarjetas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 12px; }
+.hoy-tarjeta { border: 1px solid var(--borde); border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.hoy-tarjeta.abierta { grid-column: 1 / -1; }
+.hoy-tarjeta header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.hoy-tarjeta h3 { margin: 0; font-size: 1rem; }
+.hoy-tarjeta p { margin: 0; }
+.hoy-tarjeta > button { align-self: flex-start; margin-top: auto; }
+.hoy-cifra strong { font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+.hoy-cifra span { color: var(--suave); font-size: .9rem; }
+.hoy-datos { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 6px 14px; margin: 0; }
+.hoy-datos dt { color: var(--suave); font-size: .8rem; }
+.hoy-datos dd { margin: 0; font-variant-numeric: tabular-nums; }
+.hoy-medidor { position: relative; height: 8px; border-radius: 4px; background: color-mix(in srgb, var(--suave) 22%, var(--tarjeta)); }
+.hoy-medidor .lleno { position: absolute; inset: 0 auto 0 0; border-radius: 4px; background: var(--tablero-verde); }
+.hoy-medidor.red .lleno { background: var(--tablero-rojo); }
+.hoy-medidor.amber .lleno { background: var(--tablero-ambar); }
+.hoy-medidor .tope { position: absolute; left: 66.667%; top: -3px; bottom: -3px; width: 2px; background: var(--texto); }
+.cascada-dia { border-top: 1px solid var(--borde); padding-top: 10px; min-width: 0; }
+.cascada-dia .eje-cero { stroke: var(--suave); stroke-width: 1; }
+.cascada-dia .zona { fill: transparent !important; }
+.cascada-dia .paso-cascada:hover .zona { fill: color-mix(in srgb, var(--suave) 12%, transparent) !important; }
+.cascada-dia .final .etiqueta { font-weight: 700; }
+.cascada-cuentas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 4px 20px; margin-top: 10px; }
+.cascada-cuentas li { gap: 2px; }
+.cascada-cuentas .cascada-causa { display: flex; justify-content: space-between; gap: 10px; color: var(--texto); }
+.hoy-margen .dentro { padding-left: 1.6em; color: var(--suave); }
+.hoy-margen small { font-weight: 400; color: var(--suave); }
+.hoy-margen td.favourable { color: var(--tablero-verde); }
+.hoy-margen td.unfavourable { color: var(--tablero-rojo); }
+.parte-dias { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; }
+.parte-dias button { display: flex; flex-direction: column; align-items: center; padding: 6px 2px; background: transparent; color: var(--texto); border: 1px solid var(--borde); font-variant-numeric: tabular-nums; }
+.parte-dias button.hecho { border-color: var(--tablero-verde); }
+.parte-dias button.hecho span { color: var(--tablero-verde); }
+.parte-dias button.cerrado { color: var(--suave); background: color-mix(in srgb, var(--suave) 12%, var(--tarjeta)); }
+.parte-dias button.activa, .calendario-mes button.activa { outline: 2px solid var(--primario); outline-offset: 1px; }
+.parte-dia fieldset { border: 1px solid var(--borde); border-radius: 10px; padding: 10px 12px; min-width: 0; margin: 0; }
+.parte-dia legend { font-weight: 600; padding: 0 6px; }
+.parte-dia .fila > .boton-corto, .calendario-dia .fila > .boton-corto, .tarjeta > .fila > .boton-corto { flex: none; }
+.parte-campos { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; align-items: end; }
+.parte-campos input, .parte-campos select { width: 100%; min-width: 0; }
+.parte-campos input.invalido, .parte-campos input[aria-invalid="true"] { border-color: var(--error); outline: 1px solid var(--error); }
+.parte-estado.ok { color: var(--tablero-verde); }
+.parte-estado.warning { color: var(--tablero-rojo); font-weight: 600; }
+.parte-estado.pending { color: var(--suave); }
+.calendario-mes { width: 100%; max-width: 900px; table-layout: fixed; border-collapse: separate; border-spacing: 4px; }
+.calendario-mes th { font-size: .85rem; font-weight: 600; color: var(--suave); text-align: center; }
+.calendario-mes th, .calendario-mes td { border: 0; }
+.calendario-mes td { padding: 0; vertical-align: top; height: 1px; }
+.calendario-mes button { width: 100%; height: 100%; min-height: 58px; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 6px 8px; background: transparent; color: var(--texto); border: 1px solid var(--borde); text-align: left; overflow: hidden; }
+.calendario-mes button:disabled { opacity: 1; cursor: default; }
+.calendario-mes button.cerrado { color: var(--suave); background: color-mix(in srgb, var(--suave) 12%, var(--tarjeta)); }
+.calendario-mes button span { font-size: .85rem; font-variant-numeric: tabular-nums; }
+.calendario-mes button small { font-size: .72rem; line-height: 1.2; }
+.calendario-dia { border: 1px solid var(--borde); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.calendario-dia h3 { margin: 0; }
+.plan-dias th.cerrado { color: var(--suave); font-weight: 400; }
+.plan-dias td, .plan-dias th { white-space: nowrap; }
+@media (max-width: 640px) {
+  .hoy-margen .no-movil { display: none; }
+  .hoy-margen { font-size: .78rem; }
+  .hoy-margen th, .hoy-margen td { padding-left: 2px; padding-right: 2px; }
+  .hoy-margen .dentro { padding-left: .8em; }
+  .calendario-mes { border-spacing: 2px; }
+  .calendario-mes button { padding: 5px 4px; min-height: 48px; }
+  .calendario-mes button small { display: none; }
+}

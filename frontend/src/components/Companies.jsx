@@ -145,6 +145,8 @@ export default function Companies({ session }) {
       left = Number(r.data.left)
       entries = Number(r.data.entries ?? entries)
     }
+    // v0.99.0 · el plan diario del caso (ADR 0110). Si fallara, el caso ya está cargado: «Hoy» ofrece prepararlo con un botón
+    await supabase.rpc('flash_case_setup', { p_company: data.company_id })
     setLoadingCase(null)
     setLoadingProgress('')
     setPanel(null)

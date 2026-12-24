@@ -1,6 +1,6 @@
 # Funciones del esquema erp (versión vigente)
 
-Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0137`.
+Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0138`.
 No se edita a mano: el código fuente son las migraciones. Esto es para **estudiar** cada función en su forma
 actual sin rastrear sus redefiniciones.
 
@@ -9,7 +9,7 @@ actual sin rastrear sus redefiniciones.
 - **Tipo:** *invoker* (se ejecuta con los permisos de quien llama: manda la RLS), *security definer* (con los del
   dueño: comprueba ella misma los permisos) o *trigger*.
 
-798 funciones.
+835 funciones.
 
 | Función | Versiones | Vigente en | Tipo |
 |---|---|---|---|
@@ -97,7 +97,7 @@ actual sin rastrear sus redefiniciones.
 | [`budget_check_engine`](budget_check_engine.sql) | 1 | 0136_budget_engines | security definer |
 | [`budget_check_range`](budget_check_range.sql) | 1 | 0136_budget_engines | invoker |
 | [`budget_due`](budget_due.sql) | 1 | 0136_budget_engines | invoker |
-| [`budget_engine_construction`](budget_engine_construction.sql) | 1 | 0136_budget_engines | security definer |
+| [`budget_engine_construction`](budget_engine_construction.sql) | 2 | 0138_daily_flash | security definer |
 | [`budget_engine_hotel`](budget_engine_hotel.sql) | 1 | 0136_budget_engines | security definer |
 | [`budget_engine_online`](budget_engine_online.sql) | 1 | 0136_budget_engines | security definer |
 | [`budget_engine_retail`](budget_engine_retail.sql) | 1 | 0136_budget_engines | security definer |
@@ -109,7 +109,7 @@ actual sin rastrear sus redefiniciones.
 | [`budget_model_cash`](budget_model_cash.sql) | 1 | 0136_budget_engines | security definer |
 | [`budget_model_defaults`](budget_model_defaults.sql) | 1 | 0136_budget_engines | security definer |
 | [`budget_model_fill`](budget_model_fill.sql) | 1 | 0136_budget_engines | security definer |
-| [`budget_model_get`](budget_model_get.sql) | 1 | 0136_budget_engines | security definer |
+| [`budget_model_get`](budget_model_get.sql) | 2 | 0138_daily_flash | security definer |
 | [`budget_model_kpis`](budget_model_kpis.sql) | 1 | 0136_budget_engines | security definer |
 | [`budget_month_variance`](budget_month_variance.sql) | 2 | 0119_labour_variance | security definer |
 | [`budget_opening`](budget_opening.sql) | 1 | 0136_budget_engines | security definer |
@@ -123,6 +123,11 @@ actual sin rastrear sus redefiniciones.
 | [`bundles_list`](bundles_list.sql) | 1 | 0132_hotel_case | security definer |
 | [`business_combination`](business_combination.sql) | 1 | 0129_fixed_assets_leasing | security definer |
 | [`business_combination_preview`](business_combination_preview.sql) | 1 | 0129_fixed_assets_leasing | security definer |
+| [`calendar_days`](calendar_days.sql) | 1 | 0138_daily_flash | security definer |
+| [`calendar_default`](calendar_default.sql) | 1 | 0138_daily_flash | security definer |
+| [`calendar_holidays`](calendar_holidays.sql) | 1 | 0138_daily_flash | invoker |
+| [`calendar_template`](calendar_template.sql) | 1 | 0138_daily_flash | invoker |
+| [`calendar_year`](calendar_year.sql) | 1 | 0138_daily_flash | security definer |
 | [`can_manage_access`](can_manage_access.sql) | 1 | 0085_permissions_ownership | security definer |
 | [`can_read`](can_read.sql) | 2 | 0007_demo_and_limits | security definer |
 | [`can_report`](can_report.sql) | 1 | 0077_large_companies | security definer |
@@ -252,6 +257,8 @@ actual sin rastrear sus redefiniciones.
 | [`create_provision`](create_provision.sql) | 1 | 0045_provisions | security definer |
 | [`create_synthetic_company`](create_synthetic_company.sql) | 2 | 0087_synthetic_batches | invoker |
 | [`cycle_accounts`](cycle_accounts.sql) | 1 | 0109_horizontal_cycle_nof | security definer |
+| [`daily_flash`](daily_flash.sql) | 1 | 0138_daily_flash | security definer |
+| [`daily_plan`](daily_plan.sql) | 1 | 0138_daily_flash | security definer |
 | [`daily_sales_month`](daily_sales_month.sql) | 2 | 0133_online_store_case | security definer |
 | [`dash_metric_values`](dash_metric_values.sql) | 4 | 0082_tax_dashboard | invoker |
 | [`dash_month_ends`](dash_month_ends.sql) | 1 | 0075_dashboards | invoker |
@@ -275,6 +282,7 @@ actual sin rastrear sus redefiniciones.
 | [`delete_company_step`](delete_company_step.sql) | 12 | 0072_temporary_companies | security definer |
 | [`delete_draft`](delete_draft.sql) | 1 | 0070_entries_screen | security definer |
 | [`delete_forecast_item`](delete_forecast_item.sql) | 1 | 0104_treasury_forecast | security definer |
+| [`delete_production_report`](delete_production_report.sql) | 1 | 0138_daily_flash | security definer |
 | [`delete_statement`](delete_statement.sql) | 1 | 0105_bank_reconciliation | security definer |
 | [`delete_timesheet`](delete_timesheet.sql) | 1 | 0135_advisory_case | security definer |
 | [`department_account`](department_account.sql) | 1 | 0132_hotel_case | security definer |
@@ -346,6 +354,30 @@ actual sin rastrear sus redefiniciones.
 | [`financial_ratios`](financial_ratios.sql) | 2 | 0074_report_simulation | security definer |
 | [`financial_statement`](financial_statement.sql) | 4 | 0089_balance_models | invoker |
 | [`fiscal_year_company`](fiscal_year_company.sql) | 2 | 0085_permissions_ownership | security definer |
+| [`flash_cascade`](flash_cascade.sql) | 1 | 0138_daily_flash | security definer |
+| [`flash_case_fill`](flash_case_fill.sql) | 1 | 0138_daily_flash | security definer |
+| [`flash_case_plan`](flash_case_plan.sql) | 1 | 0138_daily_flash | invoker |
+| [`flash_case_salsas`](flash_case_salsas.sql) | 1 | 0138_daily_flash | security definer |
+| [`flash_case_setup`](flash_case_setup.sql) | 1 | 0138_daily_flash | security definer |
+| [`flash_cause`](flash_cause.sql) | 1 | 0138_daily_flash | invoker |
+| [`flash_construction`](flash_construction.sql) | 1 | 0138_daily_flash | security definer |
+| [`flash_default_date`](flash_default_date.sql) | 1 | 0138_daily_flash | security definer |
+| [`flash_engine_of`](flash_engine_of.sql) | 1 | 0138_daily_flash | security definer |
+| [`flash_factory`](flash_factory.sql) | 1 | 0138_daily_flash | security definer |
+| [`flash_factory_plan`](flash_factory_plan.sql) | 1 | 0138_daily_flash | security definer |
+| [`flash_frame`](flash_frame.sql) | 1 | 0138_daily_flash | security definer |
+| [`flash_hotel`](flash_hotel.sql) | 1 | 0138_daily_flash | security definer |
+| [`flash_light`](flash_light.sql) | 1 | 0138_daily_flash | invoker |
+| [`flash_margin_forecast`](flash_margin_forecast.sql) | 1 | 0138_daily_flash | security definer |
+| [`flash_model_lines`](flash_model_lines.sql) | 1 | 0138_daily_flash | security definer |
+| [`flash_online`](flash_online.sql) | 1 | 0138_daily_flash | security definer |
+| [`flash_pace`](flash_pace.sql) | 1 | 0138_daily_flash | invoker |
+| [`flash_retail`](flash_retail.sql) | 1 | 0138_daily_flash | security definer |
+| [`flash_rows`](flash_rows.sql) | 1 | 0138_daily_flash | security definer |
+| [`flash_services`](flash_services.sql) | 1 | 0138_daily_flash | security definer |
+| [`flash_settings_of`](flash_settings_of.sql) | 1 | 0138_daily_flash | security definer |
+| [`flash_status`](flash_status.sql) | 1 | 0138_daily_flash | security definer |
+| [`flash_variance`](flash_variance.sql) | 1 | 0138_daily_flash | invoker |
 | [`forecast_accuracy_calc`](forecast_accuracy_calc.sql) | 1 | 0126_forecast_accuracy | security definer |
 | [`forecast_case_salsas`](forecast_case_salsas.sql) | 3 | 0128_financial_assets | security definer |
 | [`forecast_close_case_salsas`](forecast_close_case_salsas.sql) | 1 | 0126_forecast_accuracy | security definer |
@@ -563,6 +595,8 @@ actual sin rastrear sus redefiniciones.
 | [`prior_period_release`](prior_period_release.sql) | 1 | 0137_errors_estimates_related | security definer |
 | [`prior_tax_effect`](prior_tax_effect.sql) | 1 | 0137_errors_estimates_related | invoker |
 | [`pro_rata_calc`](pro_rata_calc.sql) | 2 | 0042_assets_integration | invoker |
+| [`production_reports_check`](production_reports_check.sql) | 1 | 0138_daily_flash | security definer |
+| [`production_reports_month`](production_reports_month.sql) | 1 | 0138_daily_flash | security definer |
 | [`provision_account`](provision_account.sql) | 1 | 0045_provisions | security definer |
 | [`provision_add_movement`](provision_add_movement.sql) | 1 | 0045_provisions | security definer |
 | [`provision_balance`](provision_balance.sql) | 1 | 0045_provisions | invoker |
@@ -629,9 +663,10 @@ actual sin rastrear sus redefiniciones.
 | [`save_budget`](save_budget.sql) | 1 | 0115_budget | security definer |
 | [`save_budget_cash_opening`](save_budget_cash_opening.sql) | 1 | 0124_master_budget | security definer |
 | [`save_budget_cash_rules`](save_budget_cash_rules.sql) | 2 | 0125_management_forecast | security definer |
-| [`save_budget_model`](save_budget_model.sql) | 1 | 0136_budget_engines | security definer |
+| [`save_budget_model`](save_budget_model.sql) | 2 | 0138_daily_flash | security definer |
 | [`save_bundle`](save_bundle.sql) | 1 | 0132_hotel_case | security definer |
 | [`save_business_facts`](save_business_facts.sql) | 5 | 0135_advisory_case | security definer |
+| [`save_calendar_day`](save_calendar_day.sql) | 1 | 0138_daily_flash | security definer |
 | [`save_cash_account`](save_cash_account.sql) | 1 | 0103_treasury_accounts_transfers_advances | security definer |
 | [`save_contract`](save_contract.sql) | 2 | 0135_advisory_case | security definer |
 | [`save_cost_month`](save_cost_month.sql) | 4 | 0114_contribution_margin | security definer |
@@ -643,6 +678,7 @@ actual sin rastrear sus redefiniciones.
 | [`save_employee`](save_employee.sql) | 3 | 0117_payroll_irpf | security definer |
 | [`save_expense_behaviour`](save_expense_behaviour.sql) | 2 | 0115_budget | security definer |
 | [`save_fixed_contract`](save_fixed_contract.sql) | 1 | 0125_management_forecast | security definer |
+| [`save_flash_settings`](save_flash_settings.sql) | 1 | 0138_daily_flash | security definer |
 | [`save_forecast`](save_forecast.sql) | 2 | 0126_forecast_accuracy | security definer |
 | [`save_forecast_item`](save_forecast_item.sql) | 1 | 0104_treasury_forecast | security definer |
 | [`save_goods_family`](save_goods_family.sql) | 2 | 0132_hotel_case | security definer |
@@ -654,6 +690,7 @@ actual sin rastrear sus redefiniciones.
 | [`save_overhead_rate`](save_overhead_rate.sql) | 1 | 0121_job_order_costing | security definer |
 | [`save_payroll_header`](save_payroll_header.sql) | 1 | 0117_payroll_irpf | security definer |
 | [`save_payroll_hours`](save_payroll_hours.sql) | 2 | 0118_payroll_termination | security definer |
+| [`save_production_report`](save_production_report.sql) | 1 | 0138_daily_flash | security definer |
 | [`save_rate_card`](save_rate_card.sql) | 1 | 0135_advisory_case | security definer |
 | [`save_recurring`](save_recurring.sql) | 1 | 0135_advisory_case | security definer |
 | [`save_related_party`](save_related_party.sql) | 1 | 0137_errors_estimates_related | security definer |

@@ -192,6 +192,19 @@ const RULES = [
   [/^New contract (.+): (?:write its price|the last month is before|materials and subcontractors)/, 'bmContract'],
   [/^(?:Budget not found|Choose a month of \d+ \(the budget year\)|Choose the year$)/, 'bmYear'],
 
+  // «Cada día es fin de mes» (v0.99.0, ADR 0110): plan diario, partes y calendario
+  [/^There is no plan for (\S+): the daily plan comes from the monthly one$/, 'ddNoPlan', 'cost_budget'],
+  [/^The calendar of (\S+) has no working days$/, 'ddNoDays', 'work_calendar'],
+  [/^The report needs at least one product$/, 'ddNoProducts'],
+  [/^Choose the day$/, 'ddDay'],
+  [/^The figures of the report cannot be negative$/, 'ddNegative'],
+  [/^This product is not of this company$/, 'ddProduct'],
+  [/^(?:Every cost of the report needs its concept|A committed cost has a later date than the report)$/, 'ddCost'],
+  [/^There is no report for that day$/, 'ddNoReport'],
+  [/^The weight of a day goes from 0 to 10$/, 'ddWeight'],
+  [/^Unknown calendar template/, 'ddTemplate'],
+  [/^The thresholds are not in order/, 'ddThresholds'],
+
   // Empresas de servicios (v0.96.0, ADR 0107): horas, facturas periódicas y suplidos
   [/^Contract (.+) already has (\S+) hours of the (\S+) estimated: revise its hours first$/, 'ctrOverHours', 'contracts'],
   [/^The reverse charge needs a customer who is the developer or main contractor/, 'ctrReverse'],

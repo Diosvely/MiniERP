@@ -2414,6 +2414,15 @@ portada; el glosario, el README y once ADR.
   y si van dos seguidos, uno hacia cada lado. La regla está en `flowLabels` (nomina.js), con su prueba.
 - **Lo aprendido:** un umbral en % no basta en el móvil: 9 % de una barra de 340 px son 30 px, menos que «574,41».
 
+## 2026-12-24 · v1.0.1 · Los casos que no se cargaban desde la web
+
+- **Por qué:** Diosvely no podía cargar el supermercado ni otros casos: salía «DELETE requires a WHERE clause».
+- **Qué se hizo:** la migración 0140 pone condición al borrado en `post_daily_sales` y en `generate_practice_statement`, y la fase
+  124 lee el código de todas las funciones para que no vuelva a pasar.
+- **Lo aprendido:** una prueba en verde solo vale para el entorno donde corre. La API de Supabase lleva un bloqueo que el PostgreSQL
+  de las pruebas no tiene, así que el fallo solo se veía en la web. Se comprobó cargando los ocho casos, antes y después, con ese
+  mismo bloqueo imitado en local: antes fallaban tres; después, ninguno.
+
 ## 2026-12-24 · v1.0.0 · Carga y capacidad en personas
 
 - **Por qué:** saber el ritmo que hace falta no basta. Hay que saber si cabe en la gente que hay y qué cuesta cada forma de llegar.

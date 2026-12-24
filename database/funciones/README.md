@@ -1,6 +1,6 @@
 # Funciones del esquema erp (versión vigente)
 
-Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0139`.
+Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0140`.
 No se edita a mano: el código fuente son las migraciones. Esto es para **estudiar** cada función en su forma
 actual sin rastrear sus redefiniciones.
 
@@ -441,7 +441,7 @@ actual sin rastrear sus redefiniciones.
 | [`fx_year_end_undo`](fx_year_end_undo.sql) | 1 | 0130_foreign_currency | security definer |
 | [`gateway_fee`](gateway_fee.sql) | 1 | 0133_online_store_case | invoker |
 | [`general_ledger`](general_ledger.sql) | 3 | 0077_large_companies | security definer |
-| [`generate_practice_statement`](generate_practice_statement.sql) | 1 | 0105_bank_reconciliation | security definer |
+| [`generate_practice_statement`](generate_practice_statement.sql) | 2 | 0140_delete_with_condition | security definer |
 | [`global_impairment_calc`](global_impairment_calc.sql) | 1 | 0043_year_end_adjustments | invoker |
 | [`goods_family`](goods_family.sql) | 1 | 0131_retail_case | security definer |
 | [`goods_last_count`](goods_last_count.sql) | 1 | 0131_retail_case | security definer |
@@ -591,7 +591,7 @@ actual sin rastrear sus redefiniciones.
 | [`post_bank_line`](post_bank_line.sql) | 2 | 0107_bills_discount_factoring | security definer |
 | [`post_cash_transfer`](post_cash_transfer.sql) | 1 | 0103_treasury_accounts_transfers_advances | security definer |
 | [`post_closing_entry`](post_closing_entry.sql) | 1 | 0017_year_closing | invoker |
-| [`post_daily_sales`](post_daily_sales.sql) | 2 | 0133_online_store_case | security definer |
+| [`post_daily_sales`](post_daily_sales.sql) | 3 | 0140_delete_with_condition | security definer |
 | [`post_depreciation`](post_depreciation.sql) | 2 | 0046_asset_impairment | security definer |
 | [`post_entries`](post_entries.sql) | 1 | 0070_entries_screen | security definer |
 | [`post_entry`](post_entry.sql) | 1 | 0004_journal_entries | invoker |

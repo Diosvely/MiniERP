@@ -1,5 +1,5 @@
 -- =====================================================================
--- DIAGNÓSTICO DE SUPABASE · migraciones 0001 … 0139 (GENERADO por scripts/generar-diagnostico.sh: no editar)
+-- DIAGNÓSTICO DE SUPABASE · migraciones 0001 … 0140 (GENERADO por scripts/generar-diagnostico.sh: no editar)
 -- ---------------------------------------------------------------------
 -- Pégalo en el SQL Editor de Supabase y pulsa Run. SOLO LEE: no cambia nada.
 -- Devuelve una fila por cada diferencia con el repositorio. Ninguna fila («No rows returned») = todo al día.
@@ -437,7 +437,7 @@ f(sig, hash) as (values
   ('erp.fx_year_end_undo(uuid,date)', 'def04fa7178a855f0a88cbe053499481'),
   ('erp.gateway_fee(numeric,numeric,numeric,integer)', '1f178b2a400450f0204d52618c3293d7'),
   ('erp.general_ledger(uuid,integer,text,date,boolean)', '6fa03836bd3735b3473be52ed79f5efc'),
-  ('erp.generate_practice_statement(uuid,text,date,date,integer)', 'd93659b7d3c8f556891e0d5e35df54cb'),
+  ('erp.generate_practice_statement(uuid,text,date,date,integer)', 'db7889283aac514383beb031a91b4d81'),
   ('erp.global_impairment_calc(uuid,date,jsonb)', '2fa87eae267df392cf91b50381208f49'),
   ('erp.goods_family(uuid,text)', 'd66573639afe972444aca496877772fb'),
   ('erp.goods_last_count(uuid)', '9a8a942dbb0f4fff331c3f9b1ca0a106'),
@@ -587,7 +587,7 @@ f(sig, hash) as (values
   ('erp.post_bank_line(uuid,text,numeric,text)', '747d598e7f7868d9fa7dcb804c83034e'),
   ('erp.post_cash_transfer(jsonb)', '1bebc895963b5ea0b76494fbd47cfd83'),
   ('erp.post_closing_entry(uuid,uuid,date,text,text,text,jsonb)', 'cf2ad8406c88fe6d43bfc414685c4fc6'),
-  ('erp.post_daily_sales(jsonb)', '608f5b2c466b589f3d3aebdd6a07963a'),
+  ('erp.post_daily_sales(jsonb)', '3f3158d5893e493fffbb8c4ddb763f39'),
   ('erp.post_depreciation(uuid,date)', '804f83fdc5b319ae9429662fcc039823'),
   ('erp.post_entries(uuid,uuid[])', '368b78ad74aed3c469e291256f7d1684'),
   ('erp.post_entry(uuid)', 'd3ed13502a330203aec0f6b8b30de63a'),

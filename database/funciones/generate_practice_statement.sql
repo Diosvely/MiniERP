@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.generate_practice_statement · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0105_bank_reconciliation   →   la vigente es la de 0105_bank_reconciliation
+-- Definida en: 0105_bank_reconciliation 0140_delete_with_condition   →   la vigente es la de 0140_delete_with_condition
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.generate_practice_statement(p_company uuid, p_account_no text, p_from date, p_to date, p_seed integer DEFAULT NULL::integer)
@@ -39,7 +39,7 @@ begin
 
   -- Los apuntes del período (cobros y pagos que el banco también tiene)
   create temp table if not exists pg_temp.gen (jl uuid, d date, amount numeric, descr text, carry boolean) on commit drop;
-  delete from pg_temp.gen;
+  delete from pg_temp.gen where true;   -- v1.0.1: la API de Supabase rechaza un borrado sin condición
   insert into pg_temp.gen
   select jl.id, e.posting_date, (jl.debit - jl.credit), coalesce(nullif(jl.description, ''), e.description), false
   from erp.journal_lines jl join erp.journal_entries e on e.id = jl.entry_id

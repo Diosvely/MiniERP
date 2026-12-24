@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.post_daily_sales · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0131_retail_case 0133_online_store_case   →   la vigente es la de 0133_online_store_case
+-- Definida en: 0131_retail_case 0133_online_store_case 0140_delete_with_condition   →   la vigente es la de 0140_delete_with_condition
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.post_daily_sales(p jsonb)
@@ -52,7 +52,7 @@ begin
   select case when tax_territory = 'canary_islands' then 'IGIC' else 'VAT' end into v_tt from erp.companies where id = v_company;
   create temp table if not exists tmp_daily_lines (family_id uuid, account_id uuid, base numeric, tax_code text,
     shipping numeric, orders int) on commit drop;
-  delete from tmp_daily_lines;
+  delete from tmp_daily_lines where true;   -- v1.0.1: la API de Supabase rechaza un borrado sin condición
   for x in select l, f.* from jsonb_array_elements(p->'lines') l
            left join erp.goods_families f on f.company_id = v_company and (f.code = upper(btrim(l->>'family')) or f.id::text = btrim(l->>'family')) loop
     if x.id is null then raise exception 'Unknown family: %', x.l->>'family'; end if;

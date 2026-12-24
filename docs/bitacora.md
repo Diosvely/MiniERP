@@ -2414,6 +2414,19 @@ portada; el glosario, el README y once ADR.
   y si van dos seguidos, uno hacia cada lado. La regla está en `flowLabels` (nomina.js), con su prueba.
 - **Lo aprendido:** un umbral en % no basta en el móvil: 9 % de una barra de 340 px son 30 px, menos que «574,41».
 
+## 2026-12-24 · v0.99.0 · Cada día es fin de mes: plan diario, flash y previsión de cierre
+
+- **Qué se hizo:** la migración 0138 (calendario, plan diario, partes, flash, cascada y margen previsto), un motor por negocio,
+  el plan de 2026 de los cinco casos, marzo de 2027 de Salsas Laurisilva, la fase 122 y tres pantallas en «Día a día».
+- **Por qué:** los cinco casos enseñan un problema que se ve al cerrar el mes. El día 15 ya se podía ver, y todavía daba tiempo.
+- **Lo aprendido:** no todo se sabe cada día. El coste de la comida del hotel sale del recuento de fin de mes; el envío de la
+  tienda, de la factura del transporte; una obra se mide por meses. Se enseña ese dato con su fecha y un aviso, para que nadie
+  crea que se sabía el 15.
+- **Lo aprendido (2):** la mejor prueba de una previsión es mirar atrás. A mes cerrado, la del hotel da al céntimo lo
+  contabilizado en once de los doce meses, y la de la asesoría en febrero también.
+- **No sale como esperaba el diseño:** la revisión de la asesoría se cobra al 90,91 % y eso es ámbar, no rojo. No se ha tocado.
+- **Pendiente de validar por Diosvely:** las fiestas, el ámbar de los costes (102 a 110 %) y lo marcado en el ADR 0110.
+
 ## 2026-12-22 · v0.98.0 · Financiera IV: errores, estimaciones, hechos posteriores y vinculadas
 - **Por qué:** faltaba lo que pasa cuando el año ya está cerrado o a punto de cerrarse. Es la última pieza del plan.
 - **Qué se hizo:** la migración 0137, los pasos 56 a 64 de Salsas Laurisilva (con el cierre de 2026), la fase 121, tres botones

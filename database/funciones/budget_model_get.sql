@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.budget_model_get · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0136_budget_engines   →   la vigente es la de 0136_budget_engines
+-- Definida en: 0136_budget_engines 0138_daily_flash   →   la vigente es la de 0138_daily_flash
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.budget_model_get(p_company uuid, p_year integer DEFAULT NULL::integer)
@@ -13,9 +13,9 @@ AS $function$
 declare b erp.budget_models; v_years jsonb; v_rows jsonb; v_months jsonb; v_expected text;
 begin
   if p_company is null or not erp.can_read(p_company) then raise exception 'Company not found (or no permission)'; end if;
-  select coalesce(jsonb_agg(jsonb_build_object('id', id, 'year', year, 'engine', engine) order by year desc), '[]') into v_years from erp.budget_models where company_id = p_company;
+  select coalesce(jsonb_agg(jsonb_build_object('id', id, 'year', year, 'engine', engine) order by year desc), '[]') into v_years from erp.budget_models where company_id = p_company and purpose = 'budget';
   select case when template = 'advisory' then 'services' else template end into v_expected from erp.business_facts where company_id = p_company order by year desc, month desc limit 1;
-  select * into b from erp.budget_models where company_id = p_company and (p_year is null or year = p_year) order by year desc limit 1;
+  select * into b from erp.budget_models where company_id = p_company and purpose = 'budget' and (p_year is null or year = p_year) order by year desc limit 1;
   if b.id is null or b.engine = 'factory' then
     return jsonb_build_object('years', v_years, 'model', case when b.id is not null then to_jsonb(b) end, 'engine', coalesce(b.engine, v_expected), 'expected', v_expected,
       'has_boxes', exists (select 1 from erp.budgets where company_id = p_company) or exists (select 1 from erp.cost_products where company_id = p_company),

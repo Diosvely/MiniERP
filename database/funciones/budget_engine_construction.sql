@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.budget_engine_construction · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0136_budget_engines   →   la vigente es la de 0136_budget_engines
+-- Definida en: 0136_budget_engines 0138_daily_flash   →   la vigente es la de 0138_daily_flash
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.budget_engine_construction(p_model uuid)
@@ -10,7 +10,7 @@ CREATE OR REPLACE FUNCTION erp.budget_engine_construction(p_model uuid)
  SET search_path TO 'erp', 'public'
  SET jit TO 'off'
 AS $function$
-declare b erp.budget_models; h jsonb; r record; m int; k int; v_inc numeric; v_cost numeric; v_cert numeric; v_prov numeric; v_mat numeric; v_sub numeric; v_sort int := 0;
+declare b erp.budget_models; h jsonb; r record; m int; k int; v_inc numeric; v_cost numeric; v_cert numeric; v_prov numeric; v_mat numeric; v_sub numeric; v_sort int := 0; v_sched jsonb;
 begin
   select * into b from erp.budget_models where id = p_model; h := b.assumptions;
   for r in
@@ -34,6 +34,19 @@ begin
     order by q.src, q.ord, q.code
   loop
     v_sort := v_sort + 1;
+    -- v0.99.0 · con un calendario de obra (el plan de 2026 de los casos), el ingreso va por avance: lo gastado ÷ lo previsto
+    select q into v_sched from jsonb_array_elements(coalesce(b.daily->'contracts', '[]')) q where q->>'code' = r.code;
+    if v_sched is not null then
+      v_cert := 0; v_inc := 0;
+      for m in 1..12 loop
+        v_cost := erp.budget_at(v_sched->'months', m); v_cert := v_cert + v_cost;
+        v_prov := round(r.income * v_cert / nullif((v_sched->>'cost')::numeric, 0), 2) - v_inc; v_inc := v_inc + v_prov;
+        insert into erp.budget_model_lines (model_id, company_id, month, section, concept, label, label_en, sort, amount, flow, item)
+        select b.id, b.company_id, m, q.sec, q.con, r.name, r.name_en, v_sort, q.v, 'none', 'contracts'
+        from (values ('income', 'work', v_prov), ('variable', 'contract_cost', v_cost)) q(sec, con, v) where q.v <> 0;
+      end loop;
+      continue;
+    end if;
     for m in r.m0..least(r.m0 + r.n - 1, 12) loop
       k := m - r.m0 + 1;
       v_inc := erp.budget_part(r.income, k, r.n); v_cost := erp.budget_part(r.cost, k, r.n); v_cert := erp.budget_part(r.cert, k, r.n); v_prov := erp.budget_part(r.provision, k, r.n);

@@ -2,6 +2,26 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [0.99.0] - 2026-12-24
+### Añadido
+- **«Cada día es fin de mes»** (ADR 0110, diseño v0.99.0): plan diario, flash y previsión de cierre para los seis negocios. Es
+  gestión: ninguna función crea asientos.
+  - **calendario** (`work_calendars`, `erp.calendar_default`): qué días se trabaja y cuánto pesa cada uno, con plantilla por tipo
+    de negocio y las fiestas de Canarias de 2026 y 2027 (pendientes de validar);
+  - **plan diario** (`erp.daily_plan`): el plan del mes repartido por esos pesos. El último día absorbe el redondeo;
+  - **flash** (`erp.daily_flash`): plan hasta ayer, cumplimiento, ritmo real y necesario, dos previsiones y semáforo;
+  - **cascada** (`erp.flash_cascade`): la diferencia por causas. En la mano de obra, volumen, productividad y tarifa;
+  - **margen previsto** (`erp.flash_margin_forecast`): lo real hasta ayer más el plan de los días que quedan;
+  - **parte diario** de la fábrica (`production_reports`, `daily_costs`) y su comprobación con el cierre de costes, la nómina y
+    el almacén (`erp.production_reports_check`).
+- Área nueva «Día a día» con tres pantallas: **«Hoy»**, **«Parte diario»** y **«Calendario»**.
+- Casos: plan de 2026 de los cinco negocios, sin el problema de cada uno, y marzo de 2027 de Salsas Laurisilva. Se prepara al
+  cargar el caso; en los ya cargados, al ejecutar la migración o con un botón en «Hoy».
+- Migración **0138**; pruebas **fase 122** y `tests/daily.test.js`.
+### Cambiado
+- `budget_models` distingue el presupuesto del plan que solo sirve de base al día a día (`purpose`): «Presupuesto» no enseña
+  este último. El motor de obra acepta un calendario de coste mes a mes; sin él, da lo mismo que antes.
+
 ## [0.98.0] - 2026-12-22
 ### Añadido
 - **Financiera IV** (ADR 0109, diseño v0.98.0; criterios AF-145, pendientes de validar):

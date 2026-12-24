@@ -11,6 +11,8 @@
 //   { dash: 'tablero' | 'auditoria' } → la lista de tableros de esa clase (se cargan de erp.dashboards)
 export const AREAS = [
   { id: 'home', groups: [] },
+  // v0.99.0 · DÍA A DÍA (ADR 0110): cómo va el mes con los datos hasta ayer, el parte de la fábrica y el calendario
+  { id: 'daily', groups: [{ id: 'daily', items: ['today', 'production_report', 'work_calendar'] }] },
   { id: 'accounting', groups: [
     { id: 'record', items: ['entries'] },
     { id: 'consult', items: ['journal', 'reports', 'accounts'] },

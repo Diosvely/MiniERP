@@ -285,6 +285,17 @@ La lista completa de funciones, por áreas. Antes estaba en el README. Volver al
   cuadra y «Ojo»), las 23 normas de valoración y los 6 principios. En Nuevo asiento, el ⓘ de cada línea (o «?») abre
   la ficha en un panel lateral sin perder el asiento.
 
+**Día a día** (v0.99.0, ADR 0110)
+
+- **«Hoy»**: con los datos hasta ayer, el margen con el que acabará el mes y cada cosa que se mide, primero lo rojo y lo ámbar:
+  cuánto llevas del plan, tu ritmo, el que hace falta y dos previsiones. «Ver por qué» abre la **cascada** por causas.
+- Qué se mide: fábrica (cajas, horas, kilos y otros costes) · comercio (ventas y mermas por familia, tiques) · tienda online
+  (pedidos, devoluciones, lo que deja cada pedido) · hotel (noches, precio medio, comidas y su coste) · servicios (horas por
+  puesto, lo cobrado sobre la tarifa, lo vencido) · obra (coste previsto y gastado).
+- **«Parte diario»**: cajas, horas y kilos de la fábrica. No crea asientos, y avisa si no cuadra con el resto del mes.
+- **«Calendario»**: los días de trabajo y su peso, el plan día a día y los límites del semáforo.
+- Es gestión, no contabilidad. Un dato que se supo más tarde sale con su fecha y un aviso.
+
 **Presupuesto general** (Costes › Presupuesto; v0.97.0, ADR 0108)
 - La misma pantalla para una fábrica, un comercio, una tienda online, un hotel, una empresa de servicios o una constructora.
   Cada negocio estima sus ingresos y costes variables a su manera; los costes fijos, la tesorería y el balance son comunes.

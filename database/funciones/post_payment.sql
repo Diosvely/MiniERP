@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.post_payment · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0035_payments 0103_treasury_accounts_transfers_advances 0130_foreign_currency   →   la vigente es la de 0130_foreign_currency
+-- Definida en: 0035_payments 0103_treasury_accounts_transfers_advances 0130_foreign_currency 0141_shorter_case_loads   →   la vigente es la de 0141_shorter_case_loads
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.post_payment(p jsonb)
@@ -62,7 +62,7 @@ begin
   if v_fy is null then raise exception 'No fiscal year for date %', v_date; end if;
 
   select string_agg(coalesce(i.external_document_no, i.invoice_no), ', ' order by i.invoice_date, i.invoice_no) into v_docs
-  from erp.invoices i where i.id in (select (x->>'invoice_id')::uuid from jsonb_array_elements(p->'applications') x);
+  from erp.invoices i where i.id = any (array(select (x->>'invoice_id')::uuid from jsonb_array_elements(p->'applications') x));   -- v1.0.2: por su índice, sin leer todas las facturas
   v_desc := coalesce(nullif(btrim(p->>'description'), ''),
                      case v_type when 'payment' then 'Pago ' else 'Cobro ' end || 'factura ' || v_docs || ' · ' || v_partner.name);
 

@@ -66,7 +66,7 @@ do $$ declare r jsonb; e uuid; begin
   r := erp.create_case_company('mareta_alta', 'full');
   e := (r->>'company_id')::uuid;
   insert into public.ctx values ('E', e);
-  assert (r->>'left')::int = 11, 'nace con la apertura y enero: faltan 11 meses';
+  assert (r->>'left')::int = 12, 'nace con la apertura: faltan los 12 meses (v1.0.2)';
   assert (select name from erp.companies where id = e) = 'Asesores Mareta Alta, S. L. (ficticio)', 'el nombre, con «(ficticio)»';
   assert (select count(*) from erp.recurring_invoices where company_id = e) = 80 and (select count(*) from erp.service_jobs where company_id = e) = 6
      and (select count(*) from erp.service_staff where company_id = e) = 6, '80 igualas, 6 trabajos y 6 personas';

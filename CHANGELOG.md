@@ -2,6 +2,15 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [1.0.2] - 2026-12-24
+### Corregido
+- **Asesores Mareta Alta no terminaba de cargarse** («La consulta ha tardado demasiado»). Cargaba dos meses en cada llamada y
+  crear la empresa traía también enero. Ahora va de medio mes en medio mes, y los demás casos largos, de mes en mes. Si una tanda
+  tarda demasiado, la web la repite una vez. Los asientos son los mismos.
+- **Cobros y pagos**: registrar uno leía todas las facturas de la base de datos, así que era más lento cuantas más había. Ahora
+  busca solo las suyas.
+- Migración **0141**; pruebas **fase 125** y `tests/cases.test.js`.
+
 ## [1.0.1] - 2026-12-24
 ### Corregido
 - **Tres casos no se podían cargar desde la web**: el supermercado, el hotel y la tienda online fallaban con «DELETE requires a

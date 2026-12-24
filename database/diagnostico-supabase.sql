@@ -1,5 +1,5 @@
 -- =====================================================================
--- DIAGNÓSTICO DE SUPABASE · migraciones 0001 … 0140 (GENERADO por scripts/generar-diagnostico.sh: no editar)
+-- DIAGNÓSTICO DE SUPABASE · migraciones 0001 … 0141 (GENERADO por scripts/generar-diagnostico.sh: no editar)
 -- ---------------------------------------------------------------------
 -- Pégalo en el SQL Editor de Supabase y pulsa Run. SOLO LEE: no cambia nada.
 -- Devuelve una fila por cada diferencia con el repositorio. Ninguna fila («No rows returned») = todo al día.
@@ -26,7 +26,7 @@ f(sig, hash) as (values
   ('erp.advance_pending(uuid)', 'd5ded1ed742b5e460e067226fc6be32a'),
   ('erp.advisory_case_data()', '540a68ee792fefb650454b2cae2d4b8a'),
   ('erp.advisory_case_hours(uuid,integer,jsonb)', '297d4d574707775e1c7b6effaa9bee16'),
-  ('erp.advisory_case_mareta(uuid,text)', '380811123f6771a16af277d612bd4467'),
+  ('erp.advisory_case_mareta(uuid,text)', '450f872a2e160dc3046a8f4c193c7baf'),
   ('erp.advisory_case_month(uuid,integer,text)', 'f956a0b64244383e8ab051f2cf8d3126'),
   ('erp.advisory_kpis(uuid,integer,integer)', '6c8c9e6c0337cdda85c99ad82bddeb4f'),
   ('erp.af2_case_salsas(uuid)', '8689ae9a8bf67d9b29db7bad11aa40c6'),
@@ -162,7 +162,7 @@ f(sig, hash) as (values
   ('erp.card_fee(numeric,numeric)', '84ba0ff787553469ace7c039e105659e'),
   ('erp.case_balance(uuid,text,date)', '91e830203dcdd403c8a686bc4cff7bbd'),
   ('erp.case_compare(uuid,text)', 'f685eb91088ef855f8d959b3616a5636'),
-  ('erp.case_continue(uuid,integer)', '8eb6c96871048a6899adf9a519726c55'),
+  ('erp.case_continue(uuid,integer)', '68e8ddfa3494549b56fa67b42996b41a'),
   ('erp.case_entry(uuid,date,text,jsonb)', 'a72092e395e2ff2cb7e40c58d95e5857'),
   ('erp.case_invoice(uuid,text,uuid,date,text,text,jsonb,text)', '8968ac0748988c4a28e3a138e91d937d'),
   ('erp.case_mark(uuid,integer)', '9493b35a1e22eefba7278644a0112e62'),
@@ -597,7 +597,7 @@ f(sig, hash) as (values
   ('erp.post_invoice(jsonb)', 'e6835e4799b0c16301e13dffb9bf9681'),
   ('erp.post_order_hours(jsonb)', '50b5c7cb76ebbbb7892ac0dd9cf3d3b8'),
   ('erp.post_outlay(jsonb)', '68fe8b24ed622d90e9d6117c0a4452b5'),
-  ('erp.post_payment(jsonb)', 'cb469ad2eca79e93d30f03fd57fff0d9'),
+  ('erp.post_payment(jsonb)', '9705824dd00f39d7979d9cf32bf5a7f1'),
   ('erp.post_payment_fx(jsonb)', '65309b75a43800e178684090c0c2941c'),
   ('erp.post_pro_rata_regularization(uuid,text,integer)', 'de96e79e0694e7bc612216d83cf1adb1'),
   ('erp.post_return(jsonb)', '8984d025c7d537fbdf3f498d658cb107'),

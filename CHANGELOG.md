@@ -2,6 +2,13 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [1.0.1] - 2026-12-24
+### Corregido
+- **Tres casos no se podían cargar desde la web**: el supermercado, el hotel y la tienda online fallaban con «DELETE requires a
+  WHERE clause». La API de Supabase rechaza un borrado sin condición, y la caja del día vaciaba así su tabla de trabajo. Por lo
+  mismo fallaban registrar una caja a mano y generar un extracto de práctica en la conciliación bancaria. No cambia ninguna cifra.
+- Migración **0140**; pruebas **fase 124**: ninguna función puede borrar o cambiar una tabla entera sin condición.
+
 ## [1.0.0] - 2026-12-24
 ### Añadido
 - **Carga y capacidad en personas** (ADR 0111, diseño v1.0.0; criterios AF-146, pendientes de validar): «¿Llego con la gente que

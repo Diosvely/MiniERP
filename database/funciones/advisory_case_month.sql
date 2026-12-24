@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.advisory_case_month · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0135_advisory_case   →   la vigente es la de 0135_advisory_case
+-- Definida en: 0135_advisory_case 0139_workforce_capacity   →   la vigente es la de 0139_workforce_capacity
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.advisory_case_month(e uuid, m integer, p_mode text)
@@ -36,7 +36,7 @@ begin
   v_mk := erp.retail_case_mark(e, 2, v_mk);
 
   -- 3. Las horas del mes. Una pyme: media hora del socio, hora y media sénior y cuatro júnior. Un autónomo: una hora júnior
-  select jsonb_agg(q.v) into v_rows from (
+  select jsonb_agg(q.v order by q.v->>0, (q.v->>3)::numeric desc) into v_rows from (   -- v1.0.0 · en orden: el reparto por días sale igual en todas las cargas
     select jsonb_build_array(h.person, fee.job_id, fee.partner_id, h.hours) as v
     from (select x.job_id, x.partner_id, row_number() over (partition by x.job_id order by b.vat_registration_no) as n from erp.recurring_invoices x join erp.business_partners b on b.id = x.partner_id
           where x.company_id = e) fee

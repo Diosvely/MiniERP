@@ -85,6 +85,9 @@ La fila «Presupuesto» pasa de «con apaño» a **cubierta** en los cinco casos
 | Gestión | 2 / 22 (9 %) | 17 / 22 (77 %) | 22 / 22 (100 %) |
 | **Total** | **39 / 83 (47 %)** | **78 / 83 (94 %)** | **83 / 83 (100 %)** |
 
+La v1.0.0 añade una fila de gestión a la fábrica, ya cubierta: el balance de carga y capacidad y lo que cuestan las salidas
+([ADR 0111](0111-carga-y-capacidad-en-personas.md)).
+
 **El 100 % es de estas 83 operaciones, no de todo lo que hace una pyme.** Para una pyme española normal, la estimación del
 diseño es un 80-85 % en financiera y un 85 % en gestión. Aún frenan: las subvenciones, los impuestos diferidos, los errores y
 cambios de criterio, los hechos posteriores al cierre, las operaciones vinculadas, el IVA peninsular con casos propios y los

@@ -205,6 +205,17 @@ const RULES = [
   [/^Unknown calendar template/, 'ddTemplate'],
   [/^The thresholds are not in order/, 'ddThresholds'],
 
+  // Carga y capacidad en personas (v1.0.0, ADR 0111)
+  [/^Choose the person$/, 'wfPerson'],
+  [/^Write the post$/, 'wfPost'],
+  [/^Check the hours per day \(up to 12\) and the hourly wage$/, 'wfHours'],
+  [/^The end date is before the start date$/, 'wfDates'],
+  [/^An absence cannot be longer than a year/, 'wfLong'],
+  [/^Choose the reason: sick leave/, 'wfReason'],
+  [/^There is no absence on those days$/, 'wfNoAbsence'],
+  [/^The norm must be greater than zero$/, 'wfNorm'],
+  [/^Capacity parameter out of range: (\S+)$/, 'wfParam'],
+
   // Empresas de servicios (v0.96.0, ADR 0107): horas, facturas periódicas y suplidos
   [/^Contract (.+) already has (\S+) hours of the (\S+) estimated: revise its hours first$/, 'ctrOverHours', 'contracts'],
   [/^The reverse charge needs a customer who is the developer or main contractor/, 'ctrReverse'],
@@ -597,7 +608,8 @@ export function friendlyError(error, t, language = 'es') {
     const hint = t(`err.${key}.hint`)
     // v0.97.0 · en un error del presupuesto, el nombre de la hipótesis tal como sale en la pantalla (occupancy → Ocupación)
     const assumption = (v) => (key.startsWith('bm') && t(`bm.f.${v}`) !== `bm.f.${v}` ? t(`bm.f.${v}`) : v)
-    const values = [...m].map((v) => word(assumption(v), t, language))
+    const param = (v) => (key === 'wfParam' && t(`wf.params.${v}`) !== `wf.params.${v}` ? t(`wf.params.${v}`) : v)   // v1.0.0
+    const values = [...m].map((v) => word(param(assumption(v)), t, language))
     return {
       title: fill(title, values),
       hint: hint === `err.${key}.hint` ? '' : fill(hint, values),

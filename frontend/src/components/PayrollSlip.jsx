@@ -268,7 +268,7 @@ export default function PayrollSlip({ company, initial }) {
               </div>
               {/* 8 · Coste para la empresa */}
               <p className="recibo-coste rc-bloque"><N n={8} on={explain} />{t('nomi.slip.cost').replace('{g}', m(b.gross)).replace('{s}', m(b.ssEmployer)).replace('{c}', m(b.cost))}</p>
-              {(slip.warnings ?? []).map((w) => <p key={w.code} className="aviso">⚠ {t(`nomi.warn.${w.code}`).replace('{m}', m(w.min_base ?? w.max_base))}</p>)}
+              {(slip.warnings ?? []).map((w) => <p key={w.code} className="aviso">⚠ {t(`nomi.warn.${w.code}`).replace('{m}', m(w.min_base ?? w.max_base)).replace('{y}', w.year)}</p>)}
               <p className="ayuda">{t('nomi.rcpt.date')}</p>
             </>)}
           </section>

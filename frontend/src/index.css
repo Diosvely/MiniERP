@@ -3547,3 +3547,55 @@ button.importe-tipo { position: relative; }
   .calendario-mes button { padding: 5px 4px; min-height: 48px; }
   .calendario-mes button small { display: none; }
 }
+
+/* =====================================================================================================================
+   v1.0.0 · CARGA Y CAPACIDAD EN PERSONAS (ADR 0111): el bloque de Hoy, las cuatro salidas, la plantilla y las normas.
+   Lo que falta va rayado, además de en rojo: no depende solo del color.
+   ===================================================================================================================== */
+.capacidad .mal, .capacidad td.mal { color: var(--tablero-rojo); }
+.capacidad .bien { color: var(--tablero-verde); }
+.capacidad p { margin: 0; }
+.capacidad-lecturas { display: flex; flex-direction: column; gap: 10px; }
+.capacidad-hay strong { font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+.capacidad-linea { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; margin-bottom: 4px; }
+.capacidad-barra { position: relative; height: 14px; border-radius: 4px; background: color-mix(in srgb, var(--suave) 22%, var(--tarjeta)); }
+.capacidad-barra .cubierto, .capacidad-barra .falta { position: absolute; top: 0; bottom: 0; border-radius: 4px 0 0 4px; }
+.capacidad-barra .cubierto { left: 0; }
+.capacidad-barra .falta { border-radius: 0 4px 4px 0; }
+.capacidad-barra .cubierto, .clave.cubierto { background: var(--tablero-azul); }
+.capacidad-barra .falta, .clave.falta { background: repeating-linear-gradient(45deg, var(--tablero-rojo) 0 4px, color-mix(in srgb, var(--tablero-rojo) 45%, var(--tarjeta)) 4px 8px); }
+.capacidad-barra .tope { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--texto); }
+.capacidad-leyenda { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.capacidad-leyenda .clave { width: 14px; height: 10px; border-radius: 2px; display: inline-block; }
+.capacidad-leyenda .clave:not(:first-child) { margin-left: 10px; }
+.capacidad-leyenda .clave.tope { width: 2px; height: 14px; background: var(--texto); }
+.salidas { display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--borde); padding-top: 12px; }
+.salidas h3, .salida h4 { margin: 0; }
+.salidas-fichas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 12px; }
+.salida { border: 1px solid var(--borde); border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.salida h4 { font-size: 1rem; }
+.salida-tabla { width: 100%; font-size: .9rem; }
+.salida-tabla th, .salida-tabla td { padding: 5px 4px; vertical-align: top; }
+.salida-tabla tbody th { font-weight: 400; text-align: left; }
+.salida-tabla td { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.salida-tabla tr.total th, .salida-tabla tr.total td { font-weight: 700; }
+.salida-ley { font-size: .85rem; color: var(--suave); border-top: 1px dashed var(--borde); padding-top: 8px; margin-top: auto !important; }
+.salida-personas summary { cursor: pointer; color: var(--primario); }
+.plantilla-mes { min-width: 9em; text-align: center; align-self: center; }
+.plantilla-fichas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 12px; }
+.plantilla-ficha { border: 1px solid var(--borde); border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.plantilla-ficha header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 10px; }
+.plantilla-ficha header span { color: var(--suave); font-size: .9rem; }
+.plantilla-ficha h3 { margin: 0; font-size: 1rem; }
+.plantilla-ficha p { margin: 0; }
+.plantilla-ficha > .fila { flex-wrap: wrap; align-items: center; margin-top: auto; }
+.plantilla-ficha > .fila > * { flex: none; }
+.plantilla-ficha > .fila > button.enlace { align-self: center; }
+.parametros-capacidad { grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); align-items: start; }
+@media (max-width: 640px) {
+  .capacidad-puestos .no-movil { display: none; }
+  .capacidad-puestos { font-size: .82rem; }
+  .capacidad-puestos th, .capacidad-puestos td { white-space: normal; padding-left: 3px; padding-right: 3px; }
+  .salida { padding: 12px 10px; }
+  .salida-tabla { font-size: .82rem; }
+}

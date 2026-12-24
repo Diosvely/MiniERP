@@ -46,6 +46,7 @@ import { Contracts, Retentions } from './Contracts'
 import ProductionReport from './ProductionReport'
 import Today from './Today'
 import WorkCalendar from './WorkCalendar'
+import { Norms, Workforce } from './Workforce'
 import { Outlays, Recurring, ServiceMargin, Timesheets } from './Services'
 import { OnlineReturns, OnlineSettlements } from './Online'
 import Abc from './Abc'
@@ -338,6 +339,8 @@ export default function CompanyView({ company: base, readOnly, canPublish, isOwn
         {section === 'today' && <Today company={company} readOnly={readOnly} />}
         {section === 'production_report' && <ProductionReport company={company} readOnly={readOnly} />}
         {section === 'work_calendar' && <WorkCalendar company={company} readOnly={readOnly} />}
+        {section === 'workforce' && <Workforce company={company} readOnly={readOnly} />}
+        {section === 'norms' && <Norms company={company} readOnly={readOnly} />}
         {section === 'entry' && !readOnly && (
           <JournalEntryForm key={params[0] ?? 'nuevo'} company={company} draft={draft} editId={params[0]} onPosted={() => setRefreshKey((k) => k + 1)} />
         )}

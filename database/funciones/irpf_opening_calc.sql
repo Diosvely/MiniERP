@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.irpf_opening_calc · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0117_payroll_irpf   →   la vigente es la de 0117_payroll_irpf
+-- Definida en: 0117_payroll_irpf 0139_workforce_capacity   →   la vigente es la de 0139_workforce_capacity
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.irpf_opening_calc(p_employee uuid, p_year integer, p_months integer)
@@ -12,7 +12,7 @@ AS $function$
 declare e erp.employees; pr erp.irpf_params; f jsonb; q jsonb; v_total int; v_pct numeric;
 begin
   select * into e from erp.employees where id = p_employee;
-  select * into pr from erp.irpf_params where year = p_year;
+  select * into pr from erp.irpf_params where year = erp.payroll_rates_year(e.company_id, p_year, 'irpf');   -- v1.0.0
   if pr.year is null then raise exception 'There are no IRPF parameters for %: the withholding procedure changes each year and is not assumed', p_year; end if;
   if p_months not between 1 and 11 then raise exception 'The opening months must be between 1 and 11'; end if;
   f := erp.payslip_core(e.id, (make_date(p_year, p_months + 1, 1) + interval '1 month - 1 day')::date, true);

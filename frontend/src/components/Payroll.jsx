@@ -173,7 +173,7 @@ export default function Payroll({ company, readOnly }) {
   }
   const setF = (k) => (ev) => setForm({ ...form, [k]: ev.target.type === 'checkbox' ? ev.target.checked : ev.target.value })
   const months = payMonths(form.extra_payments)
-  const warnText = (w) => t(`nom.warn.${w.code}`).replace('{m}', m(w.min_base))
+  const warnText = (w) => t(`nom.warn.${w.code}`).replace('{m}', m(w.min_base)).replace('{y}', w.year)
 
   return (
     <>

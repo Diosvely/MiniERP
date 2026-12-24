@@ -161,7 +161,7 @@ export function zoomCrumbs(path, { account, entry, employee, concept }) {
 
 // Código de cada concepto en el recibo (los pluses llevan el suyo del convenio)
 const CODES = { salary: '001', base_salary: '001', seniority: '002', extra_prorata: '010', extra_accrual: '011', extra_paid: '012',
-  overtime: '020', overtime_force_majeure: '021', irpf: '700' }
+  overtime: '020', overtime_force_majeure: '021', productivity_bonus: '030', irpf: '700' }
 const SS_CODES = { common: '601', mei: '602', unemployment_indefinite: '603', unemployment_temporary: '603', training: '604',
   overtime: '605', overtime_force_majeure: '605', solidarity_1: '606', solidarity_2: '606', solidarity_3: '606',
   at_ep: '607', fogasa: '608' }

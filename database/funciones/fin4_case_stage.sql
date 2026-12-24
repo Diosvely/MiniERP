@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.fin4_case_stage · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0137_errors_estimates_related   →   la vigente es la de 0137_errors_estimates_related
+-- Definida en: 0137_errors_estimates_related 0139_workforce_capacity   →   la vigente es la de 0139_workforce_capacity
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.fin4_case_stage(e uuid, p_stage integer, p_mode text)
@@ -28,10 +28,10 @@ begin
       jsonb_build_object('asset_id', (select x.id from erp.financial_assets x where x.company_id = e and x.code = 'PART-01'), 'recoverable', 2600))));
     perform erp.case_mark(e, 42);
     perform erp.fx_year_end(e, '2026-12-31', '{"USD": 1.08}');                            perform erp.case_mark(e, 55);
-    -- 57. Lo que ajusta: el concurso del cliente que más debía · 58. Lo que solo se cuenta: el incendio
-    select i.partner_id into v from erp.open_items(e, '2026-12-31') i where i.invoice_type = 'sale' group by i.partner_id order by sum(i.pending) desc limit 1;
+    -- 57. Lo que ajusta: el concurso de un cliente mediano: el que debe lo más cercano a 15.000 € (v1.0.0; antes, el que más debía) · 58. Lo que solo se cuenta: el incendio
+    select i.partner_id into v from erp.open_items(e, '2026-12-31') i where i.invoice_type = 'sale' group by i.partner_id order by abs(sum(i.pending) - 15000), sum(i.pending) limit 1;
     perform erp.register_subsequent_event(jsonb_build_object('company_id', e, 'year', 2026, 'event_date', '2027-02-15', 'kind', 'adjusts',
-      'description', 'El cliente que más debía entra en concurso de acreedores', 'partner_id', v,
+      'description', 'Un cliente entra en concurso de acreedores', 'partner_id', v,
       'notes', 'Ya no podía pagar en diciembre: la deuda existía el 31-12.'));
     perform erp.case_mark(e, 57);
     perform erp.register_subsequent_event(jsonb_build_object('company_id', e, 'year', 2026, 'event_date', '2027-03-10', 'kind', 'disclosure',

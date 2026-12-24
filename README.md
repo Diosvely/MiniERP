@@ -32,14 +32,15 @@ ficticios**. No está pensado para llevar la contabilidad de una empresa real ([
 **Por qué existe:** después de más de 15 años en control de gestión y costes, al llegar a España necesitaba dominar la
 contabilidad española y cómo funciona un ERP por dentro. Construir uno obliga a entender *por qué* cada regla existe.
 
-## Estado actual (v0.88.0)
+## Estado actual (v1.0.0)
 
-Un laboratorio con **datos ficticios**, en construcción por versiones, que hoy cubre cinco áreas: **contabilidad general**
+**Versión 1.0: del pasado a la decisión de hoy.** Un laboratorio con **datos ficticios** que cubre cinco áreas: **contabilidad general**
 (del asiento al cierre y las cuentas anuales), **impuestos** (IVA, IGIC, retenciones e Impuesto sobre Sociedades),
 **tesorería y financiación** (bancos, cartera de efectos, préstamos y leasing), **personal** (nómina con convenio, IRPF y
 finiquito) y **control de gestión** (costes por procesos, por pedidos y ABC, estándar y desviaciones, presupuesto
-maestro, decisiones a corto plazo y previsión del cierre del mes). Cada cifra la calcula la base de datos y la
-comprueban 112 fases de pruebas SQL y 632 tests de la web en cada Pull Request, con el lint sin avisos.
+maestro, decisiones a corto plazo y previsión del cierre del mes). Cada mañana dice cómo va el mes, si se llega con la
+gente que hay y qué cuesta cada salida. Cada cifra la calcula la base de datos y la
+comprueban 123 fases de pruebas SQL y 810 tests de la web en cada Pull Request, con el lint sin avisos.
 
 ## Qué demuestra este proyecto
 
@@ -47,8 +48,8 @@ comprueban 112 fases de pruebas SQL y 632 tests de la web en cada Pull Request, 
 |---|---|
 | **Contabilidad** | PGC 2007, asientos con cuadre, facturas con IVA e IGIC (retenciones, inversión del sujeto pasivo, recargo, prorrata), modelos 303 y 420, cierre del ejercicio, inmovilizado, inversiones financieras (plan PYMES), nóminas, operaciones societarias y la memoria de las cuentas anuales. |
 | **Análisis financiero** | Balance (PYMES, abreviado y normal), cuenta de resultados, EFE directo e indirecto, ECPN, ratios con su fórmula, análisis horizontal, ciclo del dinero y NOF, y tableros de dirección, rentabilidad, tesorería e impuestos. |
-| **Datos** | PostgreSQL con las **reglas contables en la base de datos** (funciones, triggers y RLS), 128 migraciones numeradas y un esquema `bi` para Power BI. Modelo de datos con la lógica de un ERP profesional. |
-| **Calidad** | CI en cada Pull Request: 112 fases de pruebas SQL sobre PostgreSQL 16, 632 tests de la web, lint sin avisos, build y auditoría de dependencias. Accesibilidad comprobada con axe-core (WCAG 2 A/AA). |
+| **Datos** | PostgreSQL con las **reglas contables en la base de datos** (funciones, triggers y RLS), 139 migraciones numeradas y un esquema `bi` para Power BI. Modelo de datos con la lógica de un ERP profesional. |
+| **Calidad** | CI en cada Pull Request: 123 fases de pruebas SQL sobre PostgreSQL 16, 810 tests de la web, lint sin avisos, build y auditoría de dependencias. Accesibilidad comprobada con axe-core (WCAG 2 A/AA). |
 | **Seguridad** | Row Level Security por empresa, CAPTCHA en el acceso, cabeceras de seguridad con CSP estricta y solo la clave pública en la web. |
 | **IA** | Un analista que interpreta los estados y un tutor que propone asientos con modelos open source. El ERP valida cada propuesta antes de contabilizar. |
 

@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.payslip_core · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0117_payroll_irpf   →   la vigente es la de 0117_payroll_irpf
+-- Definida en: 0117_payroll_irpf 0139_workforce_capacity   →   la vigente es la de 0139_workforce_capacity
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.payslip_core(p_employee uuid, p_period date, p_fixed boolean DEFAULT false)
@@ -28,6 +28,8 @@ declare
   v_cc     numeric;
   v_cp     numeric;
   v_min    numeric;
+  v_rates  int;         -- v1.0.0 · el año del que salen los tipos (provisional si no es el suyo)
+  v_bon    numeric := 0; -- v1.0.0 · plus de productividad
   v_ot     numeric := 0; v_ot_fm numeric := 0; v_ot_h numeric := 0; v_ot_fm_h numeric := 0;
   v_trien  int := 0; v_senior numeric := 0;
   v_acc    numeric := 0;
@@ -44,7 +46,8 @@ declare
   k_sal    constant jsonb := '{"salary_kind": "salary", "contributes": true, "tax": "taxable", "variable": false}';
 begin
   select * into e from erp.employees where id = p_employee;
-  select * into lim from erp.ss_limits where year = v_year;
+  v_rates := erp.payroll_rates_year(e.company_id, v_year, 'ss');
+  select * into lim from erp.ss_limits where year = v_rates;
   if lim.year is null then raise exception 'There are no contribution rates for %: they are published each year (Orden de cotización)', v_year; end if;
 
   if e.agreement_group is null then
@@ -78,13 +81,23 @@ begin
                                                'contributes', b.contributes, 'amount', b.amount, 'salary_kind', b.salary_kind, 'tax', b.tax,
                                                'unit', b.unit, 'variable', b.variable);
     end loop;
-    select coalesce(min(min_base), lim.min_base) into v_min from erp.ss_group_bases where year = v_year and ss_group = gr.ss_group;
+    select coalesce(min(min_base), lim.min_base) into v_min from erp.ss_group_bases where year = v_rates and ss_group = gr.ss_group;
     if not p_fixed then
       select coalesce(sum(h.extra_hours) filter (where h.overtime_kind = 'ordinary'), 0),
              coalesce(sum(h.extra_hours) filter (where h.overtime_kind = 'force_majeure'), 0)
         into v_ot_h, v_ot_fm_h
       from erp.payroll_hours h where h.employee_id = e.id and h.period = p_period;
       v_ot := round(v_ot_h * ag.overtime_price, 2); v_ot_fm := round(v_ot_fm_h * ag.overtime_price, 2);
+    end if;
+  end if;
+
+  -- v1.0.0 · el plus de productividad del mes: salario que cotiza y tributa. No entra en la previsión del año: es variable
+  if not p_fixed then
+    v_bon := erp.employee_productivity_bonus(e.id, p_period);
+    if v_bon <> 0 then
+      v_fixed := v_fixed + v_bon; v_contrib := v_contrib + v_bon; v_taxable := v_taxable + v_bon;
+      v_lines := v_lines || jsonb_build_object('section', 'earning', 'concept', 'productivity_bonus', 'amount', v_bon, 'salary_kind', 'salary', 'contributes', true,
+                                               'tax', 'taxable', 'unit', 'unit', 'variable', true);
     end if;
   end if;
 
@@ -141,6 +154,7 @@ begin
       v_cc := v_min;
     end if;
   end if;
+  if v_rates <> v_year then v_warn := v_warn || jsonb_build_object('code', 'provisional_rates', 'year', v_rates); end if;
   if v_rem > lim.max_base and e.agreement_group is not null then v_warn := v_warn || jsonb_build_object('code', 'capped', 'max_base', lim.max_base); end if;
   v_cp := least(v_cc + v_ot + v_ot_fm, lim.max_base);
   v_lines := v_lines || jsonb_build_object('section', 'base', 'concept', 'cc_base', 'amount', v_cc)
@@ -149,7 +163,7 @@ begin
     v_lines := v_lines || jsonb_build_object('section', 'base', 'concept', 'overtime_base', 'amount', v_ot + v_ot_fm);
   end if;
 
-  for r in select * from erp.ss_rates s where s.year = v_year and s.concept not like 'overtime%'
+  for r in select * from erp.ss_rates s where s.year = v_rates and s.concept not like 'overtime%'
            and s.concept <> case e.contract_type when 'indefinite' then 'unemployment_temporary' else 'unemployment_indefinite' end
            order by s.sort loop
     v_b := case r.concept
@@ -168,7 +182,7 @@ begin
   v_amt_r := round(v_cp * e.at_ep_pct / 100, 2); v_er := v_er + v_amt_r;
   v_det := v_det || jsonb_build_object('concept', 'at_ep', 'name', 'Accidentes de trabajo y enfermedades profesionales', 'name_en', 'Work accidents and occupational diseases',
                                        'base', v_cp, 'employer_pct', e.at_ep_pct, 'employee_pct', 0, 'employer', v_amt_r, 'employee', 0);
-  for r in select * from erp.ss_rates s where s.year = v_year and s.concept like 'overtime%' order by s.sort loop
+  for r in select * from erp.ss_rates s where s.year = v_rates and s.concept like 'overtime%' order by s.sort loop
     v_b := case r.concept when 'overtime' then v_ot else v_ot_fm end;
     if v_b = 0 then continue; end if;
     v_amt_r := round(v_b * r.employer_pct / 100, 2); v_amt_e := round(v_b * r.employee_pct / 100, 2);

@@ -3,7 +3,7 @@
 -- (migración 0137 · v0.98.0 · ADR 0109)
 -- ---------------------------------------------------------------------
 -- Diseño v0.98.0 (22-12-2026). Con el caso «Salsas Laurisilva, S. L. (ficticia)», cargado por tandas:
---   1. hechos posteriores: el concurso del cliente que más debe deteriora todo su saldo en 2026 y la PyG de 2026 baja en esa
+--   1. hechos posteriores: el concurso de un cliente (desde la v1.0.0, el que debe lo más cercano a 15.000 €) deteriora todo su saldo en 2026 y la PyG de 2026 baja en esa
 --      cifra; el incendio no crea asiento y sale en la memoria; ninguno de los dos entra tras la formulación o con 2026 cerrado;
 --   2. molino: enero de 2027 = 720; 2026 sigue en 4.800; 8.640 al año hasta 2031;
 --   3. almacén: el cambio de método lleva la diferencia, neta del 25 %, a la 113 (en los dos sentidos); la PyG no se mueve;
@@ -80,7 +80,9 @@ do $$ declare e uuid := (select v from public.ctx where k = 'E'); o jsonb; c uui
   o := erp.subsequent_events_overview(e, 2026);
   assert (o->>'open')::boolean and o->>'limit' = '2027-03-31', 'abierto hasta el 31-03-2027 (tres meses)';
   assert o#>>'{customers,0,name}' = 'Supermercados Ficticios Isleños SL' and (o#>>'{customers,0,balance}')::numeric = 174388.60, 'el que más debe: 174.388,60';
-  c := (o#>>'{customers,0,partner_id}')::uuid;
+  -- v1.0.0: el caso deja en concurso a un cliente mediano, el que debe lo más cercano a 15.000 €
+  c := (select (x->>'partner_id')::uuid from jsonb_array_elements(o->'customers') x where x->>'name' = 'Carretillas Ficticias del Sur SL' and (x->>'balance')::numeric = 7490.00);
+  assert c is not null, 'Carretillas Ficticias del Sur SL: 7.490,00';
   insert into public.ctx values ('C', c);
   assert public.falla(format('select erp.register_subsequent_event(%L::jsonb)', jsonb_build_object('company_id', e, 'year', 2026, 'event_date', '2026-12-30', 'kind', 'disclosure', 'description', 'x', 'estimated_effect', 1)), 'happens between'), 'no antes del cierre';
   assert public.falla(format('select erp.register_subsequent_event(%L::jsonb)', jsonb_build_object('company_id', e, 'year', 2026, 'event_date', '2027-04-01', 'kind', 'disclosure', 'description', 'x', 'estimated_effect', 1)), 'happens between'), 'ni pasados los tres meses';
@@ -104,9 +106,9 @@ do $$ declare e uuid := (select v from public.ctx where k = 'E'); begin
   -- los pasos de cierre, sin los hechos, para medir cuánto baja la PyG
   insert into public.num values ('antes', public.pyg(e, 2026));
   perform erp.case_continue(e, 1);
-  assert public.saldo(e, '694', '2026-01-01', '2026-12-31') = 174388.60 and public.saldo(e, '490', '2026-01-01', '2026-12-31') = -174388.60, 'deterioro 694/490 = saldo del cliente';
+  assert public.saldo(e, '694', '2026-01-01', '2026-12-31') = 7490.00 and public.saldo(e, '490', '2026-01-01', '2026-12-31') = -7490.00, 'deterioro 694/490 = saldo del cliente';
   assert public.pyg(e, 2026) - (select v from public.num where k = 'antes')
-         = -174388.60 - public.saldo(e, '68', '2026-12-31', '2026-12-31') - 280 + 105.73 + 400 + 67.34, 'la PyG de 2026 baja en el deterioro (y en los otros pasos de cierre)';
+         = -7490.00 - public.saldo(e, '68', '2026-12-31', '2026-12-31') - 280 + 105.73 + 400 + 67.34, 'la PyG de 2026 baja en el deterioro (y en los otros pasos de cierre)';
   assert not exists (select 1 from erp.journal_entries where company_id = e and description ilike '%incendio%'), 'el incendio no crea asiento';
   assert (select cardinality(entry_ids) from erp.subsequent_events where company_id = e and kind = 'disclosure') = 0, 'ni lo apunta';
   assert (select jsonb_array_length(erp.memory_data(e, 2026)->'subsequent')) = 2, 'los dos salen en la memoria';
@@ -119,7 +121,7 @@ end $$;
 begin;
 do $$ declare e uuid := (select v from public.ctx where k = 'E'); v numeric := public.pyg(e, 2026); begin
   perform erp.undo_subsequent_event((select id from erp.subsequent_events where company_id = e and kind = 'adjusts' and status = 'active'));
-  assert public.pyg(e, 2026) = v + 174388.60 and public.saldo(e, '490', '2026-01-01', '2026-12-31') = 0, 'deshecho: la PyG recupera 174.388,60';
+  assert public.pyg(e, 2026) = v + 7490.00 and public.saldo(e, '490', '2026-01-01', '2026-12-31') = 0, 'deshecho: la PyG recupera 7.490,00';
 end $$;
 rollback;
 -- Con las cuentas formuladas y 2026 aún abierto, tampoco
@@ -138,7 +140,7 @@ do $$ declare e uuid := (select v from public.ctx where k = 'E'); k text; begin
   assert public.falla(format('select erp.inventory_method_change(%L, %L, %L)', e, '2027-01-01', 'fifo'), 'still open'), 'y el almacén, igual';
   perform erp.case_continue(e, 1);
   assert (select status from erp.fiscal_years where company_id = e and year = 2026) = 'closed', '2026, cerrado';
-  assert public.pyg(e, 2026) = -121575.06, 'el resultado de 2026: −121.575,06';
+  assert public.pyg(e, 2026) = 36805.60, 'el resultado de 2026, después del impuesto: 36.805,60. Positivo: ' || public.pyg(e, 2026);
   assert (select formulated_on from erp.accounts_formulations where company_id = e and year = 2026) = '2027-03-31', 'formuladas el 31-03-2027';
   foreach k in array array['adjusts', 'disclosure'] loop
     assert public.falla(format('select erp.register_subsequent_event(%L::jsonb)', jsonb_build_object('company_id', e, 'year', 2026, 'event_date', '2027-03-15', 'kind', k, 'description', 'tarde', 'estimated_effect', 1)), 'is closed'), 'con 2026 cerrado: ' || k;
@@ -170,9 +172,9 @@ do $$ declare e uuid := (select v from public.ctx where k = 'E'); r jsonb; m uui
   assert public.lineas(e, '2027-04-20', 'Corrección de un error%') = '48 D 2400.00 · 113 H 1800.00 · 4752 H 600.00', 'seguro: 480 = 2.400, 113 = +1.800, 4752 = 600';
   assert public.saldo(e, '625', '2027-01-01', '2027-04-30') = 800 and public.saldo(e, '480', '2027-01-01', '2027-04-30') = 1600, 'cuatro meses a 200';
   assert (select count(*) from erp.prior_period_releases where company_id = e and amount = 200) = 4, '200 cada mes';
-  assert public.pyg(e, 2026) = -121575.06, 'la PyG de 2026 no cambia';
+  assert public.pyg(e, 2026) = 36805.60, 'la PyG de 2026 no cambia';
   a := (select id from erp.prior_period_adjustments where company_id = e and kind = 'error');
-  assert (select warnings#>>'{0,code}' from erp.prior_period_adjustments where id = a) = 'no_tax_that_year', 'avisa: en 2026 no se pagó impuesto';
+  assert (select warnings from erp.prior_period_adjustments where id = a) = '[]', 'sin avisos: en 2026 sí se pagó impuesto (v1.0.0)';
   assert jsonb_array_length(erp.memory_data(e, 2027)->'restatements') = 2 and jsonb_array_length(erp.memory_data(e, 2027)->'estimates') = 1, 'la memoria: dos reexpresiones y una estimación';
   assert (select count(*) from erp.case_progress(e) where n between 56 and 64 and status = 'done') = 9, 'los nueve pasos, hechos';
   assert not exists (select 1 from erp.run_audit_checks(e, 2027, '2027-04-30') where code in ('adjustments_ledger', 'controlled') and status <> 'ok'), 'la 480 cuadra y nada sale como asiento a mano';

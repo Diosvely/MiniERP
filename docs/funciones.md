@@ -294,6 +294,12 @@ La lista completa de funciones, por áreas. Antes estaba en el README. Volver al
   puesto, lo cobrado sobre la tarifa, lo vencido) · obra (coste previsto y gastado).
 - **«Parte diario»**: cajas, horas y kilos de la fábrica. No crea asientos, y avisa si no cuadra con el resto del mes.
 - **«Calendario»**: los días de trabajo y su peso, el plan día a día y los límites del semáforo.
+- **«¿Llego con la gente que tengo?»**, en «Hoy» (v1.0.0, ADR 0111): las horas que pide lo que falta del plan y las que hay, con la
+  norma y con el ritmo real. Debajo, las salidas: horas extra, un temporal, no hacer nada o un plus, con lo que cuesta cada una y su
+  aviso legal. Para la fábrica y las empresas de servicios.
+- **«Plantilla»**: quién trabaja en cada puesto, bajas, vacaciones y permisos, y las horas extra del año.
+- **«Normas»**: cuánto se hace en una hora, y los números con los que se comparan las salidas. El **plus de productividad** entra
+  solo en la nómina del mes.
 - Es gestión, no contabilidad. Un dato que se supo más tarde sale con su fecha y un aviso.
 
 **Presupuesto general** (Costes › Presupuesto; v0.97.0, ADR 0108)

@@ -2414,6 +2414,18 @@ portada; el glosario, el README y once ADR.
   y si van dos seguidos, uno hacia cada lado. La regla está en `flowLabels` (nomina.js), con su prueba.
 - **Lo aprendido:** un umbral en % no basta en el móvil: 9 % de una barra de 340 px son 30 px, menos que «574,41».
 
+## 2026-12-24 · v1.0.0 · Carga y capacidad en personas
+
+- **Por qué:** saber el ritmo que hace falta no basta. Hay que saber si cabe en la gente que hay y qué cuesta cada forma de llegar.
+- **Qué se hizo:** la migración 0139 (plantilla, ausencias, normas, balance, salidas y plus), el bloque «¿Llego con la gente que
+  tengo?», las pantallas «Plantilla» y «Normas», la fase 123 y el cambio del concurso de Salsas Laurisilva.
+- **Lo aprendido:** una salida y la pérdida con la que se compara tienen que salir de la misma lectura. El diseño restaba las horas
+  extra del ritmo real de la pérdida con la norma, y salían +491,50 €. Con la misma lectura son +143,10 €, y el temporal gana en las dos.
+- **Lo aprendido (2):** cuándo se supo algo importa tanto como cuándo pasó. Con la baja contada desde el día 1, marzo empezaba en
+  rojo; contada desde que se sabe, empezaba en 960 horas de 960.
+- **Lo aprendido (3):** una prueba con cifras exactas encontró un reparto que cambiaba en cada carga (las horas de la asesoría).
+- **Pendiente de validar por Diosvely:** todo el AF-146 y lo marcado en el ADR 0111.
+
 ## 2026-12-24 · v0.99.0 · Cada día es fin de mes: plan diario, flash y previsión de cierre
 
 - **Qué se hizo:** la migración 0138 (calendario, plan diario, partes, flash, cascada y margen previsto), un motor por negocio,

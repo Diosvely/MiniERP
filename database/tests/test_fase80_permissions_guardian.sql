@@ -128,6 +128,12 @@ do $$ declare r record; c uuid; fy uuid; a uuid; begin
     'date', '2027-01-01', 'new_life_months', 96, 'reason', 'Durará menos'));
   perform erp.register_subsequent_event(jsonb_build_object('company_id', (select e from public.ctx where k = 'S'), 'year', 2026, 'event_date', '2027-02-01', 'kind', 'disclosure',
     'description', 'Una inundación', 'estimated_effect', 10));
+  -- v1.0.0 · una persona en la plantilla y una norma (nadie debe borrárselas ni leérselas a otro)
+  perform erp.save_workforce_person(jsonb_build_object('company_id', (select e from public.ctx where k = 'S'), 'post', 'TEC', 'hour_wage', 10,
+    'staff_id', (select id from erp.service_staff where company_id = (select e from public.ctx where k = 'S'))));
+  perform erp.save_availability(jsonb_build_object('company_id', (select e from public.ctx where k = 'S'), 'from', '2026-12-10', 'reason', 'holiday',
+    'person_id', (select id from erp.workforce_people where company_id = (select e from public.ctx where k = 'S'))));
+  perform erp.save_productivity_norm(jsonb_build_object('company_id', (select e from public.ctx where k = 'S'), 'post', 'TEC', 'units_per_hour', 0.75));
   -- una importación empezada (la víctima es miembro: la importa en permanente)
   select * into r from erp.import_start('Importada', 8, 'mainland', 'services', 'sage', 'diario.csv');
   insert into public.ctx values ('I', r.company_id), ('LOTE', r.batch_id);
@@ -189,7 +195,8 @@ insert into public.mapa (param, tabla) values
   ('p_contract', 'contracts'),   -- v0.95.0
   ('p_job', 'service_jobs'),   -- v0.96.0
   ('p_model', 'budget_models'),   -- v0.97.0
-  ('p_correction', 'prior_period_adjustments'), ('p_change', 'asset_estimate_changes'), ('p_event', 'subsequent_events');   -- v0.98.0
+  ('p_correction', 'prior_period_adjustments'), ('p_change', 'asset_estimate_changes'), ('p_event', 'subsequent_events'),   -- v0.98.0
+  ('p_person', 'workforce_people'), ('p_norm', 'productivity_norms');   -- v1.0.0
 -- v0.60.6 (H-079): un justificante de IA de la víctima (erp.ai_refund no debe devolvérselo a otro)
 insert into erp.ai_calls (user_id, used_on) values ('00000000-0000-0000-0000-0000000000b1', current_date);
 update public.mapa m set real = case
@@ -222,7 +229,7 @@ begin
                  ('fiscal_year_id', 'p_fy'), ('payment_id', 'p_payment'), ('loan_id', 'p_loan'),
                  ('employee_id', 'p_employee'), ('grant_id', 'p_grant'), ('provision_id', 'p_provision'),
                  ('batch_id', 'p_batch'), ('run_id', 'p_run'), ('accrual_id', 'p_accrual'),
-                 ('budget_id', 'p_budget'), ('order_id', 'p_order'), ('stay_id', 'p_stay'), ('contract_id', 'p_contract'), ('job_id', 'p_job'), ('model_id', 'p_model')) v(k, param)
+                 ('budget_id', 'p_budget'), ('order_id', 'p_order'), ('stay_id', 'p_stay'), ('contract_id', 'p_contract'), ('job_id', 'p_job'), ('model_id', 'p_model'), ('person_id', 'p_person')) v(k, param)
     join public.mapa using (param);
     return quote_literal((ids || jsonb_build_object('date', '2026-06-30', 'posting_date', '2026-06-30',
       'invoice_date', '2026-06-30', 'year', 2026, 'amount', 100, 'description', 'x', 'lines', '[]'::jsonb))::text) || '::jsonb';

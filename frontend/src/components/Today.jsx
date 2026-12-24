@@ -8,6 +8,7 @@ import { supabase } from '../supabase'
 import { canWriteIn, pctText, useRpc } from '../retailKit'
 import { addDay, metricName, qty } from '../daily'
 import { Confirm, Failure, Figure } from './Retail'
+import Capacity from './Capacity'
 import Cascade from './Cascade'
 import Link from './Link'
 import Loading from './Loading'
@@ -110,6 +111,7 @@ function Flash({ company, readOnly, date, engine, onDate }) {
         <ul className="semaforo-resumen">{['red', 'amber', 'green', 'none'].filter((k) => f.lights[k] > 0).map((k) => (
           <li key={k} className={`semaforo ${k}`}><span aria-hidden="true">{ICON[k]}</span> {f.lights[k]} {t(`dd.light.${k}`)}</li>))}</ul>
       </section>
+      {['factory', 'services'].includes(engine) && <Capacity key={date} company={company} readOnly={readOnly} date={date} />}
       <section className="tarjeta ancho">
         <h2>{t('dd.metricsTitle')}</h2>
         <p className="ayuda">{t('dd.metricsHelp')}</p>

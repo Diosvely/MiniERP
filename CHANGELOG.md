@@ -2,6 +2,29 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [1.0.0] - 2026-12-24
+### Añadido
+- **Carga y capacidad en personas** (ADR 0111, diseño v1.0.0; criterios AF-146, pendientes de validar): «¿Llego con la gente que
+  tengo?». Es gestión: ninguna función crea asientos.
+  - **balance** (`erp.capacity_balance`): las horas que pide lo que falta del plan frente a las que hay, con la norma y con el ritmo
+    real, puesto a puesto. Para la fábrica y para las empresas de servicios;
+  - **salidas** (`erp.capacity_options`): horas extra, contrato temporal, no hacer nada y plus, con su coste, lo que dejan y su aviso
+    legal. Nadie pasa de 80 horas extra al año. También, lo que cuesta fiarse de la lectura que no era;
+  - **plus de productividad** (`erp.productivity_bonus`): lo hecho por encima de la norma. Entra en la nómina del mes, cotiza y lleva
+    retención;
+  - plantilla, días que alguien no está, normas y parámetros (`workforce_people`, `workforce_availability`,
+    `productivity_norms`, `capacity_settings`).
+- El bloque en **«Hoy»** y dos pantallas en «Día a día»: **«Plantilla»** y **«Normas»**.
+- Un convenio puede decir de qué año toma los tipos de cotización e IRPF mientras no salen los suyos. La nómina lo avisa.
+- Casos: Salsas Laurisilva (seis personas y una baja el 15-03-2027) y Mareta Alta (un júnior de baja en febrero de 2026).
+- Migración **0139**; pruebas **fase 123** y `tests/capacity.test.js`. La fase 80 (permisos) conoce los parámetros nuevos.
+### Cambiado
+- Caso Salsas Laurisilva (era la v0.98.1): el concurso del paso 57 es el de un cliente mediano, con 7.490,00 €. 2026 cierra con
+  beneficio y patrimonio positivo. El escenario del cliente que más debe queda escrito en el ADR 0109. La fase 121 cambia con él. En
+  una empresa ya creada no se cambia: hay que crear el caso otra vez.
+### Corregido
+- Caso Mareta Alta: las horas de cada mes se reparten siempre en los mismos días. Antes podían variar de una carga a otra.
+
 ## [0.99.0] - 2026-12-24
 ### Añadido
 - **«Cada día es fin de mes»** (ADR 0110, diseño v0.99.0): plan diario, flash y previsión de cierre para los seis negocios. Es

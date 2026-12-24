@@ -13,6 +13,9 @@ export const SCREENS = [
   { id: 'today', group: 'menuCosts', basic: true },
   { id: 'production_report', group: 'menuCosts', basic: true },
   { id: 'work_calendar', group: 'menuCosts', basic: true },
+  // v1.0.0 · carga y capacidad: quién hay, quién falta y cuánto da la norma (ADR 0111)
+  { id: 'workforce', group: 'menuCosts', basic: true },
+  { id: 'norms', group: 'menuCosts', basic: true },
   { id: 'entries', group: 'menuAccounting', basic: true },   // v0.47.0 · la pantalla principal: una fila por asiento
   { id: 'entry', group: 'menuAccounting', basic: true, write: true, menu: false },   // v0.47.0 · se abre desde «Asientos» (+ Nuevo)
   { id: 'journal', group: 'menuAccounting', basic: true },

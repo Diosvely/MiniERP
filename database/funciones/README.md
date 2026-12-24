@@ -1,6 +1,6 @@
 # Funciones del esquema erp (versión vigente)
 
-Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0138`.
+Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0139`.
 No se edita a mano: el código fuente son las migraciones. Esto es para **estudiar** cada función en su forma
 actual sin rastrear sus redefiniciones.
 
@@ -9,7 +9,7 @@ actual sin rastrear sus redefiniciones.
 - **Tipo:** *invoker* (se ejecuta con los permisos de quien llama: manda la RLS), *security definer* (con los del
   dueño: comprueba ella misma los permisos) o *trigger*.
 
-835 funciones.
+861 funciones.
 
 | Función | Versiones | Vigente en | Tipo |
 |---|---|---|---|
@@ -31,7 +31,7 @@ actual sin rastrear sus redefiniciones.
 | [`advisory_case_data`](advisory_case_data.sql) | 1 | 0135_advisory_case | invoker |
 | [`advisory_case_hours`](advisory_case_hours.sql) | 1 | 0135_advisory_case | security definer |
 | [`advisory_case_mareta`](advisory_case_mareta.sql) | 1 | 0135_advisory_case | security definer |
-| [`advisory_case_month`](advisory_case_month.sql) | 1 | 0135_advisory_case | security definer |
+| [`advisory_case_month`](advisory_case_month.sql) | 2 | 0139_workforce_capacity | security definer |
 | [`advisory_kpis`](advisory_kpis.sql) | 1 | 0135_advisory_case | security definer |
 | [`af2_case_salsas`](af2_case_salsas.sql) | 2 | 0130_foreign_currency | security definer |
 | [`aging`](aging.sql) | 2 | 0078_company_isolation | invoker |
@@ -146,6 +146,23 @@ actual sin rastrear sus redefiniciones.
 | [`cancel_provision_movement`](cancel_provision_movement.sql) | 1 | 0045_provisions | security definer |
 | [`cancel_tax_settlement`](cancel_tax_settlement.sql) | 1 | 0012_tax_settlement | invoker |
 | [`cancel_write_off`](cancel_write_off.sql) | 1 | 0043_year_end_adjustments | security definer |
+| [`capacity_balance`](capacity_balance.sql) | 1 | 0139_workforce_capacity | security definer |
+| [`capacity_case_mareta`](capacity_case_mareta.sql) | 1 | 0139_workforce_capacity | security definer |
+| [`capacity_case_salsas`](capacity_case_salsas.sql) | 1 | 0139_workforce_capacity | security definer |
+| [`capacity_core`](capacity_core.sql) | 1 | 0139_workforce_capacity | security definer |
+| [`capacity_load`](capacity_load.sql) | 1 | 0139_workforce_capacity | security definer |
+| [`capacity_loss`](capacity_loss.sql) | 1 | 0139_workforce_capacity | invoker |
+| [`capacity_options`](capacity_options.sql) | 1 | 0139_workforce_capacity | security definer |
+| [`capacity_over_norm`](capacity_over_norm.sql) | 1 | 0139_workforce_capacity | invoker |
+| [`capacity_overtime`](capacity_overtime.sql) | 1 | 0139_workforce_capacity | security definer |
+| [`capacity_overtime_cost`](capacity_overtime_cost.sql) | 1 | 0139_workforce_capacity | invoker |
+| [`capacity_people`](capacity_people.sql) | 1 | 0139_workforce_capacity | security definer |
+| [`capacity_reading`](capacity_reading.sql) | 1 | 0139_workforce_capacity | security definer |
+| [`capacity_settings_of`](capacity_settings_of.sql) | 1 | 0139_workforce_capacity | security definer |
+| [`capacity_setup`](capacity_setup.sql) | 1 | 0139_workforce_capacity | security definer |
+| [`capacity_share`](capacity_share.sql) | 1 | 0139_workforce_capacity | invoker |
+| [`capacity_ss_pct`](capacity_ss_pct.sql) | 1 | 0139_workforce_capacity | security definer |
+| [`capacity_temp_cost`](capacity_temp_cost.sql) | 1 | 0139_workforce_capacity | invoker |
 | [`card_fee`](card_fee.sql) | 1 | 0131_retail_case | invoker |
 | [`case_balance`](case_balance.sql) | 1 | 0066_complete_case | invoker |
 | [`case_compare`](case_compare.sql) | 3 | 0068_case_labels | invoker |
@@ -283,8 +300,10 @@ actual sin rastrear sus redefiniciones.
 | [`delete_draft`](delete_draft.sql) | 1 | 0070_entries_screen | security definer |
 | [`delete_forecast_item`](delete_forecast_item.sql) | 1 | 0104_treasury_forecast | security definer |
 | [`delete_production_report`](delete_production_report.sql) | 1 | 0138_daily_flash | security definer |
+| [`delete_productivity_norm`](delete_productivity_norm.sql) | 1 | 0139_workforce_capacity | security definer |
 | [`delete_statement`](delete_statement.sql) | 1 | 0105_bank_reconciliation | security definer |
 | [`delete_timesheet`](delete_timesheet.sql) | 1 | 0135_advisory_case | security definer |
+| [`delete_workforce_person`](delete_workforce_person.sql) | 1 | 0139_workforce_capacity | security definer |
 | [`department_account`](department_account.sql) | 1 | 0132_hotel_case | security definer |
 | [`departmental_pl`](departmental_pl.sql) | 1 | 0132_hotel_case | security definer |
 | [`depreciation_schedule`](depreciation_schedule.sql) | 2 | 0046_asset_impairment | invoker |
@@ -292,6 +311,7 @@ actual sin rastrear sus redefiniciones.
 | [`dispose_asset`](dispose_asset.sql) | 3 | 0065_grants_integration | security definer |
 | [`draft_problem`](draft_problem.sql) | 1 | 0070_entries_screen | security definer |
 | [`draft_ready`](draft_ready.sql) | 1 | 0074_report_simulation | security definer |
+| [`employee_productivity_bonus`](employee_productivity_bonus.sql) | 1 | 0139_workforce_capacity | security definer |
 | [`enable_reverse_charge_sale`](enable_reverse_charge_sale.sql) | 1 | 0134_construction_case | security definer |
 | [`ensure_tax_account`](ensure_tax_account.sql) | 1 | 0010_tax_setup | invoker |
 | [`entries_list`](entries_list.sql) | 1 | 0070_entries_screen | security definer |
@@ -349,13 +369,13 @@ actual sin rastrear sus redefiniciones.
 | [`fa_year_end_preview`](fa_year_end_preview.sql) | 1 | 0128_financial_assets | security definer |
 | [`fa_years`](fa_years.sql) | 1 | 0128_financial_assets | invoker |
 | [`factor_invoices`](factor_invoices.sql) | 1 | 0107_bills_discount_factoring | security definer |
-| [`fin4_case_stage`](fin4_case_stage.sql) | 1 | 0137_errors_estimates_related | security definer |
+| [`fin4_case_stage`](fin4_case_stage.sql) | 2 | 0139_workforce_capacity | security definer |
 | [`fin4_case_start`](fin4_case_start.sql) | 1 | 0137_errors_estimates_related | security definer |
 | [`financial_ratios`](financial_ratios.sql) | 2 | 0074_report_simulation | security definer |
 | [`financial_statement`](financial_statement.sql) | 4 | 0089_balance_models | invoker |
 | [`fiscal_year_company`](fiscal_year_company.sql) | 2 | 0085_permissions_ownership | security definer |
 | [`flash_cascade`](flash_cascade.sql) | 1 | 0138_daily_flash | security definer |
-| [`flash_case_fill`](flash_case_fill.sql) | 1 | 0138_daily_flash | security definer |
+| [`flash_case_fill`](flash_case_fill.sql) | 2 | 0139_workforce_capacity | security definer |
 | [`flash_case_plan`](flash_case_plan.sql) | 1 | 0138_daily_flash | invoker |
 | [`flash_case_salsas`](flash_case_salsas.sql) | 1 | 0138_daily_flash | security definer |
 | [`flash_case_setup`](flash_case_setup.sql) | 1 | 0138_daily_flash | security definer |
@@ -477,9 +497,9 @@ actual sin rastrear sus redefiniciones.
 | [`invoice_product_check`](invoice_product_check.sql) | 1 | 0125_management_forecast | invoker |
 | [`irpf_active_months`](irpf_active_months.sql) | 1 | 0117_payroll_irpf | invoker |
 | [`irpf_calc`](irpf_calc.sql) | 1 | 0117_payroll_irpf | security definer |
-| [`irpf_compute`](irpf_compute.sql) | 2 | 0118_payroll_termination | invoker |
+| [`irpf_compute`](irpf_compute.sql) | 3 | 0139_workforce_capacity | invoker |
 | [`irpf_general_pct`](irpf_general_pct.sql) | 1 | 0117_payroll_irpf | invoker |
-| [`irpf_opening_calc`](irpf_opening_calc.sql) | 1 | 0117_payroll_irpf | invoker |
+| [`irpf_opening_calc`](irpf_opening_calc.sql) | 2 | 0139_workforce_capacity | invoker |
 | [`irpf_opening_suggest`](irpf_opening_suggest.sql) | 1 | 0117_payroll_irpf | security definer |
 | [`irpf_quota`](irpf_quota.sql) | 2 | 0118_payroll_termination | invoker |
 | [`irpf_scale`](irpf_scale.sql) | 1 | 0117_payroll_irpf | invoker |
@@ -561,8 +581,9 @@ actual sin rastrear sus redefiniciones.
 | [`payroll_center_cost`](payroll_center_cost.sql) | 1 | 0119_labour_variance | security definer |
 | [`payroll_center_split`](payroll_center_split.sql) | 2 | 0118_payroll_termination | security definer |
 | [`payroll_preview`](payroll_preview.sql) | 1 | 0125_management_forecast | security definer |
+| [`payroll_rates_year`](payroll_rates_year.sql) | 1 | 0139_workforce_capacity | security definer |
 | [`payslip_calc`](payslip_calc.sql) | 3 | 0117_payroll_irpf | invoker |
-| [`payslip_core`](payslip_core.sql) | 1 | 0117_payroll_irpf | invoker |
+| [`payslip_core`](payslip_core.sql) | 2 | 0139_workforce_capacity | invoker |
 | [`pct_text`](pct_text.sql) | 1 | 0051_tax_forms | invoker |
 | [`pending_advances`](pending_advances.sql) | 1 | 0103_treasury_accounts_transfers_advances | invoker |
 | [`personnel_drilldown`](personnel_drilldown.sql) | 2 | 0118_payroll_termination | security definer |
@@ -597,6 +618,7 @@ actual sin rastrear sus redefiniciones.
 | [`pro_rata_calc`](pro_rata_calc.sql) | 2 | 0042_assets_integration | invoker |
 | [`production_reports_check`](production_reports_check.sql) | 1 | 0138_daily_flash | security definer |
 | [`production_reports_month`](production_reports_month.sql) | 1 | 0138_daily_flash | security definer |
+| [`productivity_bonus`](productivity_bonus.sql) | 1 | 0139_workforce_capacity | security definer |
 | [`provision_account`](provision_account.sql) | 1 | 0045_provisions | security definer |
 | [`provision_add_movement`](provision_add_movement.sql) | 1 | 0045_provisions | security definer |
 | [`provision_balance`](provision_balance.sql) | 1 | 0045_provisions | invoker |
@@ -660,6 +682,7 @@ actual sin rastrear sus redefiniciones.
 | [`save_abc_activities`](save_abc_activities.sql) | 1 | 0122_activity_based_costing | security definer |
 | [`save_abc_usage`](save_abc_usage.sql) | 1 | 0122_activity_based_costing | security definer |
 | [`save_agreement`](save_agreement.sql) | 2 | 0117_payroll_irpf | security definer |
+| [`save_availability`](save_availability.sql) | 1 | 0139_workforce_capacity | security definer |
 | [`save_budget`](save_budget.sql) | 1 | 0115_budget | security definer |
 | [`save_budget_cash_opening`](save_budget_cash_opening.sql) | 1 | 0124_master_budget | security definer |
 | [`save_budget_cash_rules`](save_budget_cash_rules.sql) | 2 | 0125_management_forecast | security definer |
@@ -667,6 +690,7 @@ actual sin rastrear sus redefiniciones.
 | [`save_bundle`](save_bundle.sql) | 1 | 0132_hotel_case | security definer |
 | [`save_business_facts`](save_business_facts.sql) | 5 | 0135_advisory_case | security definer |
 | [`save_calendar_day`](save_calendar_day.sql) | 1 | 0138_daily_flash | security definer |
+| [`save_capacity_settings`](save_capacity_settings.sql) | 1 | 0139_workforce_capacity | security definer |
 | [`save_cash_account`](save_cash_account.sql) | 1 | 0103_treasury_accounts_transfers_advances | security definer |
 | [`save_contract`](save_contract.sql) | 2 | 0135_advisory_case | security definer |
 | [`save_cost_month`](save_cost_month.sql) | 4 | 0114_contribution_margin | security definer |
@@ -691,6 +715,7 @@ actual sin rastrear sus redefiniciones.
 | [`save_payroll_header`](save_payroll_header.sql) | 1 | 0117_payroll_irpf | security definer |
 | [`save_payroll_hours`](save_payroll_hours.sql) | 2 | 0118_payroll_termination | security definer |
 | [`save_production_report`](save_production_report.sql) | 1 | 0138_daily_flash | security definer |
+| [`save_productivity_norm`](save_productivity_norm.sql) | 1 | 0139_workforce_capacity | security definer |
 | [`save_rate_card`](save_rate_card.sql) | 1 | 0135_advisory_case | security definer |
 | [`save_recurring`](save_recurring.sql) | 1 | 0135_advisory_case | security definer |
 | [`save_related_party`](save_related_party.sql) | 1 | 0137_errors_estimates_related | security definer |
@@ -702,6 +727,7 @@ actual sin rastrear sus redefiniciones.
 | [`save_stock_settings`](save_stock_settings.sql) | 1 | 0120_stock_kardex | security definer |
 | [`save_timesheet`](save_timesheet.sql) | 1 | 0135_advisory_case | security definer |
 | [`save_work_order`](save_work_order.sql) | 1 | 0121_job_order_costing | security definer |
+| [`save_workforce_person`](save_workforce_person.sql) | 1 | 0139_workforce_capacity | security definer |
 | [`sector_kpis`](sector_kpis.sql) | 5 | 0135_advisory_case | security definer |
 | [`service_profitability`](service_profitability.sql) | 1 | 0135_advisory_case | security definer |
 | [`set_budget_status`](set_budget_status.sql) | 2 | 0124_master_budget | security definer |

@@ -31,9 +31,9 @@ socio vende a su propia empresa. Eran cuatro de los huecos que el ADR 0108 dejab
 | Paso | Fecha | Qué pasa | Cómo queda |
 |---|---|---|---|
 | 56 | 28-12-2026 | Se paga el seguro de 2027 y va entero a gasto (el error) | 625 D 2.400 / 572 H 2.400 |
-| 57 | 15-02-2027 | Concurso de **Supermercados Ficticios Isleños SL**, el cliente que más debía: **174.388,60 €** | 694 / 490 con fecha 31-12-2026 |
+| 57 | 15-02-2027 | Concurso de **Carretillas Ficticias del Sur SL**: **7.490,00 €** (hasta la v0.98.0, el cliente que más debía) | 694 / 490 con fecha 31-12-2026 |
 | 58 | 10-03-2027 | Incendio de 15.000 € | solo memoria |
-| 59-60 | 31-03-2027 | Impuesto, cierre de 2026 y formulación | resultado −121.575,06 |
+| 59-60 | 31-03-2027 | Impuesto, cierre de 2026 y formulación | resultado +36.805,60 · patrimonio 96.805,60 |
 | 61 | 01-01-2027 | El molino durará 6 años y no 10 | de 400 a 720 al mes (8.640 al año) |
 | 62 | 01-01-2027 | Almacén: de **precio medio a FIFO** | **+29,14**: 310 D 29,14 / 113 H 21,85 · 4752 H 7,29 |
 | 63 | 05-02-2027 | «Finca El Socio, S.L.» (ficticia): precio 6.000, valor 5.000 | 601 D 5.000 · 113 D 1.000 · 472 D 420 / 400 H 6.420 |
@@ -45,14 +45,21 @@ socio vende a su propia empresa. Eran cuatro de los huecos que el ADR 0108 dejab
 - **El cambio de criterio va al revés.** El diseño decía de FIFO a precio medio, pero el almacén ya estaba a precio medio. El
   aceite pasa de 1.347,86 a 1.377,00. En el sentido del diseño sería −29,14 (113 D 21,85 · 4709 D 7,29), y también se prueba.
 - **Antes del seguro se cobra una factura** (F-2026-0002, 11.235 €, el 15-12). El banco tenía 1.755,28 € y no llegaba.
-- **El deterioro son siete asientos**, uno por factura. Suman el saldo exacto.
+- **El deterioro era de siete asientos**, uno por factura. Desde la v1.0.0 es uno.
 
-**Lo que el concurso cambia.** 2026 acaba con pérdidas y el patrimonio neto queda en −61.575,06 €. Es causa de disolución
-(art. 363 LSC), y en el caso no se resuelve. Tiene dos consecuencias:
+**El concurso, desde la v1.0.0.** Es el cliente cuyo saldo a 31-12-2026 se acerca más a 15.000 €: Carretillas Ficticias del Sur SL,
+con 7.490,00 €. La empresa sigue ganando dinero y el patrimonio es positivo. El 31-12 el deterioro aún no se puede deducir: no
+habían pasado seis meses desde el vencimiento ni había concurso declarado. Por eso queda un impuesto a recuperar de 1.572,90 € (474).
 
-- Con pérdidas, en la realidad no se pagarían los 600 € ni los 7,29 € de impuesto. Se apuntan porque así es el diseño y la
-  pantalla **avisa**. La alternativa es repetir la corrección con un 0 %: 113 = 2.400 €.
-- Un reparto al socio con patrimonio negativo no se podría aprobar (art. 273 LSC). Aquí solo enseña cómo se registra.
+**¿Y si quiebra el cliente que más debe?** Era el caso hasta la v0.98.0, y merece la pena mirarlo. Supermercados Ficticios Isleños
+SL debe **174.388,60 €**. Con ese deterioro, 2026 pierde 121.575,06 € y el patrimonio neto queda en **−61.575,06 €**:
+
+- Es causa de disolución (art. 363 LSC).
+- Con pérdidas, en la realidad no se pagarían los 600 € ni los 7,29 € de impuesto de las correcciones. La pantalla **avisa**. La
+  alternativa es repetir la corrección con un 0 %: 113 = 2.400 €.
+- Un reparto al socio con patrimonio negativo no se podría aprobar (art. 273 LSC).
+
+La lección: depender de un solo cliente es un riesgo que no se ve en la cuenta de resultados hasta que falla.
 
 ## Qué cubre ya el ERP
 
@@ -93,4 +100,4 @@ dinero que se lleva el socio.
 - Las cuentas de una empresa que no va a continuar.
 - El modelo 232: solo hay un aviso al pasar del umbral.
 - Enseñar en pantalla el año anterior reexpresado: la memoria lo explica.
-- Con esta versión se acaba lo previsto: no se construye más.
+- Con esta versión se acababa lo previsto. Después llegaron la v0.99.0 y la v1.0.0.

@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.irpf_compute · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0117_payroll_irpf 0118_payroll_termination   →   la vigente es la de 0118_payroll_termination
+-- Definida en: 0117_payroll_irpf 0118_payroll_termination 0139_workforce_capacity   →   la vigente es la de 0139_workforce_capacity
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.irpf_compute(e erp.employees, p_period date, c jsonb)
@@ -23,7 +23,7 @@ declare
   q jsonb; v_gen numeric; v_pct numeric; v_mode text; v_prev_pct numeric; v_prev_quota numeric; v_prev_src text;
   v_left numeric; v_total int; v_avg_g numeric; v_avg_s numeric; m int;
 begin
-  select * into pr from erp.irpf_params where year = v_year;
+  select * into pr from erp.irpf_params where year = erp.payroll_rates_year(e.company_id, v_year, 'irpf');   -- v1.0.0
   if pr.year is null then
     raise exception 'There are no IRPF parameters for %: the withholding procedure changes each year and is not assumed', v_year;
   end if;
@@ -83,7 +83,7 @@ begin
     v_pct := least(v_pct, pr.max_pct); v_mode := 'regularized';
   end if;
 
-  return q || jsonb_build_object('year', v_year, 'month', v_month, 'legal_reference', pr.legal_reference,
+  return q || jsonb_build_object('year', v_year, 'rates_year', pr.year, 'month', v_month, 'legal_reference', pr.legal_reference,
     'situation', e.family_situation, 'descendants', e.descendants, 'short_contract', e.short_contract, 'special_relation', e.special_relation,
     'accumulated', jsonb_build_object('months', v_acc_n, 'gross', v_acc_g, 'ss', v_acc_s, 'irpf', v_acc_i,
                                       'opening_months', coalesce(op.months, 0), 'payslips', v_pn),

@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.on_the_books · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0143_hotel_bookings_daily_close   →   la vigente es la de 0143_hotel_bookings_daily_close
+-- Definida en: 0143_hotel_bookings_daily_close 0144_hotel_allotments_virtual_card   →   la vigente es la de 0144_hotel_allotments_virtual_card
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.on_the_books(p_company uuid, p_cut date, p_month date)
@@ -10,7 +10,7 @@ CREATE OR REPLACE FUNCTION erp.on_the_books(p_company uuid, p_cut date, p_month 
  SET search_path TO 'erp', 'public'
  SET jit TO 'off'
 AS $function$
-declare f date := date_trunc('month', p_month)::date; t date; v_days int; v_av numeric; v_plan numeric; v_seg jsonb; v_tot jsonb; v_days_j jsonb; v_open boolean; v_fc numeric;
+declare f date := date_trunc('month', p_month)::date; t date; v_days int; v_av numeric; v_plan numeric; v_seg jsonb; v_tot jsonb; v_days_j jsonb; v_open boolean; v_fc numeric; v_al jsonb; v_held numeric;
 begin
   if p_company is null or not erp.can_read(p_company) then raise exception 'Company not found (or no permission)'; end if;
   if p_cut is null or p_month is null then raise exception 'Choose the cut-off date and the month'; end if;
@@ -42,7 +42,10 @@ begin
          (select coalesce(bool_or(s.status in ('reserved', 'in_house')), true) from s)
     into v_seg, v_tot, v_days_j, v_open;
   v_fc := (v_tot->>'forecast')::numeric;
+  -- v1.8.0 · el cupo de los turoperadores: lo que se les guarda no está libre; lo liberado, sí (ADR 0119)
+  select jsonb_build_object('allotted', sum(x.rooms), 'sold', sum(x.sold), 'released', sum(x.released), 'held', sum(x.held)), coalesce(sum(x.held), 0) into v_al, v_held from erp.allotment_days(p_company, p_cut, f) x;
   return jsonb_build_object('cut', p_cut, 'month', f, 'month_end', t, 'days_before', v_days, 'available', v_av, 'segments', coalesce(v_seg, '[]'), 'arrivals', coalesce(v_days_j, '[]'), 'open', v_open,
+    'allotment', case when (v_al->>'allotted')::numeric > 0 then v_al end, 'free', v_av - (v_tot->>'firm')::numeric - v_held,
     'total', v_tot || jsonb_build_object('firm_pct', round(100 * (v_tot->>'firm')::numeric / nullif(v_av, 0), 2), 'pace_pct', round(100 * (v_tot->>'pace')::numeric / nullif(v_av, 0), 2),
       'forecast_pct', round(100 * v_fc / nullif(v_av, 0), 2), 'final_pct', round(100 * (v_tot->>'final')::numeric / nullif(v_av, 0), 2)),
     'plan', v_plan, 'ratio', round(100 * v_fc / nullif(v_plan, 0), 2), 'light', erp.flash_light('up', round(100 * v_fc / nullif(v_plan, 0), 2)),

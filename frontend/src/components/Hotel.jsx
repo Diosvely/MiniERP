@@ -6,9 +6,11 @@ import { useNotice } from '../notice'
 import { monthLabel } from '../costs'
 import { bundleSplit, stayNights } from '../hotel'
 import { cancelDate } from '../bookings'
+import { prepaidCompare } from '../allotments'
 import { canWriteIn, pctText, usePeriod, useRpc } from '../retailKit'
 import { Confirm, Failure, Figure, PeriodBar } from './Retail'
 import { CancelStay } from './Bookings'
+import { ChargeCard, PrepaidCase } from './VirtualCard'
 import Loading from './Loading'
 
 // v0.93.0 · HOTEL (ADR 0104): tres pantallas que sirven a cualquier empresa que venda noches, paquetes o que quiera su
@@ -31,6 +33,7 @@ export function HotelStays({ company, readOnly }) {
   const [reload, setReload] = useState(0)
   const [confirming, setConfirming] = useState(null)
   const [cancelling, setCancelling] = useState(null)   // v1.7.0
+  const [charging, setCharging] = useState(null)   // v1.8.0 · la estancia que se cobra con tarjeta virtual
   const [all, setAll] = useState(false)
   const [busy, setBusy] = useState(false)
   const { data, error, loaded } = useRpc('stay_nights', { p_company: company.id, p_year: period.year, p_month: period.month },
@@ -41,7 +44,7 @@ export function HotelStays({ company, readOnly }) {
   const when = monthLabel(period.year, period.month, language)
   const stays = data?.stays ?? []
   // v1.7.0 · Un mes tiene decenas de reservas: se ven las primeras y las que aún tienen algo pendiente; el resto, al pedirlo
-  const shown = all ? stays : stays.filter((s, i) => i < 12 || ['reserved', 'in_house'].includes(s.status))
+  const shown = all ? stays : stays.filter((s, i) => i < 12 || s.collect_model === 'virtual_card' || ['reserved', 'in_house'].includes(s.status))
   const canWrite = canWriteIn(company, readOnly)
   const occ = Number(data?.available) > 0 ? Number(data.occupied) / Number(data.available) * 100 : null
   async function run(kind, s) {
@@ -99,13 +102,14 @@ export function HotelStays({ company, readOnly }) {
                     <td>{s.booked_on ? shortDate(s.booked_on) : '—'}</td><td>{shortDate(s.check_in)}</td><td>{shortDate(s.check_out)}</td>
                     <td className="num">{s.rooms}</td>
                     <td className="num">{s.nights_month} <small>/ {s.nights}</small></td>
-                    <td className="num">{m(s.price)}</td><td className="num">{m(s.amount)}</td>
+                    <td className="num">{m(s.price)}{s.collect_model === 'virtual_card' && <small> · {t('vc.net')}</small>}</td><td className="num">{m(s.amount)}</td>
                     <td className="num">{Number(s.deposit) ? m(s.deposit) : '—'}</td>
                     <td>{t(`ht.status.${s.status}`)}{s.cancellation ? <small> · {t(`ht.cancellation.${s.cancellation}`).replace('{d}', shortDate(s.cancelled_on))}</small> : null}{s.invoice_no ? <small> · {s.invoice_no}</small> : null}</td>
                     <td className="num">{s.accrued ? `${m(s.accrued)}${s.accrual_reversed ? ' ↺' : ''}` : '—'}</td>
                     {canWrite && (
                       <td><div className="acciones-linea">
-                        {['reserved', 'in_house'].includes(s.status) && <button type="button" className="secundario" onClick={() => setConfirming({ kind: 'checkout', s })}>{t('ht.stays.checkout')}</button>}
+                        {s.collect_model === 'virtual_card' && !['cancelled', 'no_show'].includes(s.status) && <button type="button" className="secundario" onClick={() => setCharging(s)}>{t(s.status === 'invoiced' ? 'vc.see' : 'vc.go')}</button>}
+                        {s.collect_model !== 'virtual_card' && ['reserved', 'in_house'].includes(s.status) && <button type="button" className="secundario" onClick={() => setConfirming({ kind: 'checkout', s })}>{t('ht.stays.checkout')}</button>}
                         {s.status === 'reserved' && <button type="button" className="secundario" onClick={() => setConfirming({ kind: 'noshow', s })}>{t('ht.stays.noShow')}</button>}
                         {s.status === 'reserved' && <button type="button" className="secundario" onClick={() => setCancelling(s)}>{t('bk.cancel.go')}</button>}
                       </div></td>)}
@@ -123,6 +127,8 @@ export function HotelStays({ company, readOnly }) {
               : confirming.kind === 'noshow' ? t('ht.stays.confirmNoShow').replace('{c}', confirming.s.code).replace('{a}', m(confirming.s.deposit))
                 : t('ht.stays.confirmMonthEnd').replace('{m}', when)} />)}
       </section>
+      {charging && <ChargeCard key={charging.id} company={company} stay={charging} onClose={() => setCharging(null)} onDone={() => { setCharging(null); setReload((x) => x + 1) }} />}
+      {company.my_role === 'admin' && !readOnly && <PrepaidCase company={company} onDone={() => setReload((x) => x + 1)} />}
       {(data?.upcoming ?? []).length > 0 && <Upcoming company={company} rows={data.upcoming} canWrite={canWrite} chosen={cancelling} onChoose={setCancelling} onDone={() => { setCancelling(null); setReload((x) => x + 1) }} />}
       {canWrite && <NewStay company={company} onDone={() => setReload((x) => x + 1)} />}
     </>
@@ -175,7 +181,7 @@ function NewStay({ company, onDone }) {
   const notice = useNotice()
   const [bundles, setBundles] = useState([])
   const [partners, setPartners] = useState([])
-  const [f, setF] = useState({ code: '', segment: 'direct', bundle: '', partner: '', in: '', out: '', rooms: '1', price: '', deposit: '', depositDate: '', booked: '' })
+  const [f, setF] = useState({ code: '', segment: 'direct', bundle: '', partner: '', in: '', out: '', rooms: '1', price: '', deposit: '', depositDate: '', booked: '', model: 'hotel', commission: '18' })
   const [confirming, setConfirming] = useState(false)
   const [busy, setBusy] = useState(false)
   useEffect(() => {
@@ -189,20 +195,23 @@ function NewStay({ company, onDone }) {
   const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.value }))
   const bundle = bundles.find((b) => b.code === f.bundle)
   const nights = stayNights(f.in, f.out) * (Number(f.rooms) || 0)
-  const amount = Math.round(nights * num(f.price) * 100) / 100
+  // v1.8.0 · con tarjeta virtual se escribe lo que paga el cliente; el hotel gana el neto
+  const card = f.model === 'virtual_card'
+  const price = card ? prepaidCompare(1, num(f.price) || 0, num(f.commission) || 0, 0, 0).netPrice : num(f.price)
+  const amount = Math.round(nights * price * 100) / 100
   const split = bundle ? bundleSplit((bundle.parts ?? []).map((p) => p.price), amount) : null
   const valid = f.bundle && f.partner && f.in && f.out && stayNights(f.in, f.out) > 0 && Number(f.rooms) > 0 && num(f.price) > 0
-    && (!(num(f.deposit) > 0) || f.depositDate)
+    && (card ? f.commission !== '' && num(f.commission) >= 0 && num(f.commission) < 100 : !(num(f.deposit) > 0) || f.depositDate)
   async function save() {
     setBusy(true)
     const { data, error } = await supabase.rpc('save_stay', { p: { company_id: company.id, code: f.code || null, segment: f.segment,
       bundle: f.bundle, partner_id: f.partner, check_in: f.in, check_out: f.out, rooms: Number(f.rooms), price: num(f.price),
-      deposit: num(f.deposit) || 0, deposit_date: num(f.deposit) > 0 ? f.depositDate : null, booked_on: f.booked || null } })
+      ...(card ? { collect_model: 'virtual_card', commission_pct: num(f.commission) } : { deposit: num(f.deposit) || 0, deposit_date: num(f.deposit) > 0 ? f.depositDate : null }), booked_on: f.booked || null } })
     setBusy(false); setConfirming(false)
     if (error) return notice.error(error, { company })
     notice.success({ title: t('ht.new.saved').replace('{c}', data.code), lines: [
       t('ht.new.savedLine').replace('{n}', data.nights).replace('{a}', m(data.amount)),
-      data.entry_no ? t('ht.new.savedDeposit').replace('{a}', m(data.deposit)).replace('{c}', m(data.deposit_collected)).replace('{e}', data.entry_no) : t('ht.new.savedNoDeposit')] })
+      card ? t('vc.savedStay') : data.entry_no ? t('ht.new.savedDeposit').replace('{a}', m(data.deposit)).replace('{c}', m(data.deposit_collected)).replace('{e}', data.entry_no) : t('ht.new.savedNoDeposit')] })
     setF((x) => ({ ...x, code: '', in: '', out: '', deposit: '', depositDate: '' }))
     onDone()
   }
@@ -220,18 +229,21 @@ function NewStay({ company, onDone }) {
         <label>{t('ht.col.in')}<input type="date" value={f.in} onChange={set('in')} /></label>
         <label>{t('ht.col.out')}<input type="date" value={f.out} onChange={set('out')} /></label>
         <label>{t('ht.col.rooms')}<input inputMode="numeric" value={f.rooms} onChange={set('rooms')} /></label>
-        <label>{t('ht.col.priceNight')}<input inputMode="decimal" value={f.price} onChange={set('price')} /></label>
-        <label>{t('ht.col.deposit')}<input inputMode="decimal" value={f.deposit} onChange={set('deposit')} /></label>
-        {num(f.deposit) > 0 && <label>{t('ht.col.depositDate')}<input type="date" value={f.depositDate} onChange={set('depositDate')} /></label>}
+        <label>{t('vc.model')}<select value={f.model} onChange={set('model')}><option value="hotel">{t('vc.models.hotel')}</option><option value="virtual_card">{t('vc.models.virtual_card')}</option></select></label>
+        <label>{t(card ? 'vc.publicPrice' : 'ht.col.priceNight')}<input inputMode="decimal" value={f.price} onChange={set('price')} /></label>
+        {card && <label>{t('vc.commissionPct')}<input inputMode="decimal" value={f.commission} onChange={set('commission')} /></label>}
+        {!card && <label>{t('ht.col.deposit')}<input inputMode="decimal" value={f.deposit} onChange={set('deposit')} /></label>}
+        {!card && num(f.deposit) > 0 && <label>{t('ht.col.depositDate')}<input type="date" value={f.depositDate} onChange={set('depositDate')} /></label>}
       </div>
       {f.in && f.out && stayNights(f.in, f.out) === 0 && <p className="aviso-suave">{t('ht.new.badDates')}</p>}
+      {card && num(f.price) > 0 && <p className="ayuda">{t('vc.netHelp').replace('{a}', m(price))}</p>}
       {nights > 0 && num(f.price) > 0 && (
         <p>{t('ht.new.preview').replace('{n}', nights).replace('{a}', m(amount))
           + (split && bundle ? ' ' + bundle.parts.map((p, i) => `${nameOf(p, language)} ${m(split[i])} €`).join(' · ') : '')}</p>)}
       {!confirming && <button type="button" disabled={!valid || busy} onClick={() => setConfirming(true)}>{t('ht.new.save')}</button>}
       {confirming && <Confirm busy={busy} label={t('ht.new.save')} onCancel={() => setConfirming(false)} onOk={save}
         text={t('ht.new.confirm').replace('{n}', nights).replace('{a}', m(amount)).replace('{i}', shortDate(f.in)).replace('{o}', shortDate(f.out))
-          + (num(f.deposit) > 0 ? ' ' + t('ht.new.confirmDeposit').replace('{a}', m(num(f.deposit))) : '')} />}
+          + (!card && num(f.deposit) > 0 ? ' ' + t('ht.new.confirmDeposit').replace('{a}', m(num(f.deposit))) : '')} />}
     </section>
   )
 }

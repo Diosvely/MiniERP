@@ -104,8 +104,8 @@ do $$ declare e uuid := (select v from public.ctx where k = 'E'); s jsonb; d jso
   assert round(-public.mov(e, '705', '2026-01-01', '2026-01-31') * 0.07, 2) = 30229.50, 'IGIC al 7 % de los ingresos del mes: 30.229,50';
   -- el IGIC repercutido en enero: lo facturado en enero (los 420 de la estancia que cruza el mes se facturan en febrero)
   -- y la caja del bar redondea su IGIC cada día (+0,14)
-  assert -public.mov(e, '477', '2026-01-01', '2026-01-31') = 30567.88,
-    'IGIC repercutido en enero: 30.567,88 (= 30.229,50 − 29,40 + 0,14 + 1.750 de los depósitos cobrados − 1.382,36 de los de la apertura)';
+  assert -public.mov(e, '477', '2026-01-01', '2026-01-31') = 30567.88 + 761.67,   -- v1.8.0: y 761,67 de la comisión de la agencia, con inversión del sujeto pasivo
+    'IGIC repercutido en enero: 30.567,88 (= 30.229,50 − 29,40 + 0,14 + 1.750 de los depósitos cobrados − 1.382,36 de los de la apertura) + 761,67 de la comisión';
   -- v0.94.0 · AF-138: el depósito devenga el IGIC al cobrarlo (factura de anticipo) y la factura de salida lo descuenta
   select * into x from erp.stays where company_id = e and code = 'DIR-2602-1';
   select * into i from erp.invoices where id = x.deposit_invoice_id;

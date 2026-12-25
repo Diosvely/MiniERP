@@ -51,7 +51,7 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
   const [formForBefore, setFormForBefore] = useState(formFor)
   if (formFor !== formForBefore) {
     setFormForBefore(formFor)
-    setHeader(emptyHeader()); setLines([emptyLine()]); setOutlay(''); setPreview(null); setError(''); setMessage('')
+    setHeader(emptyHeader()); setLines([emptyLine()]); setProposal(''); setOutlay(''); setPreview(null); setError(''); setMessage('')
   }
 
   useEffect(() => {
@@ -93,6 +93,18 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
     supabase.rpc('pending_advances', { p_company: company.id, p_partner: header.partner_id, p_type: invoiceType })
       .then(({ data }) => setAdvances(data ?? []))
   }, [header.partner_id, company.id, invoiceType])
+  // v1.8.0 · el impuesto que se propone al comprar a alguien de fuera de Canarias (ADR 0119). Solo rellena las líneas sin tipo: se puede cambiar
+  const [proposal, setProposal] = useState('')
+  useEffect(() => {
+    if (!purchase || !header.partner_id) return undefined
+    let alive = true
+    supabase.rpc('proposed_tax_code', { p_company: company.id, p_partner: header.partner_id, p_type: 'purchase' }).then(({ data }) => {
+      if (!alive || !data) return
+      setProposal(data)
+      setLines((prev) => prev.map((l) => (l.tax_code || l.advance_invoice_id ? l : { ...l, tax_code: data })))
+    })
+    return () => { alive = false }
+  }, [header.partner_id, company.id, purchase])
   // v0.96.0 · los suplidos pendientes (sin la 0135 en Supabase, el formulario funciona igual, solo que sin ellos)
   useEffect(() => {
     if (purchase) return
@@ -121,6 +133,9 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
     const rel = relatedParties.find((x) => x.partner_id === e.target.value)
     setHeader({ ...header, partner_id: e.target.value, related_party: Boolean(rel), relation: rel?.relation ?? 'shareholder_company', fair_value: '',
                 withholding_code: purchase ? p?.withholding_code ?? '' : header.withholding_code })
+    // al cambiar de proveedor, lo propuesto para el anterior se quita
+    if (proposal) setLines((prev) => prev.map((l) => (l.tax_code === proposal ? { ...l, tax_code: '' } : l)))
+    setProposal('')
     setPreview(null)
   }
   const setLine = (i, field, value) => {
@@ -212,7 +227,7 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
     const done = t('invoicePosted').replace('{no}', data.invoice_no).replace('{entry}', data.entry_no)
     setMessage(done)
     notice.success({ title: done, lines: outlayCents > 0 ? [t('srv.inv.line').replace('{a}', money(outlayCents / 100, language)).replace('{b}', money((total - withheld - retained + outlayCents) / 100, language))] : [] })
-    setHeader(emptyHeader()); setLines([emptyLine()]); setOutlay(''); setPreview(null)
+    setHeader(emptyHeader()); setLines([emptyLine()]); setProposal(''); setOutlay(''); setPreview(null)
     onPosted?.()
   }
 
@@ -246,7 +261,7 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
       {header.document_kind === 'invoice' && (
         <label className="casilla">
           <input type="checkbox" checked={header.is_advance}
-                 onChange={(e) => { setHeader({ ...header, is_advance: e.target.checked }); setLines([emptyLine()]); setPreview(null) }} />
+                 onChange={(e) => { setHeader({ ...header, is_advance: e.target.checked }); setLines([{ ...emptyLine(), tax_code: proposal }]); setPreview(null) }} />
           {' '}{t('adv.isAdvance')}
         </label>
       )}
@@ -363,6 +378,7 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
       {usedLines.some((l) => taxOf(l.tax_code)?.rate_category === 'reverse_charge_sale') && <p className="ayuda">{t('ret.inv.reverse')}</p>}
 
       <p className="ayuda">{purchase ? t('purchaseLinesHelp') : t('salesLinesHelp')}</p>
+      {proposal && <p className="ayuda" role="status">{t('vc.proposal')}</p>}
       <datalist id={listId}>
         {accounts.map((a) => <option key={a.id} value={a.account_no} label={accountName(a, language)} />)}
       </datalist>
@@ -396,7 +412,7 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
           </div>
         )
       })}
-      <button type="button" className="secundario" onClick={() => setLines([...lines, emptyLine()])}>
+      <button type="button" className="secundario" onClick={() => setLines([...lines, { ...emptyLine(), tax_code: proposal }])}>
         + {t('addLine')}
       </button>
       {withOutlay && (

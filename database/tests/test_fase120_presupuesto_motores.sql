@@ -109,10 +109,12 @@ end $$;
 
 -- ---------- 3. El año y la tesorería ----------
 do $$ declare x record; r jsonb; begin
+  -- v1.8.0: el hotel empieza 2027 con 2.234,23 más en el banco. Es el IGIC de las comisiones del 4T: ya no se paga a la agencia, sino a Hacienda en enero.
+  -- Al final de 2027 el dinero es el mismo
   for x in select * from (values
     ('tajinaste_rojo',    147827.82,   36956.96,  110870.86,  241098.02,  1, 224001.71,  435735.27),
     ('malpais_cosmetica', 204764.67,   51191.17,  153573.50,  202758.76,  1, 223088.82,  396561.49),
-    ('cardon_azul',       1455648.57,  363912.14, 1091736.43, 1634764.67, 2, 1696168.90, 3562098.71),
+    ('cardon_azul',       1455648.57,  363912.14, 1091736.43, 1636998.90, 2, 1696168.90, 3562098.71),
     ('mareta_alta',       48552,       12138,     36414,      87568.82,   1, 79787.52,   138636.10),
     ('jable_oscuro',      73500,       18375,     55125,      119085.18,  3, 31287.43,   214102.33)) v(k, antes, impuesto, despues, inicio, mes, minimo, final) loop
     r := public.pres(x.k);

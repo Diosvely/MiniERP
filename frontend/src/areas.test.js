@@ -84,7 +84,8 @@ describe('Barra lateral (v0.70.0, ADR 0081)', () => {
   })
   it('el título del grupo solo sale si tiene más de un botón (regresión: «Cobros y pagos › Cobros y pagos»)', () => {
     const t = visibleGroups('treasury', all())
-    expect(showGroupTitle(t.find((g) => g.id === 'collect'))).toBe(false)
+    expect(showGroupTitle(t.find((g) => g.id === 'invest'))).toBe(false)   // v1.8.0: «Cobros y pagos» comparte grupo con «Cuenta del cliente»
+    expect(showGroupTitle(t.find((g) => g.id === 'collect'))).toBe(true)
     expect(showGroupTitle(t.find((g) => g.id === 'cash'))).toBe(true)
   })
   it('«Ir a…» encuentra las pantallas sin tildes ni mayúsculas, también por el área', () => {

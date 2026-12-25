@@ -340,11 +340,19 @@ La lista completa de funciones, por áreas. Antes estaba en el README. Volver al
   contabiliza el consumo interno de la cocina (comidas de personal e invitaciones).
 - **Ficha del hotel:** ocupación, ADR, RevPAR, GOPPAR, margen GOP, coste de comida y bebida, de personal y comisiones. Desde la v1.6.0 (ADR
   0117), también TRevPAR, coste por habitación ocupada (CPOR), coste completo, coste y bebida por comensal, y habitaciones limpias por hora.
-  Desde la v1.7.0 (ADR 0118), también estancia media, antelación, tasa de anulación, ocupación en firme y ocupación prevista.
+  Desde la v1.7.0 (ADR 0118), también estancia media, antelación, tasa de anulación, ocupación en firme y ocupación prevista. Desde la v1.8.0 (ADR
+  0119), también uso del cupo, noches liberadas, cobro y saldo vencido del turoperador, y peso del prepago.
 - **Reservas en firme** (v1.7.0, ADR 0118): las noches ya reservadas de un mes, vistas desde una fecha anterior; el ritmo de 7 días, la previsión por
   canal, las compras y las horas que harán falta. La previsión se puede llevar a la capacidad y al plan diario.
 - **Anular una reserva** (v1.7.0), desde «Estancias»: según los días que falten, el depósito se devuelve o se queda en la 759, y se rectifica su IGIC.
 - **Cierre del día** (v1.7.0): tres cuadres (estancias, caja y banco) para cualquier día. Volver a contar la caja crea un asiento por la diferencia.
+- **Contratos de cupo** (v1.8.0, ADR 0119): habitaciones guardadas cada noche a un cliente, precio neto por régimen y días para liberar. Enseña noche a
+  noche lo vendido, lo liberado y lo que sigue guardado, a la fecha que se elija.
+- **Cobrar con tarjeta virtual** (v1.8.0), desde «Estancias»: factura el neto a la agencia, lleva la comisión del banco a la 626 y compara la misma
+  estancia pagada en el hotel.
+- **Cuenta del cliente** (v1.8.0), en Tesorería y para cualquier empresa: extracto, saldo, antigüedad y periodo medio de cobro. Prepara el texto para
+  reclamar, sin enviarlo, y factura el mes: noches y facturas periódicas.
+- **Compras a proveedores de fuera de Canarias** (v1.8.0): el formulario propone el IGIC con inversión del sujeto pasivo.
 - **Escandallos** (v1.6.0, ADR 0117): lo que debería costar un servicio, componente a componente, y la cascada de por qué un mes costó otra cosa.
 - **Caso «Hotel Cardón Azul» (ficticio):** 100 habitaciones en Tenerife Sur durante 2026, que se carga mes a mes.
 - **Liquidaciones:** lo que cobra otro por la empresa (un marketplace, un reparto a domicilio) queda en la 440; al

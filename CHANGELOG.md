@@ -2,6 +2,26 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [1.8.0] - 2026-12-25
+### Añadido
+- **Contratos de cupo** (ADR 0119), en Comercio y hostelería: las habitaciones que se guardan cada noche a un turoperador, cuántas vende y cuántas
+  vuelven al hotel. «Reservas en firme» ya no da por libre lo que sigue guardado.
+- **Cuenta del cliente**, en Tesorería y para cualquier empresa: facturas, cobros, saldo, retraso y lo que tarda en pagar.
+  - **«Reclamar»** prepara el texto con las facturas vencidas. No envía nada.
+  - **«Facturar el mes»** emite la factura de las noches del mes y las facturas periódicas pendientes de ese cliente.
+- **Cobrar con tarjeta virtual**, desde «Estancias»: se factura el neto a la agencia y el banco se queda su comisión (626). Compara la misma estancia
+  pagada en el hotel.
+- **Inversión del sujeto pasivo propuesta** al registrar una compra a un proveedor de fuera de Canarias. Se puede cambiar.
+- **Ficha del hotel:** uso del cupo, noches liberadas, días que tarda en pagar el turoperador, saldo vencido por tramos y peso del prepago.
+- **Caso Hotel Cardón Azul:** contrato de julio y pago corto del turoperador. Un botón añade una estancia en prepago.
+- Migración `0144_hotel_allotments_virtual_card.sql` y fase 128. Pruebas: `tests/allotments.test.js`.
+
+### Cambiado
+- Las comisiones de la agencia online del caso llevan inversión del sujeto pasivo: 8.571,65 € de IGIC en 2026, a pagar y a deducir. El resultado no
+  cambia. Los hoteles ya creados conservan sus asientos; para verlo, hay que crear el caso de nuevo.
+- Por ese IGIC se ajustan tres comprobaciones, en las fases 116, 120 y 127.
+- En Tesorería, el grupo de «Cobros y pagos» se llama «Facturas pendientes».
+
 ## [1.7.0] - 2026-12-25
 ### Añadido
 - **Reservas en firme** (ADR 0118), en Comercio y hostelería: cuántas noches del mes que viene ya están reservadas, por canal y por día de

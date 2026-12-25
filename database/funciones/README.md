@@ -1,6 +1,6 @@
 # Funciones del esquema erp (versión vigente)
 
-Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0143`.
+Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0144`.
 No se edita a mano: el código fuente son las migraciones. Esto es para **estudiar** cada función en su forma
 actual sin rastrear sus redefiniciones.
 
@@ -9,7 +9,7 @@ actual sin rastrear sus redefiniciones.
 - **Tipo:** *invoker* (se ejecuta con los permisos de quien llama: manda la RLS), *security definer* (con los del
   dueño: comprueba ella misma los permisos) o *trigger*.
 
-897 funciones.
+914 funciones.
 
 | Función | Versiones | Vigente en | Tipo |
 |---|---|---|---|
@@ -45,6 +45,9 @@ actual sin rastrear sus redefiniciones.
 | [`ai_ratio_value`](ai_ratio_value.sql) | 1 | 0024_ai_context | invoker |
 | [`ai_refund`](ai_refund.sql) | 2 | 0097_closing_ecpn_and_fixes | security definer |
 | [`ai_status`](ai_status.sql) | 2 | 0072_temporary_companies | security definer |
+| [`allotment_days`](allotment_days.sql) | 1 | 0144_hotel_allotments_virtual_card | security definer |
+| [`allotment_screen`](allotment_screen.sql) | 1 | 0144_hotel_allotments_virtual_card | security definer |
+| [`allotment_status`](allotment_status.sql) | 1 | 0144_hotel_allotments_virtual_card | security definer |
 | [`apply_provision`](apply_provision.sql) | 1 | 0045_provisions | security definer |
 | [`asset_account_pair`](asset_account_pair.sql) | 1 | 0041_fixed_assets | security definer |
 | [`asset_accumulated_at`](asset_accumulated_at.sql) | 1 | 0041_fixed_assets | invoker |
@@ -196,6 +199,7 @@ actual sin rastrear sus redefiniciones.
 | [`cf_indirect_detail`](cf_indirect_detail.sql) | 1 | 0022_cash_flow | security definer |
 | [`cf_line_accounts`](cf_line_accounts.sql) | 2 | 0074_report_simulation | security definer |
 | [`cf_line_flows`](cf_line_flows.sql) | 6 | 0103_treasury_accounts_transfers_advances | security definer |
+| [`charge_virtual_card`](charge_virtual_card.sql) | 1 | 0144_hotel_allotments_virtual_card | security definer |
 | [`check_advance_line`](check_advance_line.sql) | 2 | 0105_bank_reconciliation | invoker |
 | [`check_payment_applications`](check_payment_applications.sql) | 2 | 0130_foreign_currency | invoker |
 | [`check_statement_period`](check_statement_period.sql) | 1 | 0105_bank_reconciliation | security definer |
@@ -208,6 +212,7 @@ actual sin rastrear sus redefiniciones.
 | [`closing_checklist`](closing_checklist.sql) | 8 | 0130_foreign_currency | invoker |
 | [`closing_equity_name`](closing_equity_name.sql) | 1 | 0097_closing_ecpn_and_fixes | invoker |
 | [`closing_equity_target`](closing_equity_target.sql) | 1 | 0097_closing_ecpn_and_fixes | invoker |
+| [`collection_days`](collection_days.sql) | 1 | 0144_hotel_allotments_virtual_card | invoker |
 | [`company_access`](company_access.sql) | 2 | 0085_permissions_ownership | security definer |
 | [`company_fingerprint`](company_fingerprint.sql) | 1 | 0086_synthetic_companies | invoker |
 | [`company_tax_type`](company_tax_type.sql) | 1 | 0082_tax_dashboard | invoker |
@@ -303,6 +308,7 @@ actual sin rastrear sus redefiniciones.
 | [`decide_scarce_resource`](decide_scarce_resource.sql) | 1 | 0123_short_term_decisions | security definer |
 | [`decide_special_order`](decide_special_order.sql) | 1 | 0123_short_term_decisions | security definer |
 | [`decide_totals`](decide_totals.sql) | 1 | 0123_short_term_decisions | invoker |
+| [`delete_allotment_contract`](delete_allotment_contract.sql) | 1 | 0144_hotel_allotments_virtual_card | security definer |
 | [`delete_company`](delete_company.sql) | 1 | 0004_journal_entries | security definer |
 | [`delete_company_step`](delete_company_step.sql) | 12 | 0072_temporary_companies | security definer |
 | [`delete_draft`](delete_draft.sql) | 1 | 0070_entries_screen | security definer |
@@ -475,15 +481,17 @@ actual sin rastrear sus redefiniciones.
 | [`grant_year_end_preview`](grant_year_end_preview.sql) | 1 | 0064_grants | security definer |
 | [`home_kpis`](home_kpis.sql) | 2 | 0078_company_isolation | security definer |
 | [`hotel_case_blocks`](hotel_case_blocks.sql) | 1 | 0132_hotel_case | security definer |
-| [`hotel_case_bookings`](hotel_case_bookings.sql) | 1 | 0143_hotel_bookings_daily_close | security definer |
-| [`hotel_case_cardon`](hotel_case_cardon.sql) | 1 | 0132_hotel_case | security definer |
+| [`hotel_case_bookings`](hotel_case_bookings.sql) | 2 | 0144_hotel_allotments_virtual_card | security definer |
+| [`hotel_case_cardon`](hotel_case_cardon.sql) | 2 | 0144_hotel_allotments_virtual_card | security definer |
 | [`hotel_case_data`](hotel_case_data.sql) | 1 | 0132_hotel_case | invoker |
-| [`hotel_case_month`](hotel_case_month.sql) | 2 | 0143_hotel_bookings_daily_close | security definer |
+| [`hotel_case_month`](hotel_case_month.sql) | 3 | 0144_hotel_allotments_virtual_card | security definer |
 | [`hotel_case_nights`](hotel_case_nights.sql) | 1 | 0132_hotel_case | invoker |
 | [`hotel_front_case`](hotel_front_case.sql) | 1 | 0143_hotel_bookings_daily_close | security definer |
 | [`hotel_front_state`](hotel_front_state.sql) | 1 | 0143_hotel_bookings_daily_close | security definer |
-| [`hotel_kpis`](hotel_kpis.sql) | 3 | 0143_hotel_bookings_daily_close | security definer |
+| [`hotel_kpis`](hotel_kpis.sql) | 4 | 0144_hotel_allotments_virtual_card | security definer |
 | [`hotel_month_nights`](hotel_month_nights.sql) | 1 | 0132_hotel_case | invoker |
+| [`hotel_prepaid_case`](hotel_prepaid_case.sql) | 1 | 0144_hotel_allotments_virtual_card | security definer |
+| [`hotel_prepaid_state`](hotel_prepaid_state.sql) | 1 | 0144_hotel_allotments_virtual_card | security definer |
 | [`hour_cost`](hour_cost.sql) | 1 | 0135_advisory_case | invoker |
 | [`hours_bill_split`](hours_bill_split.sql) | 1 | 0135_advisory_case | invoker |
 | [`impair_asset`](impair_asset.sql) | 1 | 0046_asset_impairment | security definer |
@@ -555,12 +563,14 @@ actual sin rastrear sus redefiniciones.
 | [`memory_data`](memory_data.sql) | 2 | 0137_errors_estimates_related | security definer |
 | [`memory_moves`](memory_moves.sql) | 1 | 0110_annual_report_notes | security definer |
 | [`month_close_preview`](month_close_preview.sql) | 2 | 0118_payroll_termination | security definer |
+| [`monthly_settlement`](monthly_settlement.sql) | 1 | 0144_hotel_allotments_virtual_card | security definer |
+| [`monthly_settlement_preview`](monthly_settlement_preview.sql) | 1 | 0144_hotel_allotments_virtual_card | security definer |
 | [`my_profile`](my_profile.sql) | 3 | 0072_temporary_companies | security definer |
 | [`my_role`](my_role.sql) | 1 | 0006_security_rls | security definer |
 | [`net_turnover`](net_turnover.sql) | 1 | 0057_corporate_tax | invoker |
 | [`next_subaccount_no`](next_subaccount_no.sql) | 1 | 0025_entry_tutor | invoker |
 | [`normalize_tax_id`](normalize_tax_id.sql) | 1 | 0009_partners | invoker |
-| [`on_the_books`](on_the_books.sql) | 1 | 0143_hotel_bookings_daily_close | security definer |
+| [`on_the_books`](on_the_books.sql) | 2 | 0144_hotel_allotments_virtual_card | security definer |
 | [`onerous_prefix`](onerous_prefix.sql) | 1 | 0134_construction_case | invoker |
 | [`online_case_data`](online_case_data.sql) | 1 | 0133_online_store_case | invoker |
 | [`online_case_malpais`](online_case_malpais.sql) | 1 | 0133_online_store_case | security definer |
@@ -594,6 +604,8 @@ actual sin rastrear sus redefiniciones.
 | [`outlays_list`](outlays_list.sql) | 1 | 0135_advisory_case | security definer |
 | [`partner_control_account`](partner_control_account.sql) | 1 | 0009_partners | invoker |
 | [`partner_payment_delay`](partner_payment_delay.sql) | 2 | 0106_bills_portfolio | security definer |
+| [`partner_statement`](partner_statement.sql) | 1 | 0144_hotel_allotments_virtual_card | security definer |
+| [`partners_collection`](partners_collection.sql) | 1 | 0144_hotel_allotments_virtual_card | security definer |
 | [`pay_payroll`](pay_payroll.sql) | 1 | 0049_payroll | security definer |
 | [`payroll_center_cost`](payroll_center_cost.sql) | 1 | 0119_labour_variance | security definer |
 | [`payroll_center_split`](payroll_center_split.sql) | 2 | 0118_payroll_termination | security definer |
@@ -627,6 +639,7 @@ actual sin rastrear sus redefiniciones.
 | [`post_tax_settlement`](post_tax_settlement.sql) | 1 | 0012_tax_settlement | invoker |
 | [`post_termination`](post_termination.sql) | 2 | 0119_labour_variance | security definer |
 | [`pre_tax_result`](pre_tax_result.sql) | 1 | 0057_corporate_tax | invoker |
+| [`prepaid_compare`](prepaid_compare.sql) | 1 | 0144_hotel_allotments_virtual_card | invoker |
 | [`preview_invoice`](preview_invoice.sql) | 3 | 0137_errors_estimates_related | invoker |
 | [`prior_adjust_core`](prior_adjust_core.sql) | 1 | 0137_errors_estimates_related | security definer |
 | [`prior_adjust_json`](prior_adjust_json.sql) | 1 | 0137_errors_estimates_related | security definer |
@@ -637,6 +650,7 @@ actual sin rastrear sus redefiniciones.
 | [`production_reports_check`](production_reports_check.sql) | 1 | 0138_daily_flash | security definer |
 | [`production_reports_month`](production_reports_month.sql) | 1 | 0138_daily_flash | security definer |
 | [`productivity_bonus`](productivity_bonus.sql) | 1 | 0139_workforce_capacity | security definer |
+| [`proposed_tax_code`](proposed_tax_code.sql) | 1 | 0144_hotel_allotments_virtual_card | security definer |
 | [`provision_account`](provision_account.sql) | 1 | 0045_provisions | security definer |
 | [`provision_add_movement`](provision_add_movement.sql) | 1 | 0045_provisions | security definer |
 | [`provision_balance`](provision_balance.sql) | 1 | 0045_provisions | invoker |
@@ -663,6 +677,7 @@ actual sin rastrear sus redefiniciones.
 | [`record_shrinkage`](record_shrinkage.sql) | 1 | 0131_retail_case | security definer |
 | [`recover_bill`](recover_bill.sql) | 2 | 0127_closing_cleanup | security definer |
 | [`recurring_due`](recurring_due.sql) | 1 | 0135_advisory_case | security definer |
+| [`recurring_issue`](recurring_issue.sql) | 1 | 0144_hotel_allotments_virtual_card | security definer |
 | [`recurring_month`](recurring_month.sql) | 1 | 0135_advisory_case | security definer |
 | [`register_subsequent_event`](register_subsequent_event.sql) | 1 | 0137_errors_estimates_related | security definer |
 | [`related_account`](related_account.sql) | 1 | 0137_errors_estimates_related | security definer |
@@ -703,10 +718,11 @@ actual sin rastrear sus redefiniciones.
 | [`revoke_company_access`](revoke_company_access.sql) | 2 | 0085_permissions_ownership | security definer |
 | [`run_audit_checks`](run_audit_checks.sql) | 24 | 0143_hotel_bookings_daily_close | security definer |
 | [`run_payroll`](run_payroll.sql) | 4 | 0118_payroll_termination | security definer |
-| [`run_recurring`](run_recurring.sql) | 1 | 0135_advisory_case | security definer |
+| [`run_recurring`](run_recurring.sql) | 2 | 0144_hotel_allotments_virtual_card | security definer |
 | [`save_abc_activities`](save_abc_activities.sql) | 1 | 0122_activity_based_costing | security definer |
 | [`save_abc_usage`](save_abc_usage.sql) | 1 | 0122_activity_based_costing | security definer |
 | [`save_agreement`](save_agreement.sql) | 2 | 0117_payroll_irpf | security definer |
+| [`save_allotment_contract`](save_allotment_contract.sql) | 1 | 0144_hotel_allotments_virtual_card | security definer |
 | [`save_availability`](save_availability.sql) | 1 | 0139_workforce_capacity | security definer |
 | [`save_booking_curve`](save_booking_curve.sql) | 1 | 0143_hotel_bookings_daily_close | security definer |
 | [`save_budget`](save_budget.sql) | 1 | 0115_budget | security definer |
@@ -755,7 +771,7 @@ actual sin rastrear sus redefiniciones.
 | [`save_service_job`](save_service_job.sql) | 1 | 0135_advisory_case | security definer |
 | [`save_service_staff`](save_service_staff.sql) | 1 | 0135_advisory_case | security definer |
 | [`save_statement`](save_statement.sql) | 1 | 0105_bank_reconciliation | security definer |
-| [`save_stay`](save_stay.sql) | 3 | 0143_hotel_bookings_daily_close | security definer |
+| [`save_stay`](save_stay.sql) | 4 | 0144_hotel_allotments_virtual_card | security definer |
 | [`save_stay_policy`](save_stay_policy.sql) | 1 | 0143_hotel_bookings_daily_close | security definer |
 | [`save_stock_settings`](save_stock_settings.sql) | 1 | 0120_stock_kardex | security definer |
 | [`save_timesheet`](save_timesheet.sql) | 1 | 0135_advisory_case | security definer |
@@ -783,9 +799,9 @@ actual sin rastrear sus redefiniciones.
 | [`statement_opening`](statement_opening.sql) | 1 | 0105_bank_reconciliation | security definer |
 | [`stay_cancel`](stay_cancel.sql) | 1 | 0143_hotel_bookings_daily_close | security definer |
 | [`stay_cancel_preview`](stay_cancel_preview.sql) | 1 | 0143_hotel_bookings_daily_close | security definer |
-| [`stay_checkout`](stay_checkout.sql) | 2 | 0133_online_store_case | security definer |
+| [`stay_checkout`](stay_checkout.sql) | 3 | 0144_hotel_allotments_virtual_card | security definer |
 | [`stay_month_end`](stay_month_end.sql) | 1 | 0132_hotel_case | security definer |
-| [`stay_nights`](stay_nights.sql) | 2 | 0143_hotel_bookings_daily_close | security definer |
+| [`stay_nights`](stay_nights.sql) | 3 | 0144_hotel_allotments_virtual_card | security definer |
 | [`stay_nights_in`](stay_nights_in.sql) | 1 | 0132_hotel_case | invoker |
 | [`stay_no_show`](stay_no_show.sql) | 1 | 0132_hotel_case | security definer |
 | [`stay_policy_of`](stay_policy_of.sql) | 1 | 0143_hotel_bookings_daily_close | security definer |
@@ -900,6 +916,7 @@ actual sin rastrear sus redefiniciones.
 | [`unmatch`](unmatch.sql) | 1 | 0105_bank_reconciliation | security definer |
 | [`valid_spanish_tax_id`](valid_spanish_tax_id.sql) | 1 | 0009_partners | invoker |
 | [`validate_proposed_entry`](validate_proposed_entry.sql) | 3 | 0033_withholding_rules | invoker |
+| [`virtual_card_preview`](virtual_card_preview.sql) | 1 | 0144_hotel_allotments_virtual_card | security definer |
 | [`web_usage`](web_usage.sql) | 1 | 0034_web_usage | security definer |
 | [`wip_figures`](wip_figures.sql) | 1 | 0135_advisory_case | security definer |
 | [`wip_month_end`](wip_month_end.sql) | 1 | 0135_advisory_case | security definer |

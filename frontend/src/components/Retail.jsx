@@ -515,7 +515,11 @@ const UNIT = { pct: (v, l) => pctText(v, l), days: (v, l) => (v == null ? '—' 
 
 // v1.6.0 · a dónde lleva cada indicador del hotel (ADR 0117)
 const KPI_LINK = { full_room_cost: ['accept_order', 'rt.sector.goAccept'], guest_cost: ['recipes', 'rt.sector.goRecipes'], rooms_hour: ['norms', 'rt.sector.goNorms'],
-  cancel_rate: ['hotel_stays', 'bk.goStays'], books_occupancy: ['bookings', 'bk.go'], forecast_occupancy: ['bookings', 'bk.go'] }   // v1.7.0 (ADR 0118)
+  cancel_rate: ['hotel_stays', 'bk.goStays'], books_occupancy: ['bookings', 'bk.go'], forecast_occupancy: ['bookings', 'bk.go'],   // v1.7.0 (ADR 0118)
+  allotment_use: ['allotments', 'al.go'], released_nights: ['allotments', 'al.go'], operator_dso: ['statement', 'ps.go'], operator_overdue: ['statement', 'ps.go'], prepaid_share: ['hotel_stays', 'bk.goStays'] }   // v1.8.0 (ADR 0119)
+// Los enlaces que abren en el mismo mes que la ficha
+const BY_MONTH = ['recipes', 'bookings', 'allotments']
+const kpiPath = ([screen], y, m) => (BY_MONTH.includes(screen) ? `${screen}/${y}-${String(m).padStart(2, '0')}` : screen === 'statement' ? `statement/todos/${new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10)}` : screen)
 
 export function RetailSector({ company, readOnly }) {
   const { t, language } = useI18n()
@@ -566,7 +570,7 @@ export function RetailSector({ company, readOnly }) {
                 <p className="cifra-grande">{UNIT[k.unit](k.value, language)}{k.unit === 'days' && k.value != null ? <small> {t('rt.days')}</small> : null}</p>
                 <p className="ayuda">{fill(t(`rt.kpi.${k.code}.formula`), k.parts)}</p>
                 <p>{t(bad ? 'rt.kpi.working_capital.negative' : `rt.kpi.${k.code}.help`)}</p>
-                {KPI_LINK[k.code] && <p className="no-imprimir"><Link to={companyPath(company.id, ['recipes', 'bookings'].includes(KPI_LINK[k.code][0]) ? `${KPI_LINK[k.code][0]}/${period.year}-${String(period.month).padStart(2, '0')}` : KPI_LINK[k.code][0])}>{t(KPI_LINK[k.code][1])}</Link></p>}
+                {KPI_LINK[k.code] && <p className="no-imprimir"><Link to={companyPath(company.id, kpiPath(KPI_LINK[k.code], period.year, period.month))}>{t(KPI_LINK[k.code][1])}</Link></p>}
               </article>)
           })}
         </div>

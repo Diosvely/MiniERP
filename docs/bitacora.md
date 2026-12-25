@@ -2414,6 +2414,15 @@ portada; el glosario, el README y once ADR.
   y si van dos seguidos, uno hacia cada lado. La regla está en `flowLabels` (nomina.js), con su prueba.
 - **Lo aprendido:** un umbral en % no basta en el móvil: 9 % de una barra de 340 px son 30 px, menos que «574,41».
 
+## 2026-12-25 · v1.1.0 · El Balance en 3D
+- **Por qué:** el Balance se lee bien si ya sabes leerlo. Diosvely quería que quien no lo entienda pueda verlo explicado con los datos
+  de su empresa, y usarlo él para estudiar y grabar vídeos.
+- **Qué se hizo:** el botón «Ver en 3D», la vista de siete pasos y el «¿Y si…?» (ADR 0112). Sin migración.
+- **Lo aprendido:** lo difícil no es dibujar, son los signos. Un bloque no puede medir −16.050 €, así que una pérdida es un hueco en lo
+  de los socios, y un patrimonio negativo, un hueco en el activo: así las dos torres siguen midiendo igual y se ve quién lo paga.
+  Separar qué se enseña (`balance3d.js`, con pruebas) de cómo se dibuja (`scene3d/`) permite comprobar los casos raros sin abrir el
+  navegador.
+
 ## 2026-12-24 · v1.0.2 · La asesoría, en tandas más cortas
 
 - **Por qué:** a Diosvely le salía «La consulta ha tardado demasiado» al crear Asesores Mareta Alta.

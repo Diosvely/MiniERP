@@ -1,4 +1,4 @@
-/* v1.1.0 · El Balance en 3D (ADR 0112). Se descarga con la maqueta. Colores propios: es el mismo azul en claro y en oscuro */
+/* v1.1.0 · Los informes en 3D (ADR 0112 y 0113). Se descarga con la maqueta. Colores propios: es el mismo azul en claro y en oscuro */
 .b3d { --b3-marino: #0c1f40; --b3-lima: #c8f560; --b3-rojo: #ff4b3e; color-scheme: dark; position: fixed; inset: 0; width: 100vw; height: 100dvh;
   max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: #1257b8; color: #fff; }
 .b3d::backdrop { background: #1257b8; }
@@ -50,6 +50,11 @@
 .b3d .b3d-panel button:hover:enabled { background: #2a5cab; }
 .b3d .b3d-panel .volver { background: #fff; color: var(--b3-marino); }
 .b3d .b3d-panel .volver:hover:enabled { background: #dfe9fb; }
+.b3d-panel.mandos { grid-template-columns: 1fr; gap: 4px; width: min(400px, calc(100vw - 32px)); padding: 14px 18px; }
+.b3d-panel.mandos label { display: block; color: #fff; font-weight: 700; }
+.b3d-panel.mandos label span { display: flex; justify-content: space-between; gap: 12px; color: inherit; }
+.b3d-panel.mandos output { color: var(--b3-lima); font-variant-numeric: tabular-nums; }
+.b3d-panel.mandos input { width: 100%; height: 32px; margin: 0; padding: 0; border: 0; background: none; accent-color: var(--b3-lima); cursor: pointer; }
 .con-panel .b3d-rotulo { max-width: min(54vw, calc(100vw - 600px)); }
 .b3d-ficha { padding: 18px 20px; background: #fff; color: var(--b3-marino); box-shadow: 0 12px 40px #04204f80; }
 .b3d-ficha h3 { margin: 0 40px 4px 0; font-size: 1.25rem; line-height: 1.2; }
@@ -81,6 +86,8 @@
   .b3d .b3d-eti { padding: .3em .55em .3em .9em; gap: .4em; }
   .b3d-panel { left: 16px; right: 16px; width: auto; top: 134px; bottom: auto; grid-template: 1fr 1fr / none; grid-auto-flow: column; grid-auto-columns: 40%; gap: 6px; padding: 8px; overflow-x: auto; }
   .b3d-panel .volver { order: -1; }
+  .b3d-panel.mandos { width: auto; grid-template: none / 1fr; grid-auto-flow: row; gap: 0; padding: 8px 14px; }
+  .b3d-panel.mandos .volver { order: 1; min-height: 40px; }
   .b3d .b3d-panel button { font-size: .88rem; }
   .b3d-ficha { left: 16px; right: 16px; width: auto; bottom: 74px; }
   .limpia .b3d-rotulo { bottom: 28px; }

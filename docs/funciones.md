@@ -383,6 +383,9 @@ La lista completa de funciones, por áreas. Antes estaba en el README. Volver al
 - **El Balance en 3D** (v1.1.0): el botón **«Ver en 3D»** enseña el mismo Balance como dos torres de bloques y lo explica en siete
   pasos, con frases que dependen de las cifras. Cada bloque dice qué es y cómo se llama en el informe, y «¿Y si…?» prueba
   operaciones de ejemplo sin guardar nada.
+- **La cuenta de resultados en 3D** (v1.2.0): el mismo botón en Pérdidas y ganancias enseña una escalera de las ventas al resultado. En
+  cada parada se quita o se suma un trozo, con una línea de cero si hay pérdidas. Termina con lo que queda de cada 100 € y un «¿Y si…?»
+  con el precio, el gasto principal y un gasto nuevo, que no guarda nada (ADR 0113).
 - **Estado de flujos de efectivo** por el método **directo** y el **indirecto**, con el cuadre del auditor entre
   los dos (el pago de una factura se clasifica por lo que compró), y una **cascada** que enseña de dónde viene y a dónde va el dinero del año.
 - **Ratios:**

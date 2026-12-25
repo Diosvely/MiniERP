@@ -2,6 +2,19 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [1.2.0] - 2026-12-25
+### Añadido
+- **La cuenta de resultados en 3D** (ADR 0113): el botón **«Ver en 3D»** también está en Pérdidas y ganancias. Una escalera que va de las
+  ventas al resultado, con las cifras de la empresa y al periodo de la pantalla: en cada parada se quita o se suma un trozo.
+  - Hasta nueve pasos: ventas, género, gastos de cada día, desgaste, banco y Hacienda, resultado, cuánto queda de cada 100 €, por qué ganar
+    no es cobrar y «¿Y si…?». Los que no tienen nada que contar no salen.
+  - Si los gastos superan a los ingresos, una línea de cero enseña cuánto falta.
+  - Si hay beneficio y el impuesto aún no está contabilizado, lo avisa.
+  - «¿Y si…?» mueve el precio, el gasto principal y un gasto nuevo. No guarda nada.
+- Pruebas: `tests/pyg3d.test.js`. Sin migración ni librerías nuevas.
+### Cambiado
+- La ventana, los pasos y el escenario del Balance en 3D pasan a piezas compartidas. El Balance se ve igual.
+
 ## [1.1.0] - 2026-12-25
 ### Añadido
 - **El Balance en 3D** (ADR 0112): botón **«Ver en 3D»** en el Balance de situación. Dos torres de bloques sobre un balancín, con las

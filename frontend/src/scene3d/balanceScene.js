@@ -1,13 +1,9 @@
 import {
-  AmbientLight, BoxGeometry, CanvasTexture, Color, CylinderGeometry, DirectionalLight, ExtrudeGeometry, Group, HemisphereLight,
-  InstancedMesh, MathUtils, Matrix4, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, NeutralToneMapping, PCFSoftShadowMap,
-  PerspectiveCamera, PlaneGeometry, PMREMGenerator, Quaternion, Raycaster, Scene, ShadowMaterial, Shape, SphereGeometry,
-  SRGBColorSpace, Euler, Vector2, Vector3, WebGLRenderer,
+  BoxGeometry, Color, Euler, ExtrudeGeometry, Group, InstancedMesh, MathUtils, Matrix4, MeshPhysicalMaterial, MeshStandardMaterial,
+  Quaternion, SphereGeometry,
 } from 'three'
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { CASH, LEAVES, RESULT } from '../balance3d'
+import { V, createStage, ease } from './stage'
 
 // v1.1.0 · LA MAQUETA DEL BALANCE (ADR 0112): un balancín con dos torres. Solo dibuja lo que le da balance3d.js; no hace
 // cuentas ni sabe de idiomas. Se descarga al pulsar «Ver en 3D», nunca antes.
@@ -24,58 +20,16 @@ const LEAF_COLOR = {
   'PN.A2': '#4aa83c', 'PN.A1.VII': '#86d63a',
 }
 const PIVOT = 1.15, X = 3.3, WIDTH = 3.1, DEPTH = 2.3, BASE = 0.2, HEIGHT = 6.5, COINS = 26
-const V = (x, y, z) => new Vector3(x, y, z)
 const SHOTS = {
-  all: { aim: V(0, 4.1, 0), dir: V(-0.2, 0.13, 1), w: 21, h: 9.6 },
-  sim: { aim: V(1.4, 4.1, 0), dir: V(-0.12, 0.13, 1), w: 23, h: 10.2 },
+  all: { aim: V(0, 4.1, 0), dir: V(-0.2, 0.13, 1), w: 21, h: 9.6, y: 0.1, wm: 11.6, ym: 0.1 },
+  sim: { aim: V(1.4, 4.1, 0), dir: V(-0.12, 0.13, 1), w: 23, h: 10.2, y: 0.13, wm: 11.6, ym: -0.04 },
 }
-const ease = (k) => (k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2)
 
 export function createBalanceScene({ canvas, labels, signs, onPick }) {
-  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches
-  const renderer = new WebGLRenderer({ canvas, antialias: true })
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
-  renderer.shadowMap.enabled = true
-  renderer.shadowMap.type = PCFSoftShadowMap
-  renderer.toneMapping = NeutralToneMapping
-  const scene = new Scene()
-  scene.background = new Color('#1257b8')
-  const pmrem = new PMREMGenerator(renderer), room = new RoomEnvironment()
-  const envMap = pmrem.fromScene(room, 0.04)
-  scene.environment = envMap.texture
-  scene.environmentIntensity = 0.7
-  room.dispose(); pmrem.dispose()
-  const camera = new PerspectiveCamera(28, 1, 0.5, 200)
-  const controls = new OrbitControls(camera, canvas)
-  Object.assign(controls, { enableDamping: true, enablePan: false, minDistance: 6, maxDistance: 90, maxPolarAngle: 1.52 })
-  const sun = new DirectionalLight('#fff3dc', 2.7)
-  sun.position.set(-8, 17, 14); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048)
-  Object.assign(sun.shadow.camera, { left: -15, right: 15, top: 13, bottom: -11, near: 1, far: 60 })
-  Object.assign(sun.shadow, { bias: -0.0004, normalBias: 0.03, radius: 5 })
-  scene.add(sun, new HemisphereLight('#dfeaff', '#1257b8', 0.7), new AmbientLight('#ffffff', 0.05))
-
-  const mat = (color, roughness = 0.6, extra = {}) => new MeshStandardMaterial({ color, roughness, ...extra })
-  const M = { floor: mat('#0f55bd', 0.9), line: mat('#6fa4ee', 0.9), white: mat('#ffffff', 0.45), navy: mat('#0c2148', 0.5),
-    teal: mat('#12b5a6', 0.45), steel: mat('#c6d0de', 0.25, { metalness: 0.85 }), glass: mat('#15284a', 0.1, { metalness: 0.4 }) }
-  const add = (geo, material, x, y, z, parent = scene) => {
-    const m = new Mesh(geo, material)
-    m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; parent.add(m)
-    return m
-  }
-  const box = (w, h, d, r = 0.05) => new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2.1, h / 2.1, d / 2.1))
-  const rod = (a, b, h, n = 40) => new CylinderGeometry(a, b, h, n)
-  const outline = (pts) => new Shape(pts.map(([x, y]) => new Vector2(x, y)))
-  function sign(text, w, h, x, y, z, parent, px = 100) {
-    const c = document.createElement('canvas'); c.width = 640; c.height = Math.round((640 * h) / w)
-    const g = c.getContext('2d')
-    Object.assign(g, { fillStyle: '#fff', textAlign: 'center', textBaseline: 'middle', font: `800 ${px}px system-ui, "Segoe UI", sans-serif` })
-    g.fillText(text, 320, c.height / 2 + px * 0.05, 600)
-    const map = new CanvasTexture(c); map.colorSpace = SRGBColorSpace; map.anisotropy = 8
-    const m = new Mesh(new PlaneGeometry(w, h), new MeshStandardMaterial({ map, transparent: true, roughness: 0.6 }))
-    m.position.set(x, y, z); parent.add(m)
-  }
-  const ground = new Mesh(new PlaneGeometry(240, 240), new ShadowMaterial({ color: '#04204f', opacity: 0.5 }))
-  ground.rotation.x = -Math.PI / 2; ground.position.y = -0.3; ground.receiveShadow = true; scene.add(ground)
+  // Una partida con nombre propio lleva su color; una masa, el suyo
+  const toneOf = ({ codes, mass }) => (codes?.length === 1 ? LEAF_COLOR[codes[0]] ?? MASS_COLOR[codes[0].split('.')[0]] : MASS_COLOR[mass])
+  const stage = createStage({ canvas, labels, onPick, shot: SHOTS.all, toneOf })
+  const { calm, scene, camera, M, gloss, add, box, rod, outline, sign, chip, narrow, frameShot } = stage
   add(box(25, 0.3, 12, 0.14), M.floor, 0, -0.15, -0.6)
   add(new BoxGeometry(22.5, 0.012, 0.09), M.line, 0, 0.004, 3.2).castShadow = false
 
@@ -105,7 +59,7 @@ export function createBalanceScene({ canvas, labels, signs, onPick }) {
   const cube = box(WIDTH, 1, DEPTH, 0.07)
   const blocks = LEAVES.map(({ code, mass, side }) => {
     const own = new Color(LEAF_COLOR[code] ?? MASS_COLOR[mass])
-    const mesh = add(cube, new MeshPhysicalMaterial({ color: own, roughness: 0.28, clearcoat: 0.7, clearcoatRoughness: 0.15 }), side * X, 0, 0, beam)
+    const mesh = add(cube, gloss(own), side * X, 0, 0, beam)
     mesh.userData.code = code
     return { code, mass, side, own, mesh, v: 0, from: 0, to: 0, t0: 0, d: 0, y: 0, fresh: false }
   })
@@ -121,32 +75,8 @@ export function createBalanceScene({ canvas, labels, signs, onPick }) {
   const coins = new InstancedMesh(box(0.3, 0.3, 0.3, 0.06), new MeshPhysicalMaterial({ color: '#ffd012', roughness: 0.2, clearcoat: 1 }), COINS)
   coins.frustumCulled = false; coins.castShadow = true; beam.add(coins)
 
-  let W = 1, H = 1, flight = null, shot = SHOTS.all, shift = null, clock = 0, tView = 0, last = 0, frameId = 0
-  let model = null, view = 'sides', tags = [], trips = [], tTrip = 0, tilt = 0, speed = 0, wcV = 0, unit = 1, unitTo = 1, tagsFrom = 0, touching = false
-  const narrow = () => W / H < 0.9
-
-  /* ---------- Cámara ---------- */
-  function goal(s) {
-    const n = narrow(), tan = Math.tan((camera.fov * Math.PI) / 360), w = n ? 11.6 : s.w
-    const dist = Math.max(s.h / 2 / tan / (n ? 0.5 : 0.68), w / 2 / tan / (W / H) / 0.94)
-    const aim = s.aim.clone(); if (n) aim.x = 0
-    return { aim, pos: aim.clone().addScaledVector(s.dir.clone().normalize(), dist) }
-  }
-  function frameShot(s, seconds) {
-    shot = s; const g = goal(s)
-    if (!seconds || calm) { camera.position.copy(g.pos); controls.target.copy(g.aim); flight = null; return }
-    flight = { p0: camera.position.clone(), a0: controls.target.clone(), ...g, t0: clock, d: seconds }
-  }
-  function lift(k) {   // sube la maqueta para dejar sitio al rótulo
-    const y = narrow() ? (shot === SHOTS.sim ? -0.04 : 0.1) : shot === SHOTS.sim ? 0.13 : 0.1
-    shift = shift === null ? y : shift + (y - shift) * k
-    camera.setViewOffset(W, H, 0, H * shift, W, H)
-  }
-  function resize() {
-    W = innerWidth; H = innerHeight
-    renderer.setSize(W, H, false); camera.aspect = W / H
-    frameShot(shot, 0); shift = null; lift(1)
-  }
+  let clock = 0, tView = 0
+  let model = null, view = 'sides', tags = [], trips = [], tTrip = 0, tilt = 0, speed = 0, wcV = 0, unit = 1, unitTo = 1, tagsFrom = 0
 
   /* ---------- Colores ---------- */
   const off = new Color('#2f6bc4'), massColor = Object.fromEntries(Object.entries(MASS_COLOR).map(([k, c]) => [k, new Color(c)]))
@@ -161,24 +91,6 @@ export function createBalanceScene({ canvas, labels, signs, onPick }) {
   }
 
   /* ---------- Etiquetas (HTML encima del lienzo) ---------- */
-  const chips = new Map()
-  function chip(tag) {
-    let c = chips.get(tag.id)
-    if (!c) {
-      const el = document.createElement('button'); el.type = 'button'
-      el.append(document.createElement('span'), document.createElement('b'))
-      el.addEventListener('click', () => onPick(c.tag))
-      labels.append(el); c = { el }; chips.set(tag.id, c)
-    }
-    if (c.tag !== tag) {
-      c.tag = tag
-      c.el.className = `b3d-eti${tag.alert ? ' mal' : ''}${tag.pick ? ' toca' : ''}`; c.el.disabled = !tag.pick
-      const code = tag.codes?.length === 1 && tag.codes[0], tone = code ? LEAF_COLOR[code] ?? MASS_COLOR[code.split('.')[0]] : MASS_COLOR[tag.mass]
-      c.el.style.setProperty('--tono', tag.alert ? 'transparent' : tone ?? 'transparent')   // la raya del color de su bloque
-      c.el.firstChild.textContent = tag.name; c.el.lastChild.textContent = tag.amount ?? ''
-    }
-    return c
-  }
   const massSpan = (key) => {
     const bs = blocks.filter((b) => b.mass === key), end = bs.at(-1)
     return [bs[0].y, end.y + end.v * unit]
@@ -192,7 +104,7 @@ export function createBalanceScene({ canvas, labels, signs, onPick }) {
   }
   const p = V(0, 0, 0)
   function placeLabels() {
-    const seen = new Set(), n = narrow(), placed = []
+    const seen = new Set(), n = narrow(), placed = [], [W, H] = stage.size()
     if (clock > tagsFrom) for (const tag of tags) {
       const c = chip(tag); seen.add(tag.id)
       p.set(tag.side * (n ? X : X + WIDTH / 2 + 0.12), tagY(tag) + BASE, tag.side ? DEPTH / 2 : 0.9)
@@ -211,7 +123,7 @@ export function createBalanceScene({ canvas, labels, signs, onPick }) {
       x = Math.max(6, Math.min(W - q.w - 6, x))
       q.c.el.style.transform = `translate(${x}px,${q.y - q.h / 2}px)`
     }
-    for (const [id, c] of chips) c.el.classList.toggle('ver', seen.has(id))
+    stage.showOnly(seen)
   }
 
   /* ---------- Bucle ---------- */
@@ -231,16 +143,9 @@ export function createBalanceScene({ canvas, labels, signs, onPick }) {
     }
     coins.instanceMatrix.needsUpdate = true
   }
-  function step(dt) {
-    clock += dt
-    const T = clock - tView, near = (k) => (calm ? 1 : 1 - Math.exp(-dt * k))
-    if (flight) {
-      const k = Math.min(1, (clock - flight.t0) / flight.d), s = ease(k)
-      camera.position.lerpVectors(flight.p0, flight.pos, s); controls.target.lerpVectors(flight.a0, flight.aim, s); if (k === 1) flight = null
-    }
-    lift(near(3))
-    controls.autoRotate = !flight && !calm && !touching; controls.autoRotateSpeed = 0.4 * Math.cos(T * 0.22)
-    controls.update(dt)
+  function step(dt, near, now) {
+    clock = now
+    const T = clock - tView
     if (!model) return
     unit += (unitTo - unit) * near(4)
 
@@ -276,29 +181,8 @@ export function createBalanceScene({ canvas, labels, signs, onPick }) {
     })
     drawCoins()
   }
-  function render() { renderer.render(scene, camera); placeLabels() }
-  function loop(ms) {
-    frameId = requestAnimationFrame(loop)
-    step(Math.min(0.05, (ms - last) / 1000 || 0.016)); last = ms
-    render()
-  }
-
-  // Tocar un bloque es lo mismo que tocar su etiqueta
-  const ray = new Raycaster(), mouse = new Vector2()
-  let down = null
-  const onDown = (e) => { down = [e.clientX, e.clientY] }
-  const onUp = (e) => {
-    if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return
-    mouse.set((e.clientX / W) * 2 - 1, 1 - (e.clientY / H) * 2); ray.setFromCamera(mouse, camera)
-    const hit = ray.intersectObjects(blocks.map((b) => b.mesh).filter((m) => m.visible))[0]
-    const tag = hit && tags.find((t) => t.pick && t.codes?.includes(hit.object.userData.code))
-    if (tag) onPick(tag)
-  }
-  const onStart = () => { touching = true; flight = null }, onEnd = () => { touching = false }
-  canvas.addEventListener('pointerdown', onDown); canvas.addEventListener('pointerup', onUp)
-  controls.addEventListener('start', onStart); controls.addEventListener('end', onEnd)
-  addEventListener('resize', resize)
-  resize(); frameId = requestAnimationFrame(loop)
+  stage.run({ step, place: placeLabels, viewTime: () => clock - tView, meshes: () => blocks.map((b) => b.mesh),
+    tag: (mesh) => tags.find((t) => t.pick && t.codes?.includes(mesh.userData.code)) })
 
   return {
     show({ model: next, view: v, flow = [], tags: list }) {
@@ -317,14 +201,6 @@ export function createBalanceScene({ canvas, labels, signs, onPick }) {
       tagsFrom = clock + (calm ? 0 : first ? 1.3 : v !== view ? 0.35 : 0)
       model = next; view = v; tags = list
     },
-    dispose() {
-      cancelAnimationFrame(frameId)
-      canvas.removeEventListener('pointerdown', onDown); canvas.removeEventListener('pointerup', onUp)
-      removeEventListener('resize', resize)
-      controls.dispose()
-      scene.traverse((o) => { o.geometry?.dispose(); for (const m of [o.material].flat()) { m?.map?.dispose(); m?.dispose() } })
-      coins.dispose(); envMap.dispose(); renderer.dispose()
-      for (const c of chips.values()) c.el.remove()
-    },
+    dispose() { coins.dispose(); stage.dispose() },
   }
 }

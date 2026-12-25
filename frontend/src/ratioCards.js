@@ -4,7 +4,27 @@
 //      parts_of, read_high, read_low…) · byCode: todas las filas por código (el fondo de maniobra toma los componentes
 //      de la liquidez general: parts_of)
 
+import { money } from './format'
+
 const n = (x) => (x == null ? null : Number(x))
+
+// Valor según la unidad: 1,32 · 7,6 % · 71 días · 184.264,69
+export function ratioText(v, unit, language, days) {
+  const f = (x, d) => Number(x).toLocaleString(language === 'en' ? 'en-GB' : 'es-ES', { minimumFractionDigits: d, maximumFractionDigits: d })
+  if (v == null) return '—'
+  if (unit === 'pct') return `${f(v * 100, 1)} %`
+  if (unit === 'days') return `${f(v, 0)} ${days}`
+  if (unit === 'eur') return money(v, language)
+  return f(v, 2)
+}
+// La zona de referencia: «1,50 – 2,00», «≥ 1,50», «≤ 60 días»
+export function ratioZone(r, language, days) {
+  const f = (v) => ratioText(v, r.unit, language, days)
+  if (r.ref_min != null && r.ref_max != null) return `${f(r.ref_min)} – ${f(r.ref_max)}`
+  if (r.ref_min != null) return `≥ ${f(r.ref_min)}`
+  if (r.ref_max != null) return `≤ ${f(r.ref_max)}`
+  return null
+}
 
 // Los dos componentes de la fórmula: [{ label, amount }, { label, amount }] o null (un importe sin componentes)
 export function ratioParts(r, byCode, language) {

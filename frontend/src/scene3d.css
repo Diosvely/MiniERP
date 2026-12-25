@@ -105,3 +105,15 @@
 .limpia .b3d-rotulo .juntos { display: none; }
 .b3d .b3d-eti.quieta { background: var(--b3-marino); color: #fff; }
 .b3d .b3d-ficha .abrir { margin-top: 12px; }
+/* Los ratios (v1.5.0): una etiqueta con cómo se lee debajo, y la fórmula de la ficha */
+.b3d .b3d-eti.alta, .b3d .b3d-eti:has(small:not(:empty)) { flex-wrap: wrap; flex-direction: column; align-items: flex-start; gap: 0; }
+.b3d .b3d-eti small { font-size: .82em; font-weight: 600; color: inherit; }
+.b3d .b3d-eti small:empty { display: none; }
+.b3d-ficha .zona { display: inline-block; padding: .1em .6em; border-radius: 6px; font-weight: 700; background: #dfe9fb; }
+.b3d-ficha .zona.ok { background: var(--b3-lima); }
+.b3d-ficha .zona.out { background: #ffb224; }
+.b3d-zonas .ok, .b3d-zonas .out, .b3d-zonas .none { padding: .1em .6em; border-radius: 8px; background: #dfe9fb; color: var(--b3-marino); }
+.b3d-zonas .ok { background: var(--b3-lima); }
+.b3d-zonas .out { background: #ffb224; }
+.b3d-zonas div dd { margin: 0; }
+@media (max-width: 760px), (max-aspect-ratio: 9/10) { .b3d-zonas { gap: 6px; } .b3d-zonas dt { display: inline; } }

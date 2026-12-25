@@ -98,9 +98,11 @@ export function createStage({ canvas, labels, onPick, shot: firstShot, toneOf = 
     }
     if (c.tag !== tag) {
       c.tag = tag
-      c.el.className = `b3d-eti${tag.alert ? ' mal' : ''}${tag.pick ? ' toca' : ''}${tag.quiet ? ' quieta' : ''}`; c.el.disabled = !tag.pick
+      c.el.className = `b3d-eti${tag.alert ? ' mal' : ''}${tag.pick ? ' toca' : ''}${tag.quiet ? ' quieta' : ''}${tag.tall ? ' alta' : ''}`; c.el.disabled = !tag.pick
       c.el.style.setProperty('--tono', tag.alert ? 'transparent' : toneOf(tag) ?? 'transparent')   // la raya del color de su bloque
-      c.el.firstChild.textContent = tag.name; c.el.lastChild.textContent = tag.amount ?? ''
+      c.el.children[0].textContent = tag.name; c.el.children[1].textContent = tag.amount ?? ''
+      if (tag.hint && !c.el.children[2]) c.el.append(document.createElement('small'))   // cómo se lee, en otra línea
+      if (c.el.children[2]) c.el.children[2].textContent = tag.hint ?? ''
     }
     return c
   }

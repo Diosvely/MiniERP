@@ -2,6 +2,19 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [1.3.0] - 2026-12-25
+### Añadido
+- **El flujo de efectivo en 3D** (ADR 0114): el botón **«Ver en 3D»** también está en Flujos de efectivo. El dinero es un depósito con
+  tres tuberías (negocio, inversiones y financiación), con las cifras de la empresa y del ejercicio de la pantalla.
+  - La tubería del negocio se explica con dos escaleras: el **método directo**, de lo cobrado a lo que queda, y el **indirecto**, del
+    beneficio al dinero. «Los dos métodos» las pone frente a frente.
+  - Si los dos métodos no dan lo mismo en el negocio, lo dice y enseña un asiento que lo causa.
+  - El banco en números rojos se ve por debajo de una línea de cero.
+  - «¿Y si…?» prueba seis operaciones para ver si cambia el dinero, el beneficio o los dos. No guarda nada.
+- Pruebas: `tests/cash3d.test.js`. Sin migración ni librerías nuevas.
+### Cambiado
+- La escalera de la cuenta de resultados en 3D pasa a una pieza compartida. El Balance y la cuenta de resultados se ven igual.
+
 ## [1.2.0] - 2026-12-25
 ### Añadido
 - **La cuenta de resultados en 3D** (ADR 0113): el botón **«Ver en 3D»** también está en Pérdidas y ganancias. Una escalera que va de las

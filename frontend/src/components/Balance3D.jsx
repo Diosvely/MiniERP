@@ -4,18 +4,18 @@ import { useI18n } from '../i18n'
 import { ICON } from '../icons'
 import { CASH, MASSES, RESULT, amountsOf, applyOp, buildModel, canApply, fill, labelGroups, leafKey, operations, story } from '../balance3d'
 import { createBalanceScene } from '../scene3d/balanceScene'
-import { officialName, useAmounts } from '../report3d'
+import { loadStatement, officialName, placeOf, useAmounts } from '../report3d'
 import { Card3D, Dialog3D, Steps3D } from './Scene3D'
 
 // v1.1.0 · EL BALANCE EN 3D (ADR 0112): el mismo Balance PYMES de la pantalla, a la misma fecha, explicado en siete pasos
 // con las cifras de la empresa. Solo lee: erp.financial_statement, la función de siempre. El «¿Y si…?» trabaja con una
 // copia en memoria y no guarda nada.
-export default function Balance3D({ company, year, toDate, drafts, onClose }) {
+export default function Balance3D({ onClose, ...asked }) {
   const { t, language } = useI18n()
   return (
-    <Dialog3D company={company} year={year} toDate={toDate} drafts={drafts} statement="balance" title={t('b3d.title')} onClose={onClose}
+    <Dialog3D company={asked.company} load={loadStatement('balance', asked)} title={t('b3d.title')} onClose={onClose}
               isEmpty={(rows) => Object.keys(amountsOf(rows)).length === 0}>
-      {(p) => <Stage key={language} {...p} />}
+      {(p) => <Stage key={language} {...p} place={placeOf(t, 'b3d.at', asked)} />}
     </Dialog3D>
   )
 }

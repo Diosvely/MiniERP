@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.flash_case_fill · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0138_daily_flash 0139_workforce_capacity   →   la vigente es la de 0139_workforce_capacity
+-- Definida en: 0138_daily_flash 0139_workforce_capacity 0142_recipes_accept_order   →   la vigente es la de 0142_recipes_accept_order
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.flash_case_fill(p_company uuid)
@@ -16,6 +16,7 @@ begin
   if v_case is null or exists (select 1 from erp.case_loads l where l.company_id = p_company and l.next_month <= l.last_month) then return false; end if;
   if v_case = 'salsas_laurisilva' then perform erp.flash_case_salsas(p_company); perform erp.capacity_case_salsas(p_company);   -- v1.0.0
     return exists (select 1 from erp.operating_plan_lines where company_id = p_company and year = 2027 and month = 3); end if;
+  if v_case = 'cardon_azul' then perform erp.recipe_case_cardon(p_company); end if;   -- v1.6.0
   if v_case = 'mareta_alta' then perform erp.capacity_case_mareta(p_company); end if;   -- v1.0.0
   if exists (select 1 from erp.budget_models where company_id = p_company and year = 2026) then return true; end if;
   select * into x from erp.flash_case_plan(v_case);

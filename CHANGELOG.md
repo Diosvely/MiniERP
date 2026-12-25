@@ -2,6 +2,20 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [1.6.0] - 2026-12-25
+### Añadido
+- **Escandallos** (ADR 0117), en Comercio y hostelería: lo que debería costar una ración, una persona y día, un menú o una pieza, con cantidad,
+  precio y rendimiento. Al apuntar lo gastado en el mes, una cascada enseña qué parte de la diferencia es de cantidad y cuál de precio.
+  - Se llega con un clic desde el coste de la comida en «Hoy» y desde la ficha del hotel.
+  - Enseña también lo que el escandallo no explica del gasto de la cocina, y de dónde sale.
+- **«¿Acepto este pedido o reserva?»**, en Costes: lo que deja una petición a precio bajo, menos lo que se pierde si quita el sitio a otro
+  cliente. El coste completo sale al lado y no decide. Vale para noches, unidades u horas. Las peticiones se guardan, se aceptan o se rechazan.
+- **Ficha del hotel:** TRevPAR, coste por habitación ocupada (CPOR), coste completo, coste y bebida por comensal, y habitaciones limpias por
+  hora frente a su norma. «Normas» también sirve para el hotel.
+- **Caso Hotel Cardón Azul:** el escandallo del todo incluido, lo gastado en julio y un grupo que pide 40 noches. Los hoteles ya creados lo
+  reciben con la migración.
+- Migración `0142_recipes_accept_order.sql` y fase 126. Pruebas: `tests/recipes.test.js`. Nada de esto crea asientos.
+
 ## [1.5.0] - 2026-12-25
 ### Añadido
 - **Los ratios en 3D** (ADR 0116): el botón **«Ver en 3D»** también está en Ratios. Un muro con una ficha por ratio, en cinco preguntas, y

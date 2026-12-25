@@ -45,7 +45,7 @@ export const AREAS = [
   // cualquier tienda u hostelería, no solo al caso del supermercado
   { id: 'retail', groups: [
     // v0.94.0: caja, recuento y márgenes en un grupo, para dejar sitio a «Tienda online» (máximo 4 grupos por área)
-    { id: 'till', items: ['retail_cash', 'retail_count', 'retail_margin', 'hotel_departments'] },
+    { id: 'till', items: ['retail_cash', 'retail_count', 'retail_margin', 'recipes', 'hotel_departments'] },   // v1.6.0 · escandallos (ADR 0117)
     { id: 'hotel', items: ['hotel_stays', 'hotel_bundles'] },
     { id: 'online', items: ['online_settlements', 'online_returns'] },
     { id: 'sector', items: ['retail_sector', 'retail_behind'] },
@@ -60,7 +60,7 @@ export const AREAS = [
   // v0.72.0 · Costes por procesos (ADR 0083): la analítica, entre la gestión de la empresa y los informes
   { id: 'costs', groups: [
     { id: 'process', items: ['cost_centers', 'cost_month', 'cost_sheet', 'cost_standard', 'cost_margin'] },
-    { id: 'budget', items: ['cost_budget', 'cost_budget_actual', 'decisions', 'forecast'] },   // v0.76.0 · Costes V (ADR 0087) · v0.84.0 decisiones (ADR 0095) · v0.86.0 previsión (ADR 0097)
+    { id: 'budget', items: ['cost_budget', 'cost_budget_actual', 'decisions', 'accept_order', 'forecast'] },   // v0.76.0 · Costes V (ADR 0087) · v0.84.0 decisiones (ADR 0095) · v0.86.0 previsión (ADR 0097) · v1.6.0 ¿lo acepto? (ADR 0117)
     { id: 'warehouse', items: ['stock'] },   // v0.81.0 · Costes VII: almacén (ADR 0092)
     { id: 'jobs', items: ['orders', 'abc'] },   // v0.82.0 · Costes VIII: costes por pedidos (ADR 0093) · v0.83.0 ABC (ADR 0094)
   ] },

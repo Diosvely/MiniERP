@@ -40,10 +40,12 @@ export function monthNights(rooms, days, occupancyPct, shareTo, shareOta) {
 // Los indicadores del hotel (null si falta el denominador)
 const pct = (a, b) => (num(b) > 0 ? round2(num(a) / num(b) * 100) : null)
 const per = (a, b) => (num(b) > 0 ? round2(num(a) / num(b)) : null)
-export function hotelKpis({ occupied, available, roomsRevenue, gop, revenue, fbCost, fbRevenue, staff, commissions }) {
+export function hotelKpis({ occupied, available, roomsRevenue, gop, revenue, fbCost, fbRevenue, staff, commissions, roomsCost, undistributed, cleaningHours }) {
   return {
     occupancy: pct(occupied, available), adr: per(roomsRevenue, occupied), revpar: per(roomsRevenue, available),
     goppar: per(gop, available), gop_margin: pct(gop, revenue), fb_cost: pct(fbCost, fbRevenue),
     staff_cost: pct(staff, revenue), commissions: pct(commissions, roomsRevenue),
+    // v1.6.0 · todo lo que ingresa el hotel por habitación disponible, y lo que cuesta cada habitación ocupada (ADR 0117)
+    trevpar: per(revenue, available), cpor: per(roomsCost, occupied), full_room_cost: per(num(roomsCost) + num(undistributed), occupied), rooms_hour: per(occupied, cleaningHours),
   }
 }

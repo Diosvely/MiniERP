@@ -311,6 +311,11 @@ La lista completa de funciones, por áreas. Antes estaba en el README. Volver al
   de cada mes, con sus comprobaciones. Si falta dinero, sale como necesidad de financiación.
 - Es una previsión de gestión: no crea asientos. No incluye los pagos fraccionados del impuesto sobre sociedades.
 
+**¿Acepto este pedido o reserva?** (Costes; v1.6.0, ADR 0117)
+- Lo que deja una petición a un precio bajo: lo que pagan, menos lo que cuesta de más, menos lo que se pierde si quita el sitio a otro.
+  El coste completo se enseña y no decide. En un hotel usa la ocupación del mes si no se escribe la de esas noches.
+- Las peticiones se guardan y se aceptan o se rechazan, con la cuenta de ese día. No crea reservas ni asientos.
+
 **Comercio y hostelería** (v0.92.0, ADR 0103; hotel v0.93.0, ADR 0104; tienda online v0.94.0, ADR 0105; constructora v0.95.0, ADR 0106; asesoría v0.96.0, ADR 0107)
 - **Caja diaria:** un asiento por día con las ventas de cada familia, el IGIC por tipo, el efectivo contado (570), la
   tarjeta neta (572) y su comisión (626); el descuadre va a la 678 o la 778. El resumen entra en el libro registro, así
@@ -333,7 +338,9 @@ La lista completa de funciones, por áreas. Antes estaba en el README. Volver al
 - **Cuenta por departamentos:** ingresos y gastos de habitaciones, alimentos y bebidas y los no distribuidos hasta el
   **GOP**, y debajo el resto; comprueba que cuadra con la PyG. Se asigna cada subcuenta a su departamento y se
   contabiliza el consumo interno de la cocina (comidas de personal e invitaciones).
-- **Ficha del hotel:** ocupación, ADR, RevPAR, GOPPAR, margen GOP, coste de comida y bebida, de personal y comisiones.
+- **Ficha del hotel:** ocupación, ADR, RevPAR, GOPPAR, margen GOP, coste de comida y bebida, de personal y comisiones. Desde la v1.6.0 (ADR
+  0117), también TRevPAR, coste por habitación ocupada (CPOR), coste completo, coste y bebida por comensal, y habitaciones limpias por hora.
+- **Escandallos** (v1.6.0, ADR 0117): lo que debería costar un servicio, componente a componente, y la cascada de por qué un mes costó otra cosa.
 - **Caso «Hotel Cardón Azul» (ficticio):** 100 habitaciones en Tenerife Sur durante 2026, que se carga mes a mes.
 - **Liquidaciones:** lo que cobra otro por la empresa (un marketplace, un reparto a domicilio) queda en la 440; al
   liquidar se anotan su comisión (623), los reembolsos que ya hizo y el neto que llega al banco. Si no cuadra, no se guarda.

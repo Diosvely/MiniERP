@@ -511,7 +511,11 @@ function MarginBars({ families }) {
 // ---------------------------------------------------------------------------------------------------------------------
 // FICHA DEL SECTOR
 const UNIT = { pct: (v, l) => pctText(v, l), days: (v, l) => (v == null ? '—' : `${Number(v).toLocaleString(l === 'en' ? 'en-GB' : 'es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`),
-  eur: (v, l) => (v == null ? '—' : `${money(v, l)} €`), count: intText }
+  eur: (v, l) => (v == null ? '—' : `${money(v, l)} €`), count: intText,
+  rate: (v, l) => (v == null ? '—' : money(v, l)) }   // v1.6.0 · tantas por hora
+
+// v1.6.0 · a dónde lleva cada indicador del hotel (ADR 0117)
+const KPI_LINK = { full_room_cost: ['accept_order', 'rt.sector.goAccept'], guest_cost: ['recipes', 'rt.sector.goRecipes'], rooms_hour: ['norms', 'rt.sector.goNorms'] }
 
 export function RetailSector({ company, readOnly }) {
   const { t, language } = useI18n()
@@ -562,13 +566,44 @@ export function RetailSector({ company, readOnly }) {
                 <p className="cifra-grande">{UNIT[k.unit](k.value, language)}{k.unit === 'days' && k.value != null ? <small> {t('rt.days')}</small> : null}</p>
                 <p className="ayuda">{fill(t(`rt.kpi.${k.code}.formula`), k.parts)}</p>
                 <p>{t(bad ? 'rt.kpi.working_capital.negative' : `rt.kpi.${k.code}.help`)}</p>
+                {KPI_LINK[k.code] && <p className="no-imprimir"><Link to={companyPath(company.id, KPI_LINK[k.code][0] === 'recipes' ? `recipes/${period.year}-${String(period.month).padStart(2, '0')}` : KPI_LINK[k.code][0])}>{t(KPI_LINK[k.code][1])}</Link></p>}
               </article>)
           })}
         </div>
       </section>
       {canWriteIn(company, readOnly) && !online && !construction && !advisory && <Facts company={company} year={period.year} surface={facts.surface_m2} rooms={facts.rooms}
         template={data?.template ?? 'retail'} onDone={() => setReload((x) => x + 1)} />}
+      {hotel && canWriteIn(company, readOnly) && <CleaningHours key={`${period.year}-${period.month}`} company={company} year={period.year} month={period.month} when={when} hours={facts.housekeeping_hours} onDone={() => setReload((x) => x + 1)} />}
     </>
+  )
+}
+
+// v1.6.0 · Las horas del equipo de pisos en el mes: con ellas sale cuántas habitaciones se limpian por hora
+function CleaningHours({ company, year, month, when, hours, onDone }) {
+  const { t } = useI18n()
+  const notice = useNotice()
+  const [value, setValue] = useState('')
+  const [confirming, setConfirming] = useState(false)
+  const [busy, setBusy] = useState(false)
+  async function save() {
+    setBusy(true)
+    const { error } = await supabase.rpc('save_housekeeping_hours', { p: { company_id: company.id, year, month, hours: num(value) } })
+    setBusy(false); setConfirming(false)
+    if (error) return notice.error(error, { company })
+    notice.success({ title: t('rt.sector.hoursSaved'), lines: [t('dd.noEntries')] })
+    setValue('')
+    onDone()
+  }
+  return (
+    <section className="tarjeta ancho">
+      <h3>{t('rt.sector.hoursTitle').replace('{m}', when)}</h3>
+      <p className="ayuda">{t('rt.sector.hoursHelp')}</p>
+      <div className="fila formulario-almacen">
+        <label>{t('rt.sector.hours')}<input inputMode="decimal" value={value} placeholder={hours == null ? '' : String(Number(hours))} onChange={(e) => setValue(e.target.value)} /></label>
+      </div>
+      {confirming ? <Confirm busy={busy} label={t('rt.sector.save')} text={t('rt.sector.hoursConfirm').replace('{h}', value).replace('{m}', when)} onCancel={() => setConfirming(false)} onOk={save} />
+        : <button type="button" disabled={!(num(value) > 0)} onClick={() => setConfirming(true)}>{t('rt.sector.save')}</button>}
+    </section>
   )
 }
 

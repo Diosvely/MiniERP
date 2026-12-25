@@ -134,6 +134,10 @@ do $$ declare r record; c uuid; fy uuid; a uuid; begin
   perform erp.save_availability(jsonb_build_object('company_id', (select e from public.ctx where k = 'S'), 'from', '2026-12-10', 'reason', 'holiday',
     'person_id', (select id from erp.workforce_people where company_id = (select e from public.ctx where k = 'S'))));
   perform erp.save_productivity_norm(jsonb_build_object('company_id', (select e from public.ctx where k = 'S'), 'post', 'TEC', 'units_per_hour', 0.75));
+  -- v1.6.0 · un escandallo y una petición por decidir
+  perform erp.save_recipe(jsonb_build_object('company_id', (select e from public.ctx where k = 'S'), 'code', 'MENU', 'name', 'Menú de prueba', 'service_unit', 'menu',
+    'lines', '[{"name": "Pan", "quantity": 0.1, "standard_price": 3}]'::jsonb));
+  perform erp.save_order_request(jsonb_build_object('company_id', (select e from public.ctx where k = 'S'), 'name', 'Encargo de prueba', 'request_date', '2026-12-10', 'params', '{"units": 10, "price": 50}'::jsonb));
   -- una importación empezada (la víctima es miembro: la importa en permanente)
   select * into r from erp.import_start('Importada', 8, 'mainland', 'services', 'sage', 'diario.csv');
   insert into public.ctx values ('I', r.company_id), ('LOTE', r.batch_id);
@@ -196,7 +200,8 @@ insert into public.mapa (param, tabla) values
   ('p_job', 'service_jobs'),   -- v0.96.0
   ('p_model', 'budget_models'),   -- v0.97.0
   ('p_correction', 'prior_period_adjustments'), ('p_change', 'asset_estimate_changes'), ('p_event', 'subsequent_events'),   -- v0.98.0
-  ('p_person', 'workforce_people'), ('p_norm', 'productivity_norms');   -- v1.0.0
+  ('p_person', 'workforce_people'), ('p_norm', 'productivity_norms'),   -- v1.0.0
+  ('p_recipe', 'recipes'), ('p_request', 'order_requests');   -- v1.6.0
 -- v0.60.6 (H-079): un justificante de IA de la víctima (erp.ai_refund no debe devolvérselo a otro)
 insert into erp.ai_calls (user_id, used_on) values ('00000000-0000-0000-0000-0000000000b1', current_date);
 update public.mapa m set real = case
@@ -229,7 +234,7 @@ begin
                  ('fiscal_year_id', 'p_fy'), ('payment_id', 'p_payment'), ('loan_id', 'p_loan'),
                  ('employee_id', 'p_employee'), ('grant_id', 'p_grant'), ('provision_id', 'p_provision'),
                  ('batch_id', 'p_batch'), ('run_id', 'p_run'), ('accrual_id', 'p_accrual'),
-                 ('budget_id', 'p_budget'), ('order_id', 'p_order'), ('stay_id', 'p_stay'), ('contract_id', 'p_contract'), ('job_id', 'p_job'), ('model_id', 'p_model'), ('person_id', 'p_person')) v(k, param)
+                 ('budget_id', 'p_budget'), ('order_id', 'p_order'), ('stay_id', 'p_stay'), ('contract_id', 'p_contract'), ('job_id', 'p_job'), ('model_id', 'p_model'), ('person_id', 'p_person'), ('recipe_id', 'p_recipe'), ('request_id', 'p_request')) v(k, param)
     join public.mapa using (param);
     return quote_literal((ids || jsonb_build_object('date', '2026-06-30', 'posting_date', '2026-06-30',
       'invoice_date', '2026-06-30', 'year', 2026, 'amount', 100, 'description', 'x', 'lines', '[]'::jsonb))::text) || '::jsonb';

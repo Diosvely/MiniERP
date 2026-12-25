@@ -43,8 +43,11 @@ describe('el reparto del paquete por precios independientes', () => {
 describe('los indicadores del hotel (enero)', () => {
   it('los ocho de la ficha', () => {
     expect(hotelKpis({ occupied: 2635, available: 3100, roomsRevenue: 292394.02, gop: 166557.21, revenue: 431850,
-      fbCost: 41836.79, fbRevenue: 139455.98, staff: 157000, commissions: 10881 })).toEqual({
+      fbCost: 41836.79, fbRevenue: 139455.98, staff: 157000, commissions: 10881 })).toMatchObject({
       occupancy: 85, adr: 110.97, revpar: 94.32, goppar: 53.73, gop_margin: 38.57, fb_cost: 30, staff_cost: 36.36, commissions: 3.72 })
+  })
+  it('julio, con los de la v1.6.0: todo por habitación y lo que cuesta cada noche', () => {
+    expect(hotelKpis({ occupied: 2542, available: 3100, revenue: 416594.71, roomsCost: 76776.6, undistributed: 70988, cleaningHours: 1344 })).toMatchObject({ trevpar: 134.39, cpor: 30.2, full_room_cost: 58.13, rooms_hour: 1.89 })
   })
   it('sin noches disponibles, sin indicador', () => {
     expect(hotelKpis({ occupied: 0, available: 0 }).occupancy).toBeNull()

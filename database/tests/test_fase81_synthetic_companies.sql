@@ -236,15 +236,16 @@ begin
   assert (select count(*) from erp.journal_entries where company_id = c and description not like 'Constitución%') = 0
      and not exists (select 1 from erp.invoices where company_id = c), 'solo la constitución (sus tres asientos)';
 end $$;
--- de una vez, con un límite de 1,5 s, se corta (y no queda nada a medias: el plan sigue entero)
-set statement_timeout = '1500ms';
+-- de una vez, con un límite corto, se corta (y no queda nada a medias: el plan sigue entero)
+-- v1.1.0 · 300 ms y no 1,5 s: en un equipo rápido el año entero tarda poco más de 1 s, no se cortaba y la prueba fallaba
+set statement_timeout = '300ms';
 do $$
 declare c uuid := (select id from erp.companies where synthetic_seed = 4817 and synthetic_profile = 'workshop' order by created_at desc limit 1);
 begin
   perform erp.synthetic_run(c);
   raise exception 'De una vez tenía que cortarse';
 exception when query_canceled then
-  raise notice 'OK  · de una vez, con un límite de 1,5 s, se corta (lo que pasaba en Supabase con ~8 s)';
+  raise notice 'OK  · de una vez, con un límite de 0,3 s, se corta (lo que pasaba en Supabase con ~8 s)';
 end $$;
 reset statement_timeout;
 do $$ begin

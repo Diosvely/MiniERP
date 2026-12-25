@@ -13,6 +13,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
   - «Pantalla limpia» quita los botones para enseñarlo o grabarlo.
 - Librería nueva: **Three.js** (MIT). Unos 150 KB comprimidos que solo se descargan al pulsar el botón.
 - Pruebas: `tests/balance3d.test.js`. Sin migración: usa `erp.financial_statement`.
+### Corregido
+- La prueba SQL de la fase 81 (empresas sintéticas por tandas) fallaba si el equipo era rápido: esperaba que cargar el año de una vez
+  pasara de 1,5 s. Ahora el corte se prueba con 0,3 s; las tandas siguen con su límite de 1,5 s.
 
 ## [1.0.2] - 2026-12-24
 ### Corregido

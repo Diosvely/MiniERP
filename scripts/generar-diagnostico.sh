@@ -33,7 +33,8 @@ q() { psql -X -At -d "$db" -c "$1"; }
 last=$(ls database/migrations | tail -1 | cut -c1-4)
 rels=$(q "select string_agg(format('(%L, %L)', c.relname, case c.relkind when 'v' then 'vista' else 'tabla' end), ', ' order by c.relname collate \"C\")
           from pg_class c where c.relnamespace = 'erp'::regnamespace and c.relkind in ('r', 'v', 'p')")
-fns=$(q "select string_agg(format('(%L, %L)', p.oid::regprocedure::text, md5(replace(p.prosrc, E'\r', ''))), E',\n  ' order by p.oid::regprocedure::text collate \"C\")
+# v1.7.0 · la huella no cuenta las líneas en blanco: según de dónde se copie el SQL, se pierden al pegarlo
+fns=$(q "select string_agg(format('(%L, %L)', p.oid::regprocedure::text, md5(regexp_replace(replace(p.prosrc, E'\r', ''), E'\n([ \t]*\n)+', E'\n', 'g'))), E',\n  ' order by p.oid::regprocedure::text collate \"C\")
          from pg_proc p where p.pronamespace = 'erp'::regnamespace")
 concepts=$(q "select string_agg(format('(%L)', key), ', ' order by sort) from erp.concepts")
 checks=$(q "select string_agg(format('(%L)', code), ', ' order by sort) from erp.audit_checks")
@@ -87,7 +88,7 @@ tg(tbl, rol, privs) as (values
 fg(sig, rol) as (values
   ${fgr}),
 bi(name, kind) as (values ${bis}),
-mine as (select p.oid::regprocedure::text sig, md5(replace(p.prosrc, E'\\r', '')) hash from pg_proc p where p.pronamespace = 'erp'::regnamespace),
+mine as (select p.oid::regprocedure::text sig, md5(regexp_replace(replace(p.prosrc, E'\\r', ''), E'\\n([ \\t]*\\n)+', E'\\n', 'g')) hash from pg_proc p where p.pronamespace = 'erp'::regnamespace),
 rel as (select c.relname from pg_class c where c.relnamespace = 'erp'::regnamespace and c.relkind in ('r', 'v', 'p'))
 select r.kind as tipo, r.name as nombre, 'falta' as problema from r where r.name not in (select relname from rel)
 union all

@@ -22,6 +22,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ### Corregido
 - Una empresa con un anticipo descontado en una factura no se podía borrar. Pasaba con el hotel.
+- El diagnóstico de Supabase daba por distintas las funciones pegadas sin sus líneas en blanco, aunque hicieran lo mismo.
 - El README decía 139 migraciones (AF-147).
 - El flujo de efectivo en 3D decía «No hay más» y ahora dice «No hay más en este informe» (AF-149).
 

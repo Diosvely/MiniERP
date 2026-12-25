@@ -31,6 +31,18 @@ rows=$(psql -X -At -v ON_ERROR_STOP=1 -d "$db" -f database/diagnostico-supabase.
 [[ -z "$rows" ]] || { echo "✗ base al día, pero el diagnóstico devuelve filas:"; echo "$rows"; exit 1; }
 echo "✓ base al día: el diagnóstico no devuelve ninguna fila"
 
+# v1.7.0 · el mismo SQL pegado sin sus líneas en blanco no es otra versión; con una línea cambiada, sí
+recreate() {   # $1: el filtro que se aplica al código de la función
+  psql -X -At -d "$db" -c "select pg_get_functiondef('erp.purge_company_step(uuid, integer)'::regprocedure)" | sed "$1" | psql -q -X -v ON_ERROR_STOP=1 -d "$db" > /dev/null
+  psql -X -At -v ON_ERROR_STOP=1 -d "$db" -f database/diagnostico-supabase.sql
+}
+rows=$(recreate '/^[[:space:]]*$/d')
+[[ -z "$rows" ]] || { echo "✗ el diagnóstico confunde una función sin líneas en blanco con otra versión:"; echo "$rows"; exit 1; }
+rows=$(recreate '/delete from erp.invoice_lines/d')
+grep -qF "función|erp.purge_company_step(uuid,integer)|distinta" <<< "$rows" || { echo "✗ el diagnóstico no ve una función cambiada"; exit 1; }
+psql -q -X -v ON_ERROR_STOP=1 -d "$db" -f database/funciones/purge_company_step.sql > /dev/null
+echo "✓ las líneas en blanco no cuentan y una función cambiada se ve"
+
 psql -q -X -v ON_ERROR_STOP=1 -d "$db" -c "
   grant insert, update, delete on erp.company_users to authenticated;
   create policy manage on erp.company_users for all to authenticated using (true);

@@ -2,6 +2,16 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [1.5.0] - 2026-12-25
+### Añadido
+- **Los ratios en 3D** (ADR 0116): el botón **«Ver en 3D»** también está en Ratios. Un muro con una ficha por ratio, en cinco preguntas, y
+  una maqueta de bloques para cada una, con las cifras de la empresa y del ejercicio de la pantalla.
+  - Verde es en su zona de referencia, ámbar es fuera y gris es sin zona.
+  - Al tocar un ratio sale la cuenta con sus dos componentes, su zona y el año anterior.
+  - Lo que no se puede calcular (sin ventas, sin beneficio o con patrimonio negativo) pone «Sin datos».
+  - «¿Y si…?» prueba ocho operaciones y adelanta las fichas que cambian. No guarda nada.
+- Pruebas: `tests/ratios3d.test.js`. Sin migración ni librerías nuevas.
+
 ## [1.4.0] - 2026-12-25
 ### Añadido
 - **Los tres informes** (ADR 0115): pantalla nueva, la primera de Informes, también en modo Básico. Una tarjeta para el flujo de efectivo,

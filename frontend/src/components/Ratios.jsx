@@ -1,4 +1,6 @@
-import { useEffect, useState } from 'react'
+import { Suspense, lazy, useEffect, useState } from 'react'
+import { Box } from 'lucide-react'
+import { ICON } from '../icons'
 import SimulationToggle, { SimulationBanner } from './SimulationToggle'
 import { supabase } from '../supabase'
 import { useI18n } from '../i18n'
@@ -12,7 +14,9 @@ import Link from './Link'
 import ReportRules from './ReportRules'
 import CashCycle from './CashCycle'
 import { dashPath, euros } from '../dashboards'
-import { inventoriesOf, ratioAlarm, ratioParts, ratioReading, worsens } from '../ratioCards'
+import { inventoriesOf, ratioAlarm, ratioParts, ratioReading, ratioText, ratioZone, worsens } from '../ratioCards'
+
+const Ratios3D = lazy(() => import('./Ratios3D'))   // la maqueta pesa: solo se descarga al pulsar «Ver en 3D»
 
 // Ratios financieros (Modo auditor): liquidez, solvencia, rentabilidad, actividad y flujos de caja
 // Cada ratio con su valoración frente a la zona de referencia, el año anterior y, al pulsarlo,
@@ -29,6 +33,7 @@ export default function Ratios({ company }) {
   const [rows, setRows] = useState([])
   const [sim, setSim] = useState(false)          // v0.51.0 · simulación: incluir los asientos en edición (ADR 0051)
   const [open, setOpen] = useState({})
+  const [in3d, setIn3d] = useState(false)        // v1.5.0 · explicados con bloques (ADR 0116)
   const [loading, setLoading] = useState(true)   // v0.88.0 · empieza cargando (antes lo ponía el efecto al montar)
   const [error, setError] = useState('')
   // Evolución de todos los ejercicios: se pide la primera vez que se despliega un ratio ({ año: { código: valor } })
@@ -36,7 +41,6 @@ export default function Ratios({ company }) {
   // v0.61.0: la pregunta, los componentes y la lectura de cada ratio (erp.ratio_defs, migración 0101)
   const [defs, setDefs] = useState({})
 
-  const locale = language === 'en' ? 'en-GB' : 'es-ES'
   const en = language === 'en'
 
   useEffect(() => {
@@ -68,22 +72,8 @@ export default function Ratios({ company }) {
       })
   }, [company.id, year, sim])
 
-  const n = (v, d) => Number(v).toLocaleString(locale, { minimumFractionDigits: d, maximumFractionDigits: d })
-  // Valor según la unidad: 1,32 · 7,6 % · 71 días · 184.264,69 €
-  function fmt(v, unit) {
-    if (v == null) return '—'
-    if (unit === 'pct') return `${n(v * 100, 1)} %`
-    if (unit === 'days') return `${n(v, 0)} ${t('days')}`
-    if (unit === 'eur') return money(v, language)
-    return n(v, 2)
-  }
-  function reference(r) {
-    const f = (v) => (r.unit === 'eur' ? money(v, language) : fmt(v, r.unit))
-    if (r.ref_min != null && r.ref_max != null) return `${f(r.ref_min)} – ${f(r.ref_max)}`
-    if (r.ref_min != null) return `≥ ${f(r.ref_min)}`
-    if (r.ref_max != null) return `≤ ${f(r.ref_max)}`
-    return null
-  }
+  const fmt = (v, unit) => ratioText(v, unit, language, t('days'))
+  const reference = (r) => ratioZone(r, language, t('days'))
   // De dónde sale: importes reales del numerador y del denominador
   function detail(r) {
     if (r.num == null) return ''
@@ -116,7 +106,19 @@ export default function Ratios({ company }) {
   return (
     <>
       <section className="tarjeta">
-        <h2>{t('ratiosTitle')}</h2>
+        <div className="titulo-informe">
+          <h2>{t('ratiosTitle')}</h2>
+          {rows.length > 0 && !loading && (
+            <div className="acciones-informe">
+              <button type="button" title={t('r3d.openHint')} onClick={() => setIn3d(true)}><Box {...ICON} /> {t('b3d.open')}</button>
+            </div>
+          )}
+        </div>
+        {in3d && (
+          <Suspense fallback={<p className="ayuda" role="status">{t('b3d.loading')}</p>}>
+            <Ratios3D company={company} year={year} drafts={sim} data={cards} onClose={() => setIn3d(false)} />
+          </Suspense>
+        )}
         <p className="ayuda">{t('ratiosIntro')}</p>
         <div className="rejilla-tres">
           <label>{t('year')}

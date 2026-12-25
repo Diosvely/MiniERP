@@ -391,6 +391,8 @@ La lista completa de funciones, por áreas. Antes estaba en el README. Volver al
   operaciones, que no guarda nada (ADR 0114).
 - **Los tres informes** (v1.4.0): la primera pantalla de Informes, también en modo Básico. Una tarjeta por informe y las dos uniones, el
   dinero y el resultado. «Ver en 3D» los pone en una mesa con dos puentes y ocho operaciones de ejemplo, que no guardan nada (ADR 0115).
+- **Los ratios en 3D** (v1.5.0): el mismo botón en Ratios enseña un muro con los 21 en cinco preguntas y una maqueta que explica cada una.
+  Cada ficha lleva el color de su zona y, al tocarla, su cuenta. Termina con un «¿Y si…?» de ocho operaciones, que no guarda nada (ADR 0116).
 - **Estado de flujos de efectivo** por el método **directo** y el **indirecto**, con el cuadre del auditor entre
   los dos (el pago de una factura se clasifica por lo que compró), y una **cascada** que enseña de dónde viene y a dónde va el dinero del año.
 - **Ratios:**

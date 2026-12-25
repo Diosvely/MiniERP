@@ -5,7 +5,8 @@ import { ICON } from '../icons'
 
 // Botones de un informe: Excel e Imprimir (o guardar en PDF desde el cuadro de impresión del navegador)
 //   onExcel: función que genera el fichero · info: empresa y filtros, que solo se ven en la hoja impresa
-export default function ReportActions({ onExcel, info }) {
+//   children: un botón propio del informe, delante de los demás (v1.1.0 · «Ver en 3D»)
+export default function ReportActions({ onExcel, info, children }) {
   const { t } = useI18n()
   const [busy, setBusy] = useState(false)
   async function excel() {
@@ -15,6 +16,7 @@ export default function ReportActions({ onExcel, info }) {
   return (
     <>
       <div className="acciones-informe">
+        {children}
         <button type="button" className="secundario" disabled={busy} onClick={excel}>
           <FileSpreadsheet {...ICON} /> {busy ? `${t('loadingData')}…` : t('exportExcel')}
         </button>

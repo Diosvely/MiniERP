@@ -2414,6 +2414,12 @@ portada; el glosario, el README y once ADR.
   y si van dos seguidos, uno hacia cada lado. La regla está en `flowLabels` (nomina.js), con su prueba.
 - **Lo aprendido:** un umbral en % no basta en el móvil: 9 % de una barra de 340 px son 30 px, menos que «574,41».
 
+## 2026-12-25 · v1.3.0 · El flujo de efectivo en 3D
+- **Por qué:** era el siguiente informe, y Diosvely preguntó cómo se verían el método directo y el indirecto.
+- **Qué se hizo:** el depósito con tres tuberías, una escalera por método y seis operaciones de ejemplo (ADR 0114). Sin migración.
+- **Lo aprendido:** el directo iba a ser unos grifos, pero dos dibujos distintos no se pueden comparar. Con dos escaleras a la misma escala
+  se ve que acaban a la misma altura. En Salsas Laurisilva no acaban igual: el indirecto recoge asientos que no mueven dinero.
+
 ## 2026-12-25 · v1.2.0 · La cuenta de resultados en 3D
 - **Por qué:** el Balance en 3D gustó y Diosvely pidió seguir con la cuenta de resultados, para entenderla, estudiarla y grabarla.
 - **Qué se hizo:** la escalera de las ventas al resultado y sus tres mandos (ADR 0113). Sin migración.

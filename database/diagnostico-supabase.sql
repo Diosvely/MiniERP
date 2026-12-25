@@ -469,7 +469,7 @@ f(sig, hash) as (values
   ('erp.hotel_case_data()', 'b3531fb10aa998e5fb4b0f87a0317033'),
   ('erp.hotel_case_month(uuid,integer,text)', '65d0cd7aac256e845f0f72c8514b6b96'),
   ('erp.hotel_case_nights(integer,integer)', 'ecc2da2e1757af4e17c50166f54766af'),
-  ('erp.hotel_kpis(uuid,integer,integer)', '80f7ee032d005b24af1bd00b0c7b859b'),
+  ('erp.hotel_kpis(uuid,integer,integer)', 'ae50cb338465da11ec98378c04296964'),
   ('erp.hotel_month_nights(integer,integer,numeric,numeric,numeric)', '97f9b06755de4ff31434c42ea41ae6bb'),
   ('erp.hour_cost(numeric,numeric,numeric,numeric)', '6ae199125069eeec823a0576ef396387'),
   ('erp.hours_bill_split(numeric,numeric)', '6560004db0c2920689ab3e680ac70b6a'),

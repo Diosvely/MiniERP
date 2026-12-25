@@ -511,8 +511,7 @@ function MarginBars({ families }) {
 // ---------------------------------------------------------------------------------------------------------------------
 // FICHA DEL SECTOR
 const UNIT = { pct: (v, l) => pctText(v, l), days: (v, l) => (v == null ? '—' : `${Number(v).toLocaleString(l === 'en' ? 'en-GB' : 'es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`),
-  eur: (v, l) => (v == null ? '—' : `${money(v, l)} €`), count: intText,
-  rate: (v, l) => (v == null ? '—' : money(v, l)) }   // v1.6.0 · tantas por hora
+  eur: (v, l) => (v == null ? '—' : `${money(v, l)} €`), count: intText }
 
 // v1.6.0 · a dónde lleva cada indicador del hotel (ADR 0117)
 const KPI_LINK = { full_room_cost: ['accept_order', 'rt.sector.goAccept'], guest_cost: ['recipes', 'rt.sector.goRecipes'], rooms_hour: ['norms', 'rt.sector.goNorms'] }

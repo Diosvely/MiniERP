@@ -526,7 +526,7 @@ begin
         'parts', jsonb_build_object('standard', round(v_rs / v_ru, 2), 'real', v_rr, 'units', v_ru)),
       jsonb_build_object('code', 'drink_cost', 'unit', 'eur', 'value', round(v_dr / v_ru, 2),
         'parts', jsonb_build_object('standard', round(v_ds / v_ru, 2), 'drink', v_dr, 'food', v_rr - v_dr, 'units', v_ru)),
-      jsonb_build_object('code', 'rooms_hour', 'unit', 'rate', 'value', round(v_occ / v_facts.housekeeping_hours, 2),
+      jsonb_build_object('code', 'rooms_hour', 'unit', 'count', 'value', round(v_occ / v_facts.housekeeping_hours, 2),
         'parts', jsonb_build_object('occupied', v_occ, 'hours', v_facts.housekeeping_hours, 'norm', v_norm, 'norm_hours', round(v_occ / v_norm, 2)))));
 end $function$
 ;

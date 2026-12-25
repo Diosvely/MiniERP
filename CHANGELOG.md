@@ -2,6 +2,18 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [1.1.0] - 2026-12-25
+### Añadido
+- **El Balance en 3D** (ADR 0112): botón **«Ver en 3D»** en el Balance de situación. Dos torres de bloques sobre un balancín, con las
+  cifras de la empresa y a la fecha de la pantalla, explicadas en siete pasos: por qué cuadra, qué tiene, quién ha puesto el
+  dinero, de qué está hecho, si gana o pierde, si puede pagar lo de este año y «¿Y si…?».
+  - Cada bloque se puede tocar: dice qué es, cuánto pesa y cómo se llama en el informe.
+  - Las frases cambian con las cifras. Las pérdidas y el patrimonio negativo se ven como un hueco rojo; sin movimientos, lo dice.
+  - «¿Y si…?» hace operaciones de ejemplo en memoria: no guarda nada.
+  - «Pantalla limpia» quita los botones para enseñarlo o grabarlo.
+- Librería nueva: **Three.js** (MIT). Unos 150 KB comprimidos que solo se descargan al pulsar el botón.
+- Pruebas: `tests/balance3d.test.js`. Sin migración: usa `erp.financial_statement`.
+
 ## [1.0.2] - 2026-12-24
 ### Corregido
 - **Asesores Mareta Alta no terminaba de cargarse** («La consulta ha tardado demasiado»). Cargaba dos meses en cada llamada y

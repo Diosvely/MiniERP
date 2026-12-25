@@ -380,6 +380,9 @@ La lista completa de funciones, por áreas. Antes estaba en el README. Volver al
   endeudamiento y una ✕ en las partidas con un saldo imposible.
   Desde la v0.61.2, cada informe enseña, plegadas, **las reglas que sigue** (no compensación, signos, apertura y cierre,
   orden del PGC, fechas de comparación…).
+- **El Balance en 3D** (v1.1.0): el botón **«Ver en 3D»** enseña el mismo Balance como dos torres de bloques y lo explica en siete
+  pasos, con frases que dependen de las cifras. Cada bloque dice qué es y cómo se llama en el informe, y «¿Y si…?» prueba
+  operaciones de ejemplo sin guardar nada.
 - **Estado de flujos de efectivo** por el método **directo** y el **indirecto**, con el cuadre del auditor entre
   los dos (el pago de una factura se clasifica por lo que compró), y una **cascada** que enseña de dónde viene y a dónde va el dinero del año.
 - **Ratios:**

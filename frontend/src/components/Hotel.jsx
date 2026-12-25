@@ -5,8 +5,10 @@ import { money, shortDate } from '../format'
 import { useNotice } from '../notice'
 import { monthLabel } from '../costs'
 import { bundleSplit, stayNights } from '../hotel'
+import { cancelDate } from '../bookings'
 import { canWriteIn, pctText, usePeriod, useRpc } from '../retailKit'
 import { Confirm, Failure, Figure, PeriodBar } from './Retail'
+import { CancelStay } from './Bookings'
 import Loading from './Loading'
 
 // v0.93.0 · HOTEL (ADR 0104): tres pantallas que sirven a cualquier empresa que venda noches, paquetes o que quiera su
@@ -28,6 +30,8 @@ export function HotelStays({ company, readOnly }) {
   const period = usePeriod(company)
   const [reload, setReload] = useState(0)
   const [confirming, setConfirming] = useState(null)
+  const [cancelling, setCancelling] = useState(null)   // v1.7.0
+  const [all, setAll] = useState(false)
   const [busy, setBusy] = useState(false)
   const { data, error, loaded } = useRpc('stay_nights', { p_company: company.id, p_year: period.year, p_month: period.month },
     [company.id, period.year, period.month, reload])
@@ -36,6 +40,8 @@ export function HotelStays({ company, readOnly }) {
   const m = (v) => money(v, language)
   const when = monthLabel(period.year, period.month, language)
   const stays = data?.stays ?? []
+  // v1.7.0 · Un mes tiene decenas de reservas: se ven las primeras y las que aún tienen algo pendiente; el resto, al pedirlo
+  const shown = all ? stays : stays.filter((s, i) => i < 12 || ['reserved', 'in_house'].includes(s.status))
   const canWrite = canWriteIn(company, readOnly)
   const occ = Number(data?.available) > 0 ? Number(data.occupied) / Number(data.available) * 100 : null
   async function run(kind, s) {
@@ -70,6 +76,8 @@ export function HotelStays({ company, readOnly }) {
           <Figure label={t('ht.stays.accrual')} value={`${m(data?.accrued_balance)} €`} help={t('ht.stays.accrualHelp')} />
           <Figure label={t('ht.stays.noShows')} value={String(data?.no_shows?.count ?? 0)}
                   help={t('ht.stays.noShowsHelp').replace('{a}', m(data?.no_shows?.retained))} />
+          {Number(data?.cancelled?.count) > 0 && <Figure label={t('ht.stays.cancelled')} value={t('ht.stays.nightsValue').replace('{n}', intText(data.cancelled.nights, language))}
+                  help={t('ht.stays.cancelledHelp').replace('{r}', m(data.cancelled.refunded)).replace('{k}', m(data.cancelled.retained))} />}
         </div>
         {Number(data?.available) > 0 && <OccupancyBar segments={data.by_segment ?? []} available={Number(data.available)} />}
         <p className="leccion">{t('ht.stays.lesson')}</p>
@@ -78,32 +86,34 @@ export function HotelStays({ company, readOnly }) {
           <div className="tabla-ancha">
             <table className="tabla-costes hotel-estancias">
               <caption>{t('ht.stays.tableCaption').replace('{m}', when)}</caption>
-              <thead><tr><th>{t('ht.col.code')}</th><th>{t('ht.col.segment')}</th><th>{t('ht.col.board')}</th><th>{t('ht.col.in')}</th><th>{t('ht.col.out')}</th>
+              <thead><tr><th>{t('ht.col.code')}</th><th>{t('ht.col.segment')}</th><th>{t('ht.col.board')}</th><th>{t('ht.col.booked')}</th><th>{t('ht.col.in')}</th><th>{t('ht.col.out')}</th>
                 <th className="num">{t('ht.col.rooms')}</th><th className="num">{t('ht.col.nightsMonth')}</th><th className="num">{t('ht.col.price')}</th>
                 <th className="num">{t('ht.col.amount')}</th><th className="num">{t('ht.col.deposit')}</th><th>{t('ht.col.status')}</th>
                 <th className="num">{t('ht.col.accrued')}</th>{canWrite && <th />}</tr></thead>
               <tbody>
-                {stays.map((s) => (
+                {shown.map((s) => (
                   <tr key={s.id} className={s.status === 'no_show' || s.accrued ? 'resaltada' : ''}>
                     <td><span className="codigo">{s.code}</span></td>
                     <td>{t(`ht.segment.${s.segment}`)}</td>
                     <td title={s.bundle}>{language === 'en' && s.bundle_name_en ? s.bundle_name_en : s.bundle_name}</td>
-                    <td>{shortDate(s.check_in)}</td><td>{shortDate(s.check_out)}</td>
+                    <td>{s.booked_on ? shortDate(s.booked_on) : '—'}</td><td>{shortDate(s.check_in)}</td><td>{shortDate(s.check_out)}</td>
                     <td className="num">{s.rooms}</td>
                     <td className="num">{s.nights_month} <small>/ {s.nights}</small></td>
                     <td className="num">{m(s.price)}</td><td className="num">{m(s.amount)}</td>
                     <td className="num">{Number(s.deposit) ? m(s.deposit) : '—'}</td>
-                    <td>{t(`ht.status.${s.status}`)}{s.invoice_no ? <small> · {s.invoice_no}</small> : null}</td>
+                    <td>{t(`ht.status.${s.status}`)}{s.cancellation ? <small> · {t(`ht.cancellation.${s.cancellation}`).replace('{d}', shortDate(s.cancelled_on))}</small> : null}{s.invoice_no ? <small> · {s.invoice_no}</small> : null}</td>
                     <td className="num">{s.accrued ? `${m(s.accrued)}${s.accrual_reversed ? ' ↺' : ''}` : '—'}</td>
                     {canWrite && (
                       <td><div className="acciones-linea">
                         {['reserved', 'in_house'].includes(s.status) && <button type="button" className="secundario" onClick={() => setConfirming({ kind: 'checkout', s })}>{t('ht.stays.checkout')}</button>}
                         {s.status === 'reserved' && <button type="button" className="secundario" onClick={() => setConfirming({ kind: 'noshow', s })}>{t('ht.stays.noShow')}</button>}
+                        {s.status === 'reserved' && <button type="button" className="secundario" onClick={() => setCancelling(s)}>{t('bk.cancel.go')}</button>}
                       </div></td>)}
                   </tr>))}
               </tbody>
             </table>
           </div>)}
+        {(shown.length < stays.length || all) && <div className="fila no-imprimir"><button type="button" className="secundario boton-corto" onClick={() => setAll(!all)}>{t(all ? 'ht.stays.showLess' : 'ht.stays.showAll').replace('{n}', stays.length)}</button></div>}
         <p className="nota-fuente">{t('ht.stays.note')}</p>
         {canWrite && !confirming && <button type="button" className="secundario" onClick={() => setConfirming({ kind: 'monthEnd' })}>{t('ht.stays.monthEnd')}</button>}
         {confirming && (
@@ -113,8 +123,29 @@ export function HotelStays({ company, readOnly }) {
               : confirming.kind === 'noshow' ? t('ht.stays.confirmNoShow').replace('{c}', confirming.s.code).replace('{a}', m(confirming.s.deposit))
                 : t('ht.stays.confirmMonthEnd').replace('{m}', when)} />)}
       </section>
+      {(data?.upcoming ?? []).length > 0 && <Upcoming company={company} rows={data.upcoming} canWrite={canWrite} chosen={cancelling} onChoose={setCancelling} onDone={() => { setCancelling(null); setReload((x) => x + 1) }} />}
       {canWrite && <NewStay company={company} onDone={() => setReload((x) => x + 1)} />}
     </>
+  )
+}
+
+// v1.7.0 · Las reservas que aún no han llegado, sea cual sea el mes: desde su fila se anulan (ADR 0118)
+function Upcoming({ company, rows, canWrite, chosen, onChoose, onDone }) {
+  const { t, language } = useI18n()
+  return (
+    <section className="tarjeta ancho">
+      <h3>{t('ht.upcoming.title')}</h3>
+      <p className="ayuda">{t('ht.upcoming.help')}</p>
+      <ul className="reservas-pendientes">{rows.map((s) => (
+        <li key={s.id}>
+          <div className="reservas-fila">
+            <div><strong>{s.code}</strong> · {s.partner} · {t(`ht.segment.${s.segment}`)}<br />
+              <span className="ayuda">{t('ht.upcoming.line').replace('{i}', shortDate(s.check_in)).replace('{o}', shortDate(s.check_out)).replace('{n}', intText(s.nights, language)).replace('{b}', s.booked_on ? shortDate(s.booked_on) : '—').replace('{d}', money(s.deposit, language))}</span></div>
+            {canWrite && chosen?.id !== s.id && <button type="button" className="secundario boton-corto" onClick={() => onChoose(s)}>{t('bk.cancel.go')}</button>}
+          </div>
+          {canWrite && chosen?.id === s.id && <CancelStay company={company} stay={s} today={cancelDate(s, new Date().toISOString().slice(0, 10))} onDone={onDone} onClose={() => onChoose(null)} />}
+        </li>))}</ul>
+    </section>
   )
 }
 
@@ -144,7 +175,7 @@ function NewStay({ company, onDone }) {
   const notice = useNotice()
   const [bundles, setBundles] = useState([])
   const [partners, setPartners] = useState([])
-  const [f, setF] = useState({ code: '', segment: 'direct', bundle: '', partner: '', in: '', out: '', rooms: '1', price: '', deposit: '', depositDate: '' })
+  const [f, setF] = useState({ code: '', segment: 'direct', bundle: '', partner: '', in: '', out: '', rooms: '1', price: '', deposit: '', depositDate: '', booked: '' })
   const [confirming, setConfirming] = useState(false)
   const [busy, setBusy] = useState(false)
   useEffect(() => {
@@ -166,7 +197,7 @@ function NewStay({ company, onDone }) {
     setBusy(true)
     const { data, error } = await supabase.rpc('save_stay', { p: { company_id: company.id, code: f.code || null, segment: f.segment,
       bundle: f.bundle, partner_id: f.partner, check_in: f.in, check_out: f.out, rooms: Number(f.rooms), price: num(f.price),
-      deposit: num(f.deposit) || 0, deposit_date: num(f.deposit) > 0 ? f.depositDate : null } })
+      deposit: num(f.deposit) || 0, deposit_date: num(f.deposit) > 0 ? f.depositDate : null, booked_on: f.booked || null } })
     setBusy(false); setConfirming(false)
     if (error) return notice.error(error, { company })
     notice.success({ title: t('ht.new.saved').replace('{c}', data.code), lines: [
@@ -185,6 +216,7 @@ function NewStay({ company, onDone }) {
         <label>{t('ht.col.segment')}<select value={f.segment} onChange={set('segment')}>{SEGMENTS.map((s) => <option key={s} value={s}>{t(`ht.segment.${s}`)}</option>)}</select></label>
         <label>{t('ht.col.board')}<select value={f.bundle} onChange={set('bundle')}><option value="">—</option>{bundles.map((b) => <option key={b.code} value={b.code}>{b.code} · {nameOf(b, language)}</option>)}</select></label>
         <label>{t('ht.col.customer')}<select value={f.partner} onChange={set('partner')}><option value="">—</option>{partners.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
+        <label>{t('ht.col.bookedOn')}<input type="date" value={f.booked} max={f.in || undefined} onChange={set('booked')} /></label>
         <label>{t('ht.col.in')}<input type="date" value={f.in} onChange={set('in')} /></label>
         <label>{t('ht.col.out')}<input type="date" value={f.out} onChange={set('out')} /></label>
         <label>{t('ht.col.rooms')}<input inputMode="numeric" value={f.rooms} onChange={set('rooms')} /></label>

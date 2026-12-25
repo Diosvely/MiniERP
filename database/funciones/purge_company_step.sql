@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.purge_company_step · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0072_temporary_companies 0103_treasury_accounts_transfers_advances 0105_bank_reconciliation 0106_bills_portfolio 0110_annual_report_notes 0111_process_costing 0137_errors_estimates_related   →   la vigente es la de 0137_errors_estimates_related
+-- Definida en: 0072_temporary_companies 0103_treasury_accounts_transfers_advances 0105_bank_reconciliation 0106_bills_portfolio 0110_annual_report_notes 0111_process_costing 0137_errors_estimates_related 0143_hotel_bookings_daily_close   →   la vigente es la de 0143_hotel_bookings_daily_close
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.purge_company_step(p_company uuid, p_batch integer DEFAULT 5000)
@@ -47,6 +47,7 @@ begin
   delete from erp.year_closings   where company_id = p_company;
   delete from erp.pro_rata        where company_id = p_company;
   delete from erp.tax_settlements where company_id = p_company;
+  delete from erp.invoice_lines   where company_id = p_company;   -- v1.7.0: antes que las facturas, porque la que descuenta un anticipo apunta a otra
   delete from erp.invoices        where company_id = p_company;   -- sus líneas, en cascada
 
   -- Tanda de asientos (los más recientes primero) + su pareja de anulación

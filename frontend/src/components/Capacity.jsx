@@ -25,6 +25,7 @@ export default function Capacity({ company, readOnly, date }) {
   if (!data.ready) return ['people', 'norms'].includes(data.missing) && (
     <section className="tarjeta ancho">
       <h2>{t('cap.title')}</h2>
+      {(data.need ?? []).map((x) => <p key={x.post}><strong>{t('cap.needHotel').replace('{h}', qty(x.hours, language)).replace('{n}', qty(x.units, language)).replace('{p}', labelOf(x, language))}</strong>{x.real_hours != null && ` ${t('cap.needReal').replace('{r}', qty(x.real_hours, language))}`}</p>)}
       <p>{t(`cap.missing.${data.missing}`)} <Link to={companyPath(company.id, data.missing === 'people' ? 'workforce' : 'norms')}>{t(`cap.go.${data.missing}`)}</Link></p>
     </section>)
   const h = (v) => qty(v, language), x = data.total, unit = t(`cap.unit.${data.unit}`), short = READINGS.some((k) => Number(x[k]?.missing) > 0)

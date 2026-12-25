@@ -2,6 +2,30 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [1.7.0] - 2026-12-25
+### Añadido
+- **Reservas en firme** (ADR 0118), en Comercio y hostelería: cuántas noches del mes que viene ya están reservadas, por canal y por día de
+  llegada, cuántas entran por semana y a cuántas se llegará. Se puede mirar cualquier fecha anterior a las llegadas.
+  - Las proporciones de la previsión son de la empresa y se cambian en la pantalla.
+  - Dice qué hay que preparar: compras de cocina y horas de pisos.
+  - **«Llevar a la operación»** pasa las noches previstas a la capacidad y, si se marca, al plan diario.
+- **Anular una reserva** desde «Estancias»: antes de confirmar se ve si el depósito se devuelve o se retiene, con su IGIC y sus cuentas.
+- **Cierre del día:** estancias, caja y banco, cada uno con su color y su diferencia. También sirve a un comercio.
+- **Ficha del hotel:** estancia media, antelación, tasa de anulación, ocupación en firme y ocupación prevista.
+- **Caso Hotel Cardón Azul:** cada reserva tiene su fecha. Un botón añade siete anulaciones y los cierres del 14 y del 15 de julio.
+- Migración `0143_hotel_bookings_daily_close.sql` y fase 127. Pruebas: `tests/bookings.test.js`.
+
+### Cambiado
+- Las reservas del caso que duraban un mes entero son ahora estancias de pocos días, con las mismas noches, precios y facturas.
+- «Estancias» enseña las primeras del mes y las que tienen algo pendiente; el resto, con un botón.
+- «Cuenta por departamentos» pasa en el menú al grupo «Ficha del sector».
+
+### Corregido
+- Una empresa con un anticipo descontado en una factura no se podía borrar. Pasaba con el hotel.
+- El diagnóstico de Supabase daba por distintas las funciones pegadas sin sus líneas en blanco, aunque hicieran lo mismo.
+- El README decía 139 migraciones (AF-147).
+- El flujo de efectivo en 3D decía «No hay más» y ahora dice «No hay más en este informe» (AF-149).
+
 ## [1.6.0] - 2026-12-25
 ### Añadido
 - **Escandallos** (ADR 0117), en Comercio y hostelería: lo que debería costar una ración, una persona y día, un menú o una pieza, con cantidad,

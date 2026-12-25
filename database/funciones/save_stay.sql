@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.save_stay · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0132_hotel_case 0133_online_store_case   →   la vigente es la de 0133_online_store_case
+-- Definida en: 0132_hotel_case 0133_online_store_case 0143_hotel_bookings_daily_close   →   la vigente es la de 0143_hotel_bookings_daily_close
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.save_stay(p jsonb)
@@ -20,6 +20,7 @@ declare
   v_dep_date date := nullif(btrim(p->>'deposit_date'), '')::date;
   v_seg text := coalesce(nullif(btrim(p->>'segment'), ''), 'direct');
   v_code text := nullif(btrim(p->>'code'), '');
+  v_booked date := nullif(btrim(p->>'booked_on'), '')::date;   -- v1.7.0: el día en que se hizo la reserva
   v_tax text := upper(nullif(btrim(p->>'tax_code'), ''));
   v_bundle erp.bundles; v_partner erp.business_partners; v_fy erp.fiscal_years; v_tt text;
   v_entry uuid; v_id uuid; v_no int; v_dep_inv uuid; v_dep_total numeric := v_dep; v_dep_acc uuid;
@@ -41,6 +42,9 @@ begin
   if v_dep < 0 then raise exception 'The deposit cannot be negative'; end if;
   if v_dep >= v_rooms * (v_out - v_in) * v_price then raise exception 'The deposit must be less than the stay'; end if;
   if v_dep_date is not null and v_dep_date > v_in then raise exception 'The deposit is collected before check-in'; end if;
+  v_booked := coalesce(v_booked, least(v_dep_date, current_date, v_in));
+  if v_booked > v_in then raise exception 'The booking date cannot be after check-in'; end if;
+  if v_booked > v_dep_date then raise exception 'The booking date cannot be after the deposit'; end if;
   perform pg_advisory_xact_lock(hashtext('stays/' || v_company));
   if v_code is null then
     select 'E-' || lpad((count(*) + 1)::text, 4, '0') into v_code from erp.stays where company_id = v_company;
@@ -62,9 +66,9 @@ begin
       'applications', jsonb_build_array(jsonb_build_object('invoice_id', v_dep_inv, 'amount', v_dep_total))));
   end if;
   insert into erp.stays (company_id, code, segment, bundle_id, partner_id, check_in, check_out, rooms, price, tax_code, deposit,
-                         deposit_date, deposit_entry_id, deposit_invoice_id, note)
+                         deposit_date, deposit_entry_id, deposit_invoice_id, note, booked_on)
   values (v_company, v_code, v_seg, v_bundle.id, v_partner.id, v_in, v_out, v_rooms, v_price, v_tax, v_dep, v_dep_date, v_entry, v_dep_inv,
-          nullif(btrim(p->>'note'), ''))
+          nullif(btrim(p->>'note'), ''), v_booked)
   returning id into v_id;
   return jsonb_build_object('id', v_id, 'code', v_code, 'nights', v_rooms * (v_out - v_in), 'amount', v_rooms * (v_out - v_in) * v_price,
     'deposit', v_dep, 'deposit_collected', case when v_dep_inv is null then 0 else v_dep_total end, 'entry_no', v_no);

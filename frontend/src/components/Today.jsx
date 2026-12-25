@@ -111,7 +111,7 @@ function Flash({ company, readOnly, date, engine, onDate }) {
         <ul className="semaforo-resumen">{['red', 'amber', 'green', 'none'].filter((k) => f.lights[k] > 0).map((k) => (
           <li key={k} className={`semaforo ${k}`}><span aria-hidden="true">{ICON[k]}</span> {f.lights[k]} {t(`dd.light.${k}`)}</li>))}</ul>
       </section>
-      {['factory', 'services'].includes(engine) && <Capacity key={date} company={company} readOnly={readOnly} date={date} />}
+      {['factory', 'services', 'hotel'].includes(engine) && <Capacity key={date} company={company} readOnly={readOnly} date={date} />}
       <section className="tarjeta ancho">
         <h2>{t('dd.metricsTitle')}</h2>
         <p className="ayuda">{t('dd.metricsHelp')}</p>
@@ -127,6 +127,7 @@ function Flash({ company, readOnly, date, engine, onDate }) {
         </div>
       </section>
       <Margin data={margin.data} />
+      {['hotel', 'retail'].includes(engine) && <p className="no-imprimir"><Link to={companyPath(company.id, `daily_close/${f.data_date}`)}>{t('cd.goClose').replace('{d}', shortDate(f.data_date))}</Link>{engine === 'hotel' && <> · <Link to={companyPath(company.id, 'bookings')}>{t('bk.go')}</Link></>}</p>}
       {engine === 'factory' && canWriteIn(company, readOnly) && <p className="no-imprimir"><Link to={companyPath(company.id, 'production_report')}>{t('dd.goReport')}</Link></p>}
     </>
   )

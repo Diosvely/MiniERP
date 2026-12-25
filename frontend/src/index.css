@@ -3649,3 +3649,35 @@ button.importe-tipo { position: relative; }
   .tarjeta > .fila:has(> .boton-corto) { flex-wrap: wrap; }
   .respuesta-pedido .salida-tabla small { display: block; }
 }
+
+/* =====================================================================================================================
+   v1.7.0 · RESERVAS EN FIRME Y CIERRE DEL DÍA (ADR 0118)
+   ===================================================================================================================== */
+.reservas-lleno, .reservas-llegadas { margin: 12px 0; }
+.reservas-lleno svg { display: block; width: 100%; height: 26px; border-radius: 6px; }
+.reservas-lleno figcaption, .reservas-llegadas figcaption { margin-top: 6px; }
+.reservas-firme { fill: var(--primario); background: var(--primario); }
+.reservas-falta { fill: color-mix(in srgb, var(--primario) 42%, var(--tarjeta)); background: color-mix(in srgb, var(--primario) 42%, var(--tarjeta)); }
+.reservas-libre { fill: color-mix(in srgb, var(--borde) 70%, var(--tarjeta)); background: color-mix(in srgb, var(--borde) 70%, var(--tarjeta)); }
+.reservas-llegadas { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 8px; }
+.reservas-llegadas svg { display: block; width: 100%; height: 190px; border-bottom: 1px solid var(--borde); }
+.reservas-eje { display: flex; flex-direction: column; justify-content: space-between; text-align: right; font-size: .75rem; color: var(--suave); font-variant-numeric: tabular-nums; }
+.reservas-dias { grid-column: 2; display: flex; font-size: .75rem; color: var(--suave); }
+.reservas-dias span { flex: 1 1 0; width: 0; display: flex; justify-content: center; }
+.reservas-llegadas figcaption { grid-column: 1 / -1; }
+.reservas-canales { max-width: 760px; }
+.reservas-canales td { white-space: nowrap; }
+.reservas-operacion { display: grid; gap: 8px; }
+.reservas-operacion .casilla { display: flex; flex-direction: row; align-items: flex-start; gap: 8px; }
+.reservas-operacion .casilla input { width: auto; flex: none; margin-top: 3px; }
+.reservas-pendientes { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.reservas-pendientes > li { display: block; border-top: 1px solid var(--borde); padding: 10px 0 0; }
+.reservas-fila { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; }
+.reservas-anular h3, .reservas-anular p { margin: 0; }
+.reservas-anular label { justify-items: start; max-width: 220px; }
+.reservas-anular .salida-tabla { max-width: 460px; }
+@media (max-width: 640px) {
+  .reservas-canales .no-movil { display: none; }
+  .reservas-canales thead th { white-space: normal; vertical-align: bottom; }
+  .reservas-canales th, .reservas-canales td { padding-left: 2px; padding-right: 2px; }
+}

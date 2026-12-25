@@ -1,6 +1,6 @@
 # Funciones del esquema erp (versión vigente)
 
-Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0142`.
+Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0143`.
 No se edita a mano: el código fuente son las migraciones. Esto es para **estudiar** cada función en su forma
 actual sin rastrear sus redefiniciones.
 
@@ -9,7 +9,7 @@ actual sin rastrear sus redefiniciones.
 - **Tipo:** *invoker* (se ejecuta con los permisos de quien llama: manda la RLS), *security definer* (con los del
   dueño: comprueba ella misma los permisos) o *trigger*.
 
-879 funciones.
+897 funciones.
 
 | Función | Versiones | Vigente en | Tipo |
 |---|---|---|---|
@@ -30,7 +30,7 @@ actual sin rastrear sus redefiniciones.
 | [`adjust_post`](adjust_post.sql) | 1 | 0043_year_end_adjustments | security definer |
 | [`adjust_reverse`](adjust_reverse.sql) | 1 | 0043_year_end_adjustments | security definer |
 | [`advance_account_ok`](advance_account_ok.sql) | 1 | 0105_bank_reconciliation | invoker |
-| [`advance_pending`](advance_pending.sql) | 2 | 0133_online_store_case | invoker |
+| [`advance_pending`](advance_pending.sql) | 3 | 0143_hotel_bookings_daily_close | invoker |
 | [`advisory_case_data`](advisory_case_data.sql) | 1 | 0135_advisory_case | invoker |
 | [`advisory_case_hours`](advisory_case_hours.sql) | 1 | 0135_advisory_case | security definer |
 | [`advisory_case_mareta`](advisory_case_mareta.sql) | 2 | 0141_shorter_case_loads | security definer |
@@ -82,6 +82,9 @@ actual sin rastrear sus redefiniciones.
 | [`bill_unpaid`](bill_unpaid.sql) | 3 | 0127_closing_cleanup | security definer |
 | [`bill_unpaid_account`](bill_unpaid_account.sql) | 1 | 0127_closing_cleanup | security definer |
 | [`bills_risk`](bills_risk.sql) | 1 | 0107_bills_discount_factoring | security definer |
+| [`booking_curve_at`](booking_curve_at.sql) | 1 | 0143_hotel_bookings_daily_close | security definer |
+| [`booking_forecast`](booking_forecast.sql) | 1 | 0143_hotel_bookings_daily_close | invoker |
+| [`booking_screen`](booking_screen.sql) | 1 | 0143_hotel_bookings_daily_close | security definer |
 | [`budget_at`](budget_at.sql) | 1 | 0136_budget_engines | invoker |
 | [`budget_balance`](budget_balance.sql) | 1 | 0136_budget_engines | security definer |
 | [`budget_build`](budget_build.sql) | 1 | 0136_budget_engines | security definer |
@@ -152,8 +155,8 @@ actual sin rastrear sus redefiniciones.
 | [`capacity_balance`](capacity_balance.sql) | 1 | 0139_workforce_capacity | security definer |
 | [`capacity_case_mareta`](capacity_case_mareta.sql) | 1 | 0139_workforce_capacity | security definer |
 | [`capacity_case_salsas`](capacity_case_salsas.sql) | 1 | 0139_workforce_capacity | security definer |
-| [`capacity_core`](capacity_core.sql) | 1 | 0139_workforce_capacity | security definer |
-| [`capacity_load`](capacity_load.sql) | 1 | 0139_workforce_capacity | security definer |
+| [`capacity_core`](capacity_core.sql) | 2 | 0143_hotel_bookings_daily_close | security definer |
+| [`capacity_load`](capacity_load.sql) | 2 | 0143_hotel_bookings_daily_close | security definer |
 | [`capacity_loss`](capacity_loss.sql) | 1 | 0139_workforce_capacity | invoker |
 | [`capacity_options`](capacity_options.sql) | 1 | 0139_workforce_capacity | security definer |
 | [`capacity_over_norm`](capacity_over_norm.sql) | 1 | 0139_workforce_capacity | invoker |
@@ -277,6 +280,7 @@ actual sin rastrear sus redefiniciones.
 | [`create_provision`](create_provision.sql) | 1 | 0045_provisions | security definer |
 | [`create_synthetic_company`](create_synthetic_company.sql) | 2 | 0087_synthetic_batches | invoker |
 | [`cycle_accounts`](cycle_accounts.sql) | 1 | 0109_horizontal_cycle_nof | security definer |
+| [`daily_close`](daily_close.sql) | 1 | 0143_hotel_bookings_daily_close | security definer |
 | [`daily_flash`](daily_flash.sql) | 1 | 0138_daily_flash | security definer |
 | [`daily_plan`](daily_plan.sql) | 1 | 0138_daily_flash | security definer |
 | [`daily_sales_month`](daily_sales_month.sql) | 2 | 0133_online_store_case | security definer |
@@ -303,6 +307,7 @@ actual sin rastrear sus redefiniciones.
 | [`delete_company_step`](delete_company_step.sql) | 12 | 0072_temporary_companies | security definer |
 | [`delete_draft`](delete_draft.sql) | 1 | 0070_entries_screen | security definer |
 | [`delete_forecast_item`](delete_forecast_item.sql) | 1 | 0104_treasury_forecast | security definer |
+| [`delete_operation_forecast`](delete_operation_forecast.sql) | 1 | 0143_hotel_bookings_daily_close | security definer |
 | [`delete_order_request`](delete_order_request.sql) | 1 | 0142_recipes_accept_order | security definer |
 | [`delete_production_report`](delete_production_report.sql) | 1 | 0138_daily_flash | security definer |
 | [`delete_productivity_norm`](delete_productivity_norm.sql) | 1 | 0139_workforce_capacity | security definer |
@@ -322,7 +327,7 @@ actual sin rastrear sus redefiniciones.
 | [`ensure_tax_account`](ensure_tax_account.sql) | 1 | 0010_tax_setup | invoker |
 | [`entries_list`](entries_list.sql) | 1 | 0070_entries_screen | security definer |
 | [`entry_controlled_lines`](entry_controlled_lines.sql) | 1 | 0036_controlled_accounts | invoker |
-| [`entry_is_manual`](entry_is_manual.sql) | 24 | 0137_errors_estimates_related | security definer |
+| [`entry_is_manual`](entry_is_manual.sql) | 25 | 0143_hotel_bookings_daily_close | security definer |
 | [`entry_source`](entry_source.sql) | 3 | 0112_process_costing_wip | security definer |
 | [`entry_tutor_context`](entry_tutor_context.sql) | 3 | 0033_withholding_rules | security definer |
 | [`equity_bal`](equity_bal.sql) | 2 | 0061_equity_integration | invoker |
@@ -381,7 +386,7 @@ actual sin rastrear sus redefiniciones.
 | [`financial_statement`](financial_statement.sql) | 4 | 0089_balance_models | invoker |
 | [`fiscal_year_company`](fiscal_year_company.sql) | 2 | 0085_permissions_ownership | security definer |
 | [`flash_cascade`](flash_cascade.sql) | 1 | 0138_daily_flash | security definer |
-| [`flash_case_fill`](flash_case_fill.sql) | 3 | 0142_recipes_accept_order | security definer |
+| [`flash_case_fill`](flash_case_fill.sql) | 4 | 0143_hotel_bookings_daily_close | security definer |
 | [`flash_case_plan`](flash_case_plan.sql) | 1 | 0138_daily_flash | invoker |
 | [`flash_case_salsas`](flash_case_salsas.sql) | 1 | 0138_daily_flash | security definer |
 | [`flash_case_setup`](flash_case_setup.sql) | 1 | 0138_daily_flash | security definer |
@@ -395,7 +400,7 @@ actual sin rastrear sus redefiniciones.
 | [`flash_hotel`](flash_hotel.sql) | 1 | 0138_daily_flash | security definer |
 | [`flash_light`](flash_light.sql) | 1 | 0138_daily_flash | invoker |
 | [`flash_margin_forecast`](flash_margin_forecast.sql) | 1 | 0138_daily_flash | security definer |
-| [`flash_model_lines`](flash_model_lines.sql) | 1 | 0138_daily_flash | security definer |
+| [`flash_model_lines`](flash_model_lines.sql) | 2 | 0143_hotel_bookings_daily_close | security definer |
 | [`flash_online`](flash_online.sql) | 1 | 0138_daily_flash | security definer |
 | [`flash_pace`](flash_pace.sql) | 1 | 0138_daily_flash | invoker |
 | [`flash_retail`](flash_retail.sql) | 1 | 0138_daily_flash | security definer |
@@ -415,6 +420,7 @@ actual sin rastrear sus redefiniciones.
 | [`forecast_scenarios`](forecast_scenarios.sql) | 1 | 0126_forecast_accuracy | security definer |
 | [`forecast_snapshots`](forecast_snapshots.sql) | 2 | 0126_forecast_accuracy | security definer |
 | [`forecast_split`](forecast_split.sql) | 1 | 0104_treasury_forecast | security definer |
+| [`forecast_to_operations`](forecast_to_operations.sql) | 1 | 0143_hotel_bookings_daily_close | security definer |
 | [`forecast_zoom`](forecast_zoom.sql) | 1 | 0125_management_forecast | security definer |
 | [`form_347`](form_347.sql) | 3 | 0133_online_store_case | invoker |
 | [`form_349`](form_349.sql) | 1 | 0052_forms_347_349 | invoker |
@@ -469,11 +475,14 @@ actual sin rastrear sus redefiniciones.
 | [`grant_year_end_preview`](grant_year_end_preview.sql) | 1 | 0064_grants | security definer |
 | [`home_kpis`](home_kpis.sql) | 2 | 0078_company_isolation | security definer |
 | [`hotel_case_blocks`](hotel_case_blocks.sql) | 1 | 0132_hotel_case | security definer |
+| [`hotel_case_bookings`](hotel_case_bookings.sql) | 1 | 0143_hotel_bookings_daily_close | security definer |
 | [`hotel_case_cardon`](hotel_case_cardon.sql) | 1 | 0132_hotel_case | security definer |
 | [`hotel_case_data`](hotel_case_data.sql) | 1 | 0132_hotel_case | invoker |
-| [`hotel_case_month`](hotel_case_month.sql) | 1 | 0132_hotel_case | security definer |
+| [`hotel_case_month`](hotel_case_month.sql) | 2 | 0143_hotel_bookings_daily_close | security definer |
 | [`hotel_case_nights`](hotel_case_nights.sql) | 1 | 0132_hotel_case | invoker |
-| [`hotel_kpis`](hotel_kpis.sql) | 2 | 0142_recipes_accept_order | security definer |
+| [`hotel_front_case`](hotel_front_case.sql) | 1 | 0143_hotel_bookings_daily_close | security definer |
+| [`hotel_front_state`](hotel_front_state.sql) | 1 | 0143_hotel_bookings_daily_close | security definer |
+| [`hotel_kpis`](hotel_kpis.sql) | 3 | 0143_hotel_bookings_daily_close | security definer |
 | [`hotel_month_nights`](hotel_month_nights.sql) | 1 | 0132_hotel_case | invoker |
 | [`hour_cost`](hour_cost.sql) | 1 | 0135_advisory_case | invoker |
 | [`hours_bill_split`](hours_bill_split.sql) | 1 | 0135_advisory_case | invoker |
@@ -551,6 +560,7 @@ actual sin rastrear sus redefiniciones.
 | [`net_turnover`](net_turnover.sql) | 1 | 0057_corporate_tax | invoker |
 | [`next_subaccount_no`](next_subaccount_no.sql) | 1 | 0025_entry_tutor | invoker |
 | [`normalize_tax_id`](normalize_tax_id.sql) | 1 | 0009_partners | invoker |
+| [`on_the_books`](on_the_books.sql) | 1 | 0143_hotel_bookings_daily_close | security definer |
 | [`onerous_prefix`](onerous_prefix.sql) | 1 | 0134_construction_case | invoker |
 | [`online_case_data`](online_case_data.sql) | 1 | 0133_online_store_case | invoker |
 | [`online_case_malpais`](online_case_malpais.sql) | 1 | 0133_online_store_case | security definer |
@@ -595,6 +605,7 @@ actual sin rastrear sus redefiniciones.
 | [`pending_advances`](pending_advances.sql) | 1 | 0103_treasury_accounts_transfers_advances | invoker |
 | [`personnel_drilldown`](personnel_drilldown.sql) | 2 | 0118_payroll_termination | security definer |
 | [`pgc_account_problem`](pgc_account_problem.sql) | 1 | 0056_grader_fixes | invoker |
+| [`plan_nights`](plan_nights.sql) | 1 | 0143_hotel_bookings_daily_close | security definer |
 | [`post_bank_line`](post_bank_line.sql) | 2 | 0107_bills_discount_factoring | security definer |
 | [`post_cash_transfer`](post_cash_transfer.sql) | 1 | 0103_treasury_accounts_transfers_advances | security definer |
 | [`post_closing_entry`](post_closing_entry.sql) | 1 | 0017_year_closing | invoker |
@@ -631,7 +642,7 @@ actual sin rastrear sus redefiniciones.
 | [`provision_balance`](provision_balance.sql) | 1 | 0045_provisions | invoker |
 | [`provision_post`](provision_post.sql) | 1 | 0045_provisions | security definer |
 | [`provision_prefix`](provision_prefix.sql) | 1 | 0045_provisions | invoker |
-| [`purge_company_step`](purge_company_step.sql) | 7 | 0137_errors_estimates_related | security definer |
+| [`purge_company_step`](purge_company_step.sql) | 8 | 0143_hotel_bookings_daily_close | security definer |
 | [`quality_card`](quality_card.sql) | 1 | 0084_quality_dashboard | invoker |
 | [`quality_checks`](quality_checks.sql) | 1 | 0084_quality_dashboard | invoker |
 | [`quarter_end`](quarter_end.sql) | 1 | 0012_tax_settlement | invoker |
@@ -690,13 +701,14 @@ actual sin rastrear sus redefiniciones.
 | [`reverse_impairment`](reverse_impairment.sql) | 1 | 0043_year_end_adjustments | security definer |
 | [`revise_provision`](revise_provision.sql) | 1 | 0045_provisions | security definer |
 | [`revoke_company_access`](revoke_company_access.sql) | 2 | 0085_permissions_ownership | security definer |
-| [`run_audit_checks`](run_audit_checks.sql) | 23 | 0137_errors_estimates_related | security definer |
+| [`run_audit_checks`](run_audit_checks.sql) | 24 | 0143_hotel_bookings_daily_close | security definer |
 | [`run_payroll`](run_payroll.sql) | 4 | 0118_payroll_termination | security definer |
 | [`run_recurring`](run_recurring.sql) | 1 | 0135_advisory_case | security definer |
 | [`save_abc_activities`](save_abc_activities.sql) | 1 | 0122_activity_based_costing | security definer |
 | [`save_abc_usage`](save_abc_usage.sql) | 1 | 0122_activity_based_costing | security definer |
 | [`save_agreement`](save_agreement.sql) | 2 | 0117_payroll_irpf | security definer |
 | [`save_availability`](save_availability.sql) | 1 | 0139_workforce_capacity | security definer |
+| [`save_booking_curve`](save_booking_curve.sql) | 1 | 0143_hotel_bookings_daily_close | security definer |
 | [`save_budget`](save_budget.sql) | 1 | 0115_budget | security definer |
 | [`save_budget_cash_opening`](save_budget_cash_opening.sql) | 1 | 0124_master_budget | security definer |
 | [`save_budget_cash_rules`](save_budget_cash_rules.sql) | 2 | 0125_management_forecast | security definer |
@@ -711,6 +723,7 @@ actual sin rastrear sus redefiniciones.
 | [`save_cost_setup`](save_cost_setup.sql) | 3 | 0113_standard_costing | security definer |
 | [`save_cost_standards`](save_cost_standards.sql) | 1 | 0113_standard_costing | security definer |
 | [`save_customer_order`](save_customer_order.sql) | 1 | 0125_management_forecast | security definer |
+| [`save_daily_close`](save_daily_close.sql) | 1 | 0143_hotel_bookings_daily_close | security definer |
 | [`save_department`](save_department.sql) | 1 | 0132_hotel_case | security definer |
 | [`save_draft`](save_draft.sql) | 1 | 0070_entries_screen | security definer |
 | [`save_employee`](save_employee.sql) | 3 | 0117_payroll_irpf | security definer |
@@ -725,6 +738,7 @@ actual sin rastrear sus redefiniciones.
 | [`save_irpf_opening`](save_irpf_opening.sql) | 1 | 0117_payroll_irpf | security definer |
 | [`save_material`](save_material.sql) | 1 | 0120_stock_kardex | security definer |
 | [`save_memory_note`](save_memory_note.sql) | 1 | 0110_annual_report_notes | security definer |
+| [`save_operation_forecast`](save_operation_forecast.sql) | 1 | 0143_hotel_bookings_daily_close | security definer |
 | [`save_order_month_costs`](save_order_month_costs.sql) | 1 | 0121_job_order_costing | security definer |
 | [`save_order_request`](save_order_request.sql) | 1 | 0142_recipes_accept_order | security definer |
 | [`save_overhead_rate`](save_overhead_rate.sql) | 1 | 0121_job_order_costing | security definer |
@@ -741,7 +755,8 @@ actual sin rastrear sus redefiniciones.
 | [`save_service_job`](save_service_job.sql) | 1 | 0135_advisory_case | security definer |
 | [`save_service_staff`](save_service_staff.sql) | 1 | 0135_advisory_case | security definer |
 | [`save_statement`](save_statement.sql) | 1 | 0105_bank_reconciliation | security definer |
-| [`save_stay`](save_stay.sql) | 2 | 0133_online_store_case | security definer |
+| [`save_stay`](save_stay.sql) | 3 | 0143_hotel_bookings_daily_close | security definer |
+| [`save_stay_policy`](save_stay_policy.sql) | 1 | 0143_hotel_bookings_daily_close | security definer |
 | [`save_stock_settings`](save_stock_settings.sql) | 1 | 0120_stock_kardex | security definer |
 | [`save_timesheet`](save_timesheet.sql) | 1 | 0135_advisory_case | security definer |
 | [`save_work_order`](save_work_order.sql) | 1 | 0121_job_order_costing | security definer |
@@ -766,11 +781,14 @@ actual sin rastrear sus redefiniciones.
 | [`start_accounting`](start_accounting.sql) | 1 | 0069_monthly_accounting | security definer |
 | [`statement_ledger`](statement_ledger.sql) | 1 | 0105_bank_reconciliation | security definer |
 | [`statement_opening`](statement_opening.sql) | 1 | 0105_bank_reconciliation | security definer |
+| [`stay_cancel`](stay_cancel.sql) | 1 | 0143_hotel_bookings_daily_close | security definer |
+| [`stay_cancel_preview`](stay_cancel_preview.sql) | 1 | 0143_hotel_bookings_daily_close | security definer |
 | [`stay_checkout`](stay_checkout.sql) | 2 | 0133_online_store_case | security definer |
 | [`stay_month_end`](stay_month_end.sql) | 1 | 0132_hotel_case | security definer |
-| [`stay_nights`](stay_nights.sql) | 1 | 0132_hotel_case | security definer |
+| [`stay_nights`](stay_nights.sql) | 2 | 0143_hotel_bookings_daily_close | security definer |
 | [`stay_nights_in`](stay_nights_in.sql) | 1 | 0132_hotel_case | invoker |
 | [`stay_no_show`](stay_no_show.sql) | 1 | 0132_hotel_case | security definer |
+| [`stay_policy_of`](stay_policy_of.sql) | 1 | 0143_hotel_bookings_daily_close | security definer |
 | [`stock_active`](stock_active.sql) | 1 | 0120_stock_kardex | security definer |
 | [`stock_case_salsas_may`](stock_case_salsas_may.sql) | 1 | 0120_stock_kardex | security definer |
 | [`stock_check_move`](stock_check_move.sql) | 1 | 0120_stock_kardex | security definer |

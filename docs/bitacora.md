@@ -2414,6 +2414,13 @@ portada; el glosario, el README y once ADR.
   y si van dos seguidos, uno hacia cada lado. La regla está en `flowLabels` (nomina.js), con su prueba.
 - **Lo aprendido:** un umbral en % no basta en el móvil: 9 % de una barra de 340 px son 30 px, menos que «574,41».
 
+## 2026-12-25 · v1.2.0 · La cuenta de resultados en 3D
+- **Por qué:** el Balance en 3D gustó y Diosvely pidió seguir con la cuenta de resultados, para entenderla, estudiarla y grabarla.
+- **Qué se hizo:** la escalera de las ventas al resultado y sus tres mandos (ADR 0113). Sin migración.
+- **Lo aprendido:** una cuenta puede bajar de cero a mitad de camino y acabar en beneficio: la imprenta, por la variación de existencias.
+  Por eso la línea de cero depende de todo el recorrido y no solo del resultado. Al pasar lo común del Balance a piezas compartidas,
+  comparar las capturas de antes y después píxel a píxel confirmó que no cambiaba nada.
+
 ## 2026-12-25 · v1.1.0 · El Balance en 3D
 - **Por qué:** el Balance se lee bien si ya sabes leerlo. Diosvely quería que quien no lo entienda pueda verlo explicado con los datos
   de su empresa, y usarlo él para estudiar y grabar vídeos.

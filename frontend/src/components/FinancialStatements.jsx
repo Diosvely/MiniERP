@@ -24,7 +24,9 @@ import Link from './Link'
 import Sources from './Sources'
 import { BALANCE_MODELS, modelFor, modelSource, readModel, saveModel } from '../balanceModels'
 
-const Balance3D = lazy(() => import('./Balance3D'))   // v1.1.0 · la maqueta pesa: solo se descarga al pulsar «Ver en 3D»
+// v1.1.0 · las maquetas pesan: solo se descargan al pulsar «Ver en 3D»
+const Balance3D = lazy(() => import('./Balance3D'))
+const Income3D = lazy(() => import('./Income3D'))   // v1.2.0
 
 // Balance de situación y Cuenta de Pérdidas y Ganancias (modelo PYMES del PGC)
 //   statement: 'balance' | 'pyg' · columnas ejercicio actual y anterior, como en las cuentas anuales
@@ -64,7 +66,7 @@ export default function FinancialStatements({ company, statement }) {
   const comp = statement === 'balance' && compare === 'comp'
   const opening = statement === 'balance' && compare === 'opening'   // v0.64.2
   const [ratios, setRatios] = useState([])
-  const [in3d, setIn3d] = useState(false)   // v1.1.0: el mismo Balance explicado en 3D (ADR 0112)
+  const [in3d, setIn3d] = useState(false)   // v1.1.0: el mismo informe explicado en 3D (ADR 0112 y 0113)
   const chooseModel = (code) => { setChosen(code); saveModel(code) }
 
   useEffect(() => {
@@ -194,6 +196,7 @@ export default function FinancialStatements({ company, statement }) {
   const pygx = statement === 'pyg' && hasPrev && !comp
   const shares = pygx ? salesShares(rows) : {}
   const sharePct = (x) => (x == null ? '' : `${x < -0.0005 ? '−' : ''}${Math.abs(x * 100).toLocaleString(language === 'en' ? 'en-GB' : 'es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} %`)
+  const View3D = statement === 'balance' ? Balance3D : Income3D
   const EFFECT = { up: '▲', down: '▼', same: '' }
 
   return (
@@ -201,14 +204,12 @@ export default function FinancialStatements({ company, statement }) {
       <div className="titulo-informe">
         <h2>{statement === 'balance' ? t('balanceSheet') : t('incomeStatement')}</h2>
         {rows.length > 0 && <ReportActions onExcel={exportExcel} info={`${sim ? `${t('sim.prefix')} · ` : ''}${company.name} · ${filters}`}>
-          {statement === 'balance' && (
-            <button type="button" title={t('b3d.openHint')} onClick={() => setIn3d(true)}><Box {...ICON} /> {t('b3d.open')}</button>
-          )}
+          <button type="button" title={t(statement === 'balance' ? 'b3d.openHint' : 'p3d.openHint')} onClick={() => setIn3d(true)}><Box {...ICON} /> {t('b3d.open')}</button>
         </ReportActions>}
       </div>
       {in3d && (
         <Suspense fallback={<p className="ayuda" role="status">{t('b3d.loading')}</p>}>
-          <Balance3D company={company} year={year} toDate={toDate} drafts={sim} onClose={() => setIn3d(false)} />
+          <View3D company={company} year={year} toDate={toDate} drafts={sim} onClose={() => setIn3d(false)} />
         </Suspense>
       )}
       {statement === 'balance' && (

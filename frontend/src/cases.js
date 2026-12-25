@@ -2,6 +2,8 @@
 // en una empresa nueva con las funciones de cada módulo (erp.create_case_company, 0067) y compara al céntimo con las
 // cifras calculadas a mano (erp.case_compare). Aquí, lo que la pantalla necesita para ordenarlo y nombrarlo.
 
+import { isTimeout } from './synthetic'
+
 // Modos de carga: «completo» (con el cierre hecho) o «hasta el cierre» (el cierre lo hace quien estudia)
 export const MODES = ['full', 'until_closing']
 
@@ -75,4 +77,12 @@ export function exportRows(rows, t, language, year) {
     group: t(`cs.kind.${r.kind}`), code: r.code, label: rowLabel(r, t, language, year),
     expected: r.expected, actual: r.actual, difference: r.difference, status: t(`cs.status.${r.status}`),
   }))
+}
+
+// v1.0.2 · La siguiente tanda de un caso largo: la más corta (p_months = 0). Si la base de datos tarda demasiado, esa tanda
+// no ha guardado nada, así que se repite una vez antes de avisar
+export async function continueCase(rpc, company) {
+  const step = () => rpc('case_continue', { p_company: company, p_months: 0 })
+  const r = await step()
+  return isTimeout(r.error) ? step() : r
 }

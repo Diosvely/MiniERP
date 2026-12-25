@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.advisory_case_mareta · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0135_advisory_case   →   la vigente es la de 0135_advisory_case
+-- Definida en: 0135_advisory_case 0141_shorter_case_loads   →   la vigente es la de 0141_shorter_case_loads
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.advisory_case_mareta(e uuid, p_mode text)
@@ -88,9 +88,8 @@ begin
   perform erp.retail_case_mark(e, 1, 0);
   perform erp.save_business_facts(jsonb_build_object('company_id', e, 'year', 2026, 'template', 'advisory'));
 
-  -- Enero, ahora; el resto, por meses (erp.case_continue)
-  perform erp.advisory_case_month(e, 1, p_mode);
-  insert into erp.case_loads (company_id, case_key, mode, next_month) values (e, 'mareta_alta', p_mode, 2)
-  on conflict (company_id) do update set case_key = excluded.case_key, next_month = 2, mode = excluded.mode, updated_at = now();
+  -- v1.0.2: el año entero, enero incluido, por tandas (erp.case_continue); aquí, solo la preparación
+  insert into erp.case_loads (company_id, case_key, mode, next_month) values (e, 'mareta_alta', p_mode, 1)
+  on conflict (company_id) do update set case_key = excluded.case_key, next_month = 1, mode = excluded.mode, updated_at = now();
 end $function$
 ;

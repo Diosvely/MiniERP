@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { counts, entryList, entrySection, exportRows, groupCompare, overall, progress, rowLabel, screenOf } from '../src/cases'
+import { continueCase, counts, entryList, entrySection, exportRows, groupCompare, overall, progress, rowLabel, screenOf } from '../src/cases'
 import { friendlyError } from '../src/errors'
 import es from '../src/i18n/es.js'
 import en from '../src/i18n/en.js'
@@ -77,5 +77,28 @@ describe('casos completos · textos y errores', () => {
     const screens = new Set([...sql.matchAll(/'(\w+)', (?:null|'\w+')\)[,;]/g)].map((m) => m[1]))
     expect(screens.size).toBeGreaterThanOrEqual(8)
     for (const s of screens) expect(es.nav[s]?.label, s).toBeTruthy()
+  })
+})
+
+// v1.0.2 · la base de datos corta cada llamada a los pocos segundos: tandas cortas y un segundo intento
+describe('casos largos · la siguiente tanda', () => {
+  const late = { data: null, error: { code: '57014', message: 'canceling statement due to statement timeout' } }
+  const fake = (...answers) => { const calls = []; return { calls, rpc: async (name, args) => { calls.push([name, args]); return answers.shift() } } }
+  it('pide la más corta y, si tarda demasiado, la repite una vez', async () => {
+    const ok = { data: { left: 11 }, error: null }
+    const a = fake(ok)
+    expect(await continueCase(a.rpc, 'E')).toBe(ok)
+    expect(a.calls).toEqual([['case_continue', { p_company: 'E', p_months: 0 }]])
+    const b = fake(late, ok)
+    expect(await continueCase(b.rpc, 'E')).toBe(ok)
+    expect(b.calls).toHaveLength(2)
+  })
+  it('no insiste más, ni repite otros errores', async () => {
+    const a = fake(late, late)
+    expect(await continueCase(a.rpc, 'E')).toBe(late)
+    expect(a.calls).toHaveLength(2)
+    const b = fake({ data: null, error: { message: 'No permission' } })
+    expect((await continueCase(b.rpc, 'E')).error.message).toBe('No permission')
+    expect(b.calls).toHaveLength(1)
   })
 })

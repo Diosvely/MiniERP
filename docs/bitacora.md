@@ -2414,6 +2414,15 @@ portada; el glosario, el README y once ADR.
   y si van dos seguidos, uno hacia cada lado. La regla está en `flowLabels` (nomina.js), con su prueba.
 - **Lo aprendido:** un umbral en % no basta en el móvil: 9 % de una barra de 340 px son 30 px, menos que «574,41».
 
+## 2026-12-24 · v1.0.2 · La asesoría, en tandas más cortas
+
+- **Por qué:** a Diosvely le salía «La consulta ha tardado demasiado» al crear Asesores Mareta Alta.
+- **Qué se hizo:** la migración 0141 deja la creación de la empresa sin enero, parte cada mes en dos y busca las facturas de un cobro
+  por su índice. La web pide siempre la tanda más corta y repite una vez la que se pase de tiempo.
+- **Lo aprendido:** el ordenador de las pruebas es bastante más rápido que la base de datos de la web, así que «aquí tarda dos
+  segundos» no es estar lejos del tope. Con las tandas nuevas, la llamada más larga de la asesoría baja en local de 2,7 a 0,65 s.
+- **Pendiente:** crear Salsas Laurisilva sigue siendo una sola llamada de más de un segundo en local. Partirla toca 21 pruebas.
+
 ## 2026-12-24 · v1.0.1 · Los casos que no se cargaban desde la web
 
 - **Por qué:** Diosvely no podía cargar el supermercado ni otros casos: salía «DELETE requires a WHERE clause».

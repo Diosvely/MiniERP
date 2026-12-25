@@ -1,6 +1,6 @@
 # Funciones del esquema erp (versión vigente)
 
-Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0140`.
+Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0141`.
 No se edita a mano: el código fuente son las migraciones. Esto es para **estudiar** cada función en su forma
 actual sin rastrear sus redefiniciones.
 
@@ -30,7 +30,7 @@ actual sin rastrear sus redefiniciones.
 | [`advance_pending`](advance_pending.sql) | 2 | 0133_online_store_case | invoker |
 | [`advisory_case_data`](advisory_case_data.sql) | 1 | 0135_advisory_case | invoker |
 | [`advisory_case_hours`](advisory_case_hours.sql) | 1 | 0135_advisory_case | security definer |
-| [`advisory_case_mareta`](advisory_case_mareta.sql) | 1 | 0135_advisory_case | security definer |
+| [`advisory_case_mareta`](advisory_case_mareta.sql) | 2 | 0141_shorter_case_loads | security definer |
 | [`advisory_case_month`](advisory_case_month.sql) | 2 | 0139_workforce_capacity | security definer |
 | [`advisory_kpis`](advisory_kpis.sql) | 1 | 0135_advisory_case | security definer |
 | [`af2_case_salsas`](af2_case_salsas.sql) | 2 | 0130_foreign_currency | security definer |
@@ -166,7 +166,7 @@ actual sin rastrear sus redefiniciones.
 | [`card_fee`](card_fee.sql) | 1 | 0131_retail_case | invoker |
 | [`case_balance`](case_balance.sql) | 1 | 0066_complete_case | invoker |
 | [`case_compare`](case_compare.sql) | 3 | 0068_case_labels | invoker |
-| [`case_continue`](case_continue.sql) | 7 | 0137_errors_estimates_related | security definer |
+| [`case_continue`](case_continue.sql) | 8 | 0141_shorter_case_loads | security definer |
 | [`case_entry`](case_entry.sql) | 1 | 0066_complete_case | invoker |
 | [`case_invoice`](case_invoice.sql) | 1 | 0066_complete_case | invoker |
 | [`case_mark`](case_mark.sql) | 1 | 0067_case_screen | security definer |
@@ -601,7 +601,7 @@ actual sin rastrear sus redefiniciones.
 | [`post_invoice`](post_invoice.sql) | 12 | 0137_errors_estimates_related | invoker |
 | [`post_order_hours`](post_order_hours.sql) | 1 | 0121_job_order_costing | security definer |
 | [`post_outlay`](post_outlay.sql) | 1 | 0135_advisory_case | security definer |
-| [`post_payment`](post_payment.sql) | 3 | 0130_foreign_currency | security definer |
+| [`post_payment`](post_payment.sql) | 4 | 0141_shorter_case_loads | security definer |
 | [`post_payment_fx`](post_payment_fx.sql) | 2 | 0131_retail_case | security definer |
 | [`post_pro_rata_regularization`](post_pro_rata_regularization.sql) | 1 | 0020_pro_rata | invoker |
 | [`post_return`](post_return.sql) | 1 | 0133_online_store_case | security definer |

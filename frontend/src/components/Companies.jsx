@@ -9,7 +9,7 @@ import { companyPath, navigate, useHashRoute } from '../router'
 import Empty from './Empty'
 import ErrorBox from './ErrorBox'
 import WebUsage from './WebUsage'
-import { MODES } from '../cases'
+import { continueCase, MODES } from '../cases'
 import DateField from './DateField'
 import { defaultStart } from '../monthly'
 import { todayIso } from '../workDate'
@@ -134,13 +134,12 @@ export default function Companies({ session }) {
     const { data, error } = await supabase.rpc('create_case_company', { p_case: key, p_mode: mode })
     if (error) { setLoadingCase(null); return notice.error(error) }
     // v0.92.0 · Un caso largo (el supermercado: doce meses de cajas diarias) se carga por meses, porque cada llamada a la
-    // base de datos tiene un tope de unos segundos. La primera trae la apertura y enero; el resto, de tres en tres
-    // (v0.96.0: la asesoría, de dos en dos, porque cada mes lleva unas 85 facturas con su cobro)
+    // base de datos tiene un tope de unos segundos. v1.0.2: siempre en la tanda más corta (src/cases.js)
     let left = Number(data.left ?? 0)
     let entries = Number(data.entries ?? 0)
     while (left > 0) {
       setLoadingProgress(t(key === 'salsas_laurisilva' ? 'cs.loadingSteps' : 'cs.loadingMonths').replace('{n}', left))   // v0.98.0: aquí, por tandas
-      const r = await supabase.rpc('case_continue', { p_company: data.company_id, p_months: key === 'mareta_alta' ? 2 : key === 'salsas_laurisilva' ? 1 : 3 })
+      const r = await continueCase((name, args) => supabase.rpc(name, args), data.company_id)
       if (r.error) { setLoadingCase(null); setLoadingProgress(''); return notice.error(r.error) }
       left = Number(r.data.left)
       entries = Number(r.data.entries ?? entries)

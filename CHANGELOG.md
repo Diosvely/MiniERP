@@ -2,6 +2,18 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [1.4.0] - 2026-12-25
+### Añadido
+- **Los tres informes** (ADR 0115): pantalla nueva, la primera de Informes, también en modo Básico. Una tarjeta para el flujo de efectivo,
+  otra para el Balance y otra para la cuenta de resultados, y debajo cómo se unen el dinero y el resultado, con sus cifras.
+  - **«Ver en 3D»** los pone en una mesa a la misma escala, con dos puentes hasta el Balance, y explica con los demás bloques por qué el
+    resultado y el dinero no coinciden.
+  - Cada bloque se puede tocar: dice qué es y abre su informe.
+  - Si el Balance lleva resultados de otros años, los separa.
+  - «¿Y si…?» prueba ocho operaciones para ver qué informes mueve cada una. No guarda nada.
+- El botón **«Ver los tres juntos»** en el último paso del 3D del Balance, la cuenta de resultados y el flujo de efectivo.
+- Pruebas: `tests/together.test.js`. Sin migración ni librerías nuevas.
+
 ## [1.3.0] - 2026-12-25
 ### Añadido
 - **El flujo de efectivo en 3D** (ADR 0114): el botón **«Ver en 3D»** también está en Flujos de efectivo. El dinero es un depósito con

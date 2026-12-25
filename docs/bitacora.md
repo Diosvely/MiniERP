@@ -2414,6 +2414,12 @@ portada; el glosario, el README y once ADR.
   y si van dos seguidos, uno hacia cada lado. La regla está en `flowLabels` (nomina.js), con su prueba.
 - **Lo aprendido:** un umbral en % no basta en el móvil: 9 % de una barra de 340 px son 30 px, menos que «574,41».
 
+## 2026-12-25 · v1.4.0 · Los tres informes juntos
+- **Por qué:** cada informe ya se explicaba solo. Faltaba ver que son la misma empresa y dónde se tocan.
+- **Qué se hizo:** la pantalla «Los tres informes», la mesa en 3D con dos puentes y un atajo desde los otros tres (ADR 0115). Sin migración.
+- **Lo aprendido:** el resultado del Balance no siempre es el del año. En Mareta Alta hay 600 € del año anterior sin repartir: si el puente
+  uniera las dos cifras sin más, parecería un error. Separarlos como «De otros años» lo convierte en parte de la explicación.
+
 ## 2026-12-25 · v1.3.0 · El flujo de efectivo en 3D
 - **Por qué:** era el siguiente informe, y Diosvely preguntó cómo se verían el método directo y el indirecto.
 - **Qué se hizo:** el depósito con tres tuberías, una escalera por método y seis operaciones de ejemplo (ADR 0114). Sin migración.

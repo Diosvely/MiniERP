@@ -5,17 +5,17 @@ import { ICON } from '../icons'
 import { fill } from '../balance3d'
 import { END, amountsOf, buildModel, knobs, per100, simulate, stopOf, story, subtotal } from '../pyg3d'
 import { createIncomeScene } from '../scene3d/incomeScene'
-import { officialName, useAmounts } from '../report3d'
+import { loadStatement, officialName, placeOf, useAmounts } from '../report3d'
 import { Card3D, Dialog3D, Steps3D } from './Scene3D'
 
 // v1.2.0 · LA CUENTA DE RESULTADOS EN 3D (ADR 0113): la misma PyG PYMES de la pantalla, al mismo periodo, como una escalera que
 // va de las ventas al resultado. Solo lee; el «¿Y si…?» trabaja con una copia en memoria y no guarda nada.
-export default function Income3D({ company, year, toDate, drafts, onClose }) {
+export default function Income3D({ onClose, ...asked }) {
   const { t, language } = useI18n()
   return (
-    <Dialog3D company={company} year={year} toDate={toDate} drafts={drafts} statement="pyg" title={t('p3d.title')} dated="p3d.at" onClose={onClose}
+    <Dialog3D company={asked.company} load={loadStatement('pyg', asked)} title={t('p3d.title')} onClose={onClose}
               isEmpty={(rows) => Object.keys(amountsOf(rows)).length === 0}>
-      {(p) => <Stage key={language} {...p} months={toDate ? Number(toDate.slice(5, 7)) : 12} />}
+      {(p) => <Stage key={language} {...p} place={placeOf(t, 'p3d.at', asked)} months={asked.toDate ? Number(asked.toDate.slice(5, 7)) : 12} />}
     </Dialog3D>
   )
 }

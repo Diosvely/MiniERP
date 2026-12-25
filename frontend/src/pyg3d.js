@@ -33,20 +33,22 @@ export function amountsOf(rows) {
 
 // La escalera: cada parada va de un nivel a otro. Las paradas sin importe no salen (las ventas, siempre); «keep» las fija para
 // que en el «¿Y si…?» no aparezcan ni desaparezcan. Si se baja de cero, «low» dice cuánto: esa parte se dibuja bajo la línea.
-export function buildModel(amounts, keep = null) {
+// stairsOf vale para cualquier lista de paradas: la usa también el flujo de efectivo (cash3d.js); la primera sale siempre.
+export function stairsOf(list, amounts, keep = null) {
   let level = 0
   const stops = []
-  for (const { key, codes } of STOPS) {
+  for (const { key, codes } of list) {
     const items = codes.filter((c) => amounts[c]).map((code) => ({ code, amount: r2(amounts[code]) }))
-    if (keep ? !keep.includes(key) : key !== 'P1' && !items.length) continue
+    if (keep ? !keep.includes(key) : key !== list[0].key && !items.length) continue
     const amount = sum(items.map((x) => x.amount)), from = level
     level = r2(level + amount)
     stops.push({ key, items, amount, from, to: level })
   }
   const levels = [0, ...stops.map((s) => s.to)]
-  return { stops, sales: r2(amounts.P1 ?? 0), result: level, top: Math.max(...levels), low: Math.min(...levels),
+  return { stops, result: level, top: Math.max(...levels), low: Math.min(...levels),
            empty: !Object.keys(amounts).length, amount: (code) => r2(amounts[code] ?? 0) }
 }
+export const buildModel = (amounts, keep = null) => ({ ...stairsOf(STOPS, amounts, keep), sales: r2(amounts.P1 ?? 0) })
 export const stopOf = (model, key) => model.stops.find((s) => s.key === key) ?? null
 
 // Qué nombre lleva lo que queda después de una parada. Solo los subtotales del informe tienen nombre oficial.

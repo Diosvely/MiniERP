@@ -106,6 +106,27 @@ export function createStage({ canvas, labels, onPick, shot: firstShot, toneOf = 
   }
   const showOnly = (seen) => { for (const [id, c] of chips) c.el.classList.toggle('ver', seen.has(id)) }
 
+  // Etiquetas encima de su sitio (p, en el mundo); si dos se pisan, la segunda sube. inside: las que se salen del plano no se ven
+  function stack(items, inside = false) {
+    const seen = new Set(), placed = []
+    for (const { tag, p } of items) {
+      if (!p) continue
+      p.project(camera)
+      if (inside && Math.abs(p.x) > 0.93) continue
+      const c = chip(tag); seen.add(tag.id)
+      placed.push({ c, x: ((p.x + 1) / 2) * W, y: ((1 - p.y) / 2) * H, w: c.el.offsetWidth, h: c.el.offsetHeight })
+    }
+    placed.forEach((q, i) => {
+      q.x = Math.max(q.w / 2 + 6, Math.min(W - q.w / 2 - 6, q.x))
+      for (let again = true, k = 0; again && k < 12; k++) {
+        again = false
+        for (const o of placed.slice(0, i)) if (Math.abs(o.x - q.x) < (o.w + q.w) / 2 + 3 && q.y > o.y - o.h - 4 && q.y - q.h < o.y + 4) { q.y = o.y - o.h - 5; again = true }
+      }
+      q.c.el.style.transform = `translate(${q.x - q.w / 2}px,${q.y - q.h}px)`
+    })
+    showOnly(seen)
+  }
+
   // Tocar un bloque es lo mismo que tocar su etiqueta
   const ray = new Raycaster(), mouse = new Vector2()
   let down = null, touch = null
@@ -123,7 +144,7 @@ export function createStage({ canvas, labels, onPick, shot: firstShot, toneOf = 
   resize()
 
   return {
-    calm, scene, camera, M, mat, gloss, add, box, rod, outline, sign, chip, showOnly, narrow, frameShot,
+    calm, scene, camera, M, mat, gloss, add, box, rod, outline, sign, chip, showOnly, stack, narrow, frameShot,
     size: () => [W, H], time: () => clock,
     // step(dt, near, clock): mueve la maqueta · place(): coloca las etiquetas · meshes() y tag(mesh): qué se puede tocar
     // viewTime(): segundos desde que empezó el paso (el giro lento)

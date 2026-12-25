@@ -1,4 +1,6 @@
-import { Fragment, useEffect, useState } from 'react'
+import { Fragment, Suspense, lazy, useEffect, useState } from 'react'
+import { Box } from 'lucide-react'
+import { ICON } from '../icons'
 import { supabase } from '../supabase'
 import { useI18n } from '../i18n'
 import { workYear } from '../workDate'
@@ -11,6 +13,8 @@ import { downloadXlsx, fileName } from '../exportXlsx'
 import SimulationToggle, { SimulationBanner } from './SimulationToggle'
 import { simTitle } from '../reportPeriod'
 import CashWaterfall from './CashWaterfall'
+
+const CashFlow3D = lazy(() => import('./CashFlow3D'))   // v1.3.0 · la maqueta pesa: solo se descarga al pulsar «Ver en 3D» (ADR 0114)
 
 // Estado de flujos de efectivo por los dos métodos (como el estado de flujos de un ERP)
 //   indirecto: el modelo normal del PGC (parte del resultado) · directo: cobros y pagos por su contrapartida (NIC 7)
@@ -28,6 +32,7 @@ export default function CashFlow({ company }) {
   const [open, setOpen] = useState({})           // línea → cuentas que la forman (drill-down)
   const [loading, setLoading] = useState(true)   // v0.88.0 · empieza cargando (antes lo ponía el efecto al montar)
   const [error, setError] = useState('')
+  const [in3d, setIn3d] = useState(false)
 
   useEffect(() => {
     supabase.from('fiscal_years').select('year').eq('company_id', company.id).order('year')
@@ -93,8 +98,15 @@ export default function CashFlow({ company }) {
       <section className="tarjeta">
         <div className="titulo-informe">
           <h2>{t('cashFlowTitle')}</h2>
-          {rows.length > 0 && <ReportActions onExcel={exportExcel} info={`${sim ? `${t('sim.prefix')} · ` : ''}${company.name} · ${t('year')} ${year} · ${methodName}`} />}
+          {rows.length > 0 && <ReportActions onExcel={exportExcel} info={`${sim ? `${t('sim.prefix')} · ` : ''}${company.name} · ${t('year')} ${year} · ${methodName}`}>
+            <button type="button" title={t('c3d.openHint')} onClick={() => setIn3d(true)}><Box {...ICON} /> {t('b3d.open')}</button>
+          </ReportActions>}
         </div>
+        {in3d && (
+          <Suspense fallback={<p className="ayuda" role="status">{t('b3d.loading')}</p>}>
+            <CashFlow3D company={company} year={year} drafts={sim} method={method} onClose={() => setIn3d(false)} />
+          </Suspense>
+        )}
         <p className="ayuda">{method === 'indirect' ? t('cashFlowIndirectHelp') : t('cashFlowDirectHelp')}</p>
 
         <div className="pestanas">

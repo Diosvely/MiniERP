@@ -93,3 +93,9 @@
   .limpia .b3d-rotulo { bottom: 28px; }
 }
 @media (prefers-reduced-motion: reduce) { .b3d .b3d-eti { transition: none; } }
+/* Flujo de efectivo: con qué método se mira el negocio */
+.b3d-metodo { position: absolute; z-index: 3; top: 70px; right: 16px; display: flex; padding: 3px; border-radius: 12px; background: var(--b3-marino); }
+.b3d .b3d-metodo button { min-height: 38px; background: none; white-space: nowrap; }
+.b3d .b3d-metodo button[aria-pressed='true'] { background: #fff; color: var(--b3-marino); }
+.limpia .b3d-metodo { display: none; }
+@media (max-width: 760px), (max-aspect-ratio: 9/10) { .b3d-metodo { top: 128px; right: auto; left: 16px; } .b3d .b3d-metodo button { padding: 0 11px; } }

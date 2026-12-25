@@ -1,18 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { ChevronLeft, Expand, X } from 'lucide-react'
-import { supabase } from '../supabase'
 import { useI18n } from '../i18n'
 import { ICON } from '../icons'
-import { shortDate } from '../format'
 import { fill } from '../balance3d'
 import ErrorBox from './ErrorBox'
 import '../scene3d.css'
 
 // v1.2.0 · LO COMÚN DE LOS INFORMES EN 3D (ADR 0113): la ventana a pantalla completa que lee el informe, los pasos y la ficha.
-// Solo lee: erp.financial_statement en el modelo PYMES, a la fecha y con la simulación de la pantalla.
-//   children({ rows, place, clean, setClean }): la explicación, cuando hay datos · isEmpty(rows): no hay nada que enseñar
-export function Dialog3D({ company, year, toDate, drafts, statement, title, dated = 'b3d.at', isEmpty, onClose, children }) {
+//   load(): pide los datos al abrir (una promesa) · isEmpty(rows): no hay nada que enseñar
+//   children({ rows, clean, setClean }): la explicación, cuando hay datos
+export function Dialog3D({ company, load, title, isEmpty, onClose, children }) {
   const { t } = useI18n()
   const box = useRef(null)
   const [rows, setRows] = useState(null)
@@ -22,13 +20,9 @@ export function Dialog3D({ company, year, toDate, drafts, statement, title, date
   useEffect(() => { const d = box.current; if (!d.open) d.showModal() }, [])
   useEffect(() => {
     let alive = true
-    supabase.rpc('financial_statement', {
-      p_company: company.id, p_year: Number(year), p_statement: statement, p_to_date: toDate || null, p_drafts: drafts, p_model: 'pymes',
-    }).then(({ data, error }) => { if (alive) { if (error) setError(error.message); else setRows(data ?? []) } })
+    load().then((data) => { if (alive) setRows(data) }, (e) => { if (alive) setError(e.message) })
     return () => { alive = false }
-  }, [company.id, year, toDate, drafts, statement])
-
-  const place = `${company.name} · ${fill(t(dated), { y: year, d: shortDate(toDate || `${year}-12-31`) })}${drafts ? ` · ${t('b3d.simulated')}` : ''}`
+  }, [])   // eslint-disable-line react-hooks/exhaustive-deps -- se pide al abrir: con la ventana abierta no se puede cambiar de empresa ni de fecha
 
   function leave() { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); onClose() }
   // Esc: primero devuelve los botones; después, cierra
@@ -40,7 +34,7 @@ export function Dialog3D({ company, year, toDate, drafts, statement, title, date
       {error ? <div className="b3d-aviso"><ErrorBox error={error} company={company} /></div>
         : !rows ? <p className="b3d-aviso">{t('b3d.loading')}</p>
           : isEmpty(rows) ? <div className="b3d-aviso"><h2>{t('b3d.empty')}</h2><p>{t('b3d.emptyText')}</p></div>
-            : children({ rows, place, clean, setClean })}
+            : children({ rows, clean, setClean })}
     </dialog>, document.body)
 }
 

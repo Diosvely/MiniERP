@@ -1,8 +1,20 @@
 import { useEffect, useState } from 'react'
 import { useI18n } from './i18n'
-import { money } from './format'
+import { supabase } from './supabase'
+import { money, shortDate } from './format'
+import { fill } from './balance3d'
 
 // v1.2.0 · Lo que comparten las explicaciones de los informes en 3D (ADR 0113)
+// Una función del ERP; si falla, la promesa se rechaza con su error
+export const ask = (name, args) => supabase.rpc(name, args).then(({ data, error }) => { if (error) throw error; return data ?? [] })
+// El Balance o la PyG en el modelo PYMES, a la fecha y con la simulación de la pantalla
+export const loadStatement = (statement, { company, year, toDate, drafts }) => () => ask('financial_statement', {
+  p_company: company.id, p_year: Number(year), p_statement: statement, p_to_date: toDate || null, p_drafts: drafts, p_model: 'pymes',
+})
+// «Empresa · año 2026, hasta 31/12/2026», con el texto de cada informe
+export const placeOf = (t, dated, { company, year, toDate, drafts }) =>
+  `${company.name} · ${fill(t(dated), { y: year, d: shortDate(toDate || `${year}-12-31`) })}${drafts ? ` · ${t('b3d.simulated')}` : ''}`
+
 // Importes con su signo, y los cortos de las etiquetas (en el móvil, sin céntimos)
 export function useAmounts() {
   const { language } = useI18n()

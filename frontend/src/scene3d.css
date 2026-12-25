@@ -99,3 +99,9 @@
 .b3d .b3d-metodo button[aria-pressed='true'] { background: #fff; color: var(--b3-marino); }
 .limpia .b3d-metodo { display: none; }
 @media (max-width: 760px), (max-aspect-ratio: 9/10) { .b3d-metodo { top: 128px; right: auto; left: 16px; } .b3d .b3d-metodo button { padding: 0 11px; } }
+/* Los tres informes (v1.4.0): el salto desde los demás, las etiquetas de lo que no se mueve y el enlace de la ficha */
+.b3d .b3d-rotulo .juntos { margin-top: 12px; pointer-events: auto; background: #fff; color: var(--b3-marino); }
+.b3d .b3d-rotulo .juntos:hover:enabled { background: #dfe9fb; }
+.limpia .b3d-rotulo .juntos { display: none; }
+.b3d .b3d-eti.quieta { background: var(--b3-marino); color: #fff; }
+.b3d .b3d-ficha .abrir { margin-top: 12px; }

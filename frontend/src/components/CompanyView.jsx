@@ -70,6 +70,7 @@ import Payments from './Payments'
 import Treasury from './Treasury'
 import ProRata from './ProRata'
 import CashFlow from './CashFlow'
+import Together from './Together'
 import Ratios from './Ratios'
 import HorizontalAnalysis from './HorizontalAnalysis'
 import AnnualReport from './AnnualReport'
@@ -400,6 +401,7 @@ export default function CompanyView({ company: base, readOnly, canPublish, isOwn
         {section === 'prorata' && <ProRata company={company} readOnly={readOnly} />}
         {section === 'withholdings' && <Withholdings company={company} />}
         {section === 'taxes' && <Taxes company={company} readOnly={readOnly} onChanged={onChanged} />}
+        {section === 'together' && <Together key={params.join('/')} company={company} params={params} />}
         {section === 'balance' && <FinancialStatements company={company} statement="balance" />}
         {section === 'pyg' && <FinancialStatements company={company} statement="pyg" />}
         {section === 'cashflow' && <CashFlow company={company} />}

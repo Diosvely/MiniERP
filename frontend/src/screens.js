@@ -52,6 +52,7 @@ export const SCREENS = [
   { id: 'prorata', group: 'menuTaxes' },
   { id: 'taxes', group: 'menuTaxes', basic: 'hidden' },
   { id: 'case', group: 'menuReports', basic: true, caseOnly: true },   // v0.46.0 · solo en la empresa de un caso completo
+  { id: 'together', group: 'menuReports', basic: true },   // v1.4.0 · los tres informes juntos (ADR 0115)
   { id: 'balance', group: 'menuReports', basic: true },
   { id: 'pyg', group: 'menuReports', basic: true },
   { id: 'cashflow', group: 'menuReports' },

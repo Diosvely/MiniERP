@@ -13,14 +13,14 @@ import { Card3D, Dialog3D, Steps3D } from './Scene3D'
 export default function Balance3D({ onClose, ...asked }) {
   const { t, language } = useI18n()
   return (
-    <Dialog3D company={asked.company} load={loadStatement('balance', asked)} title={t('b3d.title')} onClose={onClose}
+    <Dialog3D company={asked.company} join={asked} load={loadStatement('balance', asked)} title={t('b3d.title')} onClose={onClose}
               isEmpty={(rows) => Object.keys(amountsOf(rows)).length === 0}>
       {(p) => <Stage key={language} {...p} place={placeOf(t, 'b3d.at', asked)} />}
     </Dialog3D>
   )
 }
 
-function Stage({ rows, place, clean, setClean }) {
+function Stage({ rows, place, clean, setClean, more }) {
   const { t, language } = useI18n()
   const canvas = useRef(null), labels = useRef(null), scene = useRef(null)
   const [noWebgl, setNoWebgl] = useState(false)
@@ -93,7 +93,7 @@ function Stage({ rows, place, clean, setClean }) {
 
   return (
     <Steps3D canvas={canvas} labels={labels} kickers={steps.map((s) => t(`b3d.kicker.${s.id}`))} n={n} go={go} where={t('b3d.where')} place={place}
-             alt={t('b3d.canvas')} title={title} text={text} noWebgl={noWebgl} clean={clean} setClean={setClean} onTidy={() => setPicked(null)} panel={step.id === 'sim'}>
+             alt={t('b3d.canvas')} title={title} text={text} noWebgl={noWebgl} clean={clean} setClean={setClean} more={more} onTidy={() => setPicked(null)} panel={step.id === 'sim'}>
       <dl className="b3d-cifras">
         <div><dt>{t('b3d.assets')}</dt><dd>{signed(model.assets)}</dd></div>
         <div><dt>{t('b3d.funding')}</dt><dd>{signed(model.funding)}</dd></div>

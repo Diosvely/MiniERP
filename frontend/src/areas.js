@@ -65,6 +65,7 @@ export const AREAS = [
     { id: 'jobs', items: ['orders', 'abc'] },   // v0.82.0 · Costes VIII: costes por pedidos (ADR 0093) · v0.83.0 ABC (ADR 0094)
   ] },
   { id: 'reports', groups: [
+    { id: 'together', items: ['together'] },   // v1.4.0 · los tres informes juntos, antes que cada uno (ADR 0115)
     { id: 'statements', items: ['balance', 'pyg', 'cashflow', 'ecpn', 'memory'] },
     { id: 'analysis', items: ['ratios', 'horizontal', { dash: 'tablero' }] },
     { id: 'audit', items: ['checks', { dash: 'auditoria' }] },

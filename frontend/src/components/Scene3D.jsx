@@ -1,16 +1,18 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { ChevronLeft, Expand, X } from 'lucide-react'
+import { ArrowRight, ChevronLeft, Expand, X } from 'lucide-react'
 import { useI18n } from '../i18n'
 import { ICON } from '../icons'
 import { fill } from '../balance3d'
+import { companyPath, navigate } from '../router'
 import ErrorBox from './ErrorBox'
 import '../scene3d.css'
 
 // v1.2.0 · LO COMÚN DE LOS INFORMES EN 3D (ADR 0113): la ventana a pantalla completa que lee el informe, los pasos y la ficha.
 //   load(): pide los datos al abrir (una promesa) · isEmpty(rows): no hay nada que enseñar
-//   children({ rows, clean, setClean }): la explicación, cuando hay datos
-export function Dialog3D({ company, load, title, isEmpty, onClose, children }) {
+//   join: { year, drafts }: el último paso ofrece «Ver los tres juntos» (v1.4.0, ADR 0115)
+//   children({ rows, clean, setClean, more }): la explicación, cuando hay datos; more = ese botón, para Steps3D
+export function Dialog3D({ company, load, title, isEmpty, onClose, join, children }) {
   const { t } = useI18n()
   const box = useRef(null)
   const [rows, setRows] = useState(null)
@@ -28,18 +30,22 @@ export function Dialog3D({ company, load, title, isEmpty, onClose, children }) {
   // Esc: primero devuelve los botones; después, cierra
   const cancel = (e) => { e.preventDefault(); if (clean) setClean(false); else leave() }
 
+  const more = join && (
+    <button type="button" className="juntos" onClick={() => { leave(); navigate(companyPath(company.id, `together/${join.year}/3d${join.drafts ? '/sim' : ''}`)) }}>{t('t3d.join')} <ArrowRight {...ICON} /></button>
+  )
+
   return createPortal(
     <dialog ref={box} className={`b3d${clean ? ' limpia' : ''}`} aria-label={title} onCancel={cancel} onClose={leave}>
       <button type="button" className="b3d-cerrar" onClick={leave}><X {...ICON} /> <span>{t('b3d.close')}</span></button>
       {error ? <div className="b3d-aviso"><ErrorBox error={error} company={company} /></div>
         : !rows ? <p className="b3d-aviso">{t('b3d.loading')}</p>
           : isEmpty(rows) ? <div className="b3d-aviso"><h2>{t('b3d.empty')}</h2><p>{t('b3d.emptyText')}</p></div>
-            : children({ rows, clean, setClean })}
+            : children({ rows, clean, setClean, more })}
     </dialog>, document.body)
 }
 
 // El lienzo, el rótulo y los botones de los pasos. children: lo propio de cada informe (cifras, ficha, panel)
-export function Steps3D({ canvas, labels, kickers, n, go, where, place, alt, title, text, noWebgl, clean, setClean, onTidy, panel, children }) {
+export function Steps3D({ canvas, labels, kickers, n, go, where, place, alt, title, text, noWebgl, clean, setClean, onTidy, panel, more, children }) {
   const { t } = useI18n()
   const press = useRef(null), last = n === kickers.length - 1
   function keys(e) {
@@ -63,6 +69,7 @@ export function Steps3D({ canvas, labels, kickers, n, go, where, place, alt, tit
         <b>{kickers[n]}</b>
         <h2>{title}</h2>
         <p>{text}</p>
+        {last && more}
         {noWebgl && <p className="b3d-sin">{t('b3d.noWebgl')}</p>}
       </div>
       {children}

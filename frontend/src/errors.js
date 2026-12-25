@@ -205,6 +205,26 @@ const RULES = [
   [/^Unknown calendar template/, 'ddTemplate'],
   [/^The thresholds are not in order/, 'ddThresholds'],
 
+  // Reservas en firme, anulaciones y cierre del día (v1.7.0, ADR 0118)
+  [/^The cut-off date goes before the first arrivals of the month \((\S+)\)$/, 'bkCut'],
+  [/^Stay (\S+) is already cancelled$/, 'bkCancelled'],
+  [/^Stay (\S+) is already invoiced: it cannot be cancelled$/, 'bkInvoiced'],
+  [/^Stay (\S+) is already a no-show$/, 'bkNoShow'],
+  [/^Only a reservation can be cancelled \(stay (\S+) is/, 'bkNotReserved'],
+  [/^The cancellation cannot be earlier than the booking \((\S+)\)$/, 'bkBeforeBooking'],
+  [/^The cancellation cannot be earlier than the deposit \((\S+)\)$/, 'bkBeforeDeposit'],
+  [/^From the check-in date on it is a no-show, not a cancellation \((\S+)\)$/, 'bkArrived'],
+  [/^The booking date cannot be after (?:check-in|the deposit)$/, 'bkBooked'],
+  [/^(?:The proportion goes from|Write the proportion of each segment|Write how many days before the month)/, 'bkCurve'],
+  [/^There are no bookings for that month yet$/, 'bkNone'],
+  [/^(?:The days to cancel go from 0 to 365|The deposit goes from 0 to less than 100 %)$/, 'bkPolicy'],
+  [/^(?:This step is only for the hotel case|The cancellations and the close of 15 July are already)/, 'bkCase'],
+  [/^There are no sales on (\S+): register the till first$/, 'cdNoSales', 'retail_cash'],
+  [/^The card cannot be more than the sales of the day \((\S+)\)$/, 'cdCard'],
+  [/^The amounts of the close cannot be negative$/, 'cdNegative'],
+  [/^The card fee goes from 0 to less than 10 %$/, 'cdFee'],
+  [/^The note is too long/, 'cdNote'],
+
   // Escandallos y «¿Acepto este pedido o reserva?» (v1.6.0, ADR 0117)
   [/^Recipe code: up to 8 letters or digits$/, 'rcCode'],
   [/^Name (?:the recipe|every component of the recipe)$/, 'rcName'],

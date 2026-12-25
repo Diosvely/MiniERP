@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.hotel_case_month · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0132_hotel_case   →   la vigente es la de 0132_hotel_case
+-- Definida en: 0132_hotel_case 0143_hotel_bookings_daily_close   →   la vigente es la de 0143_hotel_bookings_daily_close
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.hotel_case_month(e uuid, m integer, p_mode text)
@@ -94,6 +94,8 @@ begin
     v_day := v_day + 1;
     v_bar := round((k->>'bar')::numeric * n_tot / (k->>'base_nights')::numeric, 2);
     v_bar_day := case when v_day = v_days then v_bar - round(v_bar / v_days, 2) * (v_days - 1) else round(v_bar / v_days, 2) end;
+    -- v1.7.0: en julio, el día 14 cobra 1.250,00 y el 15, 663,40 (con IGIC). Lo vendido hasta el 14 y el total del mes no cambian
+    if m = 7 then v_bar_day := case when v_day <= 12 then 513.30 when v_day = 13 then 514.28 when v_day = 14 then 1168.22 when v_day = 15 then 620 when v_day <= 30 then 556.44 else 556.01 end; end if;
     perform erp.post_daily_sales(jsonb_build_object('company_id', e, 'date', d, 'tickets', 60,
       'lines', jsonb_build_array(jsonb_build_object('family', 'COC', 'base', v_bar_day)),
       'cash', 0, 'card', v_bar_day + round(v_bar_day * 0.07, 2), 'card_fee_pct', 0, 'bank_account_no', '57200001', 'cash_account_no', '57000001'));

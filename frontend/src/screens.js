@@ -90,6 +90,9 @@ export const SCREENS = [
   // v1.6.0 · escandallos y «¿Acepto este pedido o reserva?» (ADR 0117)
   { id: 'recipes', group: 'menuCosts', basic: true },
   { id: 'accept_order', group: 'menuCosts', basic: true },
+  // v1.7.0 · reservas futuras y cierre del día (ADR 0118)
+  { id: 'bookings', group: 'menuCosts', basic: true },
+  { id: 'daily_close', group: 'menuCosts', basic: true },
   // v0.94.0 · tienda online: liquidaciones del intermediario y devoluciones (ADR 0105)
   { id: 'online_settlements', group: 'menuCosts', basic: true },
   { id: 'online_returns', group: 'menuCosts', basic: true },

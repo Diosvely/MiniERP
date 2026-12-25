@@ -514,7 +514,8 @@ const UNIT = { pct: (v, l) => pctText(v, l), days: (v, l) => (v == null ? '—' 
   eur: (v, l) => (v == null ? '—' : `${money(v, l)} €`), count: intText }
 
 // v1.6.0 · a dónde lleva cada indicador del hotel (ADR 0117)
-const KPI_LINK = { full_room_cost: ['accept_order', 'rt.sector.goAccept'], guest_cost: ['recipes', 'rt.sector.goRecipes'], rooms_hour: ['norms', 'rt.sector.goNorms'] }
+const KPI_LINK = { full_room_cost: ['accept_order', 'rt.sector.goAccept'], guest_cost: ['recipes', 'rt.sector.goRecipes'], rooms_hour: ['norms', 'rt.sector.goNorms'],
+  cancel_rate: ['hotel_stays', 'bk.goStays'], books_occupancy: ['bookings', 'bk.go'], forecast_occupancy: ['bookings', 'bk.go'] }   // v1.7.0 (ADR 0118)
 
 export function RetailSector({ company, readOnly }) {
   const { t, language } = useI18n()
@@ -532,7 +533,7 @@ export function RetailSector({ company, readOnly }) {
   const construction = data?.template === 'construction'   // v0.95.0 · la ficha sale de los contratos (ADR 0106)
   const advisory = data?.template === 'advisory'   // v0.96.0 · la ficha sale de los partes de horas (ADR 0107)
   const fill = (s, parts) => Object.entries(parts ?? {}).reduce((acc, [k, v]) => acc.replaceAll(`{${k}}`,
-    v == null ? '—' : Number.isNaN(Number(v)) ? v : money(v, language).replace(/[.,]00$/, '')), s)
+    v == null ? '—' : /^\d{4}-\d{2}-\d{2}$/.test(v) ? shortDate(v) : Number.isNaN(Number(v)) ? v : money(v, language).replace(/[.,]00$/, '')), s)
   return (
     <>
       <section className="tarjeta ancho">
@@ -565,7 +566,7 @@ export function RetailSector({ company, readOnly }) {
                 <p className="cifra-grande">{UNIT[k.unit](k.value, language)}{k.unit === 'days' && k.value != null ? <small> {t('rt.days')}</small> : null}</p>
                 <p className="ayuda">{fill(t(`rt.kpi.${k.code}.formula`), k.parts)}</p>
                 <p>{t(bad ? 'rt.kpi.working_capital.negative' : `rt.kpi.${k.code}.help`)}</p>
-                {KPI_LINK[k.code] && <p className="no-imprimir"><Link to={companyPath(company.id, KPI_LINK[k.code][0] === 'recipes' ? `recipes/${period.year}-${String(period.month).padStart(2, '0')}` : KPI_LINK[k.code][0])}>{t(KPI_LINK[k.code][1])}</Link></p>}
+                {KPI_LINK[k.code] && <p className="no-imprimir"><Link to={companyPath(company.id, ['recipes', 'bookings'].includes(KPI_LINK[k.code][0]) ? `${KPI_LINK[k.code][0]}/${period.year}-${String(period.month).padStart(2, '0')}` : KPI_LINK[k.code][0])}>{t(KPI_LINK[k.code][1])}</Link></p>}
               </article>)
           })}
         </div>

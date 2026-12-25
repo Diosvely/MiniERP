@@ -2414,6 +2414,15 @@ portada; el glosario, el README y once ADR.
   y si van dos seguidos, uno hacia cada lado. La regla está en `flowLabels` (nomina.js), con su prueba.
 - **Lo aprendido:** un umbral en % no basta en el móvil: 9 % de una barra de 340 px son 30 px, menos que «574,41».
 
+## 2026-12-25 · v1.7.0 · Reservas en firme, anulaciones y cierre del día
+- **Por qué:** el hotel solo sabía contar lo que ya había pasado. La cocina y pisos necesitan saber el mes que viene, y cada noche hay que comprobar
+  que no falta nada.
+- **Qué se hizo:** la migración 0143, dos pantallas nuevas, la anulación desde «Estancias» y cinco indicadores (ADR 0118). La previsión llega a la
+  capacidad y al plan diario solo si se confirma.
+- **Lo aprendido:** todas las cifras del diseño salen exactas. El caso tenía reservas de 31 noches: servían para el ingreso, pero no para hablar de
+  estancia media ni de antelación, y hubo que partirlas sin mover una factura. Y un dato nuevo que crea asientos no debe entrar en un caso ya
+  explicado: por eso las anulaciones van con su propio botón.
+
 ## 2026-12-25 · v1.6.0 · Escandallos, «¿Acepto este pedido o reserva?» y la ficha del hotel
 - **Por qué:** julio decía que la cocina del hotel gastó 8.070,66 € de más, pero no en qué. Y nadie contesta a un grupo que pide precio con un
   coste completo delante: hay que saber qué deja y a quién quita el sitio.

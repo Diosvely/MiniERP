@@ -45,10 +45,10 @@ export const AREAS = [
   // cualquier tienda u hostelería, no solo al caso del supermercado
   { id: 'retail', groups: [
     // v0.94.0: caja, recuento y márgenes en un grupo, para dejar sitio a «Tienda online» (máximo 4 grupos por área)
-    { id: 'till', items: ['retail_cash', 'retail_count', 'retail_margin', 'recipes', 'hotel_departments'] },   // v1.6.0 · escandallos (ADR 0117)
-    { id: 'hotel', items: ['hotel_stays', 'hotel_bundles'] },
+    { id: 'till', items: ['retail_cash', 'retail_count', 'retail_margin', 'recipes', 'daily_close'] },   // v1.6.0 · escandallos (ADR 0117) · v1.7.0 · cierre del día (ADR 0118)
+    { id: 'hotel', items: ['bookings', 'hotel_stays', 'hotel_bundles'] },
     { id: 'online', items: ['online_settlements', 'online_returns'] },
-    { id: 'sector', items: ['retail_sector', 'retail_behind'] },
+    { id: 'sector', items: ['retail_sector', 'hotel_departments', 'retail_behind'] },
   ] },
   // v0.78.0 · PERSONAL, área propia (antes un grupo de Gestión empresarial, que se hacía demasiado largo): la nómina del mes,
   // el recibo y el IRPF; el convenio y las horas; y el coste de personal (ADR 0089)

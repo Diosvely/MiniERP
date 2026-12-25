@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.hotel_kpis · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0132_hotel_case 0142_recipes_accept_order   →   la vigente es la de 0142_recipes_accept_order
+-- Definida en: 0132_hotel_case 0142_recipes_accept_order 0143_hotel_bookings_daily_close   →   la vigente es la de 0143_hotel_bookings_daily_close
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.hotel_kpis(p_company uuid, p_year integer, p_month integer)
@@ -14,6 +14,7 @@ declare
   v_from date; v_to date; v_days int; v_facts erp.business_facts; v_av numeric; v_occ numeric; d jsonb; t jsonb;
   v_rooms_rev numeric := 0; v_fb_rev numeric := 0; v_fb_cost numeric := 0; v_staff numeric := 0; v_comm numeric := 0;
   v_rev numeric; v_gop numeric; v_rooms_cost numeric; v_undist numeric; v_ru numeric; v_rs numeric; v_rr numeric; v_ds numeric; v_dr numeric; v_norm numeric;   -- v1.6.0
+  v_as numeric; v_an numeric; v_lead numeric; v_cn numeric; v_cut date; o jsonb;   -- v1.7.0
 begin
   if not erp.can_read(p_company) then return null; end if;
   if p_month is null or p_month not between 1 and 12 then raise exception 'Choose a month from 1 to 12'; end if;
@@ -41,6 +42,12 @@ begin
   select sum((q.v->>'units')::numeric), sum((q.v->>'standard')::numeric), sum((q.v->>'real')::numeric), sum((q.v->>'drink_standard')::numeric), sum((q.v->>'drink_real')::numeric) into v_ru, v_rs, v_rr, v_ds, v_dr
   from (select erp.recipe_variance(p_company, v_from, r.id) as v from erp.recipes r where r.company_id = p_company and r.bundle_id is not null and r.service_unit = 'person_day') q where (q.v->>'units')::numeric > 0;
   select n.units_per_hour into v_norm from erp.productivity_norms n where n.company_id = p_company and n.product_id is null and lower(n.post) in ('pisos', 'housekeeping') order by n.post desc limit 1;
+  -- v1.7.0 · las reservas: estancia media y antelación (de lo que llega en el mes), anulaciones y lo que se veía el día 15 del mes anterior (ADR 0118)
+  select sum(s.rooms), sum(s.rooms * (s.check_out - s.check_in)), sum(s.rooms * (s.check_in - s.booked_on)) into v_as, v_an, v_lead
+  from erp.stays s where s.company_id = p_company and s.status not in ('no_show', 'cancelled') and s.check_in between v_from and v_to;
+  select coalesce(sum(s.rooms * erp.stay_nights_in(s.check_in, s.check_out, v_from, v_to)), 0) into v_cn from erp.stays s where s.company_id = p_company and s.status = 'cancelled';
+  v_cut := (v_from - interval '1 month')::date + 14; o := erp.on_the_books(p_company, v_cut, v_from);
+  if (o->'total'->>'firm')::numeric = 0 then o := null; end if;
   return jsonb_build_object('year', p_year, 'month', p_month, 'days', v_days, 'template', 'hotel', 'counted', true,
     'facts', jsonb_build_object('rooms', v_facts.rooms, 'available', v_av, 'occupied', v_occ, 'revenue', v_rev, 'gop', v_gop,
                                 'rooms_revenue', v_rooms_rev, 'fb_revenue', v_fb_rev, 'housekeeping_hours', v_facts.housekeeping_hours),
@@ -72,6 +79,11 @@ begin
       jsonb_build_object('code', 'drink_cost', 'unit', 'eur', 'value', round(v_dr / v_ru, 2),
         'parts', jsonb_build_object('standard', round(v_ds / v_ru, 2), 'drink', v_dr, 'food', v_rr - v_dr, 'units', v_ru)),
       jsonb_build_object('code', 'rooms_hour', 'unit', 'count', 'value', round(v_occ / v_facts.housekeeping_hours, 2),
-        'parts', jsonb_build_object('occupied', v_occ, 'hours', v_facts.housekeeping_hours, 'norm', v_norm, 'norm_hours', round(v_occ / v_norm, 2)))));
+        'parts', jsonb_build_object('occupied', v_occ, 'hours', v_facts.housekeeping_hours, 'norm', v_norm, 'norm_hours', round(v_occ / v_norm, 2))),
+      jsonb_build_object('code', 'avg_stay', 'unit', 'count', 'value', round(v_an / v_as, 2), 'parts', jsonb_build_object('nights', v_an, 'stays', v_as)),
+      jsonb_build_object('code', 'lead_time', 'unit', 'days', 'value', round(v_lead / v_as, 1), 'parts', jsonb_build_object('stays', v_as, 'lead_days', v_lead)),
+      jsonb_build_object('code', 'cancel_rate', 'unit', 'pct', 'value', round(100 * v_cn / nullif(v_occ + v_cn, 0), 2), 'parts', jsonb_build_object('cancelled', v_cn, 'occupied', v_occ)),
+      jsonb_build_object('code', 'books_occupancy', 'unit', 'pct', 'value', o->'total'->'firm_pct', 'parts', jsonb_build_object('cut', v_cut, 'firm', o->'total'->'firm', 'available', v_av)),
+      jsonb_build_object('code', 'forecast_occupancy', 'unit', 'pct', 'value', o->'total'->'forecast_pct', 'parts', jsonb_build_object('cut', v_cut, 'forecast', o->'total'->'forecast', 'available', v_av))));
 end $function$
 ;

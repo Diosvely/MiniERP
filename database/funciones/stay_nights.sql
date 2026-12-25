@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.stay_nights · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0132_hotel_case   →   la vigente es la de 0132_hotel_case
+-- Definida en: 0132_hotel_case 0143_hotel_bookings_daily_close   →   la vigente es la de 0143_hotel_bookings_daily_close
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.stay_nights(p_company uuid, p_year integer, p_month integer)
@@ -23,6 +23,7 @@ begin
                  'rooms', s.rooms, 'price', s.price, 'nights', s.rooms * (s.check_out - s.check_in),
                  'nights_month', s.rooms * erp.stay_nights_in(s.check_in, s.check_out, v_from, v_to),
                  'amount', s.rooms * (s.check_out - s.check_in) * s.price, 'deposit', s.deposit, 'status', s.status,
+                 'booked_on', s.booked_on, 'cancelled_on', s.cancelled_on, 'cancellation', s.cancellation,   -- v1.7.0
                  'invoice_no', i.invoice_no, 'invoice_date', i.invoice_date,
                  'accrued', (select a.amount from erp.stay_accruals a where a.stay_id = s.id and a.year = p_year and a.month = p_month),
                  'accrual_reversed', (select a.reversal_entry_id is not null from erp.stay_accruals a where a.stay_id = s.id and a.year = p_year and a.month = p_month))
@@ -40,6 +41,13 @@ begin
                  where s.company_id = p_company and s.status not in ('no_show', 'cancelled')),
     'no_shows', (select jsonb_build_object('count', count(*), 'retained', coalesce(sum(s.deposit), 0)) from erp.stays s
                  where s.company_id = p_company and s.status = 'no_show' and s.check_in between v_from and v_to),
+    'cancelled', (select jsonb_build_object('count', count(*), 'nights', coalesce(sum(s.rooms * erp.stay_nights_in(s.check_in, s.check_out, v_from, v_to)), 0),   -- v1.7.0
+                   'retained', coalesce(sum(s.deposit) filter (where s.cancellation = 'retained'), 0), 'refunded', coalesce(sum(s.deposit) filter (where s.cancellation = 'refunded'), 0)) from erp.stays s
+                 where s.company_id = p_company and s.status = 'cancelled' and s.check_in <= v_to and s.check_out > v_from),
+    -- v1.7.0: las reservas que aún no han llegado, sea cual sea el mes: desde aquí se anulan
+    'upcoming', coalesce((select jsonb_agg(jsonb_build_object('id', s.id, 'code', s.code, 'segment', s.segment, 'partner', bp.name, 'check_in', s.check_in, 'check_out', s.check_out, 'rooms', s.rooms,
+                   'nights', s.rooms * (s.check_out - s.check_in), 'amount', s.rooms * (s.check_out - s.check_in) * s.price, 'deposit', s.deposit, 'booked_on', s.booked_on) order by s.check_in, s.code)
+                 from erp.stays s join erp.business_partners bp on bp.id = s.partner_id where s.company_id = p_company and s.status = 'reserved'), '[]'::jsonb),
     'deposits_balance', (select coalesce(sum(l.credit - l.debit), 0) from erp.journal_lines l join erp.journal_entries j on j.id = l.entry_id
                  join erp.gl_accounts g on g.id = l.gl_account_id
                  where j.company_id = p_company and j.status = 'posted' and j.posting_date <= v_to and j.entry_type in ('normal', 'opening')

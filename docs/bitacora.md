@@ -2414,6 +2414,13 @@ portada; el glosario, el README y once ADR.
   y si van dos seguidos, uno hacia cada lado. La regla está en `flowLabels` (nomina.js), con su prueba.
 - **Lo aprendido:** un umbral en % no basta en el móvil: 9 % de una barra de 340 px son 30 px, menos que «574,41».
 
+## 2026-12-25 · v1.5.0 · Los ratios en 3D
+- **Por qué:** era lo que quedaba de la serie. 21 fórmulas seguidas asustan a quien empieza.
+- **Qué se hizo:** el muro de las cinco preguntas, una maqueta para cada una y ocho operaciones de ejemplo (ADR 0116). Sin migración.
+- **Lo aprendido:** los componentes que ya devolvía cada ratio bastan para reconstruir todas las cifras, así que no hizo falta pedir nada más.
+  Y las empresas raras enseñan más que las normales: 962 días de pago en Salsas Laurisilva parecía un error y es una deuda mayor que las
+  compras del año.
+
 ## 2026-12-25 · v1.4.0 · Los tres informes juntos
 - **Por qué:** cada informe ya se explicaba solo. Faltaba ver que son la misma empresa y dónde se tocan.
 - **Qué se hizo:** la pantalla «Los tres informes», la mesa en 3D con dos puentes y un atajo desde los otros tres (ADR 0115). Sin migración.

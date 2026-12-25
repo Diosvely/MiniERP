@@ -47,10 +47,10 @@ export function createStage({ canvas, labels, onPick, shot: firstShot, toneOf = 
   const box = (w, h, d, r = 0.05) => new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2.1, h / 2.1, d / 2.1))
   const rod = (a, b, h, n = 40) => new CylinderGeometry(a, b, h, n)
   const outline = (pts) => new Shape(pts.map(([x, y]) => new Vector2(x, y)))
-  function sign(text, w, h, x, y, z, parent, px = 100) {
+  function sign(text, w, h, x, y, z, parent, px = 100, color = '#fff') {
     const c = document.createElement('canvas'); c.width = 640; c.height = Math.round((640 * h) / w)
     const g = c.getContext('2d')
-    Object.assign(g, { fillStyle: '#fff', textAlign: 'center', textBaseline: 'middle', font: `800 ${px}px system-ui, "Segoe UI", sans-serif` })
+    Object.assign(g, { fillStyle: color, textAlign: 'center', textBaseline: 'middle', font: `800 ${px}px system-ui, "Segoe UI", sans-serif` })
     g.fillText(text, 320, c.height / 2 + px * 0.05, 600)
     const map = new CanvasTexture(c); map.colorSpace = SRGBColorSpace; map.anisotropy = 8
     const m = new Mesh(new PlaneGeometry(w, h), new MeshStandardMaterial({ map, transparent: true, roughness: 0.6 }))
@@ -98,7 +98,7 @@ export function createStage({ canvas, labels, onPick, shot: firstShot, toneOf = 
     }
     if (c.tag !== tag) {
       c.tag = tag
-      c.el.className = `b3d-eti${tag.alert ? ' mal' : ''}${tag.pick ? ' toca' : ''}`; c.el.disabled = !tag.pick
+      c.el.className = `b3d-eti${tag.alert ? ' mal' : ''}${tag.pick ? ' toca' : ''}${tag.quiet ? ' quieta' : ''}`; c.el.disabled = !tag.pick
       c.el.style.setProperty('--tono', tag.alert ? 'transparent' : toneOf(tag) ?? 'transparent')   // la raya del color de su bloque
       c.el.firstChild.textContent = tag.name; c.el.lastChild.textContent = tag.amount ?? ''
     }

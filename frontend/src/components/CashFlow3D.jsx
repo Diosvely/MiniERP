@@ -17,13 +17,13 @@ export default function CashFlow3D({ onClose, method, ...asked }) {
   const load = () => Promise.all([ask('cash_flow_check', args), ...['direct', 'indirect'].map((m) => ask('cash_flow_statement', { ...args, p_method: m }))])
     .then(([check, direct, indirect]) => ({ check, direct, indirect }))
   return (
-    <Dialog3D company={asked.company} load={load} title={t('c3d.title')} onClose={onClose} isEmpty={(data) => buildCash(data).empty}>
+    <Dialog3D company={asked.company} join={asked} load={load} title={t('c3d.title')} onClose={onClose} isEmpty={(data) => buildCash(data).empty}>
       {({ rows: data, ...p }) => <Stage key={language} {...p} data={data} method={method} place={placeOf(t, 'c3d.at', asked)} />}
     </Dialog3D>
   )
 }
 
-function Stage({ data, method, place, clean, setClean }) {
+function Stage({ data, method, place, clean, setClean, more }) {
   const { t, language } = useI18n()
   const canvas = useRef(null), labels = useRef(null), scene = useRef(null)
   const [noWebgl, setNoWebgl] = useState(false)
@@ -89,7 +89,7 @@ function Stage({ data, method, place, clean, setClean }) {
 
   return (
     <Steps3D canvas={canvas} labels={labels} kickers={steps.map((s) => t(`c3d.kicker.${s.id}`))} n={n} go={go} where={t('c3d.where')} place={place}
-             alt={t(tank ? 'c3d.canvasTank' : 'c3d.canvasStairs')} title={title} text={text} noWebgl={noWebgl} clean={clean} setClean={setClean}
+             alt={t(tank ? 'c3d.canvasTank' : 'c3d.canvasStairs')} title={title} text={text} noWebgl={noWebgl} clean={clean} setClean={setClean} more={more}
              onTidy={() => setPicked(null)} panel={step.view === 'sim'}>
       <dl className="b3d-cifras">
         {(tank || step.view === 'indirect') && <div><dt>{t(narrow ? 'c3d.profitShort' : 'c3d.profit')}</dt><dd>{signed(sim?.profit ?? profit)}</dd></div>}

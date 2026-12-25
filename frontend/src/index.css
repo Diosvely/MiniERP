@@ -3643,6 +3643,9 @@ button.importe-tipo { position: relative; }
 .respuesta-veredicto.red { color: var(--tablero-rojo); }
 @media (max-width: 640px) {
   .escandallo-componentes .no-movil { display: none; }
+  .escandallo-componentes { font-size: .82rem; }
+  .escandallo-componentes :is(th, td) { padding-left: 3px; padding-right: 3px; }
+  .escandallo-componentes thead th { white-space: normal; vertical-align: bottom; }
   .tarjeta > .fila:has(> .boton-corto) { flex-wrap: wrap; }
   .respuesta-pedido .salida-tabla small { display: block; }
 }

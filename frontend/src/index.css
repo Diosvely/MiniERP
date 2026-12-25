@@ -3676,6 +3676,33 @@ button.importe-tipo { position: relative; }
 .reservas-anular h3, .reservas-anular p { margin: 0; }
 .reservas-anular label { justify-items: start; max-width: 220px; }
 .reservas-anular .salida-tabla { max-width: 460px; }
+/* v1.8.0 · Cupos, cuenta del cliente y tarjeta virtual (ADR 0119) */
+.cupo-sold { fill: var(--primario); background: var(--primario); }
+.cupo-released { fill: color-mix(in srgb, var(--primario) 38%, var(--tarjeta)); background: color-mix(in srgb, var(--primario) 38%, var(--tarjeta)); }
+.cupo-held { fill: var(--tablero-ambar); background: var(--tablero-ambar); }
+.cupo-tabla, .tarjeta-comparar { max-width: 640px; }
+.cupo-campos { max-width: 900px; margin: 8px 0; }
+.cupo-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.cupo-lista > li { display: block; }
+.tramo-not_due { fill: color-mix(in srgb, var(--primario) 42%, var(--tarjeta)); background: color-mix(in srgb, var(--primario) 42%, var(--tarjeta)); }
+.tramo-d1_30 { fill: var(--tablero-ambar); background: var(--tablero-ambar); }
+.tramo-d31_60 { fill: color-mix(in srgb, var(--tablero-rojo) 45%, var(--tablero-ambar)); background: color-mix(in srgb, var(--tablero-rojo) 45%, var(--tablero-ambar)); }
+.tramo-d61_90 { fill: var(--tablero-rojo); background: var(--tablero-rojo); }
+.tramo-d90_plus { fill: color-mix(in srgb, var(--tablero-rojo) 65%, var(--texto)); background: color-mix(in srgb, var(--tablero-rojo) 65%, var(--texto)); }
+.cuenta-facturas, .cuenta-extracto { max-width: 900px; }
+.cuenta-facturas td, .cuenta-extracto td, .tarjeta-comparar td { white-space: nowrap; }
+.cuenta-extracto .codigo { white-space: normal; }
+.cuenta-tarde { color: var(--tablero-rojo); font-weight: 600; }
+.cuenta-extracto .solo-movil { display: none; }
+.cuenta-reclamar h3, .cuenta-reclamar p { margin: 0; }
+.cuenta-reclamar textarea { width: 100%; max-width: 760px; font: inherit; padding: 10px; border: 1px solid var(--borde); border-radius: 8px; background: var(--tarjeta); color: var(--texto); }
+@media (max-width: 640px) {
+  .cuenta-facturas .no-movil, .cuenta-extracto .no-movil { display: none; }
+  .cuenta-extracto .solo-movil { display: table-cell; }
+  .cuenta-facturas th, .cuenta-facturas td, .cuenta-extracto th, .cuenta-extracto td, .tarjeta-comparar th, .tarjeta-comparar td { padding-left: 2px; padding-right: 4px; }
+  .cuenta-extracto td, .cuenta-facturas td { white-space: normal; }
+  .cuenta-extracto td.num, .cuenta-facturas td.num { white-space: nowrap; }
+}
 @media (max-width: 640px) {
   .reservas-canales .no-movil { display: none; }
   .reservas-canales thead th { white-space: normal; vertical-align: bottom; }

@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.hotel_case_bookings · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0143_hotel_bookings_daily_close   →   la vigente es la de 0143_hotel_bookings_daily_close
+-- Definida en: 0143_hotel_bookings_daily_close 0144_hotel_allotments_virtual_card   →   la vigente es la de 0144_hotel_allotments_virtual_card
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.hotel_case_bookings(e uuid)
@@ -86,5 +86,12 @@ begin
   -- las que no se parten (los que no se presentaron, la que cruza enero y las de fin de enero)
   update erp.stays set booked_on = check_in - 20 where company_id = e and code in ('NS-2601-1', 'NS-2601-2', 'DIR-2601-2', 'DIR-2601-3') and (booked_on is null or booked_on = check_in);
   update erp.stays set booked_on = least(coalesce(deposit_date, check_in), check_in) where company_id = e and booked_on is null;
+  -- v1.8.0 · el contrato de cupo de julio (ningún asiento)
+  if not exists (select 1 from erp.allotment_contracts c where c.company_id = e) then
+    insert into erp.allotment_contracts (company_id, partner_id, code, start_date, end_date, rooms, release_days, note)
+    select e, bp.id, 'CUPO-2607', date '2026-07-01', date '2026-07-31', 45, 14, 'Contrato de verano (ficticio)' from erp.business_partners bp where bp.company_id = e and bp.partner_type = 'customer' and bp.vat_registration_no = 'B38221008';
+    insert into erp.allotment_lines (contract_id, company_id, bundle_id, price)
+    select c.id, e, u.id, 180 from erp.allotment_contracts c join erp.bundles u on u.company_id = e and u.code = 'TI' where c.company_id = e and c.code = 'CUPO-2607' on conflict do nothing;
+  end if;
 end $function$
 ;

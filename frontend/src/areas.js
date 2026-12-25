@@ -25,7 +25,7 @@ export const AREAS = [
     { id: 'hours', items: ['timesheets', 'service_margin'] },   // v0.96.0 · horas del equipo y qué deja cada cliente (ADR 0107)
   ] },
   { id: 'treasury', groups: [
-    { id: 'collect', items: ['payments'] },
+    { id: 'collect', items: ['payments', 'statement'] },   // v1.8.0 · cuenta del cliente (ADR 0119)
     { id: 'cash', items: ['treasury', 'treasury/forecast', 'treasury/reconcile'] },
     { id: 'bills', items: ['treasury/bills', 'treasury/remittances'] },   // v0.64.0 · cartera de efectos
     { id: 'invest', items: ['investments'] },   // v0.89.0 · inversiones financieras (ADR 0100)
@@ -46,7 +46,7 @@ export const AREAS = [
   { id: 'retail', groups: [
     // v0.94.0: caja, recuento y márgenes en un grupo, para dejar sitio a «Tienda online» (máximo 4 grupos por área)
     { id: 'till', items: ['retail_cash', 'retail_count', 'retail_margin', 'recipes', 'daily_close'] },   // v1.6.0 · escandallos (ADR 0117) · v1.7.0 · cierre del día (ADR 0118)
-    { id: 'hotel', items: ['bookings', 'hotel_stays', 'hotel_bundles'] },
+    { id: 'hotel', items: ['bookings', 'allotments', 'hotel_stays', 'hotel_bundles'] },   // v1.8.0 · contratos de cupo (ADR 0119)
     { id: 'online', items: ['online_settlements', 'online_returns'] },
     { id: 'sector', items: ['retail_sector', 'hotel_departments', 'retail_behind'] },
   ] },

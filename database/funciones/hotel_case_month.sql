@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.hotel_case_month · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0132_hotel_case 0143_hotel_bookings_daily_close   →   la vigente es la de 0143_hotel_bookings_daily_close
+-- Definida en: 0132_hotel_case 0143_hotel_bookings_daily_close 0144_hotel_allotments_virtual_card   →   la vigente es la de 0144_hotel_allotments_virtual_card
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.hotel_case_month(e uuid, m integer, p_mode text)
@@ -14,7 +14,7 @@ declare
   k jsonb := erp.hotel_case_data(); nn jsonb; nx jsonb; v_from date; v_to date; v_days int; v_next date;
   n_to int; n_ota int; n_dir int; n_tot int; v_dir_next int;
   to_p uuid; dir_p uuid; ota_p uuid; agency uuid; food uuid; services uuid; power uuid; insurer uuid;
-  d date; v_mk int; r record; v_ids uuid[]; v_bar numeric; v_bar_day numeric; v_day int := 0; v_fb numeric; v_cons numeric;
+  d date; v_mk int; r record; v_bar numeric; v_bar_day numeric; v_day int := 0; v_fb numeric; v_cons numeric;
   v_lines jsonb; v_cons_lines jsonb; v_pct numeric; f uuid; i int; v_gross numeric; v_ss numeric; v_gt numeric := 0; v_st numeric := 0;
   v_irpf numeric; v_ssw numeric; v_due numeric;
 begin
@@ -67,9 +67,18 @@ begin
              order by i2.invoice_no loop
       perform erp.post_payment(jsonb_build_object('company_id', e, 'payment_type', case r.invoice_type when 'sale' then 'collection' else 'payment' end,
         'partner_id', r.partner_id, 'payment_date', d, 'cash_account_no', '57200001',
-        'applications', jsonb_build_array(jsonb_build_object('invoice_id', r.id, 'amount', r.total_amount))));
+        'applications', jsonb_build_array(jsonb_build_object('invoice_id', r.id, 'amount',
+          case when r.partner_id = to_p and d = date '2026-09-29' then least(200000, r.total_amount) else r.total_amount end))));   -- v1.8.0
       v_mk := erp.retail_case_mark(e, case r.invoice_type when 'sale' then 4 else 13 end, v_mk);
     end loop;
+    -- v1.8.0: el turoperador paga julio corto (200.000 el 29-09). Se le reclama y el resto llega el 15-10
+    if d = date '2026-10-15' then
+      for r in select o.invoice_id as id, o.pending from erp.open_items(e, d) o where o.partner_id = to_p and o.invoice_type = 'sale' and o.pending > 0 and o.due_date < d order by o.invoice_no loop
+        perform erp.post_payment(jsonb_build_object('company_id', e, 'payment_type', 'collection', 'partner_id', to_p, 'payment_date', d, 'cash_account_no', '57200001',
+          'applications', jsonb_build_array(jsonb_build_object('invoice_id', r.id, 'amount', r.pending))));
+        v_mk := erp.retail_case_mark(e, 4, v_mk);
+      end loop;
+    end if;
     -- 7. Enero: dos clientes no se presentan
     for r in select s.id from erp.stays s where s.company_id = e and s.code like 'NS-%' and s.check_in = d and s.status = 'reserved' loop
       perform erp.stay_no_show(r.id, d);
@@ -117,10 +126,8 @@ begin
   end loop;
 
   -- 4. El turoperador: una factura al mes con todas sus estancias (cobra a 60 días)
-  select array_agg(s.id order by s.code) into v_ids from erp.stays s
-  where s.company_id = e and s.partner_id = to_p and s.status in ('reserved', 'in_house') and s.check_out <= v_next;
-  if v_ids is not null then
-    perform erp.stay_checkout(jsonb_build_object('stay_ids', to_jsonb(v_ids), 'date', v_to, 'collect', false));
+  if exists (select 1 from erp.stays s where s.company_id = e and s.partner_id = to_p and s.status in ('reserved', 'in_house') and s.check_out <= v_next) then
+    perform erp.monthly_settlement(e, to_p, v_from);   -- v1.8.0
     v_mk := erp.retail_case_mark(e, 4, v_mk);
   end if;
   -- 8. Lo dormido y no facturado (la estancia que cruza enero)
@@ -129,7 +136,7 @@ begin
   -- 6. La comisión de la agencia online (18 % de lo vendido por ella en el mes)
   f := erp.case_invoice(e, 'purchase', agency, v_to, 'COM-' || to_char(v_to, 'MM'), 'Comisión de la agencia online',
          jsonb_build_array(jsonb_build_object('account_no', '62300001',
-           'amount', round(n_ota * (k->>'price_ota')::numeric * (k->>'ota_fee_pct')::numeric / 100, 2), 'tax_code', 'IGIC7')));
+           'amount', round(n_ota * (k->>'price_ota')::numeric * (k->>'ota_fee_pct')::numeric / 100, 2), 'tax_code', coalesce(erp.proposed_tax_code(e, agency, 'purchase'), 'IGIC7'))));   -- v1.8.0: la agencia es de fuera, IGIC7_ISP
   perform erp.case_payment(e, 'payment', agency, v_to, f);
   v_mk := erp.retail_case_mark(e, 6, v_mk);
   -- 10. Servicios, energía, seguros y tributos

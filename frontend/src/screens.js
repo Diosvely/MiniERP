@@ -36,6 +36,7 @@ export const SCREENS = [
   { id: 'personnel', group: 'menuAccounting' },           // v0.77.0 · zoom en gastos de personal (PyG → horas)
   { id: 'invoices', group: 'menuInvoices', basic: true },
   { id: 'payments', group: 'menuInvoices', basic: true },
+  { id: 'statement', group: 'menuInvoices', basic: true },   // v1.8.0 · cuenta del cliente (ADR 0119)
   // v0.95.0 · contratos largos (avance, certificaciones, pérdidas) y retenciones de garantía (ADR 0106)
   { id: 'contracts', group: 'menuInvoices', basic: true },
   { id: 'retentions', group: 'menuInvoices', basic: true },
@@ -93,6 +94,8 @@ export const SCREENS = [
   // v1.7.0 · reservas futuras y cierre del día (ADR 0118)
   { id: 'bookings', group: 'menuCosts', basic: true },
   { id: 'daily_close', group: 'menuCosts', basic: true },
+  // v1.8.0 · contratos de cupo (ADR 0119)
+  { id: 'allotments', group: 'menuCosts', basic: true },
   // v0.94.0 · tienda online: liquidaciones del intermediario y devoluciones (ADR 0105)
   { id: 'online_settlements', group: 'menuCosts', basic: true },
   { id: 'online_returns', group: 'menuCosts', basic: true },

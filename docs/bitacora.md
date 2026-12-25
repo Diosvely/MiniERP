@@ -2414,6 +2414,14 @@ portada; el glosario, el README y once ADR.
   y si van dos seguidos, uno hacia cada lado. La regla está en `flowLabels` (nomina.js), con su prueba.
 - **Lo aprendido:** un umbral en % no basta en el móvil: 9 % de una barra de 340 px son 30 px, menos que «574,41».
 
+## 2026-12-25 · v1.8.0 · Turoperadores, tarjeta virtual e inversión del sujeto pasivo
+- **Por qué:** el turoperador es el mayor cliente del hotel y no se veía cuánto debía ni qué habitaciones tenía guardadas. Y la comisión de una agencia de
+  fuera de Canarias llevaba un IGIC que esa agencia no puede repercutir.
+- **Qué se hizo:** la migración 0144, dos pantallas nuevas, el cobro con tarjeta virtual desde «Estancias» y cinco indicadores (ADR 0119).
+- **Lo aprendido:** una cifra del diseño no sale. El saldo del turoperador al 30-09 es de 473.137,00 € y no de 269.173,60 €, porque ese mismo día se emite la
+  factura de septiembre. No se ajustó: la prueba comprueba las dos lecturas. Y la inversión del sujeto pasivo no cambia el resultado, pero sí la
+  caja: el IGIC del cuarto trimestre deja de pagarse a la agencia en diciembre y se paga a Hacienda en enero.
+
 ## 2026-12-25 · v1.7.0 · Reservas en firme, anulaciones y cierre del día
 - **Por qué:** el hotel solo sabía contar lo que ya había pasado. La cocina y pisos necesitan saber el mes que viene, y cada noche hay que comprobar
   que no falta nada.

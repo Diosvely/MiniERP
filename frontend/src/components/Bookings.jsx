@@ -67,6 +67,7 @@ export default function Bookings({ company, readOnly, month: asked }) {
             <Figure label={t('bk.adr')} value={`${money(total.adr, language)} €`} help={t('bk.adrHelp')} />
           </div>
           <Filled data={data} />
+          {data.allotment && <p>{t(Number(data.allotment.held) > 0 ? 'al.booksHeld' : 'al.booksFree').replace('{h}', n(data.allotment.held)).replace('{r}', n(data.allotment.released)).replace('{l}', n(data.free))} <Link to={companyPath(company.id, `allotments/${data.month.slice(0, 7)}`)}>{t('al.go')}</Link></p>}
           {data.plan != null && <p><Light light={data.light} text={t(`dd.lightOne.${data.light}`)} /> {t('bk.plan').replace('{t}', n(total.forecast)).replace('{p}', n(data.plan)).replace('{r}', pctText(data.ratio, language))}</p>}
         </>}
       </section>

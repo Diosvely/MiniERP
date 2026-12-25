@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.stay_checkout · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0132_hotel_case 0133_online_store_case   →   la vigente es la de 0133_online_store_case
+-- Definida en: 0132_hotel_case 0133_online_store_case 0144_hotel_allotments_virtual_card   →   la vigente es la de 0144_hotel_allotments_virtual_card
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.stay_checkout(p jsonb)
@@ -32,6 +32,7 @@ begin
     if s.status = 'invoiced' then raise exception 'Stay % is already invoiced', s.code; end if;
     if s.status = 'no_show' then raise exception 'Stay % was a no-show: there is nothing to invoice', s.code; end if;
     if s.status = 'cancelled' then raise exception 'Stay % is cancelled', s.code; end if;
+    if s.collect_model = 'virtual_card' and v_collect then raise exception 'Stay % is paid with a virtual card: charge the card instead', s.code; end if;   -- v1.8.0
   end loop;
   select partner_id, tax_code, max(check_out), string_agg(code, ', ' order by code) into v_partner, v_tax, v_date, v_codes
   from erp.stays where id = any (v_ids) group by partner_id, tax_code;

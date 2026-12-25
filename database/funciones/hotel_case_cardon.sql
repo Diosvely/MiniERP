@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.hotel_case_cardon · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0132_hotel_case   →   la vigente es la de 0132_hotel_case
+-- Definida en: 0132_hotel_case 0144_hotel_allotments_virtual_card   →   la vigente es la de 0144_hotel_allotments_virtual_card
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.hotel_case_cardon(e uuid, p_mode text)
@@ -75,7 +75,7 @@ begin
   update erp.business_partners set payment_days = 60 where id = v;
   select partner_id into dir_p from erp.create_partner(e, 'customer', 'Clientes directos (ficticios)');
   perform erp.create_partner(e, 'customer', 'Clientes de la agencia online (ficticios)');
-  perform erp.create_partner(e, 'creditor', 'Agencia Online Ficticia de Reservas SL', 'B38221016');
+  perform erp.create_partner(e, 'creditor', 'Agencia Online Ficticia de Reservas SL', 'B38221016', 'mainland');   -- v1.8.0: es de fuera de Canarias, así que su comisión va con inversión del sujeto pasivo
   select partner_id into v from erp.create_partner(e, 'vendor', 'Alimentación Ficticia del Sur SL', 'B38221024');
   update erp.business_partners set payment_days = 30 where id = v;
   perform erp.create_partner(e, 'creditor', 'Servicios Hoteleros Ficticios SL', 'B38221032');

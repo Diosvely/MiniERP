@@ -111,7 +111,7 @@ export function createTogetherScene({ canvas, labels, signs, onPick }) {
     if (tag.at === 'balance') return V(0, Y0 + Math.max(top(ASSETS), top(FUNDS)) + 0.45, 0)
     if (tag.at === 'result') return V(X.result, Y0 + top(['gain', 'loss', 'income', 'costs']) + 0.2, 0)
     const b = blocks[tag.at]; if (!b.part) return null
-    const out = tag.out ? (WIDE / 2 + (stage.narrow() ? 1.4 : 2.35)) * Math.sign(b.x) : 0
+    const out = tag.out ? (WIDE / 2 + (stage.narrow() ? 1.4 : 2.95)) * Math.sign(b.x) : 0
     return V(b.x + out, Y0 + b.y + b.h / 2 - 0.2, tag.out ? 0 : DEEP / 2)
   }
   const place = () => stage.stack(table && clock > tagsFrom ? tags.map((tag) => ({ tag, p: anchor(tag) })) : [])

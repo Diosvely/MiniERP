@@ -1,6 +1,6 @@
 # Funciones del esquema erp (versión vigente)
 
-Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0141`.
+Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0142`.
 No se edita a mano: el código fuente son las migraciones. Esto es para **estudiar** cada función en su forma
 actual sin rastrear sus redefiniciones.
 
@@ -9,7 +9,7 @@ actual sin rastrear sus redefiniciones.
 - **Tipo:** *invoker* (se ejecuta con los permisos de quien llama: manda la RLS), *security definer* (con los del
   dueño: comprueba ella misma los permisos) o *trigger*.
 
-861 funciones.
+879 funciones.
 
 | Función | Versiones | Vigente en | Tipo |
 |---|---|---|---|
@@ -17,6 +17,9 @@ actual sin rastrear sus redefiniciones.
 | [`abc_month`](abc_month.sql) | 1 | 0122_activity_based_costing | security definer |
 | [`abc_rate`](abc_rate.sql) | 1 | 0122_activity_based_costing | invoker |
 | [`abc_unused`](abc_unused.sql) | 1 | 0122_activity_based_costing | invoker |
+| [`accept_order`](accept_order.sql) | 1 | 0142_recipes_accept_order | security definer |
+| [`accept_order_calc`](accept_order_calc.sql) | 1 | 0142_recipes_accept_order | invoker |
+| [`accept_order_example`](accept_order_example.sql) | 1 | 0142_recipes_accept_order | invoker |
 | [`account_balance_in_year`](account_balance_in_year.sql) | 1 | 0047_inventory_closing | invoker |
 | [`account_matches`](account_matches.sql) | 1 | 0056_grader_fixes | invoker |
 | [`account_moves_at`](account_moves_at.sql) | 1 | 0082_tax_dashboard | security definer |
@@ -290,6 +293,7 @@ actual sin rastrear sus redefiniciones.
 | [`decide_min_price`](decide_min_price.sql) | 1 | 0123_short_term_decisions | security definer |
 | [`decide_num`](decide_num.sql) | 1 | 0123_short_term_decisions | invoker |
 | [`decide_order_costs`](decide_order_costs.sql) | 1 | 0123_short_term_decisions | invoker |
+| [`decide_order_request`](decide_order_request.sql) | 1 | 0142_recipes_accept_order | security definer |
 | [`decide_params`](decide_params.sql) | 1 | 0123_short_term_decisions | invoker |
 | [`decide_scarce_plan`](decide_scarce_plan.sql) | 1 | 0123_short_term_decisions | invoker |
 | [`decide_scarce_resource`](decide_scarce_resource.sql) | 1 | 0123_short_term_decisions | security definer |
@@ -299,8 +303,10 @@ actual sin rastrear sus redefiniciones.
 | [`delete_company_step`](delete_company_step.sql) | 12 | 0072_temporary_companies | security definer |
 | [`delete_draft`](delete_draft.sql) | 1 | 0070_entries_screen | security definer |
 | [`delete_forecast_item`](delete_forecast_item.sql) | 1 | 0104_treasury_forecast | security definer |
+| [`delete_order_request`](delete_order_request.sql) | 1 | 0142_recipes_accept_order | security definer |
 | [`delete_production_report`](delete_production_report.sql) | 1 | 0138_daily_flash | security definer |
 | [`delete_productivity_norm`](delete_productivity_norm.sql) | 1 | 0139_workforce_capacity | security definer |
+| [`delete_recipe`](delete_recipe.sql) | 1 | 0142_recipes_accept_order | security definer |
 | [`delete_statement`](delete_statement.sql) | 1 | 0105_bank_reconciliation | security definer |
 | [`delete_timesheet`](delete_timesheet.sql) | 1 | 0135_advisory_case | security definer |
 | [`delete_workforce_person`](delete_workforce_person.sql) | 1 | 0139_workforce_capacity | security definer |
@@ -375,7 +381,7 @@ actual sin rastrear sus redefiniciones.
 | [`financial_statement`](financial_statement.sql) | 4 | 0089_balance_models | invoker |
 | [`fiscal_year_company`](fiscal_year_company.sql) | 2 | 0085_permissions_ownership | security definer |
 | [`flash_cascade`](flash_cascade.sql) | 1 | 0138_daily_flash | security definer |
-| [`flash_case_fill`](flash_case_fill.sql) | 2 | 0139_workforce_capacity | security definer |
+| [`flash_case_fill`](flash_case_fill.sql) | 3 | 0142_recipes_accept_order | security definer |
 | [`flash_case_plan`](flash_case_plan.sql) | 1 | 0138_daily_flash | invoker |
 | [`flash_case_salsas`](flash_case_salsas.sql) | 1 | 0138_daily_flash | security definer |
 | [`flash_case_setup`](flash_case_setup.sql) | 1 | 0138_daily_flash | security definer |
@@ -467,7 +473,7 @@ actual sin rastrear sus redefiniciones.
 | [`hotel_case_data`](hotel_case_data.sql) | 1 | 0132_hotel_case | invoker |
 | [`hotel_case_month`](hotel_case_month.sql) | 1 | 0132_hotel_case | security definer |
 | [`hotel_case_nights`](hotel_case_nights.sql) | 1 | 0132_hotel_case | invoker |
-| [`hotel_kpis`](hotel_kpis.sql) | 1 | 0132_hotel_case | security definer |
+| [`hotel_kpis`](hotel_kpis.sql) | 2 | 0142_recipes_accept_order | security definer |
 | [`hotel_month_nights`](hotel_month_nights.sql) | 1 | 0132_hotel_case | invoker |
 | [`hour_cost`](hour_cost.sql) | 1 | 0135_advisory_case | invoker |
 | [`hours_bill_split`](hours_bill_split.sql) | 1 | 0135_advisory_case | invoker |
@@ -569,6 +575,7 @@ actual sin rastrear sus redefiniciones.
 | [`order_month_lines`](order_month_lines.sql) | 1 | 0121_job_order_costing | security definer |
 | [`order_month_reopen`](order_month_reopen.sql) | 1 | 0121_job_order_costing | security definer |
 | [`order_remainder_small`](order_remainder_small.sql) | 1 | 0121_job_order_costing | invoker |
+| [`order_requests_list`](order_requests_list.sql) | 1 | 0142_recipes_accept_order | security definer |
 | [`order_sheet`](order_sheet.sql) | 1 | 0121_job_order_costing | security definer |
 | [`order_sheet_by_code`](order_sheet_by_code.sql) | 1 | 0121_job_order_costing | security definer |
 | [`orders_overview`](orders_overview.sql) | 1 | 0121_job_order_costing | security definer |
@@ -633,6 +640,13 @@ actual sin rastrear sus redefiniciones.
 | [`rate_at`](rate_at.sql) | 1 | 0135_advisory_case | security definer |
 | [`ratio_parts`](ratio_parts.sql) | 2 | 0024_ai_context | security definer |
 | [`realization`](realization.sql) | 1 | 0135_advisory_case | invoker |
+| [`recipe_case_cardon`](recipe_case_cardon.sql) | 1 | 0142_recipes_accept_order | security definer |
+| [`recipe_cost`](recipe_cost.sql) | 1 | 0142_recipes_accept_order | security definer |
+| [`recipe_line_cost`](recipe_line_cost.sql) | 1 | 0142_recipes_accept_order | invoker |
+| [`recipe_line_variance`](recipe_line_variance.sql) | 1 | 0142_recipes_accept_order | invoker |
+| [`recipe_units`](recipe_units.sql) | 1 | 0142_recipes_accept_order | security definer |
+| [`recipe_variance`](recipe_variance.sql) | 1 | 0142_recipes_accept_order | security definer |
+| [`recipes_month`](recipes_month.sql) | 1 | 0142_recipes_accept_order | security definer |
 | [`reclassify_provision`](reclassify_provision.sql) | 1 | 0045_provisions | security definer |
 | [`reconciliation_report`](reconciliation_report.sql) | 1 | 0105_bank_reconciliation | security definer |
 | [`record_shrinkage`](record_shrinkage.sql) | 1 | 0131_retail_case | security definer |
@@ -706,17 +720,21 @@ actual sin rastrear sus redefiniciones.
 | [`save_forecast`](save_forecast.sql) | 2 | 0126_forecast_accuracy | security definer |
 | [`save_forecast_item`](save_forecast_item.sql) | 1 | 0104_treasury_forecast | security definer |
 | [`save_goods_family`](save_goods_family.sql) | 2 | 0132_hotel_case | security definer |
+| [`save_housekeeping_hours`](save_housekeeping_hours.sql) | 1 | 0142_recipes_accept_order | security definer |
 | [`save_intermediary`](save_intermediary.sql) | 1 | 0133_online_store_case | security definer |
 | [`save_irpf_opening`](save_irpf_opening.sql) | 1 | 0117_payroll_irpf | security definer |
 | [`save_material`](save_material.sql) | 1 | 0120_stock_kardex | security definer |
 | [`save_memory_note`](save_memory_note.sql) | 1 | 0110_annual_report_notes | security definer |
 | [`save_order_month_costs`](save_order_month_costs.sql) | 1 | 0121_job_order_costing | security definer |
+| [`save_order_request`](save_order_request.sql) | 1 | 0142_recipes_accept_order | security definer |
 | [`save_overhead_rate`](save_overhead_rate.sql) | 1 | 0121_job_order_costing | security definer |
 | [`save_payroll_header`](save_payroll_header.sql) | 1 | 0117_payroll_irpf | security definer |
 | [`save_payroll_hours`](save_payroll_hours.sql) | 2 | 0118_payroll_termination | security definer |
 | [`save_production_report`](save_production_report.sql) | 1 | 0138_daily_flash | security definer |
 | [`save_productivity_norm`](save_productivity_norm.sql) | 1 | 0139_workforce_capacity | security definer |
 | [`save_rate_card`](save_rate_card.sql) | 1 | 0135_advisory_case | security definer |
+| [`save_recipe`](save_recipe.sql) | 1 | 0142_recipes_accept_order | security definer |
+| [`save_recipe_usage`](save_recipe_usage.sql) | 1 | 0142_recipes_accept_order | security definer |
 | [`save_recurring`](save_recurring.sql) | 1 | 0135_advisory_case | security definer |
 | [`save_related_party`](save_related_party.sql) | 1 | 0137_errors_estimates_related | security definer |
 | [`save_return_policy`](save_return_policy.sql) | 1 | 0133_online_store_case | security definer |

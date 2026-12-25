@@ -147,7 +147,8 @@ export function Norms({ company, readOnly }) {
   if (!loaded) return <Loading />
   if (error === 'dbMissing') return <section className="tarjeta ancho"><h2>{t('wf.norms.title')}</h2><p>{t('cap.dbMissing')}</p></section>
   if (error) return <Broken title={t('wf.norms.title')} error={error} company={company} />
-  if (!usable(data)) return <section className="tarjeta ancho"><h2>{t('wf.norms.title')}</h2><p>{t('wf.otherBusiness')}</p></section>
+  const hotel = data.engine === 'hotel'   // v1.6.0 · en un hotel, las habitaciones que se limpian en una hora (ADR 0117)
+  if (!usable(data) && !hotel) return <section className="tarjeta ancho"><h2>{t('wf.norms.title')}</h2><p>{t('wf.otherBusiness')}</p></section>
   const canWrite = canWriteIn(company, readOnly), factory = data.engine === 'factory', four = (v) => Number(v).toLocaleString(language === 'en' ? 'en-GB' : 'es-ES', { maximumFractionDigits: 4 })
   const product = (n) => (n.product_id ? (language === 'en' && n.product_en) || n.product : t('wf.norms.all')), close = () => { setForm(null); setConfirming(null) }
   const units = form && toNumber(form.units), ok = form && form.post.trim() && units > 0
@@ -155,29 +156,29 @@ export function Norms({ company, readOnly }) {
     <>
       <section className="tarjeta ancho">
         <h2>{t('wf.norms.title')}</h2>
-        <p className="ayuda">{t(factory ? 'wf.norms.help' : 'wf.norms.helpServices')}</p>
+        <p className="ayuda">{t(factory ? 'wf.norms.help' : hotel ? 'wf.norms.helpHotel' : 'wf.norms.helpServices')}</p>
         <Label />
         {data.norms.length === 0 ? <p>{t('wf.norms.none')}</p> : (
           <div className="tabla-ancha"><table className="tabla capacidad-puestos">
-            <thead><tr><th>{t('wf.post')}</th>{factory && <th>{t('wf.norms.product')}</th>}<th className="num">{t(factory ? 'wf.norms.perHour' : 'wf.norms.billable')}</th><th className="num no-movil">{t(factory ? 'wf.norms.perUnit' : 'wf.norms.perBillable')}</th>{canWrite && <th className="no-imprimir" aria-label={t('wf.norms.actions')} />}</tr></thead>
+            <thead><tr><th>{t('wf.post')}</th>{factory && <th>{t('wf.norms.product')}</th>}<th className="num">{t(factory ? 'wf.norms.perHour' : hotel ? 'wf.norms.roomsHour' : 'wf.norms.billable')}</th><th className="num no-movil">{t(factory ? 'wf.norms.perUnit' : hotel ? 'wf.norms.perRoom' : 'wf.norms.perBillable')}</th>{canWrite && <th className="no-imprimir" aria-label={t('wf.norms.actions')} />}</tr></thead>
             <tbody>{data.norms.map((n) => (
               <tr key={n.id}><th scope="row">{postName(data, n.post, language)}</th>{factory && <td>{product(n)}</td>}<td className="num">{four(n.units_per_hour)}</td><td className="num no-movil">{four(inverse(Number(n.units_per_hour)))} h</td>
                 {canWrite && <td className="no-imprimir"><button type="button" className="enlace" onClick={() => { setConfirming(null); setForm({ id: n.id, post: n.post, product: n.product_id ?? '', units: comma(n.units_per_hour) }) }}>{t('wf.edit')}</button> <button type="button" className="enlace" onClick={() => { setForm(null); setConfirming(n) }}>{t('wf.remove')}</button></td>}</tr>))}</tbody>
           </table></div>)}
-        {confirming?.id && !form && <Confirm busy={busy} label={t('wf.remove')} text={t('wf.norms.removeConfirm').replace('{p}', postName(data, confirming.post, language)).replace('{l}', product(confirming))} onCancel={close} onOk={() => send('delete_productivity_norm', { p_norm: confirming.id }, t('wf.norms.removed'), close)} />}
+        {confirming?.id && !form && <Confirm busy={busy} label={t('wf.remove')} text={t(hotel ? 'wf.norms.removeConfirmHotel' : 'wf.norms.removeConfirm').replace('{p}', postName(data, confirming.post, language)).replace('{l}', product(confirming))} onCancel={close} onOk={() => send('delete_productivity_norm', { p_norm: confirming.id }, t('wf.norms.removed'), close)} />}
         {canWrite && !form && !confirming && <div className="fila no-imprimir"><button type="button" className="boton-corto" onClick={() => setForm({ post: data.people[0]?.post ?? '', product: '', units: '' })}>{t('wf.norms.add')}</button></div>}
         {form && <div className="calendario-dia">
           <h3>{t(form.id ? 'wf.norms.edit' : 'wf.norms.add')}</h3>
           <div className="parte-campos">
             <Post data={data} value={form.post} disabled={!!form.id} onChange={(post) => setForm({ ...form, post })} />
             {factory && <label>{t('wf.norms.product')}<select value={form.product} disabled={!!form.id} onChange={(e) => setForm({ ...form, product: e.target.value })}><option value="">{t('wf.norms.all')}</option>{data.products.map((p) => <option key={p.id} value={p.id}>{(language === 'en' && p.name_en) || p.name}</option>)}</select></label>}
-            <label>{t(factory ? 'wf.norms.perHour' : 'wf.norms.billable')}<input inputMode="decimal" value={form.units} aria-invalid={form.units !== '' && !(units > 0)} onChange={(e) => setForm({ ...form, units: e.target.value })} />{units > 0 && <small>{t('wf.norms.equals').replace('{h}', four(inverse(units)))}</small>}</label>
+            <label>{t(factory ? 'wf.norms.perHour' : hotel ? 'wf.norms.roomsHour' : 'wf.norms.billable')}<input inputMode="decimal" value={form.units} aria-invalid={form.units !== '' && !(units > 0)} onChange={(e) => setForm({ ...form, units: e.target.value })} />{units > 0 && <small>{t(hotel ? 'wf.norms.equalsHotel' : 'wf.norms.equals').replace('{h}', four(inverse(units)))}</small>}</label>
           </div>
-          {confirming ? <Confirm busy={busy} label={t('wf.save')} text={t('wf.norms.confirm')} onCancel={() => setConfirming(null)} onOk={() => send('save_productivity_norm', { p: { company_id: company.id, post: form.post, product_id: form.product || null, units_per_hour: units } }, t('wf.norms.saved'), close)} />
+          {confirming ? <Confirm busy={busy} label={t('wf.save')} text={t(hotel ? 'wf.norms.confirmHotel' : 'wf.norms.confirm')} onCancel={() => setConfirming(null)} onOk={() => send('save_productivity_norm', { p: { company_id: company.id, post: form.post, product_id: form.product || null, units_per_hour: units } }, t('wf.norms.saved'), close)} />
             : <div className="fila"><button type="button" className="boton-corto" disabled={!ok} onClick={() => setConfirming(true)}>{t('wf.save')}</button><button type="button" className="secundario boton-corto" onClick={close}>{t('cancel')}</button></div>}
         </div>}
       </section>
-      <Params key={JSON.stringify(data.settings)} settings={data.settings} factory={factory} canWrite={canWrite} busy={busy} onSave={(values) => send('save_capacity_settings', { p: { company_id: company.id, ...values } }, t('wf.params.saved'))} />
+      {!hotel && <Params key={JSON.stringify(data.settings)} settings={data.settings} factory={factory} canWrite={canWrite} busy={busy} onSave={(values) => send('save_capacity_settings', { p: { company_id: company.id, ...values } }, t('wf.params.saved'))} />}
     </>
   )
 }

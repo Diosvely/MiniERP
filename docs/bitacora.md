@@ -2414,6 +2414,15 @@ portada; el glosario, el README y once ADR.
   y si van dos seguidos, uno hacia cada lado. La regla está en `flowLabels` (nomina.js), con su prueba.
 - **Lo aprendido:** un umbral en % no basta en el móvil: 9 % de una barra de 340 px son 30 px, menos que «574,41».
 
+## 2026-12-25 · v1.6.0 · Escandallos, «¿Acepto este pedido o reserva?» y la ficha del hotel
+- **Por qué:** julio decía que la cocina del hotel gastó 8.070,66 € de más, pero no en qué. Y nadie contesta a un grupo que pide precio con un
+  coste completo delante: hay que saber qué deja y a quién quita el sitio.
+- **Qué se hizo:** la migración 0142, dos pantallas nuevas, seis indicadores y el caso de julio (ADR 0117). Las mismas funciones sirven para la
+  barra de pan de un supermercado y para el pedido especial de la imprenta.
+- **Lo aprendido:** todas las cifras del diseño salen exactas, pero una se leía mal. Los 2.090,66 € que quedan no son del restaurante a la carta:
+  salen de comparar dos objetivos distintos, el de la receta y el 30 % de lo que cobra el paquete. Y la ocupación del mes engaña: al 99 % aún
+  quedan 31 noches en julio, pero solo 4 en las fechas del grupo.
+
 ## 2026-12-25 · v1.5.0 · Los ratios en 3D
 - **Por qué:** era lo que quedaba de la serie. 21 fórmulas seguidas asustan a quien empieza.
 - **Qué se hizo:** el muro de las cinco preguntas, una maqueta para cada una y ocho operaciones de ejemplo (ADR 0116). Sin migración.

@@ -119,7 +119,8 @@ function Flash({ company, readOnly, date, engine, onDate }) {
           {f.metrics.map((x) => {
             const isOpen = open?.metric === x.metric && open?.item === x.item
             return (
-              <Metric key={`${x.metric}/${x.item}`} x={x} today={f.date} open={isOpen} onOpen={() => setOpen(isOpen ? null : { metric: x.metric, item: x.item })}>
+              <Metric key={`${x.metric}/${x.item}`} x={x} today={f.date} open={isOpen} onOpen={() => setOpen(isOpen ? null : { metric: x.metric, item: x.item })}
+                recipes={engine === 'hotel' && x.metric === 'food_cost' ? companyPath(company.id, `recipes/${f.month.slice(0, 7)}`) : null}>
                 {isOpen && causes && <Cascade metric={causes} title={metricName(x, t, language)} id="cascada-hoy" />}
               </Metric>)
           })}
@@ -134,7 +135,7 @@ function Flash({ company, readOnly, date, engine, onDate }) {
 const withUnit = (v, unit, t, language) => (unit === 'pct' ? pctText(v, language) : `${unit.startsWith('eur') ? money(v, language) : qty(v, language)} ${t(`dd.unit.${unit}`)}`)
 
 // Una cosa que se mide: su semáforo, cuánto llevas del plan hasta ayer, el ritmo y las dos previsiones
-function Metric({ x, today, open, onOpen, children }) {
+function Metric({ x, today, open, onOpen, recipes, children }) {
   const { t, language } = useI18n()
   const v = (n) => (n == null ? '—' : withUnit(n, x.unit, t, language))
   const p = x.pace, ratio = x.ratio == null ? null : Number(x.ratio), cost = x.direction === 'down'
@@ -159,6 +160,7 @@ function Metric({ x, today, open, onOpen, children }) {
       {x.late && <p className="aviso-suave">{t('dd.late').replace('{d}', shortDate(x.data_date)).replace('{h}', shortDate(today))}</p>}
       {x.old && !x.late && <p className="aviso-suave">{t('dd.old').replace('{d}', shortDate(x.data_date))}</p>}
       {x.metric === 'ship_unit' || !x.has_causes ? null : <button type="button" className="secundario boton-corto no-imprimir" aria-expanded={open} onClick={onOpen}>{t(open ? 'dd.hideWhy' : 'dd.why')}</button>}
+      {recipes && <p className="no-imprimir"><Link to={recipes}>{t('dd.goRecipes')}</Link></p>}
       {children}
     </article>
   )

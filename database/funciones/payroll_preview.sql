@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.payroll_preview · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0125_management_forecast   →   la vigente es la de 0125_management_forecast
+-- Definida en: 0125_management_forecast 0146_seasonal_payroll   →   la vigente es la de 0146_seasonal_payroll
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.payroll_preview(p_company uuid, p_month date)
@@ -18,7 +18,8 @@ begin
   v_start := date_trunc('month', p_month)::date;
   with emp as (
     select x.*, erp.payslip_calc(x.id, v_period) as c from erp.employees x
-    where x.company_id = p_company and x.hire_date <= v_period and (x.end_date is null or x.end_date >= v_start)),
+    where x.company_id = p_company and x.hire_date <= v_period and (x.end_date is null or x.end_date >= v_start)
+      and (x.contract_type <> 'fixed_discontinuous' or erp.activity_days(x.id, v_start, v_period) > 0)),   -- v1.10.0
   rows as (
     select e.code, e.name, (e.c->>'salary')::numeric as salary, (e.c->>'extra_accrual')::numeric as extra,
            (e.c->>'ss_employer')::numeric as ss, (e.c->>'employer_cost')::numeric as cost,
@@ -33,6 +34,12 @@ begin
                           'ss_employer', ss, 'employer_cost', cost, 'leaving', leaving) order by code), '[]'),
            'gross', coalesce(sum(salary + extra), 0), 'ss_employer', coalesce(sum(ss), 0), 'employer_cost', coalesce(sum(cost), 0))
   into v from rows;
+  -- v1.10.0 · quién está en inactividad ese mes
+  v := v || jsonb_build_object('inactive', (select coalesce(jsonb_agg(jsonb_build_object('code', x.code, 'name', x.name,
+      'since', (select max(a.end_date) + 1 from erp.activity_periods a where a.employee_id = x.id and a.status <> 'cancelled' and a.end_date < v_start),
+      'next', (select min(a.start_date) from erp.activity_periods a where a.employee_id = x.id and a.status <> 'cancelled' and a.start_date > v_period)) order by x.code), '[]')
+    from erp.employees x where x.company_id = p_company and x.contract_type = 'fixed_discontinuous' and x.hire_date <= v_period and (x.end_date is null or x.end_date >= v_start)
+      and erp.activity_days(x.id, v_start, v_period) = 0));
   return v;
 end $function$
 ;

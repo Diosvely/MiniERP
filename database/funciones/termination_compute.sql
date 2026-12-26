@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.termination_compute · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0118_payroll_termination 0119_labour_variance   →   la vigente es la de 0119_labour_variance
+-- Definida en: 0118_payroll_termination 0119_labour_variance 0146_seasonal_payroll   →   la vigente es la de 0146_seasonal_payroll
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.termination_compute(e erp.employees, p_date date, p_cause text, p_taken numeric, p_recognized boolean DEFAULT false, p_agreed numeric DEFAULT NULL::numeric)
@@ -31,6 +31,8 @@ declare
   -- IRPF
   v_irpf_base numeric; v_quota_base numeric; v_pct numeric; v_irpf numeric;
   v_ee numeric; v_er numeric; v_gross numeric; v_net numeric;
+  -- v1.10.0 · fijo discontinuo: los días de actividad, no los del calendario
+  v_fd boolean := e.contract_type = 'fixed_discontinuous'; v_act int; v_rel int;
 begin
   if e.id is null then raise exception 'Employee not found'; end if;
   if p_date is null then raise exception 'The termination date is required'; end if;
@@ -49,6 +51,10 @@ begin
   c := erp.payslip_core(e.id, v_period, false);
   v_days := case when p_date = v_period then 30 else least(extract(day from p_date)::int, 30) end;
   f := v_days / 30.0;
+  if v_fd then   -- el mes ya viene por sus días de actividad: aquí, los que hay hasta el cese
+    v_act := (c->>'activity_days')::int; v_days := erp.activity_days(e.id, date_trunc('month', p_date)::date, p_date);
+    f := case when v_act = 0 or v_days = v_act then 1 else v_days::numeric / v_act end;
+  end if;
   v_ot := (c->>'overtime')::numeric;
   v_extras := (c->>'extras')::int; v_prorated := (c->>'prorated')::boolean; v_extra_base := (c->>'extra_base')::numeric;
   -- devengos del mes (sin la paga extra si no se prorratea: va aparte), a días trabajados
@@ -93,11 +99,12 @@ begin
     select * into gr from erp.agreement_groups where agreement_id = ag.id and code = e.agreement_group;
     v_vday := (gr.base_salary + coalesce((select (l->>'amount')::numeric from jsonb_array_elements(c->'lines') l
                                           where l->>'concept' = 'seniority' limit 1), 0)) / 30;
+    if v_fd then v_vday := (gr.base_salary + (c->>'trienios')::int * ag.seniority_amount) / 30; end if;
   else
     v_vday := e.monthly_salary / 30;
   end if;
   v_from := greatest(make_date(v_year, 1, 1), e.hire_date);
-  v_dyear := p_date - v_from + 1;
+  v_dyear := case when v_fd then erp.activity_days(e.id, v_from, p_date) else p_date - v_from + 1 end;
   v_accrued := round(30.0 * v_dyear / 365, 2);
   v_vdays := v_accrued - coalesce(p_taken, 0);
   if v_vdays < 0 then v_warn := v_warn || jsonb_build_object('code', 'holidays_exceeded', 'days', -v_vdays); v_vdays := 0; end if;
@@ -123,6 +130,9 @@ begin
   v_start := coalesce(e.seniority_date, e.hire_date);
   v_age := age(p_date + 1, v_start);   -- los meses de servicio; el mes empezado cuenta entero (prorrateo por meses)
   v_months := (extract(year from v_age) * 12 + extract(month from v_age) + case when extract(day from v_age) > 0 then 1 else 0 end)::int;
+  v_rel := v_months;
+  -- v1.10.0 · la indemnización de un fijo discontinuo solo cuenta lo trabajado (TS, 23-09-2025): los periodos de actividad
+  if v_fd then v_months := ceil(erp.activity_days(e.id, v_start, p_date) * 12 / 365.0)::int; end if;
   v_dpy := case p_cause when 'temporary_end' then 12 when 'objective' then 20 when 'unfair' then 33 else 0 end;
   v_cap_m := case p_cause when 'objective' then 12 when 'unfair' then 24 end;
   if v_dpy > 0 then
@@ -159,7 +169,7 @@ begin
   elsif v_exempt_cause then v_exempt := least(v_legal, 180000); end if;
   v_tax_ind := v_paid - v_exempt;
   -- lo que tributa, con la reducción del 30 % si se generó en más de dos años (art. 18.2 LIRPF)
-  if v_tax_ind > 0 and v_months > 24 then v_red_ind := round(v_tax_ind * 0.30, 2); end if;
+  if v_tax_ind > 0 and v_rel > 24 then v_red_ind := round(v_tax_ind * 0.30, 2); end if;
   v_ind_irpf := v_tax_ind - v_red_ind;
   if v_paid <> 0 then
     if v_legal <> 0 then
@@ -179,7 +189,7 @@ begin
   if v_comp_base <> 0 then
     v_lines := v_lines || jsonb_build_object('section', 'base', 'concept', 'comp_base', 'amount', v_comp_base);
     for r in select * from erp.ss_rates s where s.year = v_year and s.concept not like 'overtime%' and s.concept not like 'solidarity%'
-             and s.concept <> case e.contract_type when 'indefinite' then 'unemployment_temporary' else 'unemployment_indefinite' end
+             and s.concept <> case e.contract_type when 'temporary' then 'unemployment_indefinite' else 'unemployment_temporary' end
              order by s.sort loop
       v_ar := round(v_comp_base * r.employer_pct / 100, 2); v_ae := round(v_comp_base * r.employee_pct / 100, 2);
       v_cer := v_cer + v_ar; v_cee := v_cee + v_ae;

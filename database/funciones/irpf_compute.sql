@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.irpf_compute · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0117_payroll_irpf 0118_payroll_termination 0139_workforce_capacity   →   la vigente es la de 0139_workforce_capacity
+-- Definida en: 0117_payroll_irpf 0118_payroll_termination 0139_workforce_capacity 0146_seasonal_payroll   →   la vigente es la de 0146_seasonal_payroll
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.irpf_compute(e erp.employees, p_period date, c jsonb)
@@ -19,9 +19,9 @@ declare
   v_last   record;
   v_acc_g numeric; v_acc_s numeric; v_acc_i numeric; v_acc_n int;
   v_cur_g numeric := (c->>'irpf_base')::numeric; v_cur_s numeric := (c->>'ss_employee')::numeric;
-  v_rest int; v_extra_fc numeric := 0; v_fut numeric; v_retrib numeric; v_ss numeric;
+  v_rest numeric; v_extra_fc numeric := 0; v_fut numeric; v_retrib numeric; v_ss numeric;
   q jsonb; v_gen numeric; v_pct numeric; v_mode text; v_prev_pct numeric; v_prev_quota numeric; v_prev_src text;
-  v_left numeric; v_total int; v_avg_g numeric; v_avg_s numeric; m int;
+  v_left numeric; v_total numeric; v_avg_g numeric; v_avg_s numeric; m int;
 begin
   select * into pr from erp.irpf_params where year = erp.payroll_rates_year(e.company_id, v_year, 'irpf');   -- v1.0.0
   if pr.year is null then
@@ -41,7 +41,7 @@ begin
 
   -- previsión de los meses que faltan: el «mes normal» (sin horas extra) y, si las pagas no se prorratean, las que quedan
   f := erp.payslip_core(e.id, p_period, true);
-  v_rest := erp.irpf_active_months(e.hire_date, e.end_date, v_year, v_month + 1, 12);
+  v_rest := erp.irpf_months(e, v_year, v_month + 1, 12);   -- v1.10.0: los de un fijo discontinuo, los de sus llamamientos
   if not (f->>'prorated')::boolean and (f->>'extras')::int > 0 then
     for m in v_month + 1..12 loop
       if m % (12 / (f->>'extras')::int) = 0 and erp.irpf_active_months(e.hire_date, e.end_date, v_year, m, m) = 1 then
@@ -60,7 +60,7 @@ begin
     v_prev_pct := v_last.irpf_pct; v_prev_quota := case when v_last.irpf_auto then v_last.irpf_quota end; v_prev_src := 'payslip';
   elsif op.employee_id is not null then
     -- la previsión que se hizo entonces: la media de esos meses para todo el año
-    v_total := erp.irpf_active_months(e.hire_date, e.end_date, v_year, 1, 12);
+    v_total := erp.irpf_months(e, v_year, 1, 12);
     v_avg_g := round(op.gross / op.months, 2); v_avg_s := round(op.ss / op.months, 2);
     v_prev_pct := op.irpf_pct; v_prev_src := 'opening';
     v_prev_quota := (erp.irpf_quota(pr, e, op.gross + v_avg_g * greatest(v_total - op.months, 0),

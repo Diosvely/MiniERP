@@ -54,7 +54,7 @@ export const AREAS = [
   // el recibo y el IRPF; el convenio y las horas; y el coste de personal (ADR 0089)
   { id: 'people', groups: [
     { id: 'payrun', items: ['payroll', 'payroll_slip', 'payroll_irpf', 'payroll_termination'] },   // v0.79.0 · Baja y finiquito
-    { id: 'staffSetup', items: ['payroll_agreement', 'payroll_hours'] },
+    { id: 'staffSetup', items: ['payroll_agreement', 'seasonal', 'payroll_hours'] },
     { id: 'staffCost', items: ['personnel'] },
   ] },
   // v0.72.0 · Costes por procesos (ADR 0083): la analítica, entre la gestión de la empresa y los informes

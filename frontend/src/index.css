@@ -3760,3 +3760,36 @@ button.importe-tipo { position: relative; }
   .ffe-tabla th, .ffe-tabla td, .ric-vueltas th, .ric-vueltas td { padding-left: 2px; padding-right: 2px; }
   .ric-vueltas { font-size: .76rem; }
 }
+
+/* v1.10.0 · fijos discontinuos: la bolsa por antigüedad y el año de cada persona (ADR 0121) */
+.bolsa .parte-campos { max-width: 320px; }
+.bolsa-lista { list-style: none; margin: 10px 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 12px; align-items: start; }
+.bolsa-persona { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 10px; min-width: 0; border: 1px solid var(--borde); border-radius: 10px; padding: 12px 14px; }
+.bolsa-persona header { display: flex; align-items: center; gap: 8px; }
+.bolsa-persona h4 { margin: 0; flex: 1; min-width: 0; font-size: 1rem; }
+.bolsa-persona header .insignia { flex: none; margin: 0; }
+.bolsa-persona p { margin: 0; }
+.bolsa-orden { flex: none; display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; border: 1px solid var(--borde); color: var(--suave); font-weight: 700; font-variant-numeric: tabular-nums; }
+.bolsa-persona.activa .bolsa-orden { background: var(--primario); border-color: var(--primario); color: var(--sobre-color); }
+.bolsa-persona summary { cursor: pointer; color: var(--primario); }
+.bolsa-persona tr.anulada td { color: var(--suave); }
+.bolsa-persona .fila button { flex: none; }
+.temporada-barra { position: relative; height: 14px; border-radius: 4px; background: color-mix(in srgb, var(--borde) 60%, var(--tarjeta)); }
+.temporada-barra span { position: absolute; top: 0; bottom: 0; background: var(--primario); border-radius: 3px; }
+.temporada-barra i { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--texto); }
+.temporada-meses { display: grid; grid-template-columns: repeat(12, 1fr); font-size: .72rem; color: var(--suave); text-align: center; }
+.salida-mejor { margin: 8px 0; padding: 10px 12px; border: 1px solid var(--exito); border-radius: 8px; }
+.convenio-marca { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 10px 0; }
+.insignia.pendiente { background: var(--alerta); color: var(--sobre-color); }
+.bolsa-periodos th, .bolsa-periodos td { white-space: normal; padding-left: 2px; padding-right: 6px; }
+.llamada-campos { align-items: start; }
+@media screen and (max-width: 640px) {   /* el recibo en el móvil: que se vean los importes sin deslizar */
+  .tabla-recibo:not(.empresa) .codigo, .tabla-recibo:not(.empresa) thead th:first-child { display: none; }
+  .tabla-recibo { font-size: .8rem; }
+  .tabla-recibo th, .tabla-recibo td { padding: 6px 2px; }
+  .tabla-recibo .cuantia { white-space: normal; font-size: .72rem; width: 4.6em; }
+  .tabla-recibo thead th { font-size: .58rem; letter-spacing: 0; }
+  .tabla-recibo.empresa .codigo { width: 2.2em; font-size: .7rem; }
+  .tabla-recibo.empresa .num:not(:last-child) { font-size: .7rem; white-space: normal; }
+}
+.recibo-especie { grid-column: 1 / -1; margin: 0; font-size: .85rem; }

@@ -1,16 +1,19 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../supabase'
 import { useI18n } from '../i18n'
-import { money } from '../format'
+import { money, shortDate } from '../format'
 import { workYear } from '../workDate'
 import { useNotice } from '../notice'
 import { barWidth } from '../nomina'
+import { canWriteIn } from '../retailKit'
+import { toNumber } from '../daily'
+import { Confirm } from './Retail'
 import ErrorBox from './ErrorBox'
 import Loading from './Loading'
 
 const dec = (v) => String(v ?? '').replace(',', '.')
 const blank = (year) => ({ year, name: `Convenio de práctica ${year} (ficticio)`, seniority_amount: '0', seniority_years: '3', extra_payments: '2',
-  extra_prorated: true, extra_with_seniority: true, overtime_price: '0', groups: [], bonuses: [] })
+  extra_prorated: true, extra_with_seniority: true, overtime_price: '0', table_kind: 'lab', official_ref: '', valid_from: '', valid_to: '', weekly_hours: '40', groups: [], bonuses: [] })
 
 // v0.77.0 · EL CONVENIO (ADR 0088): las tablas del convenio de práctica (ficticio) de cada año: grupos profesionales
 // con su grupo de cotización y salario base, antigüedad por trienios, pluses (cotizan o no), pagas extra y hora extra.
@@ -47,7 +50,7 @@ export default function PayrollAgreement({ company, readOnly }) {
     const cur = rows.find((x) => x.year === y)
     setForm(cur ? {
       ...cur, seniority_amount: String(cur.seniority_amount), seniority_years: String(cur.seniority_years), extra_payments: String(cur.extra_payments),
-      overtime_price: String(cur.overtime_price),
+      overtime_price: String(cur.overtime_price), table_kind: cur.table_kind ?? 'lab', official_ref: cur.official_ref ?? '', valid_from: cur.valid_from ?? '', valid_to: cur.valid_to ?? '', weekly_hours: cur.weekly_hours == null ? '' : String(cur.weekly_hours),
       groups: [...cur.agreement_groups].sort((g, h) => g.sort - h.sort).map((g) => ({ ...g, ss_group: String(g.ss_group), base_salary: String(g.base_salary) })),
       bonuses: [...cur.agreement_bonuses].sort((g, h) => g.sort - h.sort).map((g) => ({ ...g, amount: String(g.amount) })),
     } : blank(y))
@@ -65,16 +68,18 @@ export default function PayrollAgreement({ company, readOnly }) {
   const maxSalary = Math.max(...form.groups.map((g) => Number(dec(g.base_salary)) || 0), 0)
   const setG = (i, k, v) => setForm((f) => ({ ...f, groups: f.groups.map((g, j) => (j === i ? { ...g, [k]: v } : g)) }))
   const setB = (i, k, v) => setForm((f) => ({ ...f, bonuses: f.bonuses.map((g, j) => (j === i ? { ...g, [k]: v } : g)) }))
-  const valid = form.groups.length > 0 && form.groups.every((g) => g.code && g.name && Number(dec(g.base_salary)) > 0 && Number(g.ss_group) >= 1 && Number(g.ss_group) <= 11)
+  const official = form.table_kind === 'official', lab = !official
+  const headOk = (lab || form.official_ref.trim().length >= 3) && (!form.weekly_hours || (Number(dec(form.weekly_hours)) >= 1 && Number(dec(form.weekly_hours)) <= 40)) && !(form.valid_from && form.valid_to && form.valid_to < form.valid_from)
+  const valid = headOk && form.groups.length > 0 && form.groups.every((g) => g.code && g.name && Number(dec(g.base_salary)) > 0 && Number(g.ss_group) >= 1 && Number(g.ss_group) <= 11)
 
   async function save() {
     setBusy(true); setError('')
     const { error: e } = await supabase.rpc('save_agreement', { p: {
       company_id: company.id, year, name: form.name, seniority_amount: dec(form.seniority_amount), seniority_years: Number(form.seniority_years),
       extra_payments: Number(form.extra_payments), extra_prorated: form.extra_prorated, extra_with_seniority: form.extra_with_seniority,
-      overtime_price: dec(form.overtime_price),
+      overtime_price: dec(form.overtime_price), table_kind: form.table_kind, official_ref: official ? form.official_ref : null, valid_from: form.valid_from || null, valid_to: form.valid_to || null, weekly_hours: dec(form.weekly_hours) || null,
       groups: form.groups.map((g) => ({ code: g.code, name: g.name, name_en: g.name_en, ss_group: Number(g.ss_group), base_salary: dec(g.base_salary),
-        salary_unit: g.salary_unit ?? 'month' })),
+        salary_unit: g.salary_unit ?? 'month', area: g.area || null, level: g.level || null })),
       // v0.78.0 · atributos de cada concepto (ADR 0089): salarial o no, cotiza, tributa, por qué unidad y si es variable
       bonuses: form.bonuses.map((g) => ({ code: g.code, name: g.name, name_en: g.name_en, amount: dec(g.amount), contributes: g.contributes,
         salary_kind: g.salary_kind ?? 'salary', tax: g.tax ?? 'taxable', unit: g.unit ?? 'month', variable: Boolean(g.variable) })) } })
@@ -106,7 +111,23 @@ export default function PayrollAgreement({ company, readOnly }) {
         </div>
         {!saved && <p className="aviso-suave">{t('nomi.agr.none').replace('{y}', year)}</p>}
         {locked && <p className="aviso-suave">🔒 {t('nomi.agr.locked').replace('{y}', year)}</p>}
-        <p className="ayuda">{t('nomi.agr.fictitious')}</p>
+        {/* v1.10.0 · de dónde sale la tabla: de laboratorio o del boletín oficial (ADR 0121) */}
+        <div className="convenio-marca">
+          <span className={`insignia ${official ? 'cotiza' : 'pendiente'}`}>{t(official ? 'conv.official' : 'conv.lab')}</span>
+          <strong>{form.name}</strong>
+          {official && !editable && <span>{form.official_ref}</span>}
+          {!editable && (form.valid_from || form.valid_to) && <span>{t('conv.valid').replace('{a}', shortDate(form.valid_from)).replace('{b}', shortDate(form.valid_to))}</span>}
+          {!editable && form.weekly_hours && <span>{t('conv.hours').replace('{h}', String(Number(form.weekly_hours)).replace('.', language === 'en' ? '.' : ','))}</span>}
+        </div>
+        <p className={official ? 'ayuda' : 'aviso-suave'}>{t(official ? 'conv.officialHelp' : 'conv.labHelp')}</p>
+        {editable && <div className="parte-campos">
+          <label>{t('conv.name')}<input value={form.name} maxLength={120} onChange={(e) => setForm({ ...form, name: e.target.value })} /></label>
+          <label>{t('conv.kind')}<select value={form.table_kind} onChange={(e) => setForm({ ...form, table_kind: e.target.value })}>{['lab', 'official'].map((k) => <option key={k} value={k}>{t(`conv.${k}`)}</option>)}</select></label>
+          {official && <label>{t('conv.ref')}<input value={form.official_ref} maxLength={200} aria-invalid={form.official_ref.trim().length < 3} onChange={(e) => setForm({ ...form, official_ref: e.target.value })} /><small>{t('conv.refHelp')}</small></label>}
+          <label>{t('conv.from')}<input type="date" value={form.valid_from} onChange={(e) => setForm({ ...form, valid_from: e.target.value })} /></label>
+          <label>{t('conv.to')}<input type="date" value={form.valid_to} onChange={(e) => setForm({ ...form, valid_to: e.target.value })} /></label>
+          <label>{t('conv.weekly')}<input inputMode="decimal" value={form.weekly_hours} onChange={(e) => setForm({ ...form, weekly_hours: e.target.value })} /></label>
+        </div>}
 
         <h3>{t('nomi.agr.groups')}</h3>
         <div className="tabla-ancha" tabIndex={0} role="region" aria-label={t('nomi.agr.groups')}>
@@ -126,6 +147,8 @@ export default function PayrollAgreement({ company, readOnly }) {
                     ? <><input aria-label={t('nomi.agr.groupName')} value={g.name} maxLength={80} onChange={(e) => setG(i, 'name', e.target.value)} />
                         <input aria-label={t('nomi.agr.code')} className="codigo-corto" value={g.code} maxLength={12} onChange={(e) => setG(i, 'code', e.target.value.toUpperCase())} /></>
                     : <><strong>{nameOf(g)}</strong> <span className="codigo">{g.code}</span></>}
+                    {editable ? <><input aria-label={t('conv.area')} placeholder={t('conv.area')} value={g.area ?? ''} maxLength={80} onChange={(e) => setG(i, 'area', e.target.value)} /><input aria-label={t('conv.level')} placeholder={t('conv.level')} className="codigo-corto" value={g.level ?? ''} maxLength={80} onChange={(e) => setG(i, 'level', e.target.value)} /></>
+                      : (g.area || g.level) && <><br /><small>{[g.area, g.level].filter(Boolean).join(' · ')}</small></>}
                     {editable ? <label className="opcion por-dias" title={t('nomi.agrx.perDayHelp')}><input type="checkbox" checked={g.salary_unit === 'day'}
                       onChange={(e) => setG(i, 'salary_unit', e.target.checked ? 'day' : 'month')} /> {t('nomi.agrx.perDay')}</label>
                       : g.salary_unit === 'day' && <span className="insignia" title={t('nomi.agrx.perDayHelp')}>{t('nomi.agrx.perDay')} · 30 × {(Number(g.base_salary) / 30).toLocaleString(language === 'en' ? 'en-GB' : 'es-ES', { minimumFractionDigits: 3, maximumFractionDigits: 3 })}</span>}</td>
@@ -138,7 +161,7 @@ export default function PayrollAgreement({ company, readOnly }) {
                     : <strong>{m(g.base_salary)}</strong>}</td>
                   <td className="grafico-col" aria-hidden="true"><span className="barra-pista"><span className="barra-relleno c640" style={{ width: `${barWidth(dec(g.base_salary), maxSalary)}%` }} /></span></td>
                   <td className="num">{min ? m(min.min_base) : '—'}</td>
-                  <td className="num" title={people.map((s) => s.name).join(', ')}>{people.length ? people.map((s) => s.name).join(', ') : '—'}</td>
+                  <td className="num" title={people.map((s) => s.name).join(', ')}>{people.length > 3 ? t('conv.people').replace('{n}', people.length) : people.length ? people.map((s) => s.name).join(', ') : '—'}</td>
                   {editable && <td><button type="button" className="secundario" aria-label={t('nomi.agr.remove')} onClick={() => setForm((f) => ({ ...f, groups: f.groups.filter((_, j) => j !== i) }))}>✕</button></td>}
                 </tr>)
             })}</tbody>
@@ -206,7 +229,7 @@ export default function PayrollAgreement({ company, readOnly }) {
         <ErrorBox error={error} company={company} />
         {!readOnly && (confirming ? (
           <div className="anular">
-            <p>{confirming === 'save' ? t('nomi.agr.confirmSave').replace('{y}', year).replace('{g}', form.groups.length)
+            <p>{confirming === 'save' ? `${t('nomi.agr.confirmSave').replace('{y}', year).replace('{g}', form.groups.length)} ${official ? t('conv.confirmOfficial').replace('{r}', form.official_ref) : ''}`
               : t('nomi.agr.confirmCopy').replace('{a}', year).replace('{b}', year + 1)}</p>
             <div className="fila">
               <button type="button" className="secundario" onClick={() => setConfirming(null)}>{t('cancel')}</button>
@@ -219,6 +242,51 @@ export default function PayrollAgreement({ company, readOnly }) {
             {saved && !list.some((x) => x.year === year + 1) && <button type="button" className="secundario" disabled={busy} onClick={() => setConfirming('copy')}>{t('nomi.agr.copy').replace('{y}', year + 1)}</button>}
           </div>))}
       </section>
+      <Meals company={company} readOnly={readOnly} />
     </>
+  )
+}
+
+// v1.10.0 · LA MANUTENCIÓN EN ESPECIE (ADR 0121): cuánto vale al mes la comida que da la empresa, y dos casillas: si tributa y si cotiza
+function Meals({ company, readOnly }) {
+  const { t, language } = useI18n()
+  const notice = useNotice()
+  const [form, setForm] = useState(null)
+  const [saved, setSaved] = useState(null)
+  const [confirming, setConfirming] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const read = () => supabase.from('in_kind_settings').select('*').eq('company_id', company.id).then(({ data, error }) => {
+    if (error) return
+    const x = data?.[0] ?? { meals_month: 0, meals_taxable: false, meals_contributes: true }
+    setSaved(data?.[0] ?? null)
+    setForm({ value: String(Number(x.meals_month)).replace('.', ','), taxable: x.meals_taxable, contributes: x.meals_contributes })
+  })
+  useEffect(() => { read() }, [company.id])   // eslint-disable-line react-hooks/exhaustive-deps
+  if (!form) return null
+  const canWrite = canWriteIn(company, readOnly), value = toNumber(form.value), ok = value >= 0
+  const change = (patch) => { setConfirming(false); setForm({ ...form, ...patch }) }
+  async function save() {
+    setBusy(true)
+    const { error } = await supabase.rpc('save_in_kind_meals', { p: { company_id: company.id, meals_month: value, meals_taxable: form.taxable, meals_contributes: form.contributes } })
+    setBusy(false); setConfirming(false)
+    if (error) return notice.error(error, { company })
+    notice.success({ title: t('conv.meals.saved'), lines: [t('conv.meals.savedHelp')] })
+    read()
+  }
+  return (
+    <section className="tarjeta">
+      <h2>{t('conv.meals.title')}</h2>
+      <p className="ayuda">{t('conv.meals.help')}</p>
+      <div className="parte-campos">
+        <label>{t('conv.meals.value')}<input inputMode="decimal" value={form.value} disabled={!canWrite} aria-invalid={!ok} onChange={(e) => change({ value: e.target.value })} /><small>{t('conv.meals.valueHelp')}</small></label>
+      </div>
+      <label className="opcion"><input type="checkbox" checked={form.taxable} disabled={!canWrite} onChange={(e) => change({ taxable: e.target.checked })} /> {t('conv.meals.taxable')}</label>
+      <label className="opcion"><input type="checkbox" checked={form.contributes} disabled={!canWrite} onChange={(e) => change({ contributes: e.target.checked })} /> {t('conv.meals.contributes')}</label>
+      <p className="ayuda">{t('conv.meals.pending')}</p>
+      {!saved && <p className="ayuda">{t('conv.meals.unset')}</p>}
+      {canWrite && (confirming
+        ? <Confirm busy={busy} label={t('conv.meals.save')} text={t('conv.meals.confirm').replace('{m}', money(value, language)).replace('{i}', t(form.taxable ? 'conv.meals.yes' : 'conv.meals.no')).replace('{c}', t(form.contributes ? 'conv.meals.yes' : 'conv.meals.no'))} onCancel={() => setConfirming(false)} onOk={save} />
+        : <div className="fila"><button type="button" className="boton-corto" disabled={!ok} onClick={() => setConfirming(true)}>{t('conv.meals.save')}</button></div>)}
+    </section>
   )
 }

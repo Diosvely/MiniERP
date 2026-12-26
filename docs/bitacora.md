@@ -2414,6 +2414,13 @@ portada; el glosario, el README y once ADR.
   y si van dos seguidos, uno hacia cada lado. La regla está en `flowLabels` (nomina.js), con su prueba.
 - **Lo aprendido:** un umbral en % no basta en el móvil: 9 % de una barra de 340 px son 30 px, menos que «574,41».
 
+## 2026-12-26 · v1.10.0 · Nómina de hostelería y contrato fijo discontinuo
+- **Por qué:** el hotel tenía a todo el personal en un asiento global. No se podía ver una nómina de pisos ni qué pasa cuando en noviembre vuelve a hacer falta gente.
+- **Qué se hizo:** la migración 0146, la pantalla «Fijos discontinuos», el convenio con su origen y el llamamiento desde la ficha de capacidad (ADR 0121).
+- **Lo aprendido:** todas las cifras del diseño salen exactas. El personal con nombre no suma los 55.000 € de Habitaciones, y no tiene por qué: el resto sigue como
+  importe global. Un fijo discontinuo tiene dos relojes, el de la antigüedad y el de los días trabajados, y confundirlos cambia la indemnización. Y una base mínima
+  se prorratea una sola vez: hacerlo en dos sitios la dejaba demasiado baja.
+
 ## 2026-12-26 · v1.9.0 · Reserva para Inversiones en Canarias y reserva de reposición
 - **Por qué:** el hotel gana dinero y paga impuesto. Faltaba enseñar qué puede ahorrar si se compromete a invertir, y cuánto conviene guardar para renovar
   las habitaciones.

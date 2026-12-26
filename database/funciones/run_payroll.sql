@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.run_payroll · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0049_payroll 0116_payroll_agreement 0117_payroll_irpf 0118_payroll_termination   →   la vigente es la de 0118_payroll_termination
+-- Definida en: 0049_payroll 0116_payroll_agreement 0117_payroll_irpf 0118_payroll_termination 0146_seasonal_payroll   →   la vigente es la de 0146_seasonal_payroll
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.run_payroll(p jsonb)
@@ -37,6 +37,8 @@ begin
            and (x.end_date is null or x.end_date >= date_trunc('month', v_period))
            -- v0.79.0 · quien tiene su liquidación contabilizada ya cobró el mes en el finiquito
            and not exists (select 1 from erp.terminations t where t.employee_id = x.id and t.status = 'posted')
+           -- v1.10.0 · un fijo discontinuo en inactividad no tiene nómina
+           and (x.contract_type <> 'fixed_discontinuous' or erp.activity_days(x.id, date_trunc('month', v_period)::date, v_period) > 0)
            order by x.code loop
     c := erp.payslip_calc(e.id, v_period);
     insert into erp.payslips (run_id, employee_id, company_id, salary, extra_accrual, extra_paid, ss_base, ss_employee, ss_employer,

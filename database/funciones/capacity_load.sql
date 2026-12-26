@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.capacity_load · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0139_workforce_capacity 0143_hotel_bookings_daily_close   →   la vigente es la de 0143_hotel_bookings_daily_close
+-- Definida en: 0139_workforce_capacity 0143_hotel_bookings_daily_close 0146_seasonal_payroll   →   la vigente es la de 0146_seasonal_payroll
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.capacity_load(p_company uuid, p_engine text, f date, d date)
@@ -28,7 +28,7 @@ begin
     with g as (select distinct on (c.code) c.code, c.name, c.name_en, c.sort, (erp.rate_at(p_company, c.code, greatest(d, f))).standard_rate as rate from erp.rate_cards c where c.company_id = p_company order by c.code, c.valid_from desc),
     b as (select m.daily->'grades' as grades from erp.budget_models m where m.company_id = p_company and m.year = v_y)
     select g.code, g.name, g.name_en, g.sort, g.code, g.name, g.name_en, g.sort, q.plan, q.done, greatest(q.plan - q.done, 0), 1 / n.units_per_hour, q.done / n.units_per_hour,
-           case when d >= f then (select sum(w.days * w.hours_day) from erp.capacity_people(p_company, f, d, d) w where w.post = g.code) end, g.rate
+           case when d >= f then (select sum(w.capacity) from erp.capacity_people(p_company, f, d, d) w where w.post = g.code) end, g.rate
     from g cross join b join erp.productivity_norms n on n.company_id = p_company and n.post = g.code and n.product_id is null
     cross join lateral (select (b.grades->g.code->>(v_m - 1))::numeric as plan, coalesce((select sum(t.hours) from erp.timesheets t join erp.service_staff s on s.id = t.staff_id
       where t.company_id = p_company and s.grade = g.code and t.billable and t.work_date between f and d), 0) as done) q
@@ -40,7 +40,7 @@ begin
     q as (select coalesce((select o.nights from erp.operation_forecasts o where o.company_id = p_company and o.month = f), erp.plan_nights(p_company, v_y, v_m)) as plan,
                  (select coalesce(sum(s.rooms * erp.stay_nights_in(s.check_in, s.check_out, f, d)), 0)::numeric from erp.stays s where s.company_id = p_company and s.status not in ('no_show', 'cancelled')) as done)
     select n.post, n.post, case when lower(n.post) = 'pisos' then 'Housekeeping' end, 0, 'nights', 'Noches', 'Nights', 0, q.plan, q.done, greatest(q.plan - q.done, 0), 1 / n.units_per_hour, q.done / n.units_per_hour,
-           case when d >= f then (select sum(w.days * w.hours_day) from erp.capacity_people(p_company, f, d, d) w where w.post = n.post) end,
+           case when d >= f then (select sum(w.capacity) from erp.capacity_people(p_company, f, d, d) w where w.post = n.post) end,
            (select sum(case l.section when 'income' then l.amount else -l.amount end) from erp.flash_model_lines(p_company, v_y, v_m) l where l.section <> 'fixed') / nullif(q.plan, 0)
     from n cross join q where q.plan is not null;
   end if;

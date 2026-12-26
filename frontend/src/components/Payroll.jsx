@@ -110,7 +110,9 @@ export default function Payroll({ company, readOnly }) {
     return true
   }
 
-  const calcs = preview.map((p) => p.calc)
+  // v1.10.0 · un fijo discontinuo en inactividad no tiene nómina: no sale en la tabla y se avisa aparte
+  const present = preview.filter((p) => !p.calc.inactive), idle = preview.filter((p) => p.calc.inactive)
+  const calcs = present.map((p) => p.calc)
   const lines = payrollEntryLines(calcs, digits)
   const totals = payrollTotals(calcs)
   const lineText = (l) => `${l.account_no} ${l.debit ? t('adj.debitShort') + ' ' + m(l.debit) : t('adj.creditShort') + ' ' + m(l.credit)}`
@@ -173,7 +175,7 @@ export default function Payroll({ company, readOnly }) {
   }
   const setF = (k) => (ev) => setForm({ ...form, [k]: ev.target.type === 'checkbox' ? ev.target.checked : ev.target.value })
   const months = payMonths(form.extra_payments)
-  const warnText = (w) => t(`nom.warn.${w.code}`).replace('{m}', m(w.min_base)).replace('{y}', w.year)
+  const warnText = (w) => t(`nom.warn.${w.code}`).replace('{m}', m(w.min_base)).replace('{y}', w.year).replace('{d}', w.days).replace('{t}', w.of)
 
   return (
     <>
@@ -198,7 +200,7 @@ export default function Payroll({ company, readOnly }) {
                   <th scope="col" className="num"><Term id="socialSecurity">{t('nom.col.ssEmployer')}</Term></th><th scope="col" className="num">{t('nom.col.accrual')}</th>
                 </tr></thead>
                 <tbody>
-                  {preview.map(({ employee: e, calc: c }) => (
+                  {present.map(({ employee: e, calc: c }) => (
                     <tr key={e.id}>
                       <td>{e.code} · {e.name}{(c.warnings ?? []).length > 0 && <> ⚠</>}</td>
                       <td className="num">{m(Number(c.salary) + Number(c.extra_paid))}{Number(c.extra_paid) > 0 && <><br /><small>{t('nom.extraPaid').replace('{m}', m(c.extra_paid))}</small></>}</td>
@@ -217,7 +219,8 @@ export default function Payroll({ company, readOnly }) {
                 </tbody>
               </table>
             </div>
-            {preview.flatMap(({ employee: e, calc: c }) => (c.warnings ?? []).map((w) => (
+            {idle.length > 0 && <p className="aviso-suave">{t('nom.inactive').replace('{l}', idle.map((p) => p.employee.name).join(', '))} <Link to={companyPath(company.id, 'seasonal')}>{t('nom.goSeasonal')}</Link></p>}
+            {present.flatMap(({ employee: e, calc: c }) => (c.warnings ?? []).map((w) => (
               <p key={`${e.id}-${w.code}`} className="aviso">⚠ {e.code} · {e.name}: {warnText(w)}</p>)))}
             {lines.length > 0 && (
               <p className="vista-asiento" role="status">
@@ -225,7 +228,7 @@ export default function Payroll({ company, readOnly }) {
                 <span>{t('nom.costNote').replace('{m}', m(totals.expense))}</span>
               </p>
             )}
-            {!readOnly && <button type="button" disabled={busy || preview.length === 0} onClick={post}>{t('nom.post').replace('{p}', ym(period))}</button>}
+            {!readOnly && <button type="button" disabled={busy || present.length === 0} onClick={post}>{t('nom.post').replace('{p}', ym(period))}</button>}
           </>)}
       </section>
 
@@ -347,7 +350,7 @@ export default function Payroll({ company, readOnly }) {
           <p className="ayuda">{t('nom.fictitious')}</p>
           <label>{t('nom.name')}<input value={form.name} required maxLength={120} onChange={(e) => setForm({ ...form, name: e.target.value })} /></label>
           <div className="opciones-modo" role="radiogroup" aria-label={t('nom.col.contract')}>
-            {['indefinite', 'temporary'].map((c) => (
+            {['indefinite', 'temporary', 'fixed_discontinuous'].map((c) => (
               <label key={c} className={form.contract_type === c ? 'opcion-modo activa' : 'opcion-modo'}>
                 <input type="radio" name="contrato" checked={form.contract_type === c} onChange={() => setForm({ ...form, contract_type: c })} />
                 <span><strong>{t(`nom.contract.${c}`)}</strong><small>{t(`nom.contractHelp.${c}`)}</small></span>

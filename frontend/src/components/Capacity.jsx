@@ -26,13 +26,15 @@ export default function Capacity({ company, readOnly, date }) {
     <section className="tarjeta ancho">
       <h2>{t('cap.title')}</h2>
       {(data.need ?? []).map((x) => <p key={x.post}><strong>{t('cap.needHotel').replace('{h}', qty(x.hours, language)).replace('{n}', qty(x.units, language)).replace('{p}', labelOf(x, language))}</strong>{x.real_hours != null && ` ${t('cap.needReal').replace('{r}', qty(x.real_hours, language))}`}</p>)}
-      <p>{t(`cap.missing.${data.missing}`)} <Link to={companyPath(company.id, data.missing === 'people' ? 'workforce' : 'norms')}>{t(`cap.go.${data.missing}`)}</Link></p>
+      <p>{t(`cap.missing.${data.missing}`)} <Link to={companyPath(company.id, data.missing === 'people' ? 'workforce' : 'norms')}>{t(`cap.go.${data.missing}`)}</Link>{data.engine === 'hotel' && data.missing === 'people' && <> · <Link to={companyPath(company.id, 'seasonal')}>{t('cap.go.seasonal')}</Link></>}</p>
     </section>)
   const h = (v) => qty(v, language), x = data.total, unit = t(`cap.unit.${data.unit}`), short = READINGS.some((k) => Number(x[k]?.missing) > 0)
   return (
     <section className="tarjeta ancho capacidad" id="capacidad">
       <h2>{t('cap.title')}</h2>
       <p>{t(data.days_left > 0 ? 'cap.left' : 'cap.noDays').replace('{n}', h(x.left)).replace('{u}', unit).replace('{d}', data.days_left)} {t(x.people === x.total ? 'cap.allPeople' : 'cap.somePeople').replace('{a}', x.people).replace('{b}', x.total)}</p>
+      {data.forecast && <p className="ayuda">{t('cap.forecast').replace('{n}', h(data.forecast.nights)).replace('{d}', shortDate(data.forecast.cut))}</p>}
+      {data.pool != null && <p className="ayuda">{t(data.pool === 1 ? 'cap.pool1' : 'cap.pool').replace('{n}', data.pool)}</p>}
       {data.absent.map((a) => (
         <p key={`${a.name}-${a.from}`} className="aviso-suave">{t(`cap.absent.${a.reason}`).replace('{n}', a.name).replace('{a}', shortDate(a.from)).replace('{b}', shortDate(a.to))} {t('cap.absentDays').replace('{d}', a.days)}</p>))}
       <Load post={data.posts.length > 1 ? tightest(data.posts) : null} total={x} />
@@ -92,7 +94,7 @@ function Options({ company, date, unit }) {
   const { data, error, loaded } = useRpc('capacity_options', { p_company: company.id, p_date: date }, [company.id, date])
   if (!loaded) return <Loading />
   if (error) return <Broken title={t('cap.optionsTitle')} error={error} company={company} />
-  const eur = (v) => `${money(v, language)} €`, h = (v) => `${qty(v, language)} h`, n = (v) => (unit === 'box' ? `${qty(v, language)} ${t('cap.unit.box')}` : h(v))
+  const eur = (v) => `${money(v, language)} €`, h = (v) => `${qty(v, language)} h`, n = (v) => (unit === 'box' ? `${qty(v, language)} ${t('cap.unit.box')}` : unit === 'night' ? `${qty(v, language)} ${t('cap.rooms')}` : h(v))
   const keys = READINGS.filter((k) => data.readings[k]), of = (id) => keys.map((k) => data.readings[k].options[id])
   const row = (id, key, fn, cls) => <tr key={key} className={cls ?? ''}><th scope="row">{t(`cap.row.${key}`)}</th>{of(id).map((o, i) => <td key={keys[i]} className="num">{fn(o) ?? '—'}</td>)}</tr>
   const table = (id, rows) => (
@@ -102,12 +104,13 @@ function Options({ company, date, unit }) {
     </table>)
   const result = (id) => row(id, 'result', (o) => o.result != null && <span className={Number(o.result) < 0 ? 'mal' : 'bien'}>{signed(o.result, language)}</span>, 'total')
   const left = (id) => of(id).some((o) => Number(o.lost?.units) > 0) && row(id, 'stillLost', (o) => o.lost && n(o.lost.units))
-  const A = of('A'), B = of('B'), p = data.params, m = data.mistake, b = data.bonus.to_date
+  const A = of('A'), B = of('B'), callUp = B.find((o) => o.kind === 'call_up'), best = keys.map((k) => [k, data.readings[k].best]).filter(([, b]) => b), p = data.params, m = data.mistake, b = data.bonus.to_date
   const tight = [...new Map(A.flatMap((o) => o.people).filter((x) => x.warning).map((x) => [x.name, x])).values()]
   return (
     <div id="salidas" className="salidas">
       <h3>{t('cap.optionsTitle')}</h3>
       <p className="ayuda">{t('cap.optionsHelp')}</p>
+      {best.map(([k, id]) => <p key={k} className="salida-mejor"><strong>{t('cap.best').replace('{r}', t(`cap.reading.${k}`)).replace('{o}', t(`cap.option.${id === 'B' ? 'call_up' : id}`))}</strong>{id === 'B' && ` ${t('cap.bestLess').replace('{m}', eur(data.readings[k].options.B.less_than_overtime))}`}</p>)}
       <div className="salidas-fichas">
         <Option id="A" law={t('cap.law.A').replace('{cap}', qty(p.overtime_cap, language)).replace('{rest}', qty(p.rest_hours, language))}>
           {table('A', [row('A', 'overtime', (o) => h(o.hours)), row('A', 'cost', (o) => eur(o.cost)), row('A', 'saved', (o) => eur(o.saved)), left('A'), result('A')])}
@@ -115,13 +118,14 @@ function Options({ company, date, unit }) {
           {A.map((o, i) => !o.fits && <p key={keys[i]} className="aviso">{t('cap.notFits').replace('{r}', t(`cap.reading.${keys[i]}`)).replace('{a}', h(o.covered)).replace('{b}', h(o.hours))}</p>)}
           {tight.map((x) => <p key={x.name} className="aviso-suave">{t(`cap.warn.${x.warning}`).replace('{n}', x.name).replace('{a}', h(x.after)).replace('{cap}', qty(p.overtime_cap, language))}</p>)}
         </Option>
-        <Option id="B" law={t('cap.law.B')}>
+        {callUp ? <CallUp options={B} table={table} row={row} result={result} left={left} company={company} date={date} />
+        : <Option id="B" law={t('cap.law.B')}>
           {B.some((o) => o.possible) ? <>
             {table('B', [row('B', 'productive', (o) => o.possible && h(o.productive_hours)), row('B', 'pay', (o) => o.possible && eur(o.pay)), row('B', 'severance', (o) => o.possible && eur(o.severance)), row('B', 'moreOvertime', (o) => o.possible && h(o.overtime.hours)),
               row('B', 'cost', (o) => o.possible && eur(o.cost)), row('B', 'saved', (o) => o.possible && eur(o.saved)), left('B'), result('B')])}
             <p className="ayuda">{t('cap.tempText').replace('{d}', B.find((o) => o.possible).days).replace('{p}', labelOf({ label: B.find((o) => o.possible).post, label_en: B.find((o) => o.possible).post_en }, language)).replace('{f}', p.training_days)}</p>
           </> : <p>{t(`cap.noTemp.${B[0].why}`)}</p>}
-        </Option>
+        </Option>}
         <Option id="C" law={t('cap.law.C')}>
           {table('C', [row('C', 'lost', (o) => n(o.lost.units)), row('C', 'margin', (o) => eur(o.lost.amount))])}
           <p className="ayuda">{t(`cap.lostText.${unit}`)} {of('C')[0].lost.items.map((i) => t('cap.lostItem').replace('{n}', n(i.units)).replace('{l}', labelOf(i, language)).replace('{m}', eur(i.margin))).join(' ')}</p>
@@ -135,6 +139,22 @@ function Options({ company, date, unit }) {
         <p>{t('cap.mistakeShort').replace('{a}', h(m.low_hours)).replace('{b}', h(m.high_hours)).replace('{n}', n(m.short.units)).replace('{m}', eur(m.short.amount))} {t('cap.mistakeOver').replace('{a}', h(m.high_hours)).replace('{b}', h(m.low_hours)).replace('{m}', eur(m.over.amount))}</p></div>}
       <p className="ayuda">{t('cap.params').replace('{o}', qty(p.overtime_pct, language)).replace('{s}', p.ss_pct == null ? t('cap.ssRates') : `${qty(p.ss_pct, language)} %`)} {t('cap.pending')}</p>
     </div>
+  )
+}
+
+// v1.10.0 · B, en un puesto con fijos discontinuos: llamar a quien toca de la bolsa, por antigüedad (ADR 0121)
+function CallUp({ options, table, row, result, left, company, date }) {
+  const { t, language } = useI18n()
+  const eur = (v) => `${money(v, language)} €`, h = (v) => `${qty(v, language)} h`, some = options.find((o) => o.possible)
+  if (!some) return <Option id="call_up" law={t('cap.law.call_up')}><p>{t(`cap.noCall.${options[0].why}`)}</p></Option>
+  const most = options.reduce((a, o) => ((o.number ?? 0) > (a.number ?? 0) ? o : a))
+  return (
+    <Option id="call_up" law={t('cap.law.call_up')}>
+      {table('B', [row('B', 'called', (o) => o.possible && o.number), row('B', 'productive', (o) => o.possible && h(o.productive_hours)), row('B', 'monthPay', (o) => o.possible && eur(o.gross)), row('B', 'pay', (o) => o.possible && eur(o.pay)),
+        options.some((o) => Number(o.overtime?.hours) > 0) && row('B', 'moreOvertime', (o) => o.possible && h(o.overtime.hours)), row('B', 'cost', (o) => o.possible && eur(o.cost)), row('B', 'saved', (o) => o.possible && eur(o.saved)), left('B'), result('B')])}
+      <p>{t('cap.callTurn').replace('{l}', most.people.map((x) => x.name).join(', '))}</p>
+      <p className="no-imprimir"><Link to={companyPath(company.id, `seasonal/${date}`)}>{t('cap.goCall')}</Link></p>
+    </Option>
   )
 }
 

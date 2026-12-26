@@ -2,6 +2,24 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [1.10.0] - 2026-12-26
+### Añadido
+- **Fijos discontinuos** (ADR 0121), en Personal: la bolsa ordenada por antigüedad, con el año de cada persona de un vistazo y lo que lleva trabajado.
+  - **«Llamar»** propone a los primeros y avisa si se salta el orden. Se puede anular un llamamiento o acabar la temporada.
+- **Nómina por días de actividad:** sin actividad no hay nómina, y el mes a medias se paga en proporción. La antigüedad cuenta todo el tiempo; la indemnización,
+  solo lo trabajado.
+- **Convenio con su origen:** «tabla de laboratorio» u «oficial», con la referencia del boletín, la vigencia, la jornada, el área y el nivel.
+- **Manutención en especie,** con dos casillas: si tributa y si cotiza.
+- **Capacidad: llamar a fijos discontinuos de la bolsa,** comparado con las horas extra. La ficha funciona también para el hotel, con las habitaciones previstas.
+- **Caso Hotel Cardón Azul:** un botón pone nombre al equipo de pisos, con sus temporadas y las nóminas de 2026. Ninguna cuenta cambia de saldo.
+- Migración `0146_seasonal_payroll.sql` y fase 130. Pruebas: `tests/seasonal.test.js`.
+
+### Cambiado
+- La plantilla media de la memoria cuenta a los fijos discontinuos por los días en activo.
+- El precio de la hora extra de la ficha de capacidad se redondea al céntimo.
+- En el móvil, el recibo de la nómina enseña los importes sin deslizar.
+- La fase 80 (permisos) prueba también las funciones nuevas.
+
 ## [1.9.0] - 2026-12-26
 ### Añadido
 - **Reserva para Inversiones en Canarias** (ADR 0120), en Impuestos. Avisa de que es un ejercicio y de que un hotel real tiene que consultar a un asesor.

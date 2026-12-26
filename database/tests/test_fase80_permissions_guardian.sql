@@ -149,6 +149,8 @@ select set_config('request.jwt.claims', '', false) \gset
 -- v1.9.0 · una RIC con una inversión planificada (a mano: el caso ya tiene el impuesto contabilizado)
 insert into erp.ric_allocations (company_id, year, profit, amount, limit_amount, deadline) select e, 2026, 1000, 100, 500, '2029-12-31' from public.ctx where k = 'S';
 insert into erp.ric_investments (company_id, allocation_id, description, kind, amount, planned_date) select a.company_id, a.id, 'Inversión de prueba', 'B', 100, '2028-01-01' from erp.ric_allocations a;
+-- v1.10.0 · un llamamiento
+insert into erp.activity_periods (company_id, employee_id, notice_date, start_date) select x.company_id, x.id, '2026-12-01', '2026-12-15' from erp.employees x where x.company_id = (select e from public.ctx where k = 'S') order by x.code limit 1;
 
 -- Todas las tablas con filas de una empresa (company_id), y todos los identificadores de la víctima
 create table public.tablas as
@@ -202,6 +204,7 @@ insert into public.mapa (param, tabla) values
   ('p_bundle', 'bundles'), ('p_stay', 'stays'),   -- v0.93.0
   ('p_contract', 'contracts'),   -- v0.95.0
   ('p_allocation', 'ric_allocations'), ('p_investment', 'ric_investments'), ('p_skip', 'ric_investments'),   -- v1.9.0
+  ('p_activity', 'activity_periods'),   -- v1.10.0
   ('p_job', 'service_jobs'),   -- v0.96.0
   ('p_model', 'budget_models'),   -- v0.97.0
   ('p_correction', 'prior_period_adjustments'), ('p_change', 'asset_estimate_changes'), ('p_event', 'subsequent_events'),   -- v0.98.0

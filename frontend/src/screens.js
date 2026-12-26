@@ -29,6 +29,7 @@ export const SCREENS = [
   { id: 'subsequent', group: 'menuAccounting' },   // v0.98.0 · hechos posteriores al cierre (ADR 0109)
   { id: 'payroll', group: 'menuAccounting' },   // v0.38.0
   { id: 'payroll_agreement', group: 'menuAccounting' },   // v0.77.0 · el convenio por año (ADR 0088)
+  { id: 'seasonal', group: 'menuAccounting', basic: true },           // v1.10.0 · fijos discontinuos: la bolsa y los llamamientos (ADR 0121)
   { id: 'payroll_hours', group: 'menuAccounting' },       // v0.77.0 · horas por centro de coste
   { id: 'payroll_slip', group: 'menuAccounting' },        // v0.77.0 · el recibo de salario explicado
   { id: 'payroll_irpf', group: 'menuAccounting' },        // v0.78.0 · el IRPF paso a paso y la regularización (ADR 0089)

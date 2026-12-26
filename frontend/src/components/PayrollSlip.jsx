@@ -132,6 +132,7 @@ export default function PayrollSlip({ company, initial }) {
   const foot = slip ? receiptFooter(slip, mine) : null
   const parts = employerParts(mine)
   const legend = receiptLegend(t)
+  const inKind = mine.find((l) => l.section === 'in_kind')   // v1.10.0 · la manutención en especie: no es dinero, solo mueve las bases
   const [y, mo] = String(run?.period ?? '').slice(0, 7).split('-')
 
   return (
@@ -243,6 +244,7 @@ export default function PayrollSlip({ company, initial }) {
                   <div><dt>{t('nomi.rcpt.cpBase')}</dt><dd>{m(foot.cpBase)}</dd></div>
                   <div><dt>{t('nomi.rcpt.irpfBase')}</dt><dd>{m(foot.irpfBase)}</dd></div>
                 </dl>
+                {inKind && <p className="recibo-especie"><strong>{t('nomi.kind.meals')}: {m(inKind.amount)}</strong> {t(Number(inKind.amount) === 0 ? 'nomi.kind.zero' : 'nomi.kind.note')} {t(inKind.contributes ? 'nomi.kind.contrib' : 'nomi.kind.noContrib')} {t(inKind.tax === 'taxable' ? 'nomi.kind.taxed' : 'nomi.kind.noTax')}</p>}
                 <dl>
                   <div><dt>{t('nomi.rcpt.totalEarned')}</dt><dd>{m(foot.gross)}</dd></div>
                   <div><dt>{t('nomi.rcpt.totalDeduct')}</dt><dd>−{m(foot.deductions)}</dd></div>
@@ -268,7 +270,7 @@ export default function PayrollSlip({ company, initial }) {
               </div>
               {/* 8 · Coste para la empresa */}
               <p className="recibo-coste rc-bloque"><N n={8} on={explain} />{t('nomi.slip.cost').replace('{g}', m(b.gross)).replace('{s}', m(b.ssEmployer)).replace('{c}', m(b.cost))}</p>
-              {(slip.warnings ?? []).map((w) => <p key={w.code} className="aviso">⚠ {t(`nomi.warn.${w.code}`).replace('{m}', m(w.min_base ?? w.max_base)).replace('{y}', w.year)}</p>)}
+              {(slip.warnings ?? []).map((w) => <p key={w.code} className="aviso">⚠ {t(`nomi.warn.${w.code}`).replace('{m}', m(w.min_base ?? w.max_base)).replace('{y}', w.year).replace('{d}', w.days).replace('{t}', w.of)}</p>)}
               <p className="ayuda">{t('nomi.rcpt.date')}</p>
             </>)}
           </section>

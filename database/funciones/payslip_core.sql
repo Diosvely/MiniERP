@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.payslip_core · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0117_payroll_irpf 0139_workforce_capacity   →   la vigente es la de 0139_workforce_capacity
+-- Definida en: 0117_payroll_irpf 0139_workforce_capacity 0146_seasonal_payroll   →   la vigente es la de 0146_seasonal_payroll
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.payslip_core(p_employee uuid, p_period date, p_fixed boolean DEFAULT false)
@@ -42,18 +42,30 @@ declare
   v_emp_lines jsonb;
   v_pay_month boolean;
   b        record;
+  -- v1.10.0 · fijo discontinuo: los días de actividad del mes; y la manutención en especie
+  v_fd     boolean; v_act int; v_dim int := extract(day from p_period)::int; v_first date := date_trunc('month', p_period)::date;
+  mk       erp.in_kind_settings; v_kind numeric := 0;
   -- atributos de los conceptos salariales normales: salarial, cotiza, tributa
   k_sal    constant jsonb := '{"salary_kind": "salary", "contributes": true, "tax": "taxable", "variable": false}';
 begin
   select * into e from erp.employees where id = p_employee;
+  v_fd := e.contract_type = 'fixed_discontinuous';
+  -- p_fixed pide el mes normal, entero: es la base de la previsión del IRPF
+  v_act := case when v_fd and not p_fixed then erp.activity_days(e.id, v_first, p_period) else v_dim end;
   v_rates := erp.payroll_rates_year(e.company_id, v_year, 'ss');
   select * into lim from erp.ss_limits where year = v_rates;
   if lim.year is null then raise exception 'There are no contribution rates for %: they are published each year (Orden de cotización)', v_year; end if;
 
+  if v_act < v_dim then   -- los topes, en la misma proporción
+    lim.max_base := erp.month_share(lim.max_base, v_act, v_dim); lim.min_base := erp.month_share(lim.min_base, v_act, v_dim);
+    lim.solidarity_1 := erp.month_share(lim.solidarity_1, v_act, v_dim); lim.solidarity_2 := erp.month_share(lim.solidarity_2, v_act, v_dim);
+  end if;
+
   if e.agreement_group is null then
     v_extras := e.extra_payments; v_prorated := e.extra_prorated; v_extra_base := e.monthly_salary;
-    v_fixed := e.monthly_salary; v_contrib := e.monthly_salary; v_taxable := e.monthly_salary; v_min := lim.min_base;
-    v_lines := v_lines || (jsonb_build_object('section', 'earning', 'concept', 'salary', 'amount', e.monthly_salary, 'unit', 'month') || k_sal);
+    v_fixed := erp.month_share(e.monthly_salary, v_act, v_dim); v_contrib := v_fixed; v_taxable := v_fixed; v_min := lim.min_base;
+    v_lines := v_lines || (jsonb_build_object('section', 'earning', 'concept', 'salary', 'amount', v_fixed, 'unit', 'month')
+               || case when v_act < v_dim then jsonb_build_object('qty', v_act, 'price', round(e.monthly_salary / v_dim, 4), 'unit', 'day') else '{}' end || k_sal);
   else
     select * into ag from erp.labor_agreements where company_id = e.company_id and year = v_year;
     if ag.id is null then raise exception 'There is no labour agreement for %: without the year''s agreement the payroll is not calculated', v_year; end if;
@@ -63,17 +75,20 @@ begin
     v_trien := floor(extract(year from age(p_period, coalesce(e.seniority_date, e.hire_date))) / ag.seniority_years)::int;
     v_senior := v_trien * ag.seniority_amount;
     v_extra_base := gr.base_salary + case when ag.extra_with_seniority then v_senior else 0 end;
-    v_fixed := gr.base_salary + v_senior; v_contrib := v_fixed; v_taxable := v_fixed;
+    v_senior := erp.month_share(v_senior, v_act, v_dim);
+    v_fixed := erp.month_share(gr.base_salary, v_act, v_dim) + v_senior; v_contrib := v_fixed; v_taxable := v_fixed;
     -- v0.78.0 · salario por días: «30 × 46,667» (el importe del mes es el mismo)
     v_lines := v_lines || (jsonb_build_object('section', 'earning', 'concept', 'base_salary', 'name', gr.name, 'name_en', gr.name_en,
-                                              'amount', gr.base_salary, 'unit', gr.salary_unit)
-                           || case when gr.salary_unit = 'day' then jsonb_build_object('qty', 30, 'price', round(gr.base_salary / 30, 3)) else '{}' end
+                                              'amount', erp.month_share(gr.base_salary, v_act, v_dim), 'unit', gr.salary_unit)
+                           || case when v_act < v_dim then jsonb_build_object('qty', v_act, 'price', round(gr.base_salary / v_dim, 4), 'unit', 'day')
+                                   when gr.salary_unit = 'day' then jsonb_build_object('qty', 30, 'price', round(gr.base_salary / 30, 3)) else '{}' end
                            || k_sal);
     if v_senior <> 0 then
       v_lines := v_lines || (jsonb_build_object('section', 'earning', 'concept', 'seniority', 'qty', v_trien, 'price', ag.seniority_amount,
                                                 'amount', v_senior, 'unit', 'unit') || k_sal);
     end if;
     for b in select * from erp.agreement_bonuses where agreement_id = ag.id and amount <> 0 order by sort loop
+      b.amount := erp.month_share(b.amount, v_act, v_dim);
       v_fixed := v_fixed + b.amount;
       if b.contributes then v_contrib := v_contrib + b.amount; end if;
       if b.tax = 'taxable' then v_taxable := v_taxable + b.amount; end if;
@@ -81,7 +96,7 @@ begin
                                                'contributes', b.contributes, 'amount', b.amount, 'salary_kind', b.salary_kind, 'tax', b.tax,
                                                'unit', b.unit, 'variable', b.variable);
     end loop;
-    select coalesce(min(min_base), lim.min_base) into v_min from erp.ss_group_bases where year = v_rates and ss_group = gr.ss_group;
+    select coalesce(erp.month_share(min(min_base), v_act, v_dim), lim.min_base) into v_min from erp.ss_group_bases where year = v_rates and ss_group = gr.ss_group;
     if not p_fixed then
       select coalesce(sum(h.extra_hours) filter (where h.overtime_kind = 'ordinary'), 0),
              coalesce(sum(h.extra_hours) filter (where h.overtime_kind = 'force_majeure'), 0)
@@ -101,7 +116,9 @@ begin
     end if;
   end if;
 
-  v_prorr := round(v_extra_base * v_extras / 12, 2);
+  -- v1.10.0 · a un fijo discontinuo, las pagas siempre se le prorratean: si no, habría que liquidarlas en cada inactividad
+  v_prorated := v_prorated or v_fd;
+  v_prorr := erp.month_share(round(v_extra_base * v_extras / 12, 2), v_act, v_dim);
   v_pay_month := v_extras > 0 and v_month % (12 / greatest(v_extras, 1)) = 0;
   if v_prorated then
     v_salary := v_fixed + v_prorr;
@@ -141,11 +158,22 @@ begin
   v_salary := v_salary + v_ot + v_ot_fm;
   v_taxable := v_taxable + v_ot + v_ot_fm;
 
+  -- v1.10.0 · la manutención en especie: suma a las bases que diga la empresa. No se paga en dinero ni es otro gasto en la 640
+  select * into mk from erp.in_kind_settings where company_id = e.company_id;
+  if mk.company_id is not null then
+    v_kind := erp.month_share(mk.meals_month, v_act, v_dim);
+    if mk.meals_contributes then v_contrib := v_contrib + v_kind; end if;
+    if mk.meals_taxable then v_taxable := v_taxable + v_kind; end if;
+    v_lines := v_lines || jsonb_build_object('section', 'in_kind', 'concept', 'meals', 'amount', v_kind, 'salary_kind', 'salary', 'contributes', mk.meals_contributes,
+                                             'tax', case when mk.meals_taxable then 'taxable' else 'exempt' end, 'unit', 'month', 'variable', false);
+  end if;
+
   v_rem := v_contrib + v_prorr;
   v_cc := least(v_rem, lim.max_base);
   if e.hire_date > date_trunc('month', p_period)::date or (e.end_date is not null and e.end_date < p_period) then
     v_warn := v_warn || jsonb_build_object('code', 'partial_month');
   end if;
+  if v_fd and v_act < v_dim then v_warn := v_warn || jsonb_build_object('code', case when v_act = 0 then 'inactive' else 'partial_activity' end, 'days', v_act, 'of', v_dim); end if;
   if v_cc < v_min then
     if e.agreement_group is null then
       v_warn := v_warn || jsonb_build_object('code', 'below_min_base', 'min_base', v_min);
@@ -164,7 +192,7 @@ begin
   end if;
 
   for r in select * from erp.ss_rates s where s.year = v_rates and s.concept not like 'overtime%'
-           and s.concept <> case e.contract_type when 'indefinite' then 'unemployment_temporary' else 'unemployment_indefinite' end
+           and s.concept <> case e.contract_type when 'temporary' then 'unemployment_indefinite' else 'unemployment_temporary' end
            order by s.sort loop
     v_b := case r.concept
       when 'solidarity_1' then greatest(least(v_rem + v_ot + v_ot_fm, lim.solidarity_1) - lim.max_base, 0)
@@ -203,6 +231,8 @@ begin
     'cc_base', v_cc, 'cp_base', v_cp, 'overtime', v_ot + v_ot_fm, 'gross', v_salary + v_acc, 'employer_cost', v_salary + v_acc + v_er,
     'ss_employee', v_ee, 'ss_employer', v_er, 'ss_detail', v_det, 'warnings', v_warn, 'lines', v_lines, 'employer_lines', v_emp_lines,
     'taxable', v_taxable, 'irpf_base', v_taxable + v_paid, 'extra_base', v_extra_base, 'extras', v_extras, 'prorated', v_prorated,
-    'agreement_group', e.agreement_group, 'ss_group', gr.ss_group, 'trienios', v_trien, 'min_base', v_min);
+    'agreement_group', e.agreement_group, 'ss_group', gr.ss_group, 'trienios', v_trien, 'min_base', v_min)
+    || case when v_fd then jsonb_build_object('activity_days', v_act, 'month_days', v_dim, 'inactive', v_act = 0) else '{}' end
+    || case when mk.company_id is not null then jsonb_build_object('in_kind', v_kind) else '{}' end;
 end $function$
 ;

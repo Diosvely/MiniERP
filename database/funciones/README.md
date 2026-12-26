@@ -1,6 +1,6 @@
 # Funciones del esquema erp (versión vigente)
 
-Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0145`.
+Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0146`.
 No se edita a mano: el código fuente son las migraciones. Esto es para **estudiar** cada función en su forma
 actual sin rastrear sus redefiniciones.
 
@@ -9,7 +9,7 @@ actual sin rastrear sus redefiniciones.
 - **Tipo:** *invoker* (se ejecuta con los permisos de quien llama: manda la RLS), *security definer* (con los del
   dueño: comprueba ella misma los permisos) o *trigger*.
 
-929 funciones.
+943 funciones.
 
 | Función | Versiones | Vigente en | Tipo |
 |---|---|---|---|
@@ -24,6 +24,7 @@ actual sin rastrear sus redefiniciones.
 | [`account_matches`](account_matches.sql) | 1 | 0056_grader_fixes | invoker |
 | [`account_moves_at`](account_moves_at.sql) | 1 | 0082_tax_dashboard | security definer |
 | [`accrual_elapsed`](accrual_elapsed.sql) | 1 | 0043_year_end_adjustments | invoker |
+| [`activity_days`](activity_days.sql) | 1 | 0146_seasonal_payroll | invoker |
 | [`adjust_account`](adjust_account.sql) | 1 | 0043_year_end_adjustments | security definer |
 | [`adjust_finish`](adjust_finish.sql) | 1 | 0043_year_end_adjustments | security definer |
 | [`adjust_fiscal_year`](adjust_fiscal_year.sql) | 1 | 0043_year_end_adjustments | invoker |
@@ -38,6 +39,7 @@ actual sin rastrear sus redefiniciones.
 | [`advisory_kpis`](advisory_kpis.sql) | 1 | 0135_advisory_case | security definer |
 | [`af2_case_salsas`](af2_case_salsas.sql) | 2 | 0130_foreign_currency | security definer |
 | [`aging`](aging.sql) | 2 | 0078_company_isolation | invoker |
+| [`agreement_month_pay`](agreement_month_pay.sql) | 1 | 0146_seasonal_payroll | security definer |
 | [`ai_allowed`](ai_allowed.sql) | 3 | 0085_permissions_ownership | security definer |
 | [`ai_consume`](ai_consume.sql) | 3 | 0095_equity_and_company_rules | security definer |
 | [`ai_context`](ai_context.sql) | 2 | 0027_members | security definer |
@@ -137,6 +139,8 @@ actual sin rastrear sus redefiniciones.
 | [`calendar_holidays`](calendar_holidays.sql) | 1 | 0138_daily_flash | invoker |
 | [`calendar_template`](calendar_template.sql) | 1 | 0138_daily_flash | invoker |
 | [`calendar_year`](calendar_year.sql) | 1 | 0138_daily_flash | security definer |
+| [`call_up`](call_up.sql) | 1 | 0146_seasonal_payroll | security definer |
+| [`call_up_queue`](call_up_queue.sql) | 1 | 0146_seasonal_payroll | security definer |
 | [`can_manage_access`](can_manage_access.sql) | 1 | 0085_permissions_ownership | security definer |
 | [`can_read`](can_read.sql) | 2 | 0007_demo_and_limits | security definer |
 | [`can_report`](can_report.sql) | 1 | 0077_large_companies | security definer |
@@ -144,6 +148,7 @@ actual sin rastrear sus redefiniciones.
 | [`can_write`](can_write.sql) | 3 | 0015_guest_access | invoker |
 | [`cancel_accrual`](cancel_accrual.sql) | 1 | 0043_year_end_adjustments | security definer |
 | [`cancel_asset_impairment`](cancel_asset_impairment.sql) | 1 | 0046_asset_impairment | security definer |
+| [`cancel_call_up`](cancel_call_up.sql) | 1 | 0146_seasonal_payroll | security definer |
 | [`cancel_cash_transfer`](cancel_cash_transfer.sql) | 1 | 0103_treasury_accounts_transfers_advances | security definer |
 | [`cancel_depreciation`](cancel_depreciation.sql) | 1 | 0041_fixed_assets | security definer |
 | [`cancel_disposal`](cancel_disposal.sql) | 3 | 0129_fixed_assets_leasing | security definer |
@@ -155,20 +160,20 @@ actual sin rastrear sus redefiniciones.
 | [`cancel_provision_movement`](cancel_provision_movement.sql) | 1 | 0045_provisions | security definer |
 | [`cancel_tax_settlement`](cancel_tax_settlement.sql) | 1 | 0012_tax_settlement | invoker |
 | [`cancel_write_off`](cancel_write_off.sql) | 1 | 0043_year_end_adjustments | security definer |
-| [`capacity_balance`](capacity_balance.sql) | 1 | 0139_workforce_capacity | security definer |
+| [`capacity_balance`](capacity_balance.sql) | 2 | 0146_seasonal_payroll | security definer |
 | [`capacity_case_mareta`](capacity_case_mareta.sql) | 1 | 0139_workforce_capacity | security definer |
 | [`capacity_case_salsas`](capacity_case_salsas.sql) | 1 | 0139_workforce_capacity | security definer |
-| [`capacity_core`](capacity_core.sql) | 2 | 0143_hotel_bookings_daily_close | security definer |
-| [`capacity_load`](capacity_load.sql) | 2 | 0143_hotel_bookings_daily_close | security definer |
+| [`capacity_core`](capacity_core.sql) | 3 | 0146_seasonal_payroll | security definer |
+| [`capacity_load`](capacity_load.sql) | 3 | 0146_seasonal_payroll | security definer |
 | [`capacity_loss`](capacity_loss.sql) | 1 | 0139_workforce_capacity | invoker |
-| [`capacity_options`](capacity_options.sql) | 1 | 0139_workforce_capacity | security definer |
+| [`capacity_options`](capacity_options.sql) | 2 | 0146_seasonal_payroll | security definer |
 | [`capacity_over_norm`](capacity_over_norm.sql) | 1 | 0139_workforce_capacity | invoker |
-| [`capacity_overtime`](capacity_overtime.sql) | 1 | 0139_workforce_capacity | security definer |
-| [`capacity_overtime_cost`](capacity_overtime_cost.sql) | 1 | 0139_workforce_capacity | invoker |
-| [`capacity_people`](capacity_people.sql) | 1 | 0139_workforce_capacity | security definer |
-| [`capacity_reading`](capacity_reading.sql) | 1 | 0139_workforce_capacity | security definer |
+| [`capacity_overtime`](capacity_overtime.sql) | 2 | 0146_seasonal_payroll | security definer |
+| [`capacity_overtime_cost`](capacity_overtime_cost.sql) | 2 | 0146_seasonal_payroll | invoker |
+| [`capacity_people`](capacity_people.sql) | 2 | 0146_seasonal_payroll | security definer |
+| [`capacity_reading`](capacity_reading.sql) | 2 | 0146_seasonal_payroll | security definer |
 | [`capacity_settings_of`](capacity_settings_of.sql) | 1 | 0139_workforce_capacity | security definer |
-| [`capacity_setup`](capacity_setup.sql) | 1 | 0139_workforce_capacity | security definer |
+| [`capacity_setup`](capacity_setup.sql) | 2 | 0146_seasonal_payroll | security definer |
 | [`capacity_share`](capacity_share.sql) | 1 | 0139_workforce_capacity | invoker |
 | [`capacity_ss_pct`](capacity_ss_pct.sql) | 1 | 0139_workforce_capacity | security definer |
 | [`capacity_temp_cost`](capacity_temp_cost.sql) | 1 | 0139_workforce_capacity | invoker |
@@ -234,7 +239,7 @@ actual sin rastrear sus redefiniciones.
 | [`contribution_per_order`](contribution_per_order.sql) | 1 | 0133_online_store_case | invoker |
 | [`control_rule_for`](control_rule_for.sql) | 1 | 0036_controlled_accounts | invoker |
 | [`controlled_lines`](controlled_lines.sql) | 1 | 0036_controlled_accounts | invoker |
-| [`copy_agreement`](copy_agreement.sql) | 2 | 0117_payroll_irpf | security definer |
+| [`copy_agreement`](copy_agreement.sql) | 3 | 0146_seasonal_payroll | security definer |
 | [`corporate_tax_calc`](corporate_tax_calc.sql) | 3 | 0091_corporate_tax_fixes | invoker |
 | [`corporate_tax_cancel`](corporate_tax_cancel.sql) | 1 | 0058_corporate_tax_posting | security definer |
 | [`corporate_tax_draft`](corporate_tax_draft.sql) | 1 | 0057_corporate_tax | security definer |
@@ -331,6 +336,7 @@ actual sin rastrear sus redefiniciones.
 | [`draft_ready`](draft_ready.sql) | 1 | 0074_report_simulation | security definer |
 | [`employee_productivity_bonus`](employee_productivity_bonus.sql) | 1 | 0139_workforce_capacity | security definer |
 | [`enable_reverse_charge_sale`](enable_reverse_charge_sale.sql) | 1 | 0134_construction_case | security definer |
+| [`end_activity`](end_activity.sql) | 1 | 0146_seasonal_payroll | security definer |
 | [`ensure_tax_account`](ensure_tax_account.sql) | 1 | 0010_tax_setup | invoker |
 | [`entries_list`](entries_list.sql) | 1 | 0070_entries_screen | security definer |
 | [`entry_controlled_lines`](entry_controlled_lines.sql) | 1 | 0036_controlled_accounts | invoker |
@@ -493,6 +499,9 @@ actual sin rastrear sus redefiniciones.
 | [`hotel_front_state`](hotel_front_state.sql) | 2 | 0145_ric_replacement_reserve | security definer |
 | [`hotel_kpis`](hotel_kpis.sql) | 4 | 0144_hotel_allotments_virtual_card | security definer |
 | [`hotel_month_nights`](hotel_month_nights.sql) | 1 | 0132_hotel_case | invoker |
+| [`hotel_payroll_case`](hotel_payroll_case.sql) | 1 | 0146_seasonal_payroll | security definer |
+| [`hotel_payroll_people`](hotel_payroll_people.sql) | 1 | 0146_seasonal_payroll | invoker |
+| [`hotel_payroll_state`](hotel_payroll_state.sql) | 1 | 0146_seasonal_payroll | security definer |
 | [`hotel_prepaid_case`](hotel_prepaid_case.sql) | 1 | 0144_hotel_allotments_virtual_card | security definer |
 | [`hotel_prepaid_state`](hotel_prepaid_state.sql) | 2 | 0145_ric_replacement_reserve | security definer |
 | [`hotel_ric_case`](hotel_ric_case.sql) | 1 | 0145_ric_replacement_reserve | security definer |
@@ -525,8 +534,9 @@ actual sin rastrear sus redefiniciones.
 | [`invoice_product_check`](invoice_product_check.sql) | 1 | 0125_management_forecast | invoker |
 | [`irpf_active_months`](irpf_active_months.sql) | 1 | 0117_payroll_irpf | invoker |
 | [`irpf_calc`](irpf_calc.sql) | 1 | 0117_payroll_irpf | security definer |
-| [`irpf_compute`](irpf_compute.sql) | 3 | 0139_workforce_capacity | invoker |
+| [`irpf_compute`](irpf_compute.sql) | 4 | 0146_seasonal_payroll | invoker |
 | [`irpf_general_pct`](irpf_general_pct.sql) | 1 | 0117_payroll_irpf | invoker |
+| [`irpf_months`](irpf_months.sql) | 1 | 0146_seasonal_payroll | invoker |
 | [`irpf_opening_calc`](irpf_opening_calc.sql) | 2 | 0139_workforce_capacity | invoker |
 | [`irpf_opening_suggest`](irpf_opening_suggest.sql) | 1 | 0117_payroll_irpf | security definer |
 | [`irpf_quota`](irpf_quota.sql) | 2 | 0118_payroll_termination | invoker |
@@ -565,9 +575,10 @@ actual sin rastrear sus redefiniciones.
 | [`management_close`](management_close.sql) | 1 | 0126_forecast_accuracy | security definer |
 | [`match_lines`](match_lines.sql) | 1 | 0105_bank_reconciliation | security definer |
 | [`measure_forecast`](measure_forecast.sql) | 1 | 0126_forecast_accuracy | security definer |
-| [`memory_data`](memory_data.sql) | 2 | 0137_errors_estimates_related | security definer |
+| [`memory_data`](memory_data.sql) | 3 | 0146_seasonal_payroll | security definer |
 | [`memory_moves`](memory_moves.sql) | 1 | 0110_annual_report_notes | security definer |
-| [`month_close_preview`](month_close_preview.sql) | 2 | 0118_payroll_termination | security definer |
+| [`month_close_preview`](month_close_preview.sql) | 3 | 0146_seasonal_payroll | security definer |
+| [`month_share`](month_share.sql) | 1 | 0146_seasonal_payroll | invoker |
 | [`monthly_settlement`](monthly_settlement.sql) | 1 | 0144_hotel_allotments_virtual_card | security definer |
 | [`monthly_settlement_preview`](monthly_settlement_preview.sql) | 1 | 0144_hotel_allotments_virtual_card | security definer |
 | [`my_profile`](my_profile.sql) | 3 | 0072_temporary_companies | security definer |
@@ -614,10 +625,10 @@ actual sin rastrear sus redefiniciones.
 | [`pay_payroll`](pay_payroll.sql) | 1 | 0049_payroll | security definer |
 | [`payroll_center_cost`](payroll_center_cost.sql) | 1 | 0119_labour_variance | security definer |
 | [`payroll_center_split`](payroll_center_split.sql) | 2 | 0118_payroll_termination | security definer |
-| [`payroll_preview`](payroll_preview.sql) | 1 | 0125_management_forecast | security definer |
+| [`payroll_preview`](payroll_preview.sql) | 2 | 0146_seasonal_payroll | security definer |
 | [`payroll_rates_year`](payroll_rates_year.sql) | 1 | 0139_workforce_capacity | security definer |
 | [`payslip_calc`](payslip_calc.sql) | 3 | 0117_payroll_irpf | invoker |
-| [`payslip_core`](payslip_core.sql) | 2 | 0139_workforce_capacity | invoker |
+| [`payslip_core`](payslip_core.sql) | 3 | 0146_seasonal_payroll | invoker |
 | [`pct_text`](pct_text.sql) | 1 | 0051_tax_forms | invoker |
 | [`pending_advances`](pending_advances.sql) | 1 | 0103_treasury_accounts_transfers_advances | invoker |
 | [`personnel_drilldown`](personnel_drilldown.sql) | 2 | 0118_payroll_termination | security definer |
@@ -730,11 +741,11 @@ actual sin rastrear sus redefiniciones.
 | [`ric_regularize`](ric_regularize.sql) | 1 | 0145_ric_replacement_reserve | security definer |
 | [`ric_status`](ric_status.sql) | 1 | 0145_ric_replacement_reserve | security definer |
 | [`run_audit_checks`](run_audit_checks.sql) | 24 | 0143_hotel_bookings_daily_close | security definer |
-| [`run_payroll`](run_payroll.sql) | 4 | 0118_payroll_termination | security definer |
+| [`run_payroll`](run_payroll.sql) | 5 | 0146_seasonal_payroll | security definer |
 | [`run_recurring`](run_recurring.sql) | 2 | 0144_hotel_allotments_virtual_card | security definer |
 | [`save_abc_activities`](save_abc_activities.sql) | 1 | 0122_activity_based_costing | security definer |
 | [`save_abc_usage`](save_abc_usage.sql) | 1 | 0122_activity_based_costing | security definer |
-| [`save_agreement`](save_agreement.sql) | 2 | 0117_payroll_irpf | security definer |
+| [`save_agreement`](save_agreement.sql) | 3 | 0146_seasonal_payroll | security definer |
 | [`save_allotment_contract`](save_allotment_contract.sql) | 1 | 0144_hotel_allotments_virtual_card | security definer |
 | [`save_availability`](save_availability.sql) | 1 | 0139_workforce_capacity | security definer |
 | [`save_booking_curve`](save_booking_curve.sql) | 1 | 0143_hotel_bookings_daily_close | security definer |
@@ -764,6 +775,7 @@ actual sin rastrear sus redefiniciones.
 | [`save_forecast_item`](save_forecast_item.sql) | 1 | 0104_treasury_forecast | security definer |
 | [`save_goods_family`](save_goods_family.sql) | 2 | 0132_hotel_case | security definer |
 | [`save_housekeeping_hours`](save_housekeeping_hours.sql) | 1 | 0142_recipes_accept_order | security definer |
+| [`save_in_kind_meals`](save_in_kind_meals.sql) | 1 | 0146_seasonal_payroll | security definer |
 | [`save_intermediary`](save_intermediary.sql) | 1 | 0133_online_store_case | security definer |
 | [`save_irpf_opening`](save_irpf_opening.sql) | 1 | 0117_payroll_irpf | security definer |
 | [`save_material`](save_material.sql) | 1 | 0120_stock_kardex | security definer |
@@ -791,8 +803,10 @@ actual sin rastrear sus redefiniciones.
 | [`save_stock_settings`](save_stock_settings.sql) | 1 | 0120_stock_kardex | security definer |
 | [`save_timesheet`](save_timesheet.sql) | 1 | 0135_advisory_case | security definer |
 | [`save_work_order`](save_work_order.sql) | 1 | 0121_job_order_costing | security definer |
-| [`save_workforce_person`](save_workforce_person.sql) | 1 | 0139_workforce_capacity | security definer |
+| [`save_workforce_person`](save_workforce_person.sql) | 2 | 0146_seasonal_payroll | security definer |
+| [`seasonal_screen`](seasonal_screen.sql) | 1 | 0146_seasonal_payroll | security definer |
 | [`sector_kpis`](sector_kpis.sql) | 5 | 0135_advisory_case | security definer |
+| [`seniority`](seniority.sql) | 1 | 0146_seasonal_payroll | security definer |
 | [`service_profitability`](service_profitability.sql) | 1 | 0135_advisory_case | security definer |
 | [`set_budget_status`](set_budget_status.sql) | 2 | 0124_master_budget | security definer |
 | [`set_company_demo`](set_company_demo.sql) | 3 | 0086_synthetic_companies | security definer |
@@ -867,7 +881,7 @@ actual sin rastrear sus redefiniciones.
 | [`template_parent`](template_parent.sql) | 1 | 0008_import_accounts | invoker |
 | [`termination_calc`](termination_calc.sql) | 1 | 0118_payroll_termination | security definer |
 | [`termination_compare`](termination_compare.sql) | 1 | 0118_payroll_termination | security definer |
-| [`termination_compute`](termination_compute.sql) | 2 | 0119_labour_variance | invoker |
+| [`termination_compute`](termination_compute.sql) | 3 | 0146_seasonal_payroll | invoker |
 | [`termination_unfair_amount`](termination_unfair_amount.sql) | 1 | 0119_labour_variance | invoker |
 | [`tf_row`](tf_row.sql) | 1 | 0051_tax_forms | invoker |
 | [`tg_cash_account_default`](tg_cash_account_default.sql) | 1 | 0103_treasury_accounts_transfers_advances | trigger |

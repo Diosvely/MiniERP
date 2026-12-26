@@ -16,6 +16,7 @@ import Adjustments from './Adjustments'
 import SubsequentEvents from './SubsequentEvents'
 import Payroll from './Payroll'
 import PayrollAgreement from './PayrollAgreement'
+import Seasonal from './Seasonal'
 import PayrollHours from './PayrollHours'
 import PayrollSlip from './PayrollSlip'
 import PayrollIrpf from './PayrollIrpf'
@@ -407,6 +408,7 @@ export default function CompanyView({ company: base, readOnly, canPublish, isOwn
         {section === 'subsequent' && <SubsequentEvents company={company} readOnly={readOnly} />}
         {section === 'payroll' && <Payroll company={company} readOnly={readOnly} />}
         {section === 'payroll_agreement' && <PayrollAgreement company={company} readOnly={readOnly} />}
+        {section === 'seasonal' && <Seasonal key={params[0] ?? 'hoy'} company={company} readOnly={readOnly} date={params[0]} />}
         {section === 'payroll_hours' && <PayrollHours company={company} readOnly={readOnly} />}
         {section === 'payroll_slip' && <PayrollSlip key={params[0] ?? 'ultima'} company={company} initial={params[0]} />}
         {section === 'payroll_irpf' && <PayrollIrpf key={params[0] ?? 'ultima'} company={company} initial={params[0]} />}

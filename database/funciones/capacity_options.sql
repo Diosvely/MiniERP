@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.capacity_options · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0139_workforce_capacity   →   la vigente es la de 0139_workforce_capacity
+-- Definida en: 0139_workforce_capacity 0146_seasonal_payroll   →   la vigente es la de 0146_seasonal_payroll
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.capacity_options(p_company uuid, p_date date DEFAULT NULL::date, p_params jsonb DEFAULT '{}'::jsonb)
@@ -27,6 +27,6 @@ begin
   end if;
   v_bonus := case when c->>'engine' = 'factory' then erp.productivity_bonus(p_company, (c->>'month')::date, (c->>'data_date')::date) end;
   v := jsonb_build_object('per_unit', (k->>'bonus_per_unit')::numeric, 'to_date', v_bonus);
-  return (c - 'posts' - 'people' - 'items') || jsonb_build_object('params', k, 'readings', jsonb_build_object('norm', n, 'real', r), 'bonus', v, 'mistake', m);
+  return (c - 'posts' - 'people' - 'items' - 'pool' - 'seasonal') || jsonb_build_object('params', k, 'readings', jsonb_build_object('norm', n, 'real', r), 'bonus', v, 'mistake', m);
 end $function$
 ;

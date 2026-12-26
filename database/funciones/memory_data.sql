@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.memory_data · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0110_annual_report_notes 0137_errors_estimates_related   →   la vigente es la de 0137_errors_estimates_related
+-- Definida en: 0110_annual_report_notes 0137_errors_estimates_related 0146_seasonal_payroll   →   la vigente es la de 0146_seasonal_payroll
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.memory_data(p_company uuid, p_year integer)
@@ -51,8 +51,7 @@ begin
         group by g.account_no, g.name having sum(l.credit - l.debit) <> 0) x;
 
   -- Plantilla media: los días de alta de cada empleado (ficticio) en el ejercicio / los días del ejercicio
-  select coalesce(round(sum(greatest(0, least(coalesce(em.end_date, v_fy.ending_date), v_fy.ending_date)
-                                      - greatest(em.hire_date, v_fy.starting_date) + 1))::numeric
+  select coalesce(round(sum(erp.activity_days(em.id, v_fy.starting_date, v_fy.ending_date))::numeric   -- v1.10.0: un fijo discontinuo, sus días de actividad
                         / (v_fy.ending_date - v_fy.starting_date + 1), 2), 0)
   into v_staff
   from erp.employees em where em.company_id = p_company and em.hire_date <= v_fy.ending_date

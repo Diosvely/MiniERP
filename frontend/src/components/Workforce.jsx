@@ -40,7 +40,7 @@ function useSend(company, reload) {
   return [busy, send]
 }
 
-const usable = (data) => ['factory', 'services'].includes(data.engine)
+const usable = (data) => ['factory', 'services', 'hotel'].includes(data.engine)   // v1.10.0 · el hotel también (ADR 0121)
 const postName = (data, code, language) => { const p = data.posts[code]; return p ? (language === 'en' && p.name_en) || p.name : code }
 
 function Post({ data, value, onChange, disabled }) {
@@ -65,12 +65,13 @@ export function Workforce({ company, readOnly }) {
   const open = (f) => { setConfirming(null); setForm(f) }, close = () => { setConfirming(null); setForm(null) }
   const go = (n) => { close(); setMonth(n < 0 ? `${addDay(data.month, -1).slice(0, 7)}-01` : addDay(monthEnd(data.month), 1)) }
   const person = form?.kind === 'person' ? form : null, absence = form?.kind === 'absence' ? form : null
-  const personOk = person && (person.id || person.who) && person.post.trim() && toNumber(person.hours) > 0 && toNumber(person.hours) <= 12 && toNumber(person.wage) >= 0
+  const monthOk = !person?.month?.trim() || (toNumber(person.month) > 0 && toNumber(person.month) <= 250)
+  const personOk = person && monthOk && (person.id || person.who) && person.post.trim() && toNumber(person.hours) > 0 && toNumber(person.hours) <= 12 && toNumber(person.wage) >= 0
   const absenceOk = absence && absence.person && absence.from && absence.to >= absence.from
   const nameOf = (id) => data.people.find((p) => p.id === id)?.name ?? ''
   function savePerson() {
     const [kind, id] = person.id ? [person.employee_id ? 'employee' : 'staff', person.employee_id ?? person.staff_id] : person.who.split(':')
-    send('save_workforce_person', { p: { company_id: company.id, [`${kind}_id`]: id, post: person.post, hours_day: toNumber(person.hours), hour_wage: toNumber(person.wage), start_date: person.start || null, end_date: person.end || null } }, t('wf.personSaved'), close)
+    send('save_workforce_person', { p: { company_id: company.id, [`${kind}_id`]: id, post: person.post, hours_day: toNumber(person.hours), hour_wage: toNumber(person.wage), month_hours: person.month?.trim() ? toNumber(person.month) : null, start_date: person.start || null, end_date: person.end || null } }, t('wf.personSaved'), close)
   }
   return (
     <>
@@ -86,10 +87,10 @@ export function Workforce({ company, readOnly }) {
         {data.people.length === 0 ? <p>{t('wf.nobody')}</p> : (
           <div className="plantilla-fichas">{data.people.map((p) => (
             <article key={p.id} className="plantilla-ficha">
-              <header><h3>{p.name}</h3><span>{postName(data, p.post, language)}</span></header>
+              <header><h3>{p.name}</h3><span>{postName(data, p.post, language)}{p.fixed_discontinuous && ` · ${t('nom.contract.fixed_discontinuous')}`}</span></header>
               <dl className="hoy-datos">
                 <div><dt>{t('wf.hoursDay')}</dt><dd>{qty(p.hours_day, language)}</dd></div><div><dt>{t('wf.wage')}</dt><dd>{money(p.hour_wage, language)} €</dd></div>
-                <div><dt>{t('wf.daysMonth')}</dt><dd>{p.days ?? 0}</dd></div>
+                {p.month_hours == null ? <div><dt>{t('wf.daysMonth')}</dt><dd>{p.days ?? 0}</dd></div> : <div><dt>{t('wf.thisMonth')}</dt><dd>{qty(p.capacity ?? 0, language)} h</dd></div>}
                 {p.employee_id && <div><dt>{t('wf.overtime')}</dt><dd>{t('wf.overtimeOf').replace('{a}', qty(p.overtime ?? 0, language)).replace('{b}', qty(data.settings.overtime_cap, language))}</dd></div>}
               </dl>
               {p.absences.map((a) => (
@@ -100,11 +101,11 @@ export function Workforce({ company, readOnly }) {
               {form?.kind === 'remove' && form.person === p.id && <Confirm busy={busy} label={t('wf.remove')} text={t('wf.removeConfirm').replace('{n}', p.name)} onCancel={close} onOk={() => send('delete_workforce_person', { p_person: p.id }, t('wf.removed'), close)} />}
               {canWrite && <div className="fila no-imprimir">
                 <button type="button" className="secundario boton-corto" onClick={() => open({ kind: 'absence', person: p.id, from: data.month, to: data.month, reason: 'sick' })}>{t('wf.addAbsence')}</button>
-                <button type="button" className="enlace" onClick={() => open({ kind: 'person', id: p.id, employee_id: p.employee_id, staff_id: p.staff_id, name: p.name, post: p.post, hours: comma(p.hours_day), wage: comma(p.hour_wage), start: p.start_date ?? '', end: p.end_date ?? '' })}>{t('wf.edit')}</button>
+                <button type="button" className="enlace" onClick={() => open({ kind: 'person', id: p.id, employee_id: p.employee_id, staff_id: p.staff_id, name: p.name, post: p.post, hours: comma(p.hours_day), wage: comma(p.hour_wage), month: comma(p.month_hours), start: p.start_date ?? '', end: p.end_date ?? '' })}>{t('wf.edit')}</button>
                 <button type="button" className="enlace" onClick={() => open({ kind: 'remove', person: p.id })}>{t('wf.remove')}</button>
               </div>}
             </article>))}</div>)}
-        {canWrite && !person && data.candidates.length > 0 && <div className="fila no-imprimir"><button type="button" className="boton-corto" onClick={() => open({ kind: 'person', who: '', post: data.engine === 'services' ? '' : data.people[0]?.post ?? '', hours: '8', wage: '', start: '', end: '' })}>{t('wf.addPerson')}</button></div>}
+        {canWrite && !person && data.candidates.length > 0 && <div className="fila no-imprimir"><button type="button" className="boton-corto" onClick={() => open({ kind: 'person', who: '', post: data.engine === 'services' ? '' : data.people[0]?.post ?? '', hours: '8', wage: '', month: data.engine === 'hotel' ? '160' : '', start: '', end: '' })}>{t('wf.addPerson')}</button></div>}
       </section>
       {person && (
         <section className="tarjeta ancho">
@@ -114,6 +115,7 @@ export function Workforce({ company, readOnly }) {
             <Post data={data} value={person.post} onChange={(post) => setForm({ ...person, post })} />
             <label>{t('wf.hoursDay')}<input inputMode="decimal" value={person.hours} aria-invalid={!(toNumber(person.hours) > 0 && toNumber(person.hours) <= 12)} onChange={(e) => setForm({ ...person, hours: e.target.value })} /></label>
             <label>{t('wf.wage')}<input inputMode="decimal" value={person.wage} aria-invalid={!(toNumber(person.wage) >= 0)} onChange={(e) => setForm({ ...person, wage: e.target.value })} /></label>
+            <label>{t('wf.monthHours')}<input inputMode="decimal" value={person.month} aria-invalid={!monthOk} onChange={(e) => setForm({ ...person, month: e.target.value })} /><small>{t('wf.monthHoursHelp')}</small></label>
             <label>{t('wf.start')}<input type="date" value={person.start} onChange={(e) => setForm({ ...person, start: e.target.value })} /></label>
             <label>{t('wf.end')}<input type="date" value={person.end} onChange={(e) => setForm({ ...person, end: e.target.value })} /></label>
           </div>
@@ -148,7 +150,7 @@ export function Norms({ company, readOnly }) {
   if (error === 'dbMissing') return <section className="tarjeta ancho"><h2>{t('wf.norms.title')}</h2><p>{t('cap.dbMissing')}</p></section>
   if (error) return <Broken title={t('wf.norms.title')} error={error} company={company} />
   const hotel = data.engine === 'hotel'   // v1.6.0 · en un hotel, las habitaciones que se limpian en una hora (ADR 0117)
-  if (!usable(data) && !hotel) return <section className="tarjeta ancho"><h2>{t('wf.norms.title')}</h2><p>{t('wf.otherBusiness')}</p></section>
+  if (!usable(data)) return <section className="tarjeta ancho"><h2>{t('wf.norms.title')}</h2><p>{t('wf.otherBusiness')}</p></section>
   const canWrite = canWriteIn(company, readOnly), factory = data.engine === 'factory', four = (v) => Number(v).toLocaleString(language === 'en' ? 'en-GB' : 'es-ES', { maximumFractionDigits: 4 })
   const product = (n) => (n.product_id ? (language === 'en' && n.product_en) || n.product : t('wf.norms.all')), close = () => { setForm(null); setConfirming(null) }
   const units = form && toNumber(form.units), ok = form && form.post.trim() && units > 0
@@ -178,7 +180,7 @@ export function Norms({ company, readOnly }) {
             : <div className="fila"><button type="button" className="boton-corto" disabled={!ok} onClick={() => setConfirming(true)}>{t('wf.save')}</button><button type="button" className="secundario boton-corto" onClick={close}>{t('cancel')}</button></div>}
         </div>}
       </section>
-      {!hotel && <Params key={JSON.stringify(data.settings)} settings={data.settings} factory={factory} canWrite={canWrite} busy={busy} onSave={(values) => send('save_capacity_settings', { p: { company_id: company.id, ...values } }, t('wf.params.saved'))} />}
+      {(!hotel || data.people.length > 0) && <Params key={JSON.stringify(data.settings)} settings={data.settings} factory={factory} canWrite={canWrite} busy={busy} onSave={(values) => send('save_capacity_settings', { p: { company_id: company.id, ...values } }, t('wf.params.saved'))} />}
     </>
   )
 }

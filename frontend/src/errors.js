@@ -205,6 +205,20 @@ const RULES = [
   [/^Unknown calendar template/, 'ddTemplate'],
   [/^The thresholds are not in order/, 'ddThresholds'],
 
+  // Fijos discontinuos y convenio (v1.10.0, ADR 0121)
+  [/^This person is not a fixed discontinuous worker$/, 'fdNotFd', 'payroll'],
+  [/^This person is already active on those days$/, 'fdActive', 'seasonal'],
+  [/^Only (\d+) people are free in the pool for those days$/, 'fdFew', 'seasonal'],
+  [/^The payroll of (\S+) is already posted: the activity cannot change up to that month$/, 'fdPosted', 'payroll'],
+  [/^The call-up notice goes before the start of the activity$/, 'fdNotice'],
+  [/^Choose how many people to call$/, 'fdNumber'],
+  [/^This person has no activity to end on that day$/, 'fdNothing', 'seasonal'],
+  [/^(?:Call-up not found \(or no permission\)|This call-up is already cancelled)$/, 'fdGone', 'seasonal'],
+  [/^An official table needs its reference in the gazette$/, 'fdRef', 'payroll_agreement'],
+  [/^The value of the meals cannot be negative$/, 'fdMeals'],
+  [/^Check the hours per month \(up to 250\)$/, 'fdMonthHours', 'workforce'],
+  [/^(?:The housekeeping payroll is already in this company|The year 2026 is already closed in this company: the housekeeping|This company already has its own workers or agreement)/, 'fdCase'],
+
   // RIC y reserva de reposición (v1.9.0, ADR 0120)
   [/^The RIC goes above its limit \((.+)\)$/, 'ricLimit', 'ric'],
   [/^The RIC is only for profit earned in the Canary Islands$/, 'ricCanary', 'ric'],

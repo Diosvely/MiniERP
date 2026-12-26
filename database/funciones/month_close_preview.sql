@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.month_close_preview · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0069_monthly_accounting 0118_payroll_termination   →   la vigente es la de 0118_payroll_termination
+-- Definida en: 0069_monthly_accounting 0118_payroll_termination 0146_seasonal_payroll   →   la vigente es la de 0146_seasonal_payroll
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.month_close_preview(p_company uuid)
@@ -21,7 +21,8 @@ begin
   if v_n > 0 then v_w := v_w || jsonb_build_object('code', 'drafts', 'count', v_n); end if;
   -- la nómina del mes, si hay empleados de alta
   if exists (select 1 from erp.employees m where m.company_id = p_company and m.hire_date <= v_p.ending_date
-             and (m.end_date is null or m.end_date >= v_p.starting_date))
+             and (m.end_date is null or m.end_date >= v_p.starting_date)
+             and (m.contract_type <> 'fixed_discontinuous' or erp.activity_days(m.id, v_p.starting_date, v_p.ending_date) > 0))   -- v1.10.0: en inactividad no hay nómina
      and not exists (select 1 from erp.payroll_runs r where r.company_id = p_company and r.period = v_p.ending_date and r.status = 'posted' and r.kind = 'monthly') then
     v_w := v_w || jsonb_build_object('code', 'payroll');
   end if;

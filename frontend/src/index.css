@@ -3793,3 +3793,39 @@ button.importe-tipo { position: relative; }
   .tabla-recibo.empresa .num:not(:last-child) { font-size: .7rem; white-space: normal; }
 }
 .recibo-especie { grid-column: 1 / -1; margin: 0; font-size: .85rem; }
+
+/* v1.11.0 · informe USALI: el importe con su % debajo y, en el móvil, un grupo de columnas cada vez (ADR 0122) */
+.usali-indicadores .comercio-cifra .cifra-grande { font-size: 1.25rem; }
+.usali-tabla th small, .usali-tabla td small { display: block; color: var(--suave); font-weight: 400; font-size: .74rem; }
+.usali-tabla tbody th { text-align: left; font-weight: 400; white-space: normal; }
+.usali-tabla tbody td { vertical-align: top; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.usali-tabla .subtotal th, .usali-tabla .subtotal td { font-weight: 700; }
+.usali-tabla .usali-clave th, .usali-tabla .usali-clave td { background: color-mix(in srgb, var(--primario) 9%, var(--tarjeta)); }
+.usali-tabla .usali-abierta th, .usali-tabla .usali-abierta td { background: color-mix(in srgb, var(--primario) 16%, var(--tarjeta)); }
+.usali-cabecera th { text-align: center; border-bottom: 2px solid var(--borde); }
+.usali-tabla .g-ytd:not(.g-ytd + .g-ytd), .usali-tabla .g-previous:not(.g-previous + .g-previous) { border-left: 1px solid var(--borde); }
+.usali-detalle tbody tr:not(.subtotal) th { padding-left: 1.2rem; }
+.usali-abrir { background: none; border: 0; padding: 0; margin: 0; min-height: 0; color: var(--primario); font: inherit; text-align: left; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.usali-tabla .usali-bad { color: var(--aviso); }
+.usali-tabla .usali-good { color: var(--exito); }
+.usali-cuadra { border-left: 3px solid var(--exito); padding: 6px 10px; background: color-mix(in srgb, var(--exito) 9%, var(--tarjeta)); border-radius: 4px; }
+.usali-cuentas summary { cursor: pointer; font-weight: 600; }
+.usali-cuentas label, .usali-cuentas select { max-width: 100%; }
+.usali-cuentas ul { padding-left: 1.1rem; }
+.usali-anexo { scroll-margin-top: 72px; }
+.usali-grupos { display: none; gap: 6px; margin: 10px 0; }
+@media screen and (max-width: 760px) {
+  .usali-grupos { display: flex; }
+  .usali-grupos button { flex: 1; padding: 8px 4px; }
+  .usali-cabecera { display: none; }
+  .usali-tabla.ver-month .g-ytd, .usali-tabla.ver-month .g-previous, .usali-tabla.ver-ytd .g-month, .usali-tabla.ver-ytd .g-previous, .usali-tabla.ver-previous .g-month, .usali-tabla.ver-previous .g-ytd { display: none; }
+  .usali-tabla { font-size: .76rem; width: 100%; }
+  .usali-tabla tbody th { overflow-wrap: anywhere; hyphens: auto; }
+  .usali-tabla th, .usali-tabla td { padding: 6px 3px; }
+  .usali-tabla thead th { font-size: .66rem; letter-spacing: 0; }
+  .usali-tabla th small, .usali-tabla td small { font-size: .68rem; }
+  .usali-detalle tbody tr:not(.subtotal) th { padding-left: 3px; }
+  .usali-tabla tbody th small { font-size: .62rem; }
+  .usali-detalle .codigo { display: block; font-size: .68rem; }
+  .usali-indicadores { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

@@ -338,6 +338,8 @@ La lista completa de funciones, por áreas. Antes estaba en el README. Volver al
 - **Cuenta por departamentos:** ingresos y gastos de habitaciones, alimentos y bebidas y los no distribuidos hasta el
   **GOP**, y debajo el resto; comprueba que cuadra con la PyG. Se asigna cada subcuenta a su departamento y se
   contabiliza el consumo interno de la cocina (comidas de personal e invitaciones).
+- **Informe USALI** (v1.11.0, ADR 0122): el resultado del hotel con las líneas del sector, por mes y acumulado, frente al presupuesto y al año anterior. Un anexo
+  por línea, indicadores, comprobación con la PyG y Excel. Se puede cambiar una cuenta de sitio. Es gestión: no crea asientos.
 - **Ficha del hotel:** ocupación, ADR, RevPAR, GOPPAR, margen GOP, coste de comida y bebida, de personal y comisiones. Desde la v1.6.0 (ADR
   0117), también TRevPAR, coste por habitación ocupada (CPOR), coste completo, coste y bebida por comensal, y habitaciones limpias por hora.
   Desde la v1.7.0 (ADR 0118), también estancia media, antelación, tasa de anulación, ocupación en firme y ocupación prevista. Desde la v1.8.0 (ADR

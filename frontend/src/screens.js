@@ -89,6 +89,7 @@ export const SCREENS = [
   { id: 'hotel_stays', group: 'menuCosts', basic: true },
   { id: 'hotel_bundles', group: 'menuCosts', basic: true },
   { id: 'hotel_departments', group: 'menuCosts', basic: true },
+  { id: 'hotel_usali', group: 'menuCosts', basic: true },   // v1.11.0 · informe USALI (ADR 0122)
   // v1.6.0 · escandallos y «¿Acepto este pedido o reserva?» (ADR 0117)
   { id: 'recipes', group: 'menuCosts', basic: true },
   { id: 'accept_order', group: 'menuCosts', basic: true },

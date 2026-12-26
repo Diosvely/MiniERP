@@ -2414,6 +2414,13 @@ portada; el glosario, el README y once ADR.
   y si van dos seguidos, uno hacia cada lado. La regla está en `flowLabels` (nomina.js), con su prueba.
 - **Lo aprendido:** un umbral en % no basta en el móvil: 9 % de una barra de 340 px son 30 px, menos que «574,41».
 
+## 2026-12-26 · v1.11.0 · Informe USALI del hotel
+- **Por qué:** la cuenta por departamentos llegaba al GOP, pero un director de hotel o un banco piden el formato del sector, con su EBITDA y al lado del presupuesto.
+- **Qué se hizo:** la migración 0147 y la pantalla «Informe USALI», con un anexo por línea, indicadores y Excel (ADR 0122). Solo lee: no crea asientos.
+- **Lo aprendido:** las cifras de julio del diseño salen exactas. Un presupuesto hecho por conceptos no sabe de departamentos, y hubo que decirle a qué cuentas va
+  cada línea. La misma cuenta 60 puede ser coste de ventas en la cocina y otro gasto en las habitaciones. Y una comprobación solo vale si se calcula por otro
+  camino: el resultado se compara con la PyG, que no sabe nada de USALI.
+
 ## 2026-12-26 · v1.10.0 · Nómina de hostelería y contrato fijo discontinuo
 - **Por qué:** el hotel tenía a todo el personal en un asiento global. No se podía ver una nómina de pisos ni qué pasa cuando en noviembre vuelve a hacer falta gente.
 - **Qué se hizo:** la migración 0146, la pantalla «Fijos discontinuos», el convenio con su origen y el llamamiento desde la ficha de capacidad (ADR 0121).

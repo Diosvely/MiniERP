@@ -93,7 +93,7 @@ export function previewEntries(kind, form, status = {}, prev = null) {
   if (kind === 'distribution') {
     if (!prev || !prev.result) return []
     if (prev.result < 0) return [out('distribution', [L('121', -prev.result, 0), L('129', 0, -prev.result)])]
-    return [out('distribution', [L('129', prev.result, 0), L('121', 0, prev.offset_losses), L('112', 0, prev.legal_reserve),
+    return [out('distribution', [L('129', prev.result, 0), L('121', 0, prev.offset_losses), L('112', 0, prev.legal_reserve), L('1149', 0, prev.ric),
       L('557', 0, prev.interim), L('526', 0, prev.complementary), L('113', 0, prev.voluntary)])]
   }
   if (kind === 'interim_dividend') return amount > 0 ? [out('interim_dividend', [L('557', amount, 0), L('526', 0, amount)])] : []

@@ -3708,3 +3708,55 @@ button.importe-tipo { position: relative; }
   .reservas-canales thead th { white-space: normal; vertical-align: bottom; }
   .reservas-canales th, .reservas-canales td { padding-left: 2px; padding-right: 2px; }
 }
+
+/* v1.9.0 · Reserva para Inversiones en Canarias y reserva de reposición (ADR 0120) */
+.ric-campos { max-width: 980px; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+.ric-tax { fill: var(--tablero-rojo); background: var(--tablero-rojo); }
+.ric-dividend { fill: var(--tablero-ambar); background: var(--tablero-ambar); }
+.ric-legal { fill: color-mix(in srgb, var(--texto) 45%, var(--tarjeta)); background: color-mix(in srgb, var(--texto) 45%, var(--tarjeta)); }
+.ric-ric { fill: var(--primario); background: var(--primario); }
+.ric-free { fill: color-mix(in srgb, var(--primario) 38%, var(--tarjeta)); background: color-mix(in srgb, var(--primario) 38%, var(--tarjeta)); }
+.ric-reparto { margin: 8px 0; display: grid; gap: 10px; }
+.ric-reparto p { margin: 0 0 4px; font-size: .85rem; font-weight: 600; }
+.ric-reparto svg { display: block; width: 100%; height: 26px; border-radius: 6px; }
+.ric-pasos { margin: 0; padding-left: 1.4em; display: grid; gap: 10px; max-width: 900px; }
+.ric-pasos li { display: list-item; border: 0; padding: 0; }
+.ric-pasos p { margin: 2px 0 0; }
+.ric-vueltas, .ric-comparar, .ric-lineas { max-width: 640px; }
+.ric-vueltas { margin: 8px 0; }
+.ric-asientos summary { cursor: pointer; color: var(--primario); }
+.ric-asientos h4 { margin: 12px 0 4px; }
+.ric-fechas { flex-wrap: wrap; }
+.ric-fechas button[aria-pressed="true"] { background: var(--primario); color: var(--sobre-color); }
+.ric-casilla { flex-direction: row; align-items: center; gap: 8px; color: var(--texto); }
+.ric-casilla input { width: auto; flex: none; }
+.ric-barra { height: 12px; border-radius: 999px; background: color-mix(in srgb, var(--borde) 70%, var(--tarjeta)); overflow: hidden; }
+.ric-barra span { display: block; height: 100%; background: var(--primario); }
+.ric-controles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.ric-controles li { border: 1px solid var(--borde); border-radius: 10px; padding: 10px 12px; }
+.ric-controles .cifra-grande { margin: 6px 0 2px; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.ric-control { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ric-inversion { display: flex; justify-content: space-between; gap: 12px; }
+.ric-inversion small { display: block; color: var(--suave); }
+.ric-inversion .num { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ric-inversiones .fila { flex-wrap: wrap; align-items: center; gap: 4px 16px; }
+.ric-inversiones .fila button { flex: none; }
+.ric-formulario { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; border-top: 1px solid var(--borde); padding-top: 12px; }
+.ric-formulario h3 { margin: 0; }
+.ffe-barras { display: grid; gap: 8px; max-width: 900px; margin: 8px 0; }
+.ffe-barras li { display: grid; grid-template-columns: 8em minmax(0, 1fr) 8.5em; align-items: center; gap: 10px; border: 0; padding: 0; }
+.ffe-barras li span { color: var(--texto); }
+.ffe-pista { height: 18px; border-radius: 6px; background: color-mix(in srgb, var(--borde) 45%, var(--tarjeta)); overflow: hidden; }
+.ffe-pista span { display: block; height: 100%; }
+.ffe-reserve { background: var(--primario); }
+.ffe-spent { background: var(--tablero-ambar); }
+.ffe-depreciation { background: color-mix(in srgb, var(--texto) 45%, var(--tarjeta)); }
+.ffe-valor { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ffe-tabla { max-width: 900px; }
+@media (max-width: 640px) {
+  .ffe-barras li { grid-template-columns: 1fr auto; gap: 2px 10px; }
+  .ffe-pista { grid-column: 1 / -1; grid-row: 2; }
+  .ffe-tabla thead th, .ric-vueltas thead th, .ric-comparar thead th { white-space: normal; vertical-align: bottom; }
+  .ffe-tabla th, .ffe-tabla td, .ric-vueltas th, .ric-vueltas td { padding-left: 2px; padding-right: 2px; }
+  .ric-vueltas { font-size: .76rem; }
+}

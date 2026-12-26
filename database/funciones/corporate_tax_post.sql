@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.corporate_tax_post · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0058_corporate_tax_posting 0061_equity_integration   →   la vigente es la de 0061_equity_integration
+-- Definida en: 0058_corporate_tax_posting 0061_equity_integration 0145_ric_replacement_reserve   →   la vigente es la de 0145_ric_replacement_reserve
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.corporate_tax_post(p_company uuid, p_year integer)
@@ -12,6 +12,7 @@ CREATE OR REPLACE FUNCTION erp.corporate_tax_post(p_company uuid, p_year integer
 AS $function$
 declare
   v_fy erp.fiscal_years; v_ret uuid; g jsonb; v_cur jsonb := '[]'; v_def jsonb := '[]'; a record;
+  v_ric erp.ric_allocations; v_lim jsonb;   -- v1.9.0
   v_quota numeric; v_diff numeric; v_dtax numeric; v_e1 uuid; v_e2 uuid; v_d numeric;
 begin
   if not erp.can_write(p_company) then raise exception 'No permission to post the corporate tax of this company'; end if;
@@ -23,6 +24,12 @@ begin
   end if;
   v_ret := erp.corporate_tax_prepare(p_company, p_year);
   g := erp.corporate_tax_calc(p_company, p_year);
+  -- v1.9.0 · la RIC no pasa de su tope ni deja la base negativa, aunque el resultado o los ajustes hayan cambiado después de dotarla
+  select * into v_ric from erp.ric_allocations r where r.company_id = p_company and r.year = p_year;
+  if v_ric.id is not null then
+    v_lim := erp.ric_limit(p_company, p_year, v_ric.dividend, case when not v_ric.legal_auto then v_ric.legal_reserve end, null);
+    if v_ric.amount > (v_lim->>'limit')::numeric then raise exception 'The RIC goes above its limit (%)', v_lim->>'limit'; end if;
+  end if;
   v_quota := (g->>'current_tax')::numeric; v_diff := (g->>'differential')::numeric; v_dtax := (g->>'deferred_tax')::numeric;
 
   -- impuesto corriente

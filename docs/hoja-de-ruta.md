@@ -103,7 +103,7 @@ Todas las versiones, de la primera a la última. El detalle de cada una está en
 - [ ] Ontología contable y chat con la IA (consulta, nunca calcula)
 - [ ] Más informes en Power BI e incrustarlos en el ERP con RLS por empresa
 - [ ] Contabilidad analítica y presupuesto frente a real
-- [ ] Después: existencias permanentes, RIC y ZEC (fiscalidad canaria), cartera de efectos
+- [ ] Después: existencias permanentes, ZEC (fiscalidad canaria; la RIC ya está desde la v1.9.0), cartera de efectos
 
 *Proyecto de estudio: los tipos impositivos y las reglas fiscales se contrastan con la AEAT y la ATC; no es
 asesoramiento fiscal. Las respuestas de la IA son orientativas y siempre se revisan antes de contabilizar.*

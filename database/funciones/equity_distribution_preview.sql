@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.equity_distribution_preview · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0060_equity_operations 0095_equity_and_company_rules   →   la vigente es la de 0095_equity_and_company_rules
+-- Definida en: 0060_equity_operations 0095_equity_and_company_rules 0145_ric_replacement_reserve   →   la vigente es la de 0145_ric_replacement_reserve
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.equity_distribution_preview(p jsonb)
@@ -14,6 +14,7 @@ declare
   v_company uuid := (p->>'company_id')::uuid; v_date date := (p->>'date')::date;
   v_form text; v_res numeric; v_cap numeric; v_res112 numeric; v_losses numeric; v_interim numeric; v_nw numeric;
   v_offset numeric; v_legal_full numeric; v_legal_min numeric; v_legal numeric; v_div numeric; v_avail numeric; v_vol numeric;
+  v_ric erp.ric_allocations; v_ric_amt numeric := 0;   -- v1.9.0
   v_warn jsonb := '[]'; v_ok boolean := true; v_below boolean; v_min10 numeric;
 begin
   if not erp.can_read(v_company) then raise exception 'No permission to read this company'; end if;
@@ -24,7 +25,11 @@ begin
   v_losses := -erp.equity_bal(v_company, '121', v_date);
   v_interim := -erp.equity_bal(v_company, '557', v_date);
   v_nw := erp.equity_net_worth(v_company, v_date, false) + v_interim;   -- antes del reparto (el dividendo a cuenta es parte del dividendo)
-  v_div := round(coalesce((p->>'dividend')::numeric, v_interim), 2);
+  -- v1.9.0 · la RIC del año anterior, con su impuesto ya contabilizado y sin repartir: va a su propia reserva (ADR 0120)
+  select r.* into v_ric from erp.ric_allocations r where r.company_id = v_company and r.year = extract(year from v_date)::int - 1 and erp.ric_distribution_of(r.id) is null
+    and exists (select 1 from erp.corporate_tax_returns t join erp.fiscal_years f on f.id = t.fiscal_year_id where f.company_id = v_company and f.year = r.year and t.status = 'posted');
+  v_ric_amt := coalesce(v_ric.amount, 0);
+  v_div := round(coalesce((p->>'dividend')::numeric, greatest(v_ric.dividend, v_interim)), 2);
   if v_res = 0 then
     return jsonb_build_object('result', 0, 'ok', false, 'warnings', jsonb_build_array(jsonb_build_object('code', 'no_result')));
   end if;
@@ -56,7 +61,8 @@ begin
   v_legal := round(coalesce((p->>'legal_reserve')::numeric, v_legal_min), 2);
   if v_legal < v_legal_min then v_ok := false; v_warn := v_warn || jsonb_build_object('code', 'legal_reserve_below_min', 'min', v_legal_min); end if;
   v_avail := v_res - v_offset - v_legal;
-  v_vol := v_avail - v_div;
+  v_vol := v_avail - v_div - v_ric_amt;
+  if v_ric_amt > trunc(greatest(v_avail - v_div, 0) * 0.90, 2) then v_ok := false; v_warn := v_warn || jsonb_build_object('code', 'ric_above_limit', 'limit', trunc(greatest(v_avail - v_div, 0) * 0.90, 2)); end if;
   if v_div < v_interim then v_ok := false; v_warn := v_warn || jsonb_build_object('code', 'dividend_below_interim', 'interim', v_interim); end if;
   if v_vol < 0 then v_ok := false; v_warn := v_warn || jsonb_build_object('code', 'dividend_above_available', 'available', v_avail); end if;
   -- art. 273.2: después del reparto, el patrimonio neto no puede quedar por debajo del capital (AF-15, opción b: quedar
@@ -74,7 +80,7 @@ begin
   end if;
   if v_losses > 0 and v_offset < v_losses then v_warn := v_warn || jsonb_build_object('code', 'losses_left', 'left', v_losses - v_offset); end if;
   return jsonb_build_object('result', v_res, 'loss', 0, 'offset_losses', v_offset, 'legal_reserve', v_legal, 'legal_reserve_min', v_legal_min,
-    'dividend', v_div, 'interim', v_interim, 'complementary', v_div - v_interim, 'voluntary', v_vol, 'available', v_avail,
+    'dividend', v_div, 'interim', v_interim, 'complementary', v_div - v_interim, 'voluntary', v_vol, 'available', v_avail, 'ric', v_ric_amt, 'ric_allocation_id', v_ric.id,
     'net_worth_before', v_nw, 'net_worth_after', v_nw - v_div, 'capital', v_cap, 'legal_reserve_before', v_res112,
     'low_capital_sl', v_form = 'sl' and v_cap < 3000, 'ok', v_ok, 'warnings', v_warn, 'legal_form', v_form);
 end $function$

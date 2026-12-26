@@ -2,6 +2,24 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [1.9.0] - 2026-12-26
+### Añadido
+- **Reserva para Inversiones en Canarias** (ADR 0120), en Impuestos. Avisa de que es un ejercicio y de que un hotel real tiene que consultar a un asesor.
+  - **Calculadora paso a paso,** con un ejemplo de 600.000 € que se puede cambiar o con las cifras de la empresa.
+  - **Dotación:** el impuesto se contabiliza ya rebajado y, al repartir el resultado, la reserva pasa a su propia cuenta (1149).
+  - **Plan de inversión y seguimiento** a cualquier fecha: plazo, mitad como mucho en acciones o deuda, cinco años de mantenimiento, bajas y saldo de la
+    reserva, cada cosa con su color.
+  - Si algo no se cumple, propone cuánto habría que devolver, con intereses. Solo se contabiliza al confirmarlo.
+- **Reserva de reposición,** en Gestión empresarial: un porcentaje de los ingresos de cada mes para renovar el mobiliario, frente a lo gastado y a la
+  amortización. No crea asientos. Apartar el dinero en otro banco es opcional.
+- **Caso Hotel Cardón Azul:** la reserva del 4 % llega con la carga. Un botón dota la RIC con la mitad del máximo, cierra 2026 y prepara el plan.
+- Migración `0145_ric_replacement_reserve.sql` y fase 129. Pruebas: `tests/ric.test.js`.
+
+### Cambiado
+- El reparto del resultado incluye la RIC dotada y avisa si con ese dividendo ya no cabe.
+- El impuesto de sociedades enseña la RIC como ajuste. Se quita deshaciendo la dotación.
+- La fase 80 (permisos) prueba también las funciones nuevas.
+
 ## [1.8.0] - 2026-12-25
 ### Añadido
 - **Contratos de cupo** (ADR 0119), en Comercio y hostelería: las habitaciones que se guardan cada noche a un turoperador, cuántas vende y cuántas

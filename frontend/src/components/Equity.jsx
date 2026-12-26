@@ -96,7 +96,7 @@ export default function Equity({ company, readOnly }) {
       <input inputMode="decimal" value={form[k] ?? ''} onChange={(e) => setForm({ ...form, [k]: e.target.value })} {...extra} />
     </label>
   )
-  const warnText = (w) => t(`eq.warn.${w.code}`).replace('{m}', m(w.min ?? w.interim ?? w.available ?? w.left ?? w.max ?? w.cash ?? w.net_worth_after ?? 0))
+  const warnText = (w) => t(`eq.warn.${w.code}`).replace('{m}', m(w.min ?? w.interim ?? w.available ?? w.left ?? w.max ?? w.cash ?? w.net_worth_after ?? w.limit ?? 0))
     .replace('{c}', m(w.capital ?? 0))
   const entryLink = (id) => {
     const [y, n] = entryNos[id] ?? []

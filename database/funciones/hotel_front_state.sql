@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.hotel_front_state · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0143_hotel_bookings_daily_close   →   la vigente es la de 0143_hotel_bookings_daily_close
+-- Definida en: 0143_hotel_bookings_daily_close 0145_ric_replacement_reserve   →   la vigente es la de 0145_ric_replacement_reserve
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.hotel_front_state(p_company uuid)
@@ -10,7 +10,9 @@ CREATE OR REPLACE FUNCTION erp.hotel_front_state(p_company uuid)
  SET search_path TO 'erp', 'public'
 AS $function$
   select case when c.case_key is distinct from 'cardon_azul' or exists (select 1 from erp.case_loads l where l.company_id = c.id and l.next_month <= l.last_month) then null
-              when exists (select 1 from erp.stays s where s.company_id = c.id and s.code = 'AN-2607-1') then 'done' else 'pending' end
+              when exists (select 1 from erp.stays s where s.company_id = c.id and s.code = 'AN-2607-1') then 'done'
+              when exists (select 1 from erp.fiscal_years f where f.company_id = c.id and f.year = 2026 and f.status = 'closed') then 'closed' else 'pending' end   -- v1.9.0: con 2026 cerrado ya no se puede añadir
+ 
   from erp.companies c where c.id = p_company;
 $function$
 ;

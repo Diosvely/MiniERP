@@ -96,6 +96,9 @@ export const SCREENS = [
   { id: 'daily_close', group: 'menuCosts', basic: true },
   // v1.8.0 · contratos de cupo (ADR 0119)
   { id: 'allotments', group: 'menuCosts', basic: true },
+  // v1.9.0 · reserva para inversiones en Canarias y reserva de reposición (ADR 0120)
+  { id: 'ric', group: 'menuTaxes', basic: true },
+  { id: 'ffe_reserve', group: 'menuCosts', basic: 'hidden' },
   // v0.94.0 · tienda online: liquidaciones del intermediario y devoluciones (ADR 0105)
   { id: 'online_settlements', group: 'menuCosts', basic: true },
   { id: 'online_returns', group: 'menuCosts', basic: true },

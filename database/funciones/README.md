@@ -1,6 +1,6 @@
 # Funciones del esquema erp (versión vigente)
 
-Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0144`.
+Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0145`.
 No se edita a mano: el código fuente son las migraciones. Esto es para **estudiar** cada función en su forma
 actual sin rastrear sus redefiniciones.
 
@@ -9,7 +9,7 @@ actual sin rastrear sus redefiniciones.
 - **Tipo:** *invoker* (se ejecuta con los permisos de quien llama: manda la RLS), *security definer* (con los del
   dueño: comprueba ella misma los permisos) o *trigger*.
 
-914 funciones.
+929 funciones.
 
 | Función | Versiones | Vigente en | Tipo |
 |---|---|---|---|
@@ -239,14 +239,14 @@ actual sin rastrear sus redefiniciones.
 | [`corporate_tax_cancel`](corporate_tax_cancel.sql) | 1 | 0058_corporate_tax_posting | security definer |
 | [`corporate_tax_draft`](corporate_tax_draft.sql) | 1 | 0057_corporate_tax | security definer |
 | [`corporate_tax_entry`](corporate_tax_entry.sql) | 1 | 0058_corporate_tax_posting | security definer |
-| [`corporate_tax_include`](corporate_tax_include.sql) | 1 | 0057_corporate_tax | security definer |
+| [`corporate_tax_include`](corporate_tax_include.sql) | 2 | 0145_ric_replacement_reserve | security definer |
 | [`corporate_tax_loss_carryforwards`](corporate_tax_loss_carryforwards.sql) | 1 | 0057_corporate_tax | invoker |
 | [`corporate_tax_manual`](corporate_tax_manual.sql) | 1 | 0057_corporate_tax | security definer |
 | [`corporate_tax_pending`](corporate_tax_pending.sql) | 1 | 0057_corporate_tax | invoker |
 | [`corporate_tax_period`](corporate_tax_period.sql) | 1 | 0091_corporate_tax_fixes | security definer |
-| [`corporate_tax_post`](corporate_tax_post.sql) | 2 | 0061_equity_integration | security definer |
+| [`corporate_tax_post`](corporate_tax_post.sql) | 3 | 0145_ric_replacement_reserve | security definer |
 | [`corporate_tax_prepare`](corporate_tax_prepare.sql) | 1 | 0057_corporate_tax | security definer |
-| [`corporate_tax_proposals`](corporate_tax_proposals.sql) | 4 | 0137_errors_estimates_related | invoker |
+| [`corporate_tax_proposals`](corporate_tax_proposals.sql) | 5 | 0145_ric_replacement_reserve | invoker |
 | [`corporate_tax_quota`](corporate_tax_quota.sql) | 2 | 0091_corporate_tax_fixes | invoker |
 | [`corporate_tax_regime_hint`](corporate_tax_regime_hint.sql) | 3 | 0100_regime_new_company_and_partner_guard | invoker |
 | [`corporate_tax_settings`](corporate_tax_settings.sql) | 1 | 0057_corporate_tax | security definer |
@@ -318,6 +318,7 @@ actual sin rastrear sus redefiniciones.
 | [`delete_production_report`](delete_production_report.sql) | 1 | 0138_daily_flash | security definer |
 | [`delete_productivity_norm`](delete_productivity_norm.sql) | 1 | 0139_workforce_capacity | security definer |
 | [`delete_recipe`](delete_recipe.sql) | 1 | 0142_recipes_accept_order | security definer |
+| [`delete_ric_investment`](delete_ric_investment.sql) | 1 | 0145_ric_replacement_reserve | security definer |
 | [`delete_statement`](delete_statement.sql) | 1 | 0105_bank_reconciliation | security definer |
 | [`delete_timesheet`](delete_timesheet.sql) | 1 | 0135_advisory_case | security definer |
 | [`delete_workforce_person`](delete_workforce_person.sql) | 1 | 0139_workforce_capacity | security definer |
@@ -342,8 +343,8 @@ actual sin rastrear sus redefiniciones.
 | [`equity_cancel`](equity_cancel.sql) | 1 | 0060_equity_operations | security definer |
 | [`equity_capital_increase`](equity_capital_increase.sql) | 1 | 0060_equity_operations | security definer |
 | [`equity_capital_reduction`](equity_capital_reduction.sql) | 2 | 0095_equity_and_company_rules | security definer |
-| [`equity_distribution`](equity_distribution.sql) | 1 | 0060_equity_operations | security definer |
-| [`equity_distribution_preview`](equity_distribution_preview.sql) | 2 | 0095_equity_and_company_rules | security definer |
+| [`equity_distribution`](equity_distribution.sql) | 2 | 0145_ric_replacement_reserve | security definer |
+| [`equity_distribution_preview`](equity_distribution_preview.sql) | 3 | 0145_ric_replacement_reserve | security definer |
 | [`equity_dividend_payment`](equity_dividend_payment.sql) | 1 | 0060_equity_operations | security definer |
 | [`equity_entry`](equity_entry.sql) | 1 | 0060_equity_operations | security definer |
 | [`equity_incorporation`](equity_incorporation.sql) | 1 | 0060_equity_operations | security definer |
@@ -386,13 +387,15 @@ actual sin rastrear sus redefiniciones.
 | [`fa_year_end_preview`](fa_year_end_preview.sql) | 1 | 0128_financial_assets | security definer |
 | [`fa_years`](fa_years.sql) | 1 | 0128_financial_assets | invoker |
 | [`factor_invoices`](factor_invoices.sql) | 1 | 0107_bills_discount_factoring | security definer |
+| [`ffe_reserve`](ffe_reserve.sql) | 1 | 0145_ric_replacement_reserve | security definer |
+| [`ffe_transfer`](ffe_transfer.sql) | 1 | 0145_ric_replacement_reserve | security definer |
 | [`fin4_case_stage`](fin4_case_stage.sql) | 2 | 0139_workforce_capacity | security definer |
 | [`fin4_case_start`](fin4_case_start.sql) | 1 | 0137_errors_estimates_related | security definer |
 | [`financial_ratios`](financial_ratios.sql) | 2 | 0074_report_simulation | security definer |
 | [`financial_statement`](financial_statement.sql) | 4 | 0089_balance_models | invoker |
 | [`fiscal_year_company`](fiscal_year_company.sql) | 2 | 0085_permissions_ownership | security definer |
 | [`flash_cascade`](flash_cascade.sql) | 1 | 0138_daily_flash | security definer |
-| [`flash_case_fill`](flash_case_fill.sql) | 4 | 0143_hotel_bookings_daily_close | security definer |
+| [`flash_case_fill`](flash_case_fill.sql) | 5 | 0145_ric_replacement_reserve | security definer |
 | [`flash_case_plan`](flash_case_plan.sql) | 1 | 0138_daily_flash | invoker |
 | [`flash_case_salsas`](flash_case_salsas.sql) | 1 | 0138_daily_flash | security definer |
 | [`flash_case_setup`](flash_case_setup.sql) | 1 | 0138_daily_flash | security definer |
@@ -487,11 +490,13 @@ actual sin rastrear sus redefiniciones.
 | [`hotel_case_month`](hotel_case_month.sql) | 3 | 0144_hotel_allotments_virtual_card | security definer |
 | [`hotel_case_nights`](hotel_case_nights.sql) | 1 | 0132_hotel_case | invoker |
 | [`hotel_front_case`](hotel_front_case.sql) | 1 | 0143_hotel_bookings_daily_close | security definer |
-| [`hotel_front_state`](hotel_front_state.sql) | 1 | 0143_hotel_bookings_daily_close | security definer |
+| [`hotel_front_state`](hotel_front_state.sql) | 2 | 0145_ric_replacement_reserve | security definer |
 | [`hotel_kpis`](hotel_kpis.sql) | 4 | 0144_hotel_allotments_virtual_card | security definer |
 | [`hotel_month_nights`](hotel_month_nights.sql) | 1 | 0132_hotel_case | invoker |
 | [`hotel_prepaid_case`](hotel_prepaid_case.sql) | 1 | 0144_hotel_allotments_virtual_card | security definer |
-| [`hotel_prepaid_state`](hotel_prepaid_state.sql) | 1 | 0144_hotel_allotments_virtual_card | security definer |
+| [`hotel_prepaid_state`](hotel_prepaid_state.sql) | 2 | 0145_ric_replacement_reserve | security definer |
+| [`hotel_ric_case`](hotel_ric_case.sql) | 1 | 0145_ric_replacement_reserve | security definer |
+| [`hotel_ric_state`](hotel_ric_state.sql) | 1 | 0145_ric_replacement_reserve | security definer |
 | [`hour_cost`](hour_cost.sql) | 1 | 0135_advisory_case | invoker |
 | [`hours_bill_split`](hours_bill_split.sql) | 1 | 0135_advisory_case | invoker |
 | [`impair_asset`](impair_asset.sql) | 1 | 0046_asset_impairment | security definer |
@@ -716,6 +721,14 @@ actual sin rastrear sus redefiniciones.
 | [`reverse_impairment`](reverse_impairment.sql) | 1 | 0043_year_end_adjustments | security definer |
 | [`revise_provision`](revise_provision.sql) | 1 | 0045_provisions | security definer |
 | [`revoke_company_access`](revoke_company_access.sql) | 2 | 0085_permissions_ownership | security definer |
+| [`ric_allocate`](ric_allocate.sql) | 1 | 0145_ric_replacement_reserve | security definer |
+| [`ric_cancel`](ric_cancel.sql) | 1 | 0145_ric_replacement_reserve | security definer |
+| [`ric_distribute`](ric_distribute.sql) | 1 | 0145_ric_replacement_reserve | security definer |
+| [`ric_distribution_of`](ric_distribution_of.sql) | 1 | 0145_ric_replacement_reserve | security definer |
+| [`ric_figures`](ric_figures.sql) | 1 | 0145_ric_replacement_reserve | invoker |
+| [`ric_limit`](ric_limit.sql) | 1 | 0145_ric_replacement_reserve | security definer |
+| [`ric_regularize`](ric_regularize.sql) | 1 | 0145_ric_replacement_reserve | security definer |
+| [`ric_status`](ric_status.sql) | 1 | 0145_ric_replacement_reserve | security definer |
 | [`run_audit_checks`](run_audit_checks.sql) | 24 | 0143_hotel_bookings_daily_close | security definer |
 | [`run_payroll`](run_payroll.sql) | 4 | 0118_payroll_termination | security definer |
 | [`run_recurring`](run_recurring.sql) | 2 | 0144_hotel_allotments_virtual_card | security definer |
@@ -744,6 +757,7 @@ actual sin rastrear sus redefiniciones.
 | [`save_draft`](save_draft.sql) | 1 | 0070_entries_screen | security definer |
 | [`save_employee`](save_employee.sql) | 3 | 0117_payroll_irpf | security definer |
 | [`save_expense_behaviour`](save_expense_behaviour.sql) | 2 | 0115_budget | security definer |
+| [`save_ffe_rule`](save_ffe_rule.sql) | 1 | 0145_ric_replacement_reserve | security definer |
 | [`save_fixed_contract`](save_fixed_contract.sql) | 1 | 0125_management_forecast | security definer |
 | [`save_flash_settings`](save_flash_settings.sql) | 1 | 0138_daily_flash | security definer |
 | [`save_forecast`](save_forecast.sql) | 2 | 0126_forecast_accuracy | security definer |
@@ -768,6 +782,7 @@ actual sin rastrear sus redefiniciones.
 | [`save_recurring`](save_recurring.sql) | 1 | 0135_advisory_case | security definer |
 | [`save_related_party`](save_related_party.sql) | 1 | 0137_errors_estimates_related | security definer |
 | [`save_return_policy`](save_return_policy.sql) | 1 | 0133_online_store_case | security definer |
+| [`save_ric_investment`](save_ric_investment.sql) | 1 | 0145_ric_replacement_reserve | security definer |
 | [`save_service_job`](save_service_job.sql) | 1 | 0135_advisory_case | security definer |
 | [`save_service_staff`](save_service_staff.sql) | 1 | 0135_advisory_case | security definer |
 | [`save_statement`](save_statement.sql) | 1 | 0105_bank_reconciliation | security definer |

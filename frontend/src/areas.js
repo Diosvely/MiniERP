@@ -33,11 +33,11 @@ export const AREAS = [
   { id: 'taxes', groups: [
     { id: 'vat', items: ['settlement', 'forms', 'prorata'] },
     { id: 'withholding', items: ['withholdings'] },
-    { id: 'corporate', items: ['corporate_tax'] },
+    { id: 'corporate', items: ['corporate_tax', 'ric'] },   // v1.9.0 · reserva para inversiones en Canarias (ADR 0120)
     { id: 'taxSetup', items: ['taxes'] },
   ] },
   { id: 'business', groups: [
-    { id: 'assets', items: ['assets'] },
+    { id: 'assets', items: ['assets', 'ffe_reserve'] },   // v1.9.0 · reserva de reposición (ADR 0120)
     { id: 'funding', items: ['financing', 'grants'] },
     { id: 'company', items: ['equity'] },
   ] },

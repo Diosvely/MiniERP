@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.corporate_tax_proposals · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0057_corporate_tax 0059_corporate_tax_integration 0061_equity_integration 0137_errors_estimates_related   →   la vigente es la de 0137_errors_estimates_related
+-- Definida en: 0057_corporate_tax 0059_corporate_tax_integration 0061_equity_integration 0137_errors_estimates_related 0145_ric_replacement_reserve   →   la vigente es la de 0145_ric_replacement_reserve
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.corporate_tax_proposals(p_company uuid, p_year integer)
@@ -129,6 +129,12 @@ begin
     origin := 'equity_costs'; source_id := i.id; kind := 'permanent'; direction := 'decrease';
     concept := format('Gastos de constitución o ampliación cargados a reservas (113) · factura %s', i.doc);
     amount := i.amount; article := 'LIS art. 11.3'; included := true; return next;
+  end loop;
+  -- g) v1.9.0 · Reserva para Inversiones en Canarias: reduce la base; no es un gasto (ADR 0120)
+  for i in select r.id, r.amount from erp.ric_allocations r where r.company_id = p_company and r.year = p_year loop
+    origin := 'ric'; source_id := i.id; kind := 'permanent'; direction := 'decrease';
+    concept := format('Reserva para Inversiones en Canarias (RIC) · dotación de %s', p_year);
+    amount := i.amount; article := 'Ley 19/1994 art. 27'; included := true; return next;
   end loop;
 end $function$
 ;

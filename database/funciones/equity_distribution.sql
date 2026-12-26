@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.equity_distribution · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0060_equity_operations   →   la vigente es la de 0060_equity_operations
+-- Definida en: 0060_equity_operations 0145_ric_replacement_reserve   →   la vigente es la de 0145_ric_replacement_reserve
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.equity_distribution(p jsonb)
@@ -36,6 +36,7 @@ begin
       v_lines := v_lines || erp.equity_line((select id from erp.gl_accounts where company_id = v_company and account_type = 'posting' and account_no like '557%' order by account_no limit 1), 0, (g->>'interim')::numeric);
     end if;
     if (g->>'complementary')::numeric > 0 then v_lines := v_lines || erp.equity_line(erp.adjust_account(v_company, '526', 'Dividendo activo a pagar'), 0, (g->>'complementary')::numeric); end if;
+    if (g->>'ric')::numeric > 0 then v_lines := v_lines || erp.equity_line(erp.adjust_account(v_company, (select r.account_prefix from erp.ric_allocations r where r.id = (g->>'ric_allocation_id')::uuid), 'Reserva para inversiones en Canarias'), 0, (g->>'ric')::numeric); end if;   -- v1.9.0
     if (g->>'voluntary')::numeric > 0 then v_lines := v_lines || erp.equity_line(erp.adjust_account(v_company, '113', 'Reservas voluntarias'), 0, (g->>'voluntary')::numeric); end if;
   end if;
   e1 := erp.equity_entry(v_company, v_date, 'Distribución del resultado (acuerdo de la junta)', v_code, v_lines);

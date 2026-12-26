@@ -353,6 +353,9 @@ La lista completa de funciones, por áreas. Antes estaba en el README. Volver al
 - **Cuenta del cliente** (v1.8.0), en Tesorería y para cualquier empresa: extracto, saldo, antigüedad y periodo medio de cobro. Prepara el texto para
   reclamar, sin enviarlo, y factura el mes: noches y facturas periódicas.
 - **Compras a proveedores de fuera de Canarias** (v1.8.0): el formulario propone el IGIC con inversión del sujeto pasivo.
+- **Reserva para Inversiones en Canarias** (v1.9.0, ADR 0120), en Impuestos: calculadora paso a paso, dotación, plan de inversión y seguimiento del plazo, del
+  mantenimiento y de las bajas. Si algo no se cumple, propone la devolución con intereses, que solo se contabiliza al confirmarla.
+- **Reserva de reposición** (v1.9.0), en Gestión empresarial: un porcentaje de los ingresos para renovar el mobiliario. Es gestión: no crea asientos.
 - **Escandallos** (v1.6.0, ADR 0117): lo que debería costar un servicio, componente a componente, y la cascada de por qué un mes costó otra cosa.
 - **Caso «Hotel Cardón Azul» (ficticio):** 100 habitaciones en Tenerife Sur durante 2026, que se carga mes a mes.
 - **Liquidaciones:** lo que cobra otro por la empresa (un marketplace, un reparto a domicilio) queda en la 440; al

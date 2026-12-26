@@ -2414,6 +2414,14 @@ portada; el glosario, el README y once ADR.
   y si van dos seguidos, uno hacia cada lado. La regla está en `flowLabels` (nomina.js), con su prueba.
 - **Lo aprendido:** un umbral en % no basta en el móvil: 9 % de una barra de 340 px son 30 px, menos que «574,41».
 
+## 2026-12-26 · v1.9.0 · Reserva para Inversiones en Canarias y reserva de reposición
+- **Por qué:** el hotel gana dinero y paga impuesto. Faltaba enseñar qué puede ahorrar si se compromete a invertir, y cuánto conviene guardar para renovar
+  las habitaciones.
+- **Qué se hizo:** la migración 0145 y dos pantallas nuevas (ADR 0120). La RIC entra en el impuesto y en el reparto del resultado, y se vigila con el tiempo.
+- **Lo aprendido:** el ejemplo de 600.000 € sale exacto, pero el hotel no se le parece: paga al 23 % y tiene que dotar la reserva legal. Un saldo de varios años
+  no se puede leer solo en el año abierto: hay que sumar todos los asientos menos las aperturas y los cierres. Y un tope circular se redondea al final, no
+  en cada vuelta.
+
 ## 2026-12-25 · v1.8.0 · Turoperadores, tarjeta virtual e inversión del sujeto pasivo
 - **Por qué:** el turoperador es el mayor cliente del hotel y no se veía cuánto debía ni qué habitaciones tenía guardadas. Y la comisión de una agencia de
   fuera de Canarias llevaba un IGIC que esa agencia no puede repercutir.

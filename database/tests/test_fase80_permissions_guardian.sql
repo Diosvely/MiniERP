@@ -146,6 +146,10 @@ reset role;
 select set_config('request.jwt.claim.sub', '', false) \gset
 select set_config('request.jwt.claims', '', false) \gset
 
+-- v1.9.0 · una RIC con una inversión planificada (a mano: el caso ya tiene el impuesto contabilizado)
+insert into erp.ric_allocations (company_id, year, profit, amount, limit_amount, deadline) select e, 2026, 1000, 100, 500, '2029-12-31' from public.ctx where k = 'S';
+insert into erp.ric_investments (company_id, allocation_id, description, kind, amount, planned_date) select a.company_id, a.id, 'Inversión de prueba', 'B', 100, '2028-01-01' from erp.ric_allocations a;
+
 -- Todas las tablas con filas de una empresa (company_id), y todos los identificadores de la víctima
 create table public.tablas as
 select c.oid::regclass as t from pg_class c join pg_namespace n on n.oid = c.relnamespace
@@ -197,6 +201,7 @@ insert into public.mapa (param, tabla) values
   ('p_order', 'work_orders'),   -- v0.82.0
   ('p_bundle', 'bundles'), ('p_stay', 'stays'),   -- v0.93.0
   ('p_contract', 'contracts'),   -- v0.95.0
+  ('p_allocation', 'ric_allocations'), ('p_investment', 'ric_investments'), ('p_skip', 'ric_investments'),   -- v1.9.0
   ('p_job', 'service_jobs'),   -- v0.96.0
   ('p_model', 'budget_models'),   -- v0.97.0
   ('p_correction', 'prior_period_adjustments'), ('p_change', 'asset_estimate_changes'), ('p_event', 'subsequent_events'),   -- v0.98.0
@@ -234,7 +239,7 @@ begin
                  ('fiscal_year_id', 'p_fy'), ('payment_id', 'p_payment'), ('loan_id', 'p_loan'),
                  ('employee_id', 'p_employee'), ('grant_id', 'p_grant'), ('provision_id', 'p_provision'),
                  ('batch_id', 'p_batch'), ('run_id', 'p_run'), ('accrual_id', 'p_accrual'),
-                 ('budget_id', 'p_budget'), ('order_id', 'p_order'), ('stay_id', 'p_stay'), ('contract_id', 'p_contract'), ('job_id', 'p_job'), ('model_id', 'p_model'), ('person_id', 'p_person'), ('recipe_id', 'p_recipe'), ('request_id', 'p_request')) v(k, param)
+                 ('budget_id', 'p_budget'), ('order_id', 'p_order'), ('stay_id', 'p_stay'), ('contract_id', 'p_contract'), ('job_id', 'p_job'), ('model_id', 'p_model'), ('person_id', 'p_person'), ('recipe_id', 'p_recipe'), ('request_id', 'p_request'), ('allocation_id', 'p_allocation')) v(k, param)
     join public.mapa using (param);
     return quote_literal((ids || jsonb_build_object('date', '2026-06-30', 'posting_date', '2026-06-30',
       'invoice_date', '2026-06-30', 'year', 2026, 'amount', 100, 'description', 'x', 'lines', '[]'::jsonb))::text) || '::jsonb';

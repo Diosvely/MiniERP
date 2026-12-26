@@ -50,6 +50,7 @@ import Ric from './Ric'
 import FfeReserve from './FfeReserve'
 import PartnerStatement from './PartnerStatement'
 import DailyClose from './DailyClose'
+import Usali from './Usali'
 import { HotelBundles, HotelDepartments, HotelStays } from './Hotel'
 import { Contracts, Retentions } from './Contracts'
 import ProductionReport from './ProductionReport'
@@ -371,6 +372,7 @@ export default function CompanyView({ company: base, readOnly, canPublish, isOwn
         {section === 'retail_behind' && <RetailBehind company={company} />}
         {section === 'hotel_stays' && <HotelStays company={company} readOnly={readOnly} />}
         {section === 'hotel_bundles' && <HotelBundles company={company} readOnly={readOnly} />}
+        {section === 'hotel_usali' && <Usali key={params.slice(0, 2).join('/') || 'mes'} company={company} readOnly={readOnly} month={params[0]} line={params[1]} />}
         {section === 'hotel_departments' && <HotelDepartments company={company} readOnly={readOnly} />}
         {section === 'recipes' && <Recipes key={params[0] ?? 'ultimo'} company={company} readOnly={readOnly} month={params[0]} />}
         {section === 'bookings' && <Bookings key={params[0] ?? 'proximo'} company={company} readOnly={readOnly} month={params[0]} />}

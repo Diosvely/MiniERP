@@ -249,6 +249,13 @@ const RULES = [
   [/^Set the percentage of the replacement reserve first$/, 'ffeNoRule', 'ffe_reserve'],
   [/^No permission to change the replacement reserve of this company$/, 'ffeNoWrite'],
 
+  // Informe USALI (v1.11.0, ADR 0122)
+  [/^Choose an income or expense account of this company \(groups 6 and 7\)$/, 'usAccount'],
+  [/^Unknown (?:line of the USALI statement|kind of cost): (.+)$/, 'usLine'],
+  [/^An income account has no kind of cost: choose only its line$/, 'usIncome'],
+  [/^That line is not in the budget of this company$/, 'usBudget'],
+  [/^The share of each account must be greater than zero$/, 'usShare'],
+
   // Cupos, factura del mes y tarjeta virtual (v1.8.0, ADR 0119)
   [/^Choose the customer (?:of the allotment|of the statement|to invoice)$/, 'alCustomer'],
   [/^(?:Write the first and the last night of the allotment|An allotment lasts two years at most)$/, 'alDates'],

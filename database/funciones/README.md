@@ -1,6 +1,6 @@
 # Funciones del esquema erp (versión vigente)
 
-Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0146`.
+Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0147`.
 No se edita a mano: el código fuente son las migraciones. Esto es para **estudiar** cada función en su forma
 actual sin rastrear sus redefiniciones.
 
@@ -9,7 +9,7 @@ actual sin rastrear sus redefiniciones.
 - **Tipo:** *invoker* (se ejecuta con los permisos de quien llama: manda la RLS), *security definer* (con los del
   dueño: comprueba ella misma los permisos) o *trigger*.
 
-943 funciones.
+954 funciones.
 
 | Función | Versiones | Vigente en | Tipo |
 |---|---|---|---|
@@ -401,7 +401,7 @@ actual sin rastrear sus redefiniciones.
 | [`financial_statement`](financial_statement.sql) | 4 | 0089_balance_models | invoker |
 | [`fiscal_year_company`](fiscal_year_company.sql) | 2 | 0085_permissions_ownership | security definer |
 | [`flash_cascade`](flash_cascade.sql) | 1 | 0138_daily_flash | security definer |
-| [`flash_case_fill`](flash_case_fill.sql) | 5 | 0145_ric_replacement_reserve | security definer |
+| [`flash_case_fill`](flash_case_fill.sql) | 6 | 0147_usali_statement | security definer |
 | [`flash_case_plan`](flash_case_plan.sql) | 1 | 0138_daily_flash | invoker |
 | [`flash_case_salsas`](flash_case_salsas.sql) | 1 | 0138_daily_flash | security definer |
 | [`flash_case_setup`](flash_case_setup.sql) | 1 | 0138_daily_flash | security definer |
@@ -764,7 +764,7 @@ actual sin rastrear sus redefiniciones.
 | [`save_cost_standards`](save_cost_standards.sql) | 1 | 0113_standard_costing | security definer |
 | [`save_customer_order`](save_customer_order.sql) | 1 | 0125_management_forecast | security definer |
 | [`save_daily_close`](save_daily_close.sql) | 1 | 0143_hotel_bookings_daily_close | security definer |
-| [`save_department`](save_department.sql) | 1 | 0132_hotel_case | security definer |
+| [`save_department`](save_department.sql) | 2 | 0147_usali_statement | security definer |
 | [`save_draft`](save_draft.sql) | 1 | 0070_entries_screen | security definer |
 | [`save_employee`](save_employee.sql) | 3 | 0117_payroll_irpf | security definer |
 | [`save_expense_behaviour`](save_expense_behaviour.sql) | 2 | 0115_budget | security definer |
@@ -802,6 +802,8 @@ actual sin rastrear sus redefiniciones.
 | [`save_stay_policy`](save_stay_policy.sql) | 1 | 0143_hotel_bookings_daily_close | security definer |
 | [`save_stock_settings`](save_stock_settings.sql) | 1 | 0120_stock_kardex | security definer |
 | [`save_timesheet`](save_timesheet.sql) | 1 | 0135_advisory_case | security definer |
+| [`save_usali_account`](save_usali_account.sql) | 1 | 0147_usali_statement | security definer |
+| [`save_usali_budget`](save_usali_budget.sql) | 1 | 0147_usali_statement | security definer |
 | [`save_work_order`](save_work_order.sql) | 1 | 0121_job_order_costing | security definer |
 | [`save_workforce_person`](save_workforce_person.sql) | 2 | 0146_seasonal_payroll | security definer |
 | [`seasonal_screen`](seasonal_screen.sql) | 1 | 0146_seasonal_payroll | security definer |
@@ -818,7 +820,7 @@ actual sin rastrear sus redefiniciones.
 | [`set_vat_regime`](set_vat_regime.sql) | 1 | 0019_reverse_charge_surcharge | invoker |
 | [`settle_bill`](settle_bill.sql) | 2 | 0107_bills_discount_factoring | security definer |
 | [`settlements_month`](settlements_month.sql) | 1 | 0133_online_store_case | security definer |
-| [`setup_hotel_departments`](setup_hotel_departments.sql) | 1 | 0132_hotel_case | security definer |
+| [`setup_hotel_departments`](setup_hotel_departments.sql) | 2 | 0147_usali_statement | security definer |
 | [`setup_taxes`](setup_taxes.sql) | 2 | 0134_construction_case | invoker |
 | [`setup_withholdings`](setup_withholdings.sql) | 1 | 0018_withholding_exempt | invoker |
 | [`simulating`](simulating.sql) | 1 | 0074_report_simulation | invoker |
@@ -943,6 +945,15 @@ actual sin rastrear sus redefiniciones.
 | [`undo_remittance`](undo_remittance.sql) | 2 | 0107_bills_discount_factoring | security definer |
 | [`undo_subsequent_event`](undo_subsequent_event.sql) | 1 | 0137_errors_estimates_related | security definer |
 | [`unmatch`](unmatch.sql) | 1 | 0105_bank_reconciliation | security definer |
+| [`usali_case_cardon`](usali_case_cardon.sql) | 1 | 0147_usali_statement | security definer |
+| [`usali_cells`](usali_cells.sql) | 1 | 0147_usali_statement | security definer |
+| [`usali_line_of`](usali_line_of.sql) | 1 | 0147_usali_statement | invoker |
+| [`usali_lines`](usali_lines.sql) | 1 | 0147_usali_statement | invoker |
+| [`usali_month`](usali_month.sql) | 1 | 0147_usali_statement | security definer |
+| [`usali_nights`](usali_nights.sql) | 1 | 0147_usali_statement | security definer |
+| [`usali_schedule`](usali_schedule.sql) | 1 | 0147_usali_statement | security definer |
+| [`usali_section`](usali_section.sql) | 1 | 0147_usali_statement | invoker |
+| [`usali_statement`](usali_statement.sql) | 1 | 0147_usali_statement | security definer |
 | [`valid_spanish_tax_id`](valid_spanish_tax_id.sql) | 1 | 0009_partners | invoker |
 | [`validate_proposed_entry`](validate_proposed_entry.sql) | 3 | 0033_withholding_rules | invoker |
 | [`virtual_card_preview`](virtual_card_preview.sql) | 1 | 0144_hotel_allotments_virtual_card | security definer |

@@ -48,7 +48,7 @@ export const AREAS = [
     { id: 'till', items: ['retail_cash', 'retail_count', 'retail_margin', 'recipes', 'daily_close'] },   // v1.6.0 · escandallos (ADR 0117) · v1.7.0 · cierre del día (ADR 0118)
     { id: 'hotel', items: ['bookings', 'allotments', 'hotel_stays', 'hotel_bundles'] },   // v1.8.0 · contratos de cupo (ADR 0119)
     { id: 'online', items: ['online_settlements', 'online_returns'] },
-    { id: 'sector', items: ['retail_sector', 'hotel_departments', 'retail_behind'] },
+    { id: 'sector', items: ['retail_sector', 'hotel_usali', 'hotel_departments', 'retail_behind'] },   // v1.11.0 · informe USALI (ADR 0122)
   ] },
   // v0.78.0 · PERSONAL, área propia (antes un grupo de Gestión empresarial, que se hacía demasiado largo): la nómina del mes,
   // el recibo y el IRPF; el convenio y las horas; y el coste de personal (ADR 0089)

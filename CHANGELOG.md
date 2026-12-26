@@ -2,6 +2,17 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [1.11.0] - 2026-12-26
+### Añadido
+- **Informe USALI** del hotel (ADR 0122), en la ficha del sector: el resultado con las líneas que usan los hoteles, del ingreso total al EBITDA después de la reserva.
+  - **Mes y acumulado, frente al presupuesto,** y frente al año anterior cuando hay datos. Cada línea, con su % y su término en inglés.
+  - **Un anexo por línea,** con un clic: ingresos, coste de ventas, personal y otros gastos. El de Alimentos y bebidas lleva al escandallo del mes.
+  - **Diez indicadores,** y la comprobación con la PyG a la vista.
+  - Una cuenta se puede cambiar de sitio a mano, y el presupuesto sin repartir se asigna desde la pantalla. No crea asientos.
+  - El resumen y cada anexo se descargan en Excel.
+- **Caso Hotel Cardón Azul:** cada departamento con su línea USALI y el presupuesto de 2026 repartido por cuentas.
+- Migración `0147_usali_statement.sql` y fase 131. Pruebas: `tests/usali.test.js`.
+
 ## [1.10.0] - 2026-12-26
 ### Añadido
 - **Fijos discontinuos** (ADR 0121), en Personal: la bolsa ordenada por antigüedad, con el año de cada persona de un vistazo y lo que lleva trabajado.

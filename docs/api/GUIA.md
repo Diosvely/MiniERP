@@ -197,6 +197,8 @@ Los borrados se guardan **400 días**. Con una marca más antigua, la API contes
 > Un asiento contabilizado no se cambia: se anula con otro asiento, que llega como apuntes nuevos. Solo desaparece si se borra la empresa, o si se deshace un cierre o un caso.
 
 ### En un cuaderno de Microsoft Fabric
+Desde la v1.13.0 hay tres cuadernos hechos y probados: [guía de Fabric](../fabric/GUIA.md). Lo que sigue es el esqueleto, por si quieres escribir el tuyo.
+
 La clave **no se escribe en el cuaderno**. Guárdala en Azure Key Vault y léela al ejecutar.
 
 ```python

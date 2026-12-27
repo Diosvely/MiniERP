@@ -2,6 +2,17 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [1.13.0] - 2026-12-27
+### Añadido
+- **Las empresas demo en Microsoft Fabric,** con tres cuadernos (carpeta `fabric/`, ADR 0124). Leen de la API de exportación; nada entra en la base de datos.
+  - **Bronce** guarda lo descargado tal como llega. La primera vez todo; después, de los apuntes solo lo nuevo.
+  - **Plata** lo limpia, quita lo borrado y comprueba los totales con los del Mini ERP. **Si no cuadra, no cambia nada.**
+  - **Oro** publica las tablas con los mismos nombres y columnas que lee Power BI hoy.
+- Guía paso a paso (`docs/fabric/GUIA.md`). La clave se pide al ejecutar y no se guarda en el cuaderno.
+- Pruebas de los cuadernos (`fabric/pruebas/`) en la integración continua, sin conexión a Fabric.
+
+La web y la base de datos no cambian: no hay migración. Power BI sigue leyendo de donde siempre.
+
 ## [1.12.1] - 2026-12-27
 ### Corregido
 - **API de exportación: los totales de control ya no se pasan de los 8 segundos de Supabase.** Los saldos por mes se calculan solo para la empresa y el ejercicio que se piden, y no

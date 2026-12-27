@@ -101,7 +101,9 @@ Todas las versiones, de la primera a la última. El detalle de cada una está en
 - [ ] **v0.63.1**: Inicio nuevo, buscador «Ir a…» y botón «Nuevo»
 - [ ] Más botones en la barra superior
 - [ ] Ontología contable y chat con la IA (consulta, nunca calcula)
-- [ ] **v1.13.0**: Microsoft Fabric alimentado por la API de exportación (v1.12.0), y retirada del acceso directo de Power BI
+- [x] **v1.13.0**: Microsoft Fabric alimentado por la API de exportación, en tres capas
+- [ ] **v1.13.1**: el informe de Power BI lee de Fabric, con una página que compara las cifras con las del ERP
+- [ ] **v1.13.2**: retirada del acceso directo de Power BI a la base de datos
 - [ ] Más informes en Power BI e incrustarlos en el ERP con RLS por empresa
 - [ ] Contabilidad analítica y presupuesto frente a real
 - [ ] Después: existencias permanentes, ZEC (fiscalidad canaria; la RIC ya está desde la v1.9.0), cartera de efectos

@@ -458,6 +458,8 @@ La lista completa de funciones, por áreas. Antes estaba en el README. Volver al
   Code.
 - **API de exportación** (v1.12.0, ADR 0123): las empresas demo, para otras herramientas, por `/api/export/v1/`. Solo lectura, con una clave por herramienta que caduca y se
   puede revocar. Los apuntes se piden desde una fecha, y los totales sirven para comprobar lo descargado. Guía en [`docs/api/GUIA.md`](api/GUIA.md).
+- **Microsoft Fabric** (v1.13.0, ADR 0124): tres cuadernos llevan las empresas demo a un Lakehouse por la API, comprueban que los totales son los del ERP y publican las tablas del informe. Guía en
+  [`docs/fabric/GUIA.md`](fabric/GUIA.md).
 - En el móvil, el mayor y sumas y saldos se ven como **tarjetas**, y las fechas van en formato dd/mm/aaaa.
 - **Rastro contable:** el nº de asiento del mayor abre la **ficha del asiento**, y cada cuenta de la ficha (y del
   diario) abre su libro mayor; una anulación lleva a su pareja. Como el FBL3N → FB03 de SAP. "Volver" y el botón

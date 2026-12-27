@@ -2,6 +2,20 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [1.12.0] - 2026-12-27
+### Añadido
+- **API pública de exportación,** solo lectura (ADR 0123): los datos de las empresas demo salen por `/api/export/v1/` hacia otras herramientas, sin que nada de fuera toque la base de datos.
+  - **Trece entidades** con un contrato fijo: las del puente a Power BI y los ejercicios. Cada respuesta dice que los datos son ficticios.
+  - **Doble llave:** la sesión de la pasarela y una clave por cada herramienta, con sus permisos, su caducidad y un registro de cada uso.
+  - **Solo lo nuevo:** los apuntes se pueden pedir desde un momento, y hay una lista de lo que se ha borrado.
+  - **Los totales para comprobar** lo descargado: número de apuntes, debe, haber y estados a cada fin de mes.
+- Guía paso a paso (`docs/api/GUIA.md`) y contrato técnico (`docs/api/openapi-v1.yaml`).
+- Migración `0148_public_export_api.sql` y fase 132. Pruebas: `tests/exportApi.test.js`.
+
+### Cambiado
+- Las funciones de Cloudflare comparten cabeceras y validaciones (`functions/_shared/`). La IA y el tutor funcionan igual.
+- Los permisos (fases 79 y 80) prueban también la API. Las vistas que lee Power BI no cambian.
+
 ## [1.11.1] - 2026-12-27
 ### Corregido
 - **RIC: lo que habría que devolver se calcula con el tipo del año en que se incumple,** no con el del año en que se dotó (Ley 19/1994, art. 27.16). En el caso del

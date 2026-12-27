@@ -49,7 +49,8 @@ Detalle en [`docs/modelo-datos.md`](modelo-datos.md) y vocabulario español ↔ 
 ├── frontend/                  web React + Vite
 │   ├── .env.example           variables de entorno (sin valores reales)
 │   ├── public/_headers        cabeceras de seguridad (CSP…) que aplica Cloudflare Pages
-│   ├── functions/api/         Pages Functions: ai.js (Analista IA) y tutor.js (Tutor de asientos)
+│   ├── functions/api/         Pages Functions: ai.js (Analista IA), tutor.js (Tutor de asientos) y export/v1 (API de exportación)
+│   ├── functions/_shared/     lo común: cabeceras, validaciones y la sesión de la pasarela
 │   ├── tests/                 tests de la web con Vitest (npm test)
 │   └── src/
 │       ├── components/        Inicio, empresas, menú, asientos, diario, facturas, impuestos, informes, tableros, IA…

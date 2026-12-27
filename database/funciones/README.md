@@ -1,6 +1,6 @@
 # Funciones del esquema erp (versión vigente)
 
-Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0147`.
+Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0149`.
 No se edita a mano: el código fuente son las migraciones. Esto es para **estudiar** cada función en su forma
 actual sin rastrear sus redefiniciones.
 
@@ -9,7 +9,7 @@ actual sin rastrear sus redefiniciones.
 - **Tipo:** *invoker* (se ejecuta con los permisos de quien llama: manda la RLS), *security definer* (con los del
   dueño: comprueba ella misma los permisos) o *trigger*.
 
-954 funciones.
+969 funciones.
 
 | Función | Versiones | Vigente en | Tipo |
 |---|---|---|---|
@@ -375,6 +375,19 @@ actual sin rastrear sus redefiniciones.
 | [`expense_behaviour_of`](expense_behaviour_of.sql) | 1 | 0114_contribution_margin | security definer |
 | [`expense_label`](expense_label.sql) | 1 | 0115_budget | security definer |
 | [`expense_scope`](expense_scope.sql) | 1 | 0114_contribution_margin | invoker |
+| [`export_authorize`](export_authorize.sql) | 1 | 0148_public_export_api | security definer |
+| [`export_catalog`](export_catalog.sql) | 1 | 0148_public_export_api | security definer |
+| [`export_cleanup`](export_cleanup.sql) | 1 | 0148_public_export_api | security definer |
+| [`export_control`](export_control.sql) | 1 | 0148_public_export_api | security definer |
+| [`export_cursor`](export_cursor.sql) | 1 | 0148_public_export_api | invoker |
+| [`export_cursor_read`](export_cursor_read.sql) | 1 | 0148_public_export_api | invoker |
+| [`export_key_create`](export_key_create.sql) | 1 | 0148_public_export_api | invoker |
+| [`export_key_revoke`](export_key_revoke.sql) | 1 | 0148_public_export_api | invoker |
+| [`export_keys_list`](export_keys_list.sql) | 1 | 0148_public_export_api | invoker |
+| [`export_log_add`](export_log_add.sql) | 1 | 0148_public_export_api | security definer |
+| [`export_now`](export_now.sql) | 1 | 0148_public_export_api | invoker |
+| [`export_page`](export_page.sql) | 1 | 0148_public_export_api | security definer |
+| [`export_tombstones_page`](export_tombstones_page.sql) | 1 | 0148_public_export_api | security definer |
 | [`fa_account`](fa_account.sql) | 1 | 0128_financial_assets | security definer |
 | [`fa_case_salsas`](fa_case_salsas.sql) | 2 | 0129_fixed_assets_leasing | security definer |
 | [`fa_effective_rate`](fa_effective_rate.sql) | 1 | 0128_financial_assets | invoker |
@@ -739,7 +752,7 @@ actual sin rastrear sus redefiniciones.
 | [`ric_figures`](ric_figures.sql) | 1 | 0145_ric_replacement_reserve | invoker |
 | [`ric_limit`](ric_limit.sql) | 1 | 0145_ric_replacement_reserve | security definer |
 | [`ric_regularize`](ric_regularize.sql) | 1 | 0145_ric_replacement_reserve | security definer |
-| [`ric_status`](ric_status.sql) | 1 | 0145_ric_replacement_reserve | security definer |
+| [`ric_status`](ric_status.sql) | 2 | 0149_ric_breach_year_rate | security definer |
 | [`run_audit_checks`](run_audit_checks.sql) | 24 | 0143_hotel_bookings_daily_close | security definer |
 | [`run_payroll`](run_payroll.sql) | 5 | 0146_seasonal_payroll | security definer |
 | [`run_recurring`](run_recurring.sql) | 2 | 0144_hotel_allotments_virtual_card | security definer |
@@ -903,6 +916,8 @@ actual sin rastrear sus redefiniciones.
 | [`tg_entry_pro_rata_reverse`](tg_entry_pro_rata_reverse.sql) | 1 | 0020_pro_rata | trigger |
 | [`tg_entry_validate`](tg_entry_validate.sql) | 3 | 0095_equity_and_company_rules | trigger |
 | [`tg_entry_work_month`](tg_entry_work_month.sql) | 1 | 0069_monthly_accounting | trigger |
+| [`tg_export_company_gone`](tg_export_company_gone.sql) | 1 | 0148_public_export_api | trigger |
+| [`tg_export_entries_deleted`](tg_export_entries_deleted.sql) | 1 | 0148_public_export_api | trigger |
 | [`tg_financial_asset_category`](tg_financial_asset_category.sql) | 1 | 0128_financial_assets | trigger |
 | [`tg_fiscal_year_rules`](tg_fiscal_year_rules.sql) | 1 | 0095_equity_and_company_rules | trigger |
 | [`tg_fiscal_year_status`](tg_fiscal_year_status.sql) | 1 | 0017_year_closing | trigger |

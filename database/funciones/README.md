@@ -1,6 +1,6 @@
 # Funciones del esquema erp (versión vigente)
 
-Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0149`.
+Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0150`.
 No se edita a mano: el código fuente son las migraciones. Esto es para **estudiar** cada función en su forma
 actual sin rastrear sus redefiniciones.
 
@@ -378,7 +378,7 @@ actual sin rastrear sus redefiniciones.
 | [`export_authorize`](export_authorize.sql) | 1 | 0148_public_export_api | security definer |
 | [`export_catalog`](export_catalog.sql) | 1 | 0148_public_export_api | security definer |
 | [`export_cleanup`](export_cleanup.sql) | 1 | 0148_public_export_api | security definer |
-| [`export_control`](export_control.sql) | 1 | 0148_public_export_api | security definer |
+| [`export_control`](export_control.sql) | 2 | 0150_export_month_balances | security definer |
 | [`export_cursor`](export_cursor.sql) | 1 | 0148_public_export_api | invoker |
 | [`export_cursor_read`](export_cursor_read.sql) | 1 | 0148_public_export_api | invoker |
 | [`export_key_create`](export_key_create.sql) | 1 | 0148_public_export_api | invoker |

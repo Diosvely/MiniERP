@@ -43,8 +43,8 @@ Lo siguiente es llevar los datos a Microsoft Fabric. Antes hace falta una puerta
 - **Las puertas devuelven los errores, no los lanzan.** Una excepción desharía también la línea del registro, y los intentos fallidos son justo los que interesa guardar.
 - **Hay un código más,** `gateway_unavailable` (503): la clave está bien, pero la pasarela no puede entrar. Sin él parecería un fallo de quien pregunta.
 - **Un parámetro mal escrito es un error.** Quien escriba `modifed_since` no debe recibir todo el histórico creyendo que es lo nuevo.
-- **Las vistas de control se calculan por empresa.** Las de Power BI calculan todas las demo antes de filtrar, y en Supabase se acercarían a los 8 segundos. Hay cuatro funciones que dan lo
-  mismo para una empresa y un ejercicio, y la prueba compara las dos.
+- **Las vistas de control se calculan por empresa.** Las de Power BI calculan todas las demo antes de filtrar, y en Supabase se acercarían a los 8 segundos. Hay cinco funciones que dan lo
+  mismo para una empresa y un ejercicio, y la prueba compara las dos. La de `fact_saldos_mes` llegó en la v1.12.1: sin ella, `/control` se pasaba del límite en Supabase.
 - **Los borrados y el registro se guardan 400 días.** Una marca más antigua recibe un error, no una respuesta incompleta.
 - **El registro no se puede inundar.** Los rechazos sin clave se apuntan, como mucho, 60 veces por minuto.
 
@@ -72,7 +72,6 @@ Lo siguiente es llevar los datos a Microsoft Fabric. Antes hace falta una puerta
 
 ## Pendiente
 
-- Medir los tiempos en Supabase: los de la PR son de una base local, que es más rápida.
 - Qué empresas publica como demo y si tiene acceso a Fabric (v1.13.0).
 
 ## Cómo explicarlo

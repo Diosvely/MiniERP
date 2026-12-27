@@ -48,7 +48,8 @@ se pueda quitar.
 - La carpeta del Lakehouse no sabe renombrar un archivo de una sola vez, así que Delta pide permiso para hacerlo sin garantía. Vale porque solo escribe un cuaderno a la vez: **no se ejecuta el mismo cuaderno
   dos veces a la vez.**
 - Las tablas se guardan de una en una. Si `03_oro` se corta por la mitad, unas serían de hoy y otras de ayer: se vuelve a ejecutar.
-- `getpass` no aparece en la documentación de Fabric para esto. Si no funcionara, la alternativa es Key Vault.
+- **La clave se pide con un recuadro (`ipywidgets`), que está en la lista de controles admitidos por Fabric.** La primera versión usaba `getpass`: en la prueba de Diosvely la celda esperó casi una hora sin que se
+  viera dónde escribir. Con el recuadro, el cuaderno se para y dice qué falta. Al leerla se vacía, para que no se guarde con el cuaderno.
 
 ## Cómo explicarlo
 
@@ -61,4 +62,4 @@ se pueda quitar.
 > La segunda vez no traigo todo, solo lo nuevo. Y lo que se borró lo pido aparte, porque lo que ya no existe no aparece en una lista de novedades.»
 
 Fuentes: [Arquitectura medallion en Fabric](https://learn.microsoft.com/fabric/onelake/onelake-medallion-lakehouse-architecture) · [Cuadernos de Python](https://learn.microsoft.com/en-us/fabric/data-engineering/using-python-experience-on-notebook) ·
-[Esquemas del Lakehouse](https://learn.microsoft.com/en-us/fabric/data-engineering/lakehouse-schemas) · [Credenciales](https://learn.microsoft.com/en-us/fabric/data-engineering/notebookutils/notebookutils-credentials)
+[Esquemas del Lakehouse](https://learn.microsoft.com/en-us/fabric/data-engineering/lakehouse-schemas) · [Controles admitidos](https://learn.microsoft.com/en-us/fabric/data-engineering/author-execute-notebook) · [Credenciales](https://learn.microsoft.com/en-us/fabric/data-engineering/notebookutils/notebookutils-credentials)

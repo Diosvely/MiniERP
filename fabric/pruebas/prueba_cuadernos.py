@@ -4,11 +4,12 @@ Ejecutan las celdas de los tres cuadernos, tal como están en el repositorio, so
 Se lanzan desde la raíz: python fabric/pruebas/prueba_cuadernos.py
 """
 import contextlib
-import getpass
 import io
 import json
 import re
+import sys
 import tempfile
+import types
 import unittest
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
@@ -129,6 +130,13 @@ class Cuadernos(unittest.TestCase):
         (self.raiz / "Files").mkdir()
         self.api = ApiDeMentira()
         self.esperas = []
+        self.pegado = f" {CLAVE}\n"
+        self.recuadro = None
+        sys.modules["ipywidgets"] = types.SimpleNamespace(Password=self.crea_recuadro)      # en Fabric ya viene; aquí basta con el recuadro
+
+    def crea_recuadro(self, **_):
+        self.recuadro = types.SimpleNamespace(value=self.pegado)
+        return self.recuadro
 
     def ejecuta(self, *nombres, completa=False):
         salida = io.StringIO()
@@ -136,9 +144,8 @@ class Cuadernos(unittest.TestCase):
             codigo = celdas(nombre).replace("/lakehouse/default", str(self.raiz))
             if completa:
                 codigo = codigo.replace("COMPLETA = False", "COMPLETA = True")
-            with mock.patch.object(requests, "get", self.api.get), mock.patch.object(getpass, "getpass", lambda *_: f" {CLAVE}\n"), \
-                    mock.patch("time.sleep", self.esperas.append), contextlib.redirect_stdout(salida):
-                exec(compile(codigo, nombre, "exec"), {})
+            with mock.patch.object(requests, "get", self.api.get), mock.patch("time.sleep", self.esperas.append), contextlib.redirect_stdout(salida):
+                exec(compile(codigo, nombre, "exec"), {"display": lambda *_: None})
         return salida.getvalue()
 
     def lee(self, tabla, capa="oro"):
@@ -254,6 +261,17 @@ class Cuadernos(unittest.TestCase):
         self.api.saturada = 2
         self.ejecuta("01_bronce")
         self.assertEqual(self.esperas, [7, 7])
+
+    def test_la_clave_va_en_el_recuadro_y_no_se_queda(self):
+        # regresión: con getpass, la celda se quedaba esperando sin enseñar dónde escribir
+        self.assertNotIn("getpass", celdas("01_bronce"))
+        for pegado in ("", "otra cosa"):
+            self.pegado = pegado
+            self.falla("Falta la clave", "01_bronce")
+        self.assertEqual(self.api.llamadas, [])
+        self.pegado = CLAVE
+        self.ejecuta("01_bronce")
+        self.assertEqual(self.recuadro.value, "")
 
     def test_contrato_cambiado(self):
         self.api.retoca = lambda ruta, c: {**c, "rows": [{k: v for k, v in f.items() if k != "sector"} for f in c["rows"]]} if ruta == "dim_empresa" else c

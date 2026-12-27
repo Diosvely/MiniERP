@@ -29,7 +29,7 @@ Es el almacén: tiene **Files** (archivos) y **Tables** (tablas).
 
 1. Entra en <https://app.fabric.microsoft.com> y abre tu área de trabajo.
 2. Pulsa **New item (Nuevo elemento)** y elige **Lakehouse (Almacén de lago)**.
-3. Nombre: `minierp`. Deja **marcada** la casilla **Lakehouse schemas (Esquemas)**. Sin ella no saldrían separadas las tablas de plata y de oro.
+3. Nombre: `lh_minierp` (puede ser otro: los cuadernos usan el que marques como predeterminado). Deja **marcada** la casilla **Lakehouse schemas (Esquemas)**. Sin ella no saldrían separadas las tablas de plata y de oro.
 4. Pulsa **Create (Crear)**.
 
 ### 3. Los cuadernos
@@ -40,8 +40,8 @@ Es el almacén: tiene **Files** (archivos) y **Tables** (tablas).
 Repite esto en **los tres**:
 
 1. Abre el cuaderno. Arriba, en **Home (Inicio)**, mira el desplegable del lenguaje. Tiene que poner **Python**. Si pone *PySpark (Python)*, cámbialo a **Python**.
-2. En el panel de la izquierda, pulsa **Add lakehouse (Agregar almacén de lago) → Existing (Existente)**, elige `minierp` y confirma.
-3. Comprueba que `minierp` tiene la chincheta: es el predeterminado. Si no la tiene, ponte encima y pulsa la chincheta.
+2. En el panel de la izquierda, **Elementos de datos**, pulsa **Agregar elementos de datos**, elige `lh_minierp` y confirma.
+3. Tiene que ser el **predeterminado**. Si no lo es, ponte encima de su nombre, abre los tres puntos **(…)** y márcalo como predeterminado.
 4. Si la sesión ya estaba abierta, reiníciala desde **Home (Inicio)**.
 
 ## Parte B · Cargar (cada vez que quieras actualizar)
@@ -50,9 +50,18 @@ Siempre en este orden, y cada uno cuando el anterior haya terminado.
 
 | | Cuaderno | Qué haces | Termina bien si la última celda dice |
 |---|---|---|---|
-| 1 | `01_bronce` | **Run all (Ejecutar todo)**. En la segunda celda de código sale un recuadro: pega la clave y pulsa Intro | `Bronce listo: carga …` |
+| 1 | `01_bronce` | Los cuatro pasos de abajo | `Bronce listo: carga …` |
 | 2 | `02_plata` | **Run all** | `Plata lista y cuadrada: carga …` |
 | 3 | `03_oro` | **Run all** | `Oro publicado: carga …` |
+
+**La clave, en `01_bronce`:**
+
+1. Pulsa **Run all (Ejecutar todo)**. El cuaderno se para con el aviso `Falta la clave`. Es normal: te está esperando.
+2. Sube a la celda de encima del aviso. **Debajo del código** hay un recuadro que pone «Clave:».
+3. Pega ahí la clave. Se ven puntos. No la pegues dentro del código: el cuaderno se guarda solo y la clave se quedaría escrita.
+4. En la celda del aviso, abre la flechita que hay junto al botón ▷ y elige **ejecutar esta celda y las de abajo**. Pone `Clave recibida.` y empieza la descarga. Tarda unos minutos como mucho.
+
+Si alguna vez la clave acaba escrita en un cuaderno, en un chat o en una captura, revócala y crea otra ([guía de la API](../api/GUIA.md), parte B).
 
 La primera vez se baja todo. Después, de los apuntes solo lo nuevo.
 
@@ -66,7 +75,8 @@ Los cuadernos se paran con una frase que dice qué pasa. Plata y oro no se cambi
 | Lo que sale | Qué hacer |
 |---|---|
 | `Este cuaderno no tiene Lakehouse` | Parte A, paso 4, y reinicia la sesión |
-| No sale el recuadro de la clave | Comprueba que el lenguaje es **Python**. Si aun así no sale, no escribas la clave en el cuaderno: avisa, y se usa Azure Key Vault (parte D) |
+| `Falta la clave` | Pégala en el recuadro de la celda de arriba y ejecuta desde esa celda hacia abajo |
+| No sale el recuadro de la clave | Vuelve a ejecutar su celda y comprueba que el lenguaje es **Python**. Si aun así no sale, no escribas la clave en el cuaderno: avisa, y se usa Azure Key Vault (parte D) |
 | `401 invalid_key` | La clave está mal copiada, caducó o se revocó: crea otra |
 | `403 company_denied` o `entity_denied` | La clave no tiene permiso para esa empresa o esos datos: crea otra como en la parte A |
 | `503 gateway_unavailable` | La sesión de la pasarela se anuló: [guía de la API](../api/GUIA.md), parte A, pasos 3 y 4 |
@@ -79,7 +89,7 @@ Los cuadernos se paran con una frase que dice qué pasa. Plata y oro no se cambi
 
 ## Parte D · La clave sin escribirla (más adelante)
 
-Para programar los cuadernos no puede haber nadie pegando la clave. Hace falta un Azure Key Vault, que necesita una suscripción de Azure. Entonces se cambia una sola celda de `01_bronce`:
+Para programar los cuadernos no puede haber nadie pegando la clave. Hace falta un Azure Key Vault, que necesita una suscripción de Azure. Entonces las dos celdas de la clave de `01_bronce` se cambian por una:
 ```python
 CLAVE = notebookutils.credentials.getSecret("https://TU-ALMACEN.vault.azure.net/", "minierp-export")
 ```

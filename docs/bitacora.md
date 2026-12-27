@@ -2416,9 +2416,9 @@ portada; el glosario, el README y once ADR.
 
 ## 2026-12-27 · v1.13.0 · El hotel en Microsoft Fabric
 - **Por qué:** la API estaba encendida y faltaba quien recogiera los datos. Es el paso previo a que Power BI deje de entrar en la base de datos.
-- **Qué se hizo:** tres cuadernos (bronce, plata y oro), una guía y 15 pruebas que ejecutan los cuadernos contra una API de mentira (ADR 0124).
+- **Qué se hizo:** tres cuadernos (bronce, plata y oro), una guía y 16 pruebas que ejecutan los cuadernos contra una API de mentira (ADR 0124).
 - **Lo aprendido:** cargar es lo fácil; lo que da valor es cuadrar. La marca de «hasta aquí he leído» solo se mueve cuando los totales coinciden, y así un fallo se arregla en la carga siguiente. Un manifiesto
-  escrito al final distingue una carga completa de una cortada. Y un apunte cambiado en silencio en el origen no aparece en «lo nuevo»: lo descubre el total, no la fecha.
+  escrito al final distingue una carga completa de una cortada. Y un apunte cambiado en silencio en el origen no aparece en «lo nuevo»: lo descubre el total, no la fecha. Y pedir algo sin que se vea dónde escribirlo es lo mismo que colgarse: la clave se pide ahora en un recuadro.
 
 ## 2026-12-27 · v1.12.1 · La API, encendida en Supabase
 - **Por qué:** la API funcionó en la primera llamada real, pero los totales del hotel se pasaban de los 8 segundos.

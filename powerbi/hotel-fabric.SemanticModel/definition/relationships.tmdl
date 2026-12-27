@@ -1,0 +1,33 @@
+relationship a86d946b-640f-51ea-88a6-1e0e5e01e5d0
+	fromColumn: fact_apuntes.empresa_id
+	toColumn: dim_empresa.empresa_id
+
+relationship 524c5707-5952-5508-9a96-587a1ce88f0c
+	fromColumn: fact_saldos_mes.empresa_id
+	toColumn: dim_empresa.empresa_id
+
+relationship 8a4dbe96-a06e-5b03-9379-0ff69576edb5
+	fromColumn: Control.empresa_id
+	toColumn: dim_empresa.empresa_id
+
+relationship 8f8cbed1-57f0-5b40-bba1-2cb3d3ba3d66
+	fromColumn: carga.empresa_id
+	toColumn: dim_empresa.empresa_id
+
+relationship d179e4a7-d743-5321-a34a-b1548e45ebcf
+	fromColumn: fact_apuntes.cuenta_id
+	toColumn: dim_cuenta.cuenta_id
+
+relationship fc996747-5844-5bd0-98bb-72b946ef8273
+	fromColumn: fact_saldos_mes.cuenta_id
+	toColumn: dim_cuenta.cuenta_id
+
+relationship b634f39e-6b77-5ef9-8ab8-3cd5f0bc9e8f
+	fromColumn: puente_linea.clave_linea
+	toColumn: dim_linea.clave_linea
+
+relationship 19e14580-d326-5920-bf0b-0cf9ad2dee43
+	isActive: false
+	fromColumn: fact_apuntes.fecha
+	toColumn: dim_fecha.fecha
+

@@ -1,0 +1,63 @@
+/// Subcuentas de cada empresa, con su cuenta y su grupo del PGC.
+table dim_cuenta
+	lineageTag: ee7a63e0-b4fe-5e49-8b21-c63e1922a576
+
+	column cuenta_id
+		dataType: string
+		isHidden
+		lineageTag: d7ae8be9-b6fc-5435-b513-4bbd77ef572a
+		summarizeBy: none
+		sourceColumn: cuenta_id
+
+	column empresa_id
+		dataType: string
+		isHidden
+		lineageTag: dacf16e7-1b8a-5fb3-b305-00b00a30750a
+		summarizeBy: none
+		sourceColumn: empresa_id
+
+	column subcuenta
+		dataType: string
+		lineageTag: bdff5633-2958-59fc-aca3-b13c36bd0287
+		summarizeBy: none
+		sourceColumn: subcuenta
+
+	column nombre
+		dataType: string
+		lineageTag: 21a20371-e1c9-5123-862f-47a34dda0b4c
+		summarizeBy: none
+		sourceColumn: nombre
+
+	column cuenta_pgc
+		dataType: string
+		lineageTag: 0f9adf30-2604-50e0-acb8-bfd22386aba9
+		summarizeBy: none
+		sourceColumn: cuenta_pgc
+
+	column nombre_cuenta_pgc
+		dataType: string
+		lineageTag: aebe1933-f1cb-59fb-8911-b7020f9255e2
+		summarizeBy: none
+		sourceColumn: nombre_cuenta_pgc
+
+	column grupo
+		dataType: string
+		lineageTag: a5c1b36e-0463-5e02-bae9-c9f412aef14b
+		summarizeBy: none
+		sourceColumn: grupo
+
+	column nombre_grupo
+		dataType: string
+		lineageTag: 07e6aee1-4539-5240-9da8-f897bb0489fc
+		summarizeBy: none
+		sourceColumn: nombre_grupo
+
+	partition dim_cuenta = m
+		mode: import
+		source =
+				let
+				    Origen = Sql.Database(Servidor, Almacen),
+				    Columnas = Table.SelectColumns(Origen{[Schema = "oro", Item = "dim_cuenta"]}[Data], {"cuenta_id", "empresa_id", "subcuenta", "nombre", "cuenta_pgc", "nombre_cuenta_pgc", "grupo", "nombre_grupo"})
+				in
+				    Table.TransformColumnTypes(Columnas, {{"cuenta_id", type text}, {"empresa_id", type text}, {"subcuenta", type text}, {"nombre", type text}, {"cuenta_pgc", type text}, {"nombre_cuenta_pgc", type text}, {"grupo", type text}, {"nombre_grupo", type text}})
+

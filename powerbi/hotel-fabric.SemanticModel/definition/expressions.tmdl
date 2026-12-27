@@ -1,0 +1,12 @@
+/// Cadena de conexión SQL del Lakehouse. Está en la guía dónde se copia.
+expression Servidor = "PEGA-AQUI-TU-SERVIDOR.datawarehouse.fabric.microsoft.com" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 078be768-1fa6-5be7-8152-a8605f390c54
+
+	annotation PBI_ResultType = Text
+
+/// Nombre del Lakehouse.
+expression Almacen = "lh_minierp" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 7d9aba30-8a5d-50da-a628-bab1d7f746e5
+
+	annotation PBI_ResultType = Text
+

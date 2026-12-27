@@ -248,7 +248,7 @@ do $$ declare h uuid := public.e('H'); s jsonb; begin
   assert (s->>'invested_pct')::numeric = 100 and (s->>'as_planned')::numeric = 365908.37 and (s->>'done')::numeric = 0, 'si se cumple el plan';
   assert (select array_agg((q->>'amount')::numeric order by n) from jsonb_array_elements(s->'investments') with ordinality z(q, n)) = array[219545.02, 85378.62, 60984.73], 'a escala: ' || (s->'investments')::text;
   s := public.ric(h, '2029-12-31', true, array(select i.id from erp.ric_investments i where i.company_id = h and i.kind = 'C'));
-  assert (s#>>'{regularize,amount}')::numeric = 60984.73 and (s#>>'{regularize,quota}')::numeric = 14026.48, 'sin las placas (diferencia de dos cuotas redondeadas: un céntimo menos que 60.984,73 × 23 %): ' || (s->'regularize')::text;
+  assert (s#>>'{regularize,amount}')::numeric = 60984.73 and (s#>>'{regularize,quota}')::numeric = 12196.95, 'sin las placas, al tipo de 2029, el año en que se incumple (AF-151): 60.984,73 × 20 %, y no el 23 % de 2026: ' || (s->'regularize')::text;
   assert erp.hotel_kpis(h, 2026, 12) = (select k from kpi_antes), 'la ficha de diciembre no cambia con el cierre';
   -- «invoice_partner» ya saltaba antes de la RIC: los 365 tiques diarios del bar van en el asiento de la caja, sin línea de cliente
   assert not exists (select 1 from erp.integrity_checks(h, 2026) c where c.status not in ('ok', 'n/a') and not exists (select 1 from checks_antes a where a.code = c.code and a.actual = c.actual)), 'el cierre no rompe ningún invariante';

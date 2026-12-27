@@ -21,7 +21,8 @@ conviene guardar para renovar las habitaciones. La primera es fiscal y se contab
 5. **Una inversión planificada no cuenta.** Las de tipo A y C cuentan cuando tienen un bien en «Inmovilizado» y están en marcha. El plan no crea asientos.
 6. **El seguimiento es una lectura, a la fecha que se elija:** plazo, mitad como mucho en valores, cinco años de mantenimiento, bajas y saldo de la
    reserva. Se puede probar con el plan cumplido, quitando la inversión que se quiera.
-7. **La devolución se propone, no se hace sola.** Cuota que se ahorró más intereses de demora. Solo se contabiliza si la persona lo confirma.
+7. **La devolución se propone, no se hace sola.** La parte que no cumple vuelve a la base del año en que se incumple y paga el tipo de ese año, más intereses
+   de demora (AF-151, corregido en la v1.11.1). Solo se contabiliza si la persona lo confirma.
 8. **La reserva de reposición es un porcentaje de los ingresos de cada mes** (70 y 75), al lado de lo gastado y de la amortización. No crea asientos: un
    gasto que no ha pasado no se contabiliza. Apartar el dinero en otro banco es opcional y es solo un traspaso.
 
@@ -58,7 +59,8 @@ Beneficio de 600.000 €, dividendo de 100.000 €, reserva legal cubierta y tip
 **El hotel no usa el 25 % del ejemplo ni tiene cubierta la reserva legal.** Con 4.859.332,70 € de ingresos es una empresa de reducida dimensión, y su tipo de
 2026 es el 23 %. En sus libros la reserva legal está a cero, así que hay que dotar el 10 %. Son las cifras del programa, sin ajustar.
 
-**La devolución de las placas solares sale a 14.026,48 €** y no a 14.026,49 €: es la diferencia entre dos cuotas ya redondeadas al céntimo.
+**La devolución de las placas solares sale a 12.196,95 €:** 60.984,73 € al 20 %, el tipo de reducida dimensión de 2029, que es cuando se incumple. Hasta la v1.11.0
+se calculaba con el 23 % de 2026 (14.026,48 €). Con el 25 % del ejemplo no hay diferencia, porque ese tipo no cambia.
 
 ## Cómo entra en el caso
 
@@ -74,6 +76,8 @@ Beneficio de 600.000 €, dividendo de 100.000 €, reserva legal cubierta y tip
 
 ## Supuestos y límites
 
+**Es un ejercicio con datos ficticios. Antes de dotar una RIC de verdad, un hotel tiene que consultar a un asesor fiscal** (AF-152).
+
 Contrastado con las fuentes: el 90 % y la base no negativa, el plazo de tres años, el mantenimiento de cinco, los seis meses para sustituir, la mitad como
 mucho en valores, la reserva separada e indisponible, y la devolución con intereses de demora. Fuentes: artículo 27 de la
 [Ley 19/1994](https://www.iberley.es/legislacion/articulo-27-ley-modificacion-regimen-economico-fiscal-canarias) y manual del impuesto de la Agencia Tributaria
@@ -87,6 +91,7 @@ Pendiente de validar por Diosvely:
   anteriores. Aquí se usan tres.
 - **Si renovar muebles es del tipo A o del C.** El caso pone A, con elementos nuevos.
 - **Las cuentas de la devolución:** 633 para la cuota y 669 para los intereses. La 6300 se queda para el impuesto del año.
+- **El régimen del año en que se incumple.** Si ese año aún no tiene su impuesto contabilizado, se supone el mismo régimen que en la dotación.
 - **Los intereses** se cuentan desde el 25 de julio siguiente al año de la dotación hasta el 25 de julio siguiente al del incumplimiento, con un solo tipo:
   el 4,0625 % de 2026. En la realidad cambia cada año y es un parámetro.
 - **La reserva legal del hotel** (10 %) y el dividendo de 100.000 €, iguales a los del ejemplo.

@@ -25,6 +25,7 @@ export default function Capacity({ company, readOnly, date }) {
   if (!data.ready) return ['people', 'norms'].includes(data.missing) && (
     <section className="tarjeta ancho">
       <h2>{t('cap.title')}</h2>
+      <p className="etiqueta-gestion">{t('cap.mark')}</p>
       {(data.need ?? []).map((x) => <p key={x.post}><strong>{t('cap.needHotel').replace('{h}', qty(x.hours, language)).replace('{n}', qty(x.units, language)).replace('{p}', labelOf(x, language))}</strong>{x.real_hours != null && ` ${t('cap.needReal').replace('{r}', qty(x.real_hours, language))}`}</p>)}
       <p>{t(`cap.missing.${data.missing}`)} <Link to={companyPath(company.id, data.missing === 'people' ? 'workforce' : 'norms')}>{t(`cap.go.${data.missing}`)}</Link>{data.engine === 'hotel' && data.missing === 'people' && <> · <Link to={companyPath(company.id, 'seasonal')}>{t('cap.go.seasonal')}</Link></>}</p>
     </section>)
@@ -32,6 +33,7 @@ export default function Capacity({ company, readOnly, date }) {
   return (
     <section className="tarjeta ancho capacidad" id="capacidad">
       <h2>{t('cap.title')}</h2>
+      <p className="etiqueta-gestion">{t('cap.mark')}</p>
       <p>{t(data.days_left > 0 ? 'cap.left' : 'cap.noDays').replace('{n}', h(x.left)).replace('{u}', unit).replace('{d}', data.days_left)} {t(x.people === x.total ? 'cap.allPeople' : 'cap.somePeople').replace('{a}', x.people).replace('{b}', x.total)}</p>
       {data.forecast && <p className="ayuda">{t('cap.forecast').replace('{n}', h(data.forecast.nights)).replace('{d}', shortDate(data.forecast.cut))}</p>}
       {data.pool != null && <p className="ayuda">{t(data.pool === 1 ? 'cap.pool1' : 'cap.pool').replace('{n}', data.pool)}</p>}

@@ -270,10 +270,10 @@ function Follow({ company, base, canWrite, busy, send, round }) {
 
       {s?.regularize && <section className="tarjeta ancho">
         <h2>{t('ric.reg.title')}</h2>
-        <p>{fill(t('ric.reg.say'), { a: eur(s.regularize.amount), q: eur(s.regularize.quota), i: eur(s.regularize.interest), t: eur(s.regularize.total) })}</p>
+        <p>{fill(t('ric.reg.say'), { a: eur(s.regularize.amount), y: s.regularize.breach_date.slice(0, 4), q: eur(s.regularize.quota), i: eur(s.regularize.interest), t: eur(s.regularize.total) })}</p>
         <table className="tabla salida-tabla ric-comparar"><tbody>
           <tr><th scope="row">{t('ric.reg.amount')}</th><td className="num">{money(s.regularize.amount, language)}</td></tr>
-          <tr><th scope="row">{t('ric.reg.quota')}</th><td className="num">{money(s.regularize.quota, language)}</td></tr>
+          <tr><th scope="row">{fill(t('ric.reg.quota'), { y: s.regularize.breach_date.slice(0, 4) })}</th><td className="num">{money(s.regularize.quota, language)}</td></tr>
           <tr><th scope="row">{fill(t('ric.reg.interest'), { n: intText(s.regularize.days, language), f: shortDate(s.regularize.from), t: shortDate(s.regularize.to) })}</th><td className="num">{money(s.regularize.interest, language)}</td></tr>
           <tr className="total"><th scope="row">{t('ric.reg.total')}</th><td className="num">{money(s.regularize.total, language)}</td></tr>
         </tbody></table>

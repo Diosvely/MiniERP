@@ -2414,6 +2414,11 @@ portada; el glosario, el README y once ADR.
   y si van dos seguidos, uno hacia cada lado. La regla está en `flowLabels` (nomina.js), con su prueba.
 - **Lo aprendido:** un umbral en % no basta en el móvil: 9 % de una barra de 340 px son 30 px, menos que «574,41».
 
+## 2026-12-27 · v1.11.1 · Correcciones de la revisión de la RIC
+- **Por qué:** la revisión de la RIC encontró un tipo de gravamen mal elegido y etiquetas que faltaban.
+- **Qué se hizo:** la migración 0149 cambia el tipo al del año del incumplimiento, y las pantallas del hotel llevan la marca de datos ficticios.
+- **Lo aprendido:** la RIC que se incumple no rehace el impuesto de aquel año: se suma a la base del año en que se incumple. Por eso manda el tipo de ese año.
+
 ## 2026-12-26 · v1.11.0 · Informe USALI del hotel
 - **Por qué:** la cuenta por departamentos llegaba al GOP, pero un director de hotel o un banco piden el formato del sector, con su EBITDA y al lado del presupuesto.
 - **Qué se hizo:** la migración 0147 y la pantalla «Informe USALI», con un anexo por línea, indicadores y Excel (ADR 0122). Solo lee: no crea asientos.

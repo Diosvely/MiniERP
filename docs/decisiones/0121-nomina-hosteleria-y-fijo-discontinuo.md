@@ -99,6 +99,8 @@ Pendiente de validar por Diosvely, de esta versión:
 - **El orden del llamamiento.** La ley deja el criterio al convenio (artículo 16.3). Aquí se usa la antigüedad.
 - **La cotización del fijo discontinuo:** meses incompletos por días de calendario y grupo 9 para la camarera de pisos.
 - **El tipo de accidentes de trabajo:** 1,50 %, el de los hoteles. Falta comprobar si al personal de limpieza le toca otro.
+- **El 0 % de IRPF del fijo discontinuo** (AF-153): sale porque con seis meses de sueldo al año no se llega al mínimo. Falta comprobar la retención mínima que
+  pueda tocar según el contrato y lo que cobre de otros pagadores, como el desempleo.
 - **La manutención en especie:** que no tribute (comedor de empresa, artículo 42 de la Ley del IRPF, con su límite diario) y sí cotice (artículo 147 de la Ley
   General de la Seguridad Social).
 - **El 23 % del impuesto de sociedades** del hotel, de la v1.9.0.

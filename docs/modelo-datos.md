@@ -122,6 +122,19 @@ Modelo en estrella de solo lectura con las empresas demo, para el usuario `power
 `fact_saldos_mes`, `fact_flujos`, `dim_cuenta`, `dim_empresa`, `dim_fecha`, `dim_linea`, `dim_ratio`, `puente_linea` y
 `control_estados`. Guía en [`powerbi/GUIA.md`](powerbi/GUIA.md).
 
+## API de exportación (v1.12.0)
+Lo que sale hacia otras herramientas por `/api/export/v1/` (ADR 0123). Guía en [`api/GUIA.md`](api/GUIA.md). Ninguna de estas tablas se lee desde la web.
+
+| Tabla | Qué guarda | Migración |
+|---|---|---|
+| `api_gateways` | El usuario con el que entra Cloudflare | 0148 |
+| `export_keys` | Las claves: su principio, su huella SHA-256, sus permisos y su caducidad. Nunca la clave | 0148 |
+| `export_contract` | El contrato: cada entidad con su vista, sus columnas en orden y cómo se carga | 0148 |
+| `export_tombstones` | Lo que ya no existe: asientos borrados y empresas que dejaron de ser demo | 0148 |
+| `export_log` | Una línea por llamada | 0148 |
+
+Las puertas son cuatro funciones: `export_catalog`, `export_page`, `export_tombstones_page` y `export_control`. Al esquema `bi` se añade `dim_ejercicio`.
+
 ## Funciones principales · Main functions
 Desde la web, con `supabase.rpc(...)`. La lista completa está en
 [`database/funciones/`](../database/funciones/README.md).

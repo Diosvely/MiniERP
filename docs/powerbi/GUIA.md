@@ -13,6 +13,8 @@ ratios que **cuadran al céntimo con el ERP**. Decisión de diseño: [ADR 0050](
 
 ---
 
+> **v1.12.0:** los mismos datos salen también por la [API de exportación](../api/GUIA.md). Esta conexión directa sigue igual hasta la v1.13.0.
+
 ## 1. Qué hay en `bi`
 
 Solo las **empresas demo** (marcadas como demo en el ERP). Una empresa sale en Power BI en el siguiente refresco tras

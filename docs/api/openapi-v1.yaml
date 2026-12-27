@@ -1,0 +1,234 @@
+openapi: 3.1.0
+info:
+  title: Mini ERP · API de exportación v1
+  version: 1.0.0
+  description: |
+    Los datos de las empresas demo del Mini ERP, para otras herramientas. Solo lectura y con datos ficticios.
+
+    - La clave va siempre en la cabecera `Authorization`, nunca en la dirección.
+    - Se puede añadir una entidad, o una columna al final, sin avisar. Quitar, renombrar o cambiar una columna exige la v2.
+    - Un parámetro desconocido o repetido es un error (`bad_params`).
+    - Cómo conectarse, paso a paso: `docs/api/GUIA.md`.
+servers:
+  - url: https://minierp-6ty.pages.dev/api/export/v1
+security:
+  - exportKey: []
+paths:
+  /:
+    get:
+      operationId: getCatalog
+      summary: Qué puede leer esta clave
+      responses:
+        '200':
+          description: Las entidades de la clave, con sus columnas en orden
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Catalog' }
+        default: { $ref: '#/components/responses/Error' }
+  /{entity}:
+    get:
+      operationId: getPage
+      summary: Las filas de una entidad, por páginas
+      parameters:
+        - name: entity
+          in: path
+          required: true
+          schema: { $ref: '#/components/schemas/EntityName' }
+        - name: company_id
+          in: query
+          description: Obligatorio si el ámbito es `empresa` o `empresa_ejercicio`. No se admite en `global`.
+          schema: { type: string, format: uuid }
+        - name: year
+          in: query
+          description: Obligatorio si el ámbito es `empresa_ejercicio`. Opcional en `fact_apuntes`.
+          schema: { type: integer, minimum: 1000, maximum: 9999 }
+        - name: modified_since
+          in: query
+          description: Solo en `fact_apuntes`. Los apuntes registrados desde ese momento, incluido.
+          schema: { type: string, format: date-time }
+        - { $ref: '#/components/parameters/Limit' }
+        - { $ref: '#/components/parameters/Cursor' }
+      responses:
+        '200':
+          description: Una página
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Page' }
+              example:
+                api: mini-erp-export
+                version: '1'
+                datos_ficticios: true
+                entity: dim_ejercicio
+                company_id: null
+                year: null
+                generated_at: '2026-12-27T10:00:00.000000Z'
+                count: 1
+                next_cursor: null
+                rows:
+                  - { empresa_id: 11111111-2222-4333-8444-555555555555, ejercicio: 2026, fecha_inicio: '2026-01-01', fecha_fin: '2026-12-31', estado: abierto }
+        default: { $ref: '#/components/responses/Error' }
+  /tombstones:
+    get:
+      operationId: getTombstones
+      summary: Lo que ya no existe
+      description: |
+        `fact_apuntes`: `record_id` es el `asiento_id` borrado. `empresa`: la empresa se borró o dejó de ser demo.
+        Se guardan 400 días; con un `since` más antiguo responde `bad_params` y toca una carga completa.
+      parameters:
+        - name: since
+          in: query
+          required: true
+          schema: { type: string, format: date-time }
+        - { $ref: '#/components/parameters/Limit' }
+        - { $ref: '#/components/parameters/Cursor' }
+      responses:
+        '200':
+          description: Una página de borrados
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Tombstones' }
+        default: { $ref: '#/components/responses/Error' }
+  /control:
+    get:
+      operationId: getControl
+      summary: Los totales para comprobar lo descargado
+      description: La clave necesita permiso sobre `control_estados`. Los totales de los apuntes incluyen los asientos de cierre.
+      parameters:
+        - { name: company_id, in: query, required: true, schema: { type: string, format: uuid } }
+        - { name: year, in: query, required: true, schema: { type: integer, minimum: 1000, maximum: 9999 } }
+      responses:
+        '200':
+          description: Totales de una empresa y un ejercicio
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Control' }
+        default: { $ref: '#/components/responses/Error' }
+components:
+  securitySchemes:
+    exportKey:
+      type: http
+      scheme: bearer
+      description: Clave `merp_…`, creada en el SQL Editor. Se ve una sola vez.
+  parameters:
+    Limit:
+      name: limit
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 5000, default: 1000 }
+    Cursor:
+      name: cursor
+      in: query
+      description: El `next_cursor` de la página anterior, con los mismos parámetros. No se interpreta.
+      schema: { type: string, pattern: '^[A-Za-z0-9_-]{1,2000}$' }
+  responses:
+    Error:
+      description: |
+        400 bad_params, bad_limit, bad_cursor · 401 missing_key, invalid_key · 403 entity_denied, company_denied, not_gateway ·
+        404 unknown_entity · 405 method_not_allowed · 429 rate_limited (con `Retry-After`) · 500 export_failed ·
+        503 gateway_unavailable · 504 timeout
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+  schemas:
+    EntityName:
+      type: string
+      enum: [dim_empresa, dim_ejercicio, dim_cuenta, dim_fecha, dim_linea, puente_linea, dim_ratio, fact_apuntes, fact_saldos_mes, fact_flujos, control_estados, control_tablero, control_saldos_reves]
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+          enum: [bad_params, bad_limit, bad_cursor, missing_key, invalid_key, entity_denied, company_denied, not_gateway, unknown_entity, method_not_allowed, rate_limited, export_failed, gateway_unavailable, timeout]
+    Envelope:
+      type: object
+      required: [api, version, datos_ficticios, generated_at]
+      properties:
+        api: { const: mini-erp-export }
+        version: { const: '1' }
+        datos_ficticios: { const: true }
+        generated_at: { type: string, format: date-time, description: Hora de la base de datos. La marca para la próxima carga incremental. }
+    Catalog:
+      allOf:
+        - { $ref: '#/components/schemas/Envelope' }
+        - type: object
+          required: [count, rows]
+          properties:
+            count: { type: integer }
+            rows:
+              type: array
+              items:
+                type: object
+                required: [entity, version, scope, mode, columns, key_columns, description, description_en]
+                properties:
+                  entity: { $ref: '#/components/schemas/EntityName' }
+                  version: { type: integer }
+                  scope: { enum: [global, empresas, empresa, empresa_ejercicio] }
+                  mode: { enum: [foto, incremental] }
+                  columns: { type: array, items: { type: string } }
+                  key_columns: { type: array, items: { type: string } }
+                  description: { type: string }
+                  description_en: { type: string }
+    Page:
+      allOf:
+        - { $ref: '#/components/schemas/Envelope' }
+        - type: object
+          required: [entity, count, next_cursor, rows]
+          properties:
+            entity: { $ref: '#/components/schemas/EntityName' }
+            company_id: { type: [string, 'null'], format: uuid }
+            year: { type: [integer, 'null'] }
+            count: { type: integer }
+            next_cursor: { type: [string, 'null'] }
+            rows: { type: array, items: { type: object }, description: Las columnas del catálogo, en su orden. }
+    Tombstones:
+      allOf:
+        - { $ref: '#/components/schemas/Envelope' }
+        - type: object
+          required: [entity, count, next_cursor, rows]
+          properties:
+            entity: { const: tombstones }
+            count: { type: integer }
+            next_cursor: { type: [string, 'null'] }
+            rows:
+              type: array
+              items:
+                type: object
+                required: [entity, empresa_id, record_id, deleted_at]
+                properties:
+                  entity: { enum: [fact_apuntes, empresa] }
+                  empresa_id: { type: string, format: uuid }
+                  record_id: { type: string, format: uuid }
+                  deleted_at: { type: string, format: date-time }
+    Control:
+      allOf:
+        - { $ref: '#/components/schemas/Envelope' }
+        - type: object
+          required: [entity, company_id, year, apuntes, filas, estados]
+          properties:
+            entity: { const: control }
+            company_id: { type: string, format: uuid }
+            year: { type: integer }
+            apuntes:
+              type: object
+              required: [filas, debe, haber, diferencia]
+              properties:
+                filas: { type: integer }
+                debe: { type: number }
+                haber: { type: number }
+                diferencia: { type: number }
+            filas:
+              type: object
+              required: [fact_saldos_mes, fact_flujos, control_estados]
+              properties:
+                fact_saldos_mes: { type: integer }
+                fact_flujos: { type: integer }
+                control_estados: { type: integer }
+            estados:
+              type: array
+              items:
+                type: object
+                properties:
+                  fecha: { type: string, format: date }
+                  activo: { type: [number, 'null'] }
+                  patrimonio_neto_y_pasivo: { type: [number, 'null'] }
+                  resultado: { type: [number, 'null'] }

@@ -212,6 +212,11 @@ begin
       'select erp.create_case_company(''taller_atlantico'', ''until_closing'')', false);
     perform public.medir(a.actor, '—', 'Mantenimiento', 'limpiar empresas temporales caducadas',
       'select erp.temp_cleanup(0)', false);
+    -- v1.12.0 · la API de exportación: sin ser la pasarela, ni con sesión; y las claves, solo desde el SQL Editor
+    perform public.medir(a.actor, '—', 'Exportar', 'leer por la API de exportación sin ser la pasarela',
+      'select count(*) from (select erp.export_page(''x'', ''dim_empresa'')->>''error'' as error) x where x.error is distinct from ''not_gateway''', true);
+    perform public.medir(a.actor, '—', 'Exportar', 'crear una clave de exportación',
+      'select erp.export_key_create(''Mía'', array[''dim_empresa''])', false);
     reset role;
   end loop;
 end $$;

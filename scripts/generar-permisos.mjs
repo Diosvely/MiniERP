@@ -54,7 +54,7 @@ const empresa = tabla(['Grupo', 'Acción', ...COLUMNAS.map((c) => c[2])],
 
 const FUERA = [['sin sesión', 'Sin sesión'], ['invitado de la demo', 'Invitado'], ['registrado sin acceso', 'Registrado'],
   ['solo lectura', 'Lector de otra empresa'], ['propietario (su empresa)', 'Propietario'], ['dueño de la temporal', 'Dueño de una temporal']]
-const fueraAcciones = [...new Map(filas.filter((f) => ['Importar', 'Casos', 'Mantenimiento'].includes(f.grupo))
+const fueraAcciones = [...new Map(filas.filter((f) => ['Importar', 'Casos', 'Mantenimiento', 'Exportar'].includes(f.grupo))
   .map((f) => [f.accion, f.grupo])).entries()]
 // «la temporal T» es la del dueño de la temporal: para él es lo suyo; para los demás, la de otro
 const fuera = tabla(['Grupo', 'Acción', ...FUERA.map((c) => c[1])],

@@ -679,7 +679,7 @@ export default {
       replace: '“{w}” left the company before the five years. Buy something to replace it before {d}, for at least {a}.', not_replaced: '“{w}” left before the five years and was not replaced in time (until {d}, for {a}). Its part of the saving is lost.', reserve_used: '{a} is missing in the RIC account. That reserve cannot be used yet.',
     },
     reg: {
-      title: 'What would have to be given back', say: '{a} does not comply. The tax that was saved, {q}, is given back, plus {i} of interest: {t} in total.', amount: 'Part of the RIC that does not comply', quota: 'Tax that was saved', interest: 'Interest for {n} days, from {f} to {t}', total: 'To pay to the tax office', rate: 'Late payment interest, % a year', entry: 'See the proposed entry',
+      title: 'What would have to be given back', say: '{a} does not comply. It is taxed again at the rate of {y}, the year of the breach: {q}, plus {i} of interest, {t} in total.', amount: 'Part of the RIC that does not comply', quota: 'Tax, at the rate of {y}', interest: 'Interest for {n} days, from {f} to {t}', total: 'To pay to the tax office', rate: 'Late payment interest, % a year', entry: 'See the proposed entry',
       note: '4.0625% is the late payment interest of 2026. Here the same rate is used for every day: it is a simplification. In real life it changes every year. Criterion pending validation by Diosvely.', onlyPlan: 'This is a test with the planned investments. Nothing is posted.',
       post: 'Post the repayment', confirm: 'Post {t} on {d}? The part that does not comply is no longer locked and moves to voluntary reserves.', done: 'Repayment posted', doneLine: 'Entry {n}: {t} to pay to the tax office.',
     },
@@ -1146,7 +1146,7 @@ export default {
   },
   // v1.0.0 · carga y capacidad en personas (ADR 0111)
   cap: {
-    title: 'Can I make it with the people I have?', dbMissing: 'Migration 0139 is missing in the database: capacity is not available yet.',
+    title: 'Can I make it with the people I have?', mark: 'Management, not accounting · made-up data', dbMissing: 'Migration 0139 is missing in the database: capacity is not available yet.',
     needHotel: '{p}: {h} hours are needed for {n} nights this month.', needReal: '{r} were worked.',   // v1.7.0
     unit: { box: 'boxes', billable_hour: 'billable hours', night: 'rooms to clean' },
     left: '{n} {u} to go and {d} working days left.', noDays: '{n} {u} to go and no working days left.', allPeople: 'All {b} people are here.', somePeople: '{a} of {b} people are here.',
@@ -1185,7 +1185,7 @@ export default {
   },
   // v1.11.0 · USALI statement: the summary, the schedules and the accounts moved by hand (ADR 0122)
   us: {
-    title: 'USALI statement', dbMissing: 'Migration 0147 is missing in the database.', mark: 'Management, not annual accounts', toExcel: 'Excel', close: 'Close', choose: 'Which columns to see',
+    title: 'USALI statement', dbMissing: 'Migration 0147 is missing in the database.', mark: 'Management, not annual accounts · made-up data', toExcel: 'Excel', close: 'Close', choose: 'Which columns to see',
     help: 'USALI is the common language of hotels: they all present their result with the same lines, so they can be compared. It is the same accounting, in another order.',
     notReady: 'This statement needs the hotel departments.', goDepartments: 'Go to Departmental statement',
     say: 'In {m} the hotel makes a GOP of {g}, {p} of its revenue.', sayLess: 'In {m} the hotel makes a GOP of {g}, {p} of its revenue. That is {d} less than the budget.', sayMore: 'In {m} the hotel makes a GOP of {g}, {p} of its revenue. That is {d} more than the budget.',
@@ -1220,7 +1220,7 @@ export default {
   },
   // v1.10.0 · seasonal permanent workers: the pool, the call-ups and seniority (ADR 0121)
   fd: {
-    title: 'Seasonal permanent staff', dbMissing: 'Migration 0146 is missing in the database.',
+    title: 'Seasonal permanent staff', mark: 'Made-up data', dbMissing: 'Migration 0146 is missing in the database.',
     intro: 'A seasonal permanent worker (fijo discontinuo) has a permanent contract but only works in season. Between seasons they are inactive: still in the company, but not working and not paid.',
     day: 'How they are on', none: 'Nobody has a seasonal permanent contract.', goStaff: 'Go to Payroll to add someone',
     active: 'Working', activeHelp: 'They have a payslip.', inactive: 'Inactive', inactiveHelp: 'They have no payslip.',
@@ -1245,7 +1245,7 @@ export default {
       pay: 'Pay and contributions are for the active days. If the month starts halfway, only that part is paid.',
       unemployment: 'Unemployment contributions are those of a permanent contract: 7.05 % between both (Orden PJC/297/2026).',
     },
-    pending: 'Criteria pending validation by Diosvely.',
+    pending: 'Criteria pending validation by Diosvely, including the 0 % income tax of people who only work the season.',
     case: {
       title: 'The housekeeping team, by name', help: 'Adds to the hotel two permanent housekeepers and six seasonal permanent ones, all fictitious, with their 2026 payslips. Four are called in 2026.',
       add: 'Add the housekeeping team', resume: 'Keep adding', left: 'Making the payslips. {n} months to go.',

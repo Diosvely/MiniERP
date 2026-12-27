@@ -20,6 +20,7 @@ cada cambio de seguridad y, como mínimo, una vez al trimestre.
   select jobname, schedule, active from cron.job;
   -- erp-cleanup-guests · 30 3 * * *    · true   (invitados de la demo)
   -- erp-temp-cleanup   · */15 * * * *  · true   (empresas temporales, v0.49.0)
+  -- erp-export-cleanup · 45 3 * * *    · true   (borrados y registro de la API con más de 400 días, v1.12.0)
   ```
 - [ ] Todas las migraciones aplicadas, hasta la última de `database/migrations/`.
 - [ ] **`database/diagnostico-supabase.sql`** pasado en el SQL Editor después de cada versión: sin filas = la base de
@@ -44,6 +45,28 @@ cada cambio de seguridad y, como mínimo, una vez al trimestre.
 - [ ] **Project Settings → API Keys:** la web usa solo la clave **publicable** (`sb_publishable_…`).
 - [ ] La clave secreta o `service_role` **no** está en Cloudflare Pages, ni en el repositorio, ni en `.env.local`.
 - [ ] La *Secret Key* de Turnstile solo está en Supabase.
+
+## API de exportación (v1.12.0)
+La guía completa está en [`api/GUIA.md`](api/GUIA.md).
+- [ ] **La pasarela** es un usuario normal, solo para esto. No es el propietario ni tiene empresas:
+  ```sql
+  select g.label, u.email, (select count(*) from erp.company_users cu where cu.user_id = g.user_id) as empresas   -- una fila, con 0 empresas
+  from erp.api_gateways g join auth.users u on u.id = g.user_id;
+  ```
+- [ ] **Cloudflare:** el binding `EXPORT_SESSION` solo está en el proyecto de Pages, y solo tú entras en ese KV. Dentro no hay contraseñas ni la clave `service_role`.
+- [ ] **Las claves de exportación:** cada herramienta con la suya, y ninguna que no uses. Se revocan con `select erp.export_key_revoke('PREFIJO');`
+  ```sql
+  select key_prefix, label, status, expires_at, last_used_at, calls_30_days from erp.export_keys_list();
+  ```
+- [ ] **El registro:** ninguna llamada rara en los últimos 30 días.
+  ```sql
+  select l.status, k.label, l.entity, count(*), max(l.called_at) as ultima
+  from erp.export_log l left join erp.export_keys k on k.id = l.key_id
+  where l.called_at > now() - interval '30 days'
+  group by 1, 2, 3 order by 4 desc;
+  ```
+  Muchos `not_gateway` o `invalid_key` son intentos de entrar. No sacan nada, pero conviene saberlo.
+- [ ] La consulta de `anon` de arriba sigue **sin filas**: la API no le da ningún permiso.
 
 ## Revisión de titulares y demos
 Desde la v0.29.1 solo el propietario puede nombrar titulares de los datos. Aun así, conviene revisar de vez en

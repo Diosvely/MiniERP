@@ -678,7 +678,7 @@ export default {
       replace: '«{w}» ha salido de la empresa antes de los cinco años. Compra otra cosa que la sustituya antes del {d}, por {a} como mínimo.', not_replaced: '«{w}» salió antes de los cinco años y no se sustituyó a tiempo (hasta el {d}, por {a}). Se pierde su parte del ahorro.', reserve_used: 'Faltan {a} en la cuenta de la RIC. Esa reserva no se puede usar todavía.',
     },
     reg: {
-      title: 'Lo que habría que devolver', say: 'Hay {a} que no cumplen. Se devuelve el impuesto que se ahorró, {q}, más {i} de intereses: {t} en total.', amount: 'Parte de la RIC que no cumple', quota: 'Impuesto que se ahorró', interest: 'Intereses de {n} días, del {f} al {t}', total: 'A pagar a Hacienda', rate: 'Interés de demora, % al año', entry: 'Ver el asiento que se propone',
+      title: 'Lo que habría que devolver', say: 'Hay {a} que no cumplen. Vuelven a pagar impuesto al tipo de {y}, el año en que se incumple: {q}, más {i} de intereses, {t} en total.', amount: 'Parte de la RIC que no cumple', quota: 'Impuesto, al tipo de {y}', interest: 'Intereses de {n} días, del {f} al {t}', total: 'A pagar a Hacienda', rate: 'Interés de demora, % al año', entry: 'Ver el asiento que se propone',
       note: 'El 4,0625 % es el interés de demora de 2026. Aquí se aplica el mismo a todos los días: es una simplificación. En la realidad cambia cada año. Criterio pendiente de validar por Diosvely.', onlyPlan: 'Es una prueba con las inversiones planificadas. No se contabiliza nada.',
       post: 'Contabilizar la devolución', confirm: '¿Contabilizar {t} con fecha {d}? La parte que no cumple deja de estar bloqueada y pasa a reservas voluntarias.', done: 'Devolución contabilizada', doneLine: 'Asiento {n}: {t} a pagar a Hacienda.',
     },
@@ -1145,7 +1145,7 @@ export default {
   },
   // v1.0.0 · carga y capacidad en personas (ADR 0111)
   cap: {
-    title: '¿Llego con la gente que tengo?', dbMissing: 'Falta la migración 0139 en la base de datos: la capacidad todavía no está.',
+    title: '¿Llego con la gente que tengo?', mark: 'Gestión, no contabilidad · datos ficticios', dbMissing: 'Falta la migración 0139 en la base de datos: la capacidad todavía no está.',
     needHotel: '{p}: hacen falta {h} horas para {n} noches este mes.', needReal: 'Se trabajaron {r}.',   // v1.7.0
     unit: { box: 'cajas', billable_hour: 'horas facturables', night: 'habitaciones por limpiar' },
     left: 'Faltan {n} {u} y quedan {d} días de trabajo.', noDays: 'Faltan {n} {u} y ya no quedan días de trabajo.', allPeople: 'Están las {b} personas.', somePeople: 'De {b} personas hay {a}.',
@@ -1184,7 +1184,7 @@ export default {
   },
   // v1.11.0 · informe USALI: el resumen, los anexos y las cuentas movidas a mano (ADR 0122)
   us: {
-    title: 'Informe USALI', dbMissing: 'Falta la migración 0147 en la base de datos.', mark: 'Gestión, no cuentas anuales', toExcel: 'Excel', close: 'Cerrar', choose: 'Qué columnas ver',
+    title: 'Informe USALI', dbMissing: 'Falta la migración 0147 en la base de datos.', mark: 'Gestión, no cuentas anuales · datos ficticios', toExcel: 'Excel', close: 'Cerrar', choose: 'Qué columnas ver',
     help: 'USALI es el idioma común de los hoteles: todos presentan su resultado con las mismas líneas y así se pueden comparar. Es la misma contabilidad, en otro orden.',
     notReady: 'Este informe necesita los departamentos del hotel.', goDepartments: 'Ir a Cuenta por departamentos',
     say: 'En {m} el hotel deja un GOP de {g}, el {p} de sus ingresos.', sayLess: 'En {m} el hotel deja un GOP de {g}, el {p} de sus ingresos. Son {d} menos que en el presupuesto.', sayMore: 'En {m} el hotel deja un GOP de {g}, el {p} de sus ingresos. Son {d} más que en el presupuesto.',
@@ -1219,7 +1219,7 @@ export default {
   },
   // v1.10.0 · fijos discontinuos: la bolsa, los llamamientos y la antigüedad (ADR 0121)
   fd: {
-    title: 'Fijos discontinuos', dbMissing: 'Falta la migración 0146 en la base de datos.',
+    title: 'Fijos discontinuos', mark: 'Datos ficticios', dbMissing: 'Falta la migración 0146 en la base de datos.',
     intro: 'Un fijo discontinuo tiene contrato indefinido, pero solo trabaja en temporada. Entre una temporada y otra está en inactividad: sigue en la empresa, pero no trabaja ni cobra.',
     day: 'Cómo están el día', none: 'No hay nadie con contrato fijo discontinuo.', goStaff: 'Ir a Nóminas para darlo de alta',
     active: 'Trabajando', activeHelp: 'Tienen nómina.', inactive: 'En inactividad', inactiveHelp: 'No tienen nómina.',
@@ -1244,7 +1244,7 @@ export default {
       pay: 'Se cobra y se cotiza por los días de actividad. Si el mes empieza a medias, sale la parte que toca.',
       unemployment: 'Por desempleo cotiza como un indefinido: 7,05 % entre los dos (Orden PJC/297/2026).',
     },
-    pending: 'Criterios pendientes de validar por Diosvely.',
+    pending: 'Criterios pendientes de validar por Diosvely, también el 0 % de IRPF de quien trabaja solo la temporada.',
     case: {
       title: 'El equipo de pisos, con nombres', help: 'Añade al hotel dos camareras indefinidas y seis fijas discontinuas, todas ficticias, con sus nóminas de 2026. En 2026 se llama a cuatro.',
       add: 'Añadir el equipo de pisos', resume: 'Seguir añadiendo', left: 'Haciendo las nóminas. Quedan {n} meses.',

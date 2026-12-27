@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.ric_status · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0145_ric_replacement_reserve   →   la vigente es la de 0145_ric_replacement_reserve
+-- Definida en: 0145_ric_replacement_reserve 0149_ric_breach_year_rate   →   la vigente es la de 0149_ric_breach_year_rate
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.ric_status(p_company uuid, p_date date, p_plan boolean DEFAULT false, p_skip uuid[] DEFAULT '{}'::uuid[], p_late_rate numeric DEFAULT NULL::numeric)
@@ -12,7 +12,7 @@ CREATE OR REPLACE FUNCTION erp.ric_status(p_company uuid, p_date date, p_plan bo
 AS $function$
 declare a erp.ric_allocations; i record; v_out jsonb := '[]'; v_inv jsonb; v_alerts jsonb; v_done numeric; v_planned numeric; v_pending numeric; v_d numeric; v_use date; v_keep date; v_last date;
   v_nbv numeric; v_by date; v_new erp.ric_investments; v_state text; v_lost numeric; v_breach numeric; v_not_inv numeric; v_when date; v_op uuid; v_reg numeric; v_bal numeric; v_held numeric := 0; v_short numeric; v_used numeric;
-  v_ret erp.corporate_tax_returns; v_quota numeric; v_rate numeric; v_from date; v_to date; v_int numeric; v_prop jsonb; v_light text;
+  v_ret erp.corporate_tax_returns; v_brk erp.corporate_tax_returns; v_year int; v_quota numeric; v_rate numeric; v_from date; v_to date; v_int numeric; v_prop jsonb; v_light text;
 begin
   if p_company is null or not erp.can_read(p_company) then raise exception 'Company not found (or no permission)'; end if;
   if p_date is null then raise exception 'Choose the date'; end if;
@@ -71,9 +71,13 @@ begin
     if v_breach > 0 then
       select r.* into v_ret from erp.corporate_tax_returns r join erp.fiscal_years f on f.id = r.fiscal_year_id where f.company_id = p_company and f.year = a.year and r.status = 'posted';
       if v_ret.id is not null then
-        -- la cuota que se ahorró por esa parte: la del año de la dotación, con ella y sin ella
-        v_quota := (erp.corporate_tax_quota(a.year, v_ret.regime, (v_ret.result->>'taxable_base')::numeric + v_reg + v_breach, (v_ret.result->>'period_days')::int)->>'quota')::numeric
-                 - (erp.corporate_tax_quota(a.year, v_ret.regime, (v_ret.result->>'taxable_base')::numeric + v_reg, (v_ret.result->>'period_days')::int)->>'quota')::numeric;
+        -- AF-151: lo que se redujo vuelve a la base imponible del ejercicio en que se incumple (Ley 19/1994, art. 27.16), así que
+        -- tributa al tipo de ese año. Si ese año ya tiene su impuesto contabilizado, con su régimen y su base; si no, con los de la dotación.
+        v_year := extract(year from v_when)::int;
+        select r.* into v_brk from erp.corporate_tax_returns r join erp.fiscal_years f on f.id = r.fiscal_year_id where f.company_id = p_company and f.year = v_year and r.status = 'posted';
+        if v_brk.id is null then v_brk := v_ret; end if;
+        v_quota := (erp.corporate_tax_quota(v_year, v_brk.regime, (v_brk.result->>'taxable_base')::numeric + v_reg + v_breach, (v_brk.result->>'period_days')::int)->>'quota')::numeric
+                 - (erp.corporate_tax_quota(v_year, v_brk.regime, (v_brk.result->>'taxable_base')::numeric + v_reg, (v_brk.result->>'period_days')::int)->>'quota')::numeric;
         v_rate := coalesce(p_late_rate, a.late_rate); v_from := make_date(a.year + 1, 7, 25); v_to := make_date(extract(year from v_when)::int + 1, 7, 25);
         v_int := round(v_quota * v_rate / 100 * (v_to - v_from) / 365, 2);
         v_prop := jsonb_build_object('amount', v_breach, 'breach_date', v_when, 'quota', v_quota, 'late_rate', v_rate, 'from', v_from, 'to', v_to, 'days', v_to - v_from, 'interest', v_int, 'total', v_quota + v_int,

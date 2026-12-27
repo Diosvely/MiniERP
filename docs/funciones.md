@@ -456,6 +456,8 @@ La lista completa de funciones, por áreas. Antes estaba en el README. Volver al
   de mes con su línea del balance ya decidida, flujos clasificados y las cifras del ERP para comprobar), al que Power BI
   entra con su propio usuario. La [guía](powerbi/GUIA.md) explica cómo conectar y construir el informe con Claude
   Code.
+- **API de exportación** (v1.12.0, ADR 0123): las empresas demo, para otras herramientas, por `/api/export/v1/`. Solo lectura, con una clave por herramienta que caduca y se
+  puede revocar. Los apuntes se piden desde una fecha, y los totales sirven para comprobar lo descargado. Guía en [`docs/api/GUIA.md`](api/GUIA.md).
 - En el móvil, el mayor y sumas y saldos se ven como **tarjetas**, y las fechas van en formato dd/mm/aaaa.
 - **Rastro contable:** el nº de asiento del mayor abre la **ficha del asiento**, y cada cuenta de la ficha (y del
   diario) abre su libro mayor; una anulación lleva a su pareja. Como el FBL3N → FB03 de SAP. "Volver" y el botón

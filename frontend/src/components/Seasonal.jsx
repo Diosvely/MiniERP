@@ -43,6 +43,7 @@ export default function Seasonal({ company, readOnly, date: initial }) {
     <>
       <section className="tarjeta ancho bolsa">
         <h2>{t('fd.title')}</h2>
+        <p className="etiqueta-gestion">{t('fd.mark')}</p>
         <p>{t('fd.intro')}</p>
         <div className="parte-campos no-imprimir"><label>{t('fd.day')}<input type="date" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} /></label></div>
         {pool.length === 0 ? <p>{t('fd.none')} <Link to={companyPath(company.id, 'payroll')}>{t('fd.goStaff')}</Link></p> : <>

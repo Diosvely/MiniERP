@@ -191,6 +191,9 @@ do $$ declare c record; v text; n int; m int; cond text; bi_view text; begin
 end $$;
 -- las versiones de una sola empresa dan lo mismo que las vistas, en las dos demo y en todos sus ejercicios
 do $$ declare c record; n int; begin
+  -- v1.12.1 · fact_saldos_mes leía la vista entera, y /control se pasaba de los 8 segundos en Supabase
+  assert not exists (select 1 from erp.export_contract where scope = 'empresa_ejercicio' and source_function is null), 'lo que va por empresa y ejercicio se calcula solo para esa empresa';
+  assert (select prosrc from pg_proc where oid = 'erp.export_control(text, uuid, int)'::regprocedure) !~ 'bi\.(fact_saldos_mes|fact_flujos|control_)', '/control no lee las vistas que calculan todas las demo';
   for c in select * from erp.export_contract where source_function is not null loop
     execute format('with a as (select to_jsonb(x) as j from bi.dim_ejercicio f cross join lateral %s(f.empresa_id, f.ejercicio) x), b as (select to_jsonb(v) as j from %s v)
                     select (select count(*) from (select j from a except all select j from b) x) + (select count(*) from (select j from b except all select j from a) x)', c.source_function, c.source_view) into n;

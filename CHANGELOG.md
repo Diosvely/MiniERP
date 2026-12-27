@@ -2,6 +2,14 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [1.12.1] - 2026-12-27
+### Corregido
+- **API de exportación: los totales de control ya no se pasan de los 8 segundos de Supabase.** Los saldos por mes se calculan solo para la empresa y el ejercicio que se piden, y no
+  leyendo los apuntes de toda la base. También en `fact_saldos_mes`. Migración `0150_export_month_balances.sql` y fase 132.
+
+### Cambiado
+- La guía de la API (`docs/api/GUIA.md`) explica la puesta en marcha paso a paso, con la primera llamada desde el navegador.
+
 ## [1.12.0] - 2026-12-27
 ### Añadido
 - **API pública de exportación,** solo lectura (ADR 0123): los datos de las empresas demo salen por `/api/export/v1/` hacia otras herramientas, sin que nada de fuera toque la base de datos.

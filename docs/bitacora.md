@@ -2414,6 +2414,12 @@ portada; el glosario, el README y once ADR.
   y si van dos seguidos, uno hacia cada lado. La regla está en `flowLabels` (nomina.js), con su prueba.
 - **Lo aprendido:** un umbral en % no basta en el móvil: 9 % de una barra de 340 px son 30 px, menos que «574,41».
 
+## 2026-12-27 · v1.12.1 · La API, encendida en Supabase
+- **Por qué:** la API funcionó en la primera llamada real, pero los totales del hotel se pasaban de los 8 segundos.
+- **Qué se hizo:** la migración 0150 calcula los saldos por mes de una sola empresa, y la guía se reescribió con los pasos tal como se dieron.
+- **Lo aprendido:** en la v1.12.0 se cambiaron cuatro vistas por funciones de una empresa y se dejó la quinta porque aquí tardaba 60 ms. La base local tenía 3 empresas y la real, 17: una vista que recorre
+  toda la base no se nota hasta que la base crece. Hay que medir con una base del tamaño de la de verdad. Y una guía no está terminada hasta que alguien la sigue.
+
 ## 2026-12-27 · v1.12.0 · API pública de exportación
 - **Por qué:** Power BI entra directamente en la base de datos. Para llevar los datos a Fabric hacía falta una puerta con reglas, como la que tienen los ERP grandes.
 - **Qué se hizo:** la migración 0148, una función de Cloudflare, el contrato y la guía (ADR 0123). Solo lee, y solo las empresas demo.

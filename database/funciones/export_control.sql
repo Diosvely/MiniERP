@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.export_control · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0148_public_export_api   →   la vigente es la de 0148_public_export_api
+-- Definida en: 0148_public_export_api 0150_export_month_balances   →   la vigente es la de 0150_export_month_balances
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.export_control(p_key text, p_company uuid, p_year integer)
@@ -20,7 +20,7 @@ begin
   end if;
   select count(*) as n, coalesce(sum(f.debe), 0) as debe, coalesce(sum(f.haber), 0) as haber into ap
   from bi.fact_apuntes f where f.empresa_id = p_company and f.ejercicio = p_year;
-  select count(*) into n_sal from bi.fact_saldos_mes f where f.empresa_id = p_company and f.ejercicio = p_year;
+  select count(*) into n_sal from bi.f_saldos_mes(p_company, p_year);
   select count(*) into n_flu from bi.f_flujos(p_company, p_year);
   with e as materialized (select * from bi.f_control_estados(p_company, p_year))
   select (select count(*) from e), (select json_agg(json_build_object('fecha', x.fecha, 'activo', x.activo, 'patrimonio_neto_y_pasivo', x.pnp, 'resultado', x.res) order by x.fecha)

@@ -1,5 +1,5 @@
 -- =====================================================================
--- DIAGNÓSTICO DE SUPABASE · migraciones 0001 … 0149 (GENERADO por scripts/generar-diagnostico.sh: no editar)
+-- DIAGNÓSTICO DE SUPABASE · migraciones 0001 … 0150 (GENERADO por scripts/generar-diagnostico.sh: no editar)
 -- ---------------------------------------------------------------------
 -- Pégalo en el SQL Editor de Supabase y pulsa Run. SOLO LEE: no cambia nada.
 -- Devuelve una fila por cada diferencia con el repositorio. Ninguna fila («No rows returned») = todo al día.
@@ -374,7 +374,7 @@ f(sig, hash) as (values
   ('erp.export_authorize(text,text,text,uuid)', '2857cde84516a6f8daec6866d2a37192'),
   ('erp.export_catalog(text)', '651ef19078230d81f46766a4629f2dd2'),
   ('erp.export_cleanup()', 'b351771df0ff9a5d31b3c06dd53c49d8'),
-  ('erp.export_control(text,uuid,integer)', 'a399100033837763a0a4dcb22d2ccb11'),
+  ('erp.export_control(text,uuid,integer)', '6d6b545cfbf9fc0559ab9586e7edb634'),
   ('erp.export_cursor(text,jsonb)', '3da8c13d465007a36041c171d66bc4a7'),
   ('erp.export_cursor_read(text,text)', 'd453315005dd8349b7a43a31f052c6cf'),
   ('erp.export_key_create(text,text[],uuid[],integer)', '397051259e13783316bb8f8706914f81'),
@@ -2441,7 +2441,7 @@ fg(sig, rol) as (values
   ('erp.write_off_receivable(jsonb)', 'authenticated'),
   ('erp.year_account_balances(uuid)', 'authenticated'),
   ('erp.year_closing_preview(uuid,integer)', 'authenticated')),
-bi(name, kind) as (values ('bi.demo_companies()', 'función'), ('bi.f_control_estados()', 'función'), ('bi.f_control_estados(uuid,integer)', 'función'), ('bi.f_control_saldos_reves()', 'función'), ('bi.f_control_saldos_reves(uuid,integer)', 'función'), ('bi.f_control_tablero()', 'función'), ('bi.f_control_tablero(uuid,integer)', 'función'), ('bi.f_flujos()', 'función'), ('bi.f_flujos(uuid,integer)', 'función'), ('control_estados', 'vista'), ('control_saldos_reves', 'vista'), ('control_tablero', 'vista'), ('dim_cuenta', 'vista'), ('dim_ejercicio', 'vista'), ('dim_empresa', 'vista'), ('dim_fecha', 'vista'), ('dim_linea', 'vista'), ('dim_ratio', 'vista'), ('fact_apuntes', 'vista'), ('fact_flujos', 'vista'), ('fact_saldos_mes', 'vista'), ('puente_linea', 'vista')),
+bi(name, kind) as (values ('bi.demo_companies()', 'función'), ('bi.f_control_estados()', 'función'), ('bi.f_control_estados(uuid,integer)', 'función'), ('bi.f_control_saldos_reves()', 'función'), ('bi.f_control_saldos_reves(uuid,integer)', 'función'), ('bi.f_control_tablero()', 'función'), ('bi.f_control_tablero(uuid,integer)', 'función'), ('bi.f_flujos()', 'función'), ('bi.f_flujos(uuid,integer)', 'función'), ('bi.f_saldos_mes(uuid,integer)', 'función'), ('control_estados', 'vista'), ('control_saldos_reves', 'vista'), ('control_tablero', 'vista'), ('dim_cuenta', 'vista'), ('dim_ejercicio', 'vista'), ('dim_empresa', 'vista'), ('dim_fecha', 'vista'), ('dim_linea', 'vista'), ('dim_ratio', 'vista'), ('fact_apuntes', 'vista'), ('fact_flujos', 'vista'), ('fact_saldos_mes', 'vista'), ('puente_linea', 'vista')),
 mine as (select p.oid::regprocedure::text sig, md5(regexp_replace(replace(p.prosrc, E'\r', ''), E'\n([ \t]*\n)+', E'\n', 'g')) hash from pg_proc p where p.pronamespace = 'erp'::regnamespace),
 rel as (select c.relname from pg_class c where c.relnamespace = 'erp'::regnamespace and c.relkind in ('r', 'v', 'p'))
 select r.kind as tipo, r.name as nombre, 'falta' as problema from r where r.name not in (select relname from rel)

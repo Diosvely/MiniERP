@@ -12,10 +12,10 @@ datos. Solo salen **empresas demo, con datos ficticios**, y solo se puede leer.
 
 ## Parte A · Ponerla en marcha (una sola vez)
 
-Va en este orden. Los pasos 1 a 4 se hacen **antes** de fusionar; mientras falten, la API contesta `gateway_unavailable` y el resto de la web funciona igual.
+Va en este orden. Mientras falte algún paso, la API contesta `gateway_unavailable` y el resto de la web funciona igual.
 
 ### 1. La base de datos
-1. En Supabase, **SQL Editor**, ejecuta `database/migrations/0148_public_export_api.sql` y después `0149_ric_breach_year_rate.sql`.
+1. En Supabase, **SQL Editor**, ejecuta `database/migrations/0148_public_export_api.sql` y después `0149_ric_breach_year_rate.sql` y `0150_export_month_balances.sql`.
 2. Ejecuta `database/diagnostico-supabase.sql`. Tiene que devolver **0 filas**.
 
 ### 2. El usuario pasarela
@@ -32,23 +32,67 @@ Es el usuario con el que Cloudflare entra en Supabase. No tiene ningún permiso 
 No uses tu usuario de siempre: es el propietario de la aplicación, y la pasarela tiene que poder lo mínimo.
 
 ### 3. Su sesión
-Supabase pide el CAPTCHA al entrar con contraseña, y un servidor no puede resolverlo. Por eso entras tú una vez, y desde ahí la sesión se renueva sola.
+Supabase pide el CAPTCHA al entrar con contraseña, y un servidor no puede resolverlo. Por eso entras tú una vez, y desde ahí la sesión se renueva sola. En el ordenador, con Edge o Chrome:
 
-1. Abre una **ventana privada** en el ordenador y entra en la web con el usuario pasarela.
-2. Pulsa **F12 → Aplicación (Application) → Almacenamiento local (Local storage)** y elige la web.
-3. Busca la clave `sb-…-auth-token` y copia el valor de `refresh_token`, sin las comillas.
-4. **Cierra la ventana sin pulsar «Salir».** Salir anula la sesión.
+1. Pulsa **Ctrl + Mayús + N** para abrir una ventana privada y entra en la web con el **usuario pasarela**, no con el tuyo. No uses «Crear cuenta».
+   - Si sale «Correo o contraseña incorrectos», ponle una contraseña nueva: está al final de este paso.
+2. Ya dentro, pulsa **Ctrl + Mayús + J**. Se abre un panel del navegador con la pestaña **Consola**. Los avisos rojos que haya no importan.
+3. Haz clic junto al símbolo **>**, pega esta línea y pulsa Intro. Solo lee la sesión de tu navegador y la copia; no envía nada:
+   ```js
+   copy(JSON.parse(localStorage[Object.keys(localStorage).find(k => k.endsWith('-auth-token'))]).refresh_token)
+   ```
+   - Si el navegador no deja pegar, escribe a mano la frase que pide (`permitir pegar` o `allow pasting`), pulsa Intro y pega otra vez.
+4. Sale `undefined`: ha funcionado, y el texto ya está copiado. Pégalo en un Bloc de notas, sin guardarlo. Es corto y sin espacios.
+5. **Cierra la ventana con la X, sin pulsar «Salir».** Salir anula la sesión.
 
-Ese texto es un secreto, como una contraseña. No lo mandes por chat ni por correo, y pégalo solo en el paso 4.
+Ese texto es un secreto, como una contraseña. No lo mandes por chat ni por correo, y pégalo solo en el paso 4. Después borra el Bloc de notas.
+
+**Una contraseña nueva para la pasarela.** En el SQL Editor, con su correo. La contraseña sale en el resultado: guárdala. Si lo ejecutas otra vez, vale la última.
+```sql
+with p as materialized (select encode(extensions.gen_random_bytes(12), 'hex') as clave)
+update auth.users u
+set encrypted_password = extensions.crypt(p.clave, extensions.gen_salt('bf', 10)), updated_at = now()
+from p
+where u.email = 'EL-CORREO-DE-LA-PASARELA' and u.id in (select user_id from erp.api_gateways)
+returning u.email, p.clave as contrasena_nueva;
+```
 
 ### 4. Cloudflare
-1. **Storage & Databases → KV → Create namespace.** Nombre: `minierp-export-session`.
-2. Dentro, **Add entry**: clave `refresh_token` y, como valor, lo que copiaste.
-3. En el proyecto de Pages, **Settings → Bindings → Add → KV namespace**. Nombre de la variable: `EXPORT_SESSION`. Elige el namespace anterior. Hazlo en **Production** y también
-   en **Preview** si quieres probar la vista previa.
-4. El cambio vale desde la siguiente publicación. Si la vista previa ya estaba hecha, **Deployments → Retry deployment**.
+Le damos a la web una cajita privada (se llama KV) donde guardar la sesión. En <https://dash.cloudflare.com>:
+
+1. **Storage & Databases → Workers KV → Create instance.** Nombre: `minierp-export-session`. En «Data location», deja **Standard**. Pulsa **Create**.
+2. Entra en ella, pestaña **KV Pairs**. En **Key**, `refresh_token`. En **Value**, el texto del Bloc de notas, sin comillas ni espacios. Pulsa **Add entry**.
+3. **Workers & Pages →** el proyecto **→ Settings → Bindings → Add → KV namespace**. En **Variable name**, `EXPORT_SESSION`, tal cual. Elige `minierp-export-session` y guarda. Hazlo en
+   **Production**, y también en **Preview** si quieres probar la vista previa.
+4. **Deployments →** la publicación de Production más reciente **→ ··· → Retry deployment**. El cambio no vale hasta que se publica otra vez.
 
 No hay que añadir más variables: la dirección de Supabase y la clave publicable ya están. La clave `service_role` **no** va aquí.
+
+### 5. La primera llamada
+1. Crea una clave (parte B) y cópiala.
+2. Abre la web en una ventana normal, sin entrar, y pulsa **Ctrl + Mayús + J**.
+3. Pega esto y pulsa Intro. Se abre una ventanita: pega ahí la clave. Solo se envía a la propia web y no queda escrita en la consola.
+```js
+(async () => {
+  const clave = prompt('Pega la clave merp_').trim()
+  const pide = async (p) => {
+    const t = Date.now()
+    const r = await fetch('/api/export/v1/' + p, { headers: { Authorization: 'Bearer ' + clave } })
+    const j = await r.json()
+    console.log(p.split('?')[0] || 'catalogo', '|', r.status, j.error ?? 'bien', '|', Date.now() - t, 'ms')
+    return j
+  }
+  if ((await pide('')).error) return
+  const empresas = (await pide('dim_empresa')).rows
+  for (const e of (await pide('dim_ejercicio')).rows) {
+    const c = await pide(`control?company_id=${e.empresa_id}&year=${e.ejercicio}`)
+    if (c.apuntes) console.log(empresas.find((x) => x.empresa_id === e.empresa_id)?.empresa, e.ejercicio, '|', c.apuntes.filas, 'apuntes, diferencia', c.apuntes.diferencia)
+  }
+})()
+```
+
+Bien: `200 bien` en cada línea y, por cada empresa demo, «diferencia 0». Si solo salen las tres primeras líneas, no hay ninguna empresa publicada como demo: entra con tu usuario, abre la empresa
+y pulsa **Publicar como demo**. Mientras lo sea, cualquier invitado la puede ver, pero no cambiar.
 
 ---
 

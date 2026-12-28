@@ -347,7 +347,7 @@ export default function CompanyView({ company: base, readOnly, canPublish, isOwn
         {work === null ? <Loading /> : (<Fragment key={`mes-${monthKey}`}>{/* v0.47.0 · al cerrar o reabrir un mes, las pantallas empiezan con la fecha nueva */}
         {section === 'tableros' && <Dashboard key={params[0] ?? 'resumen'} company={company} code={params[0] ?? 'resumen'} />}
         {section === 'home' && <Home company={company} readOnly={readOnly} mode={mode} onAuditor={() => setMode('auditor')} />}
-        {section === 'today' && <Today company={company} readOnly={readOnly} />}
+        {section === 'today' && <Today key={params[0] ?? 'hoy'} company={company} readOnly={readOnly} date={params[0]} />}
         {section === 'production_report' && <ProductionReport company={company} readOnly={readOnly} />}
         {section === 'work_calendar' && <WorkCalendar company={company} readOnly={readOnly} />}
         {section === 'workforce' && <Workforce company={company} readOnly={readOnly} />}
@@ -422,10 +422,10 @@ export default function CompanyView({ company: base, readOnly, canPublish, isOwn
         {section === 'withholdings' && <Withholdings company={company} />}
         {section === 'taxes' && <Taxes company={company} readOnly={readOnly} onChanged={onChanged} />}
         {section === 'together' && <Together key={params.join('/')} company={company} params={params} />}
-        {section === 'balance' && <FinancialStatements company={company} statement="balance" />}
-        {section === 'pyg' && <FinancialStatements company={company} statement="pyg" />}
-        {section === 'cashflow' && <CashFlow company={company} />}
-        {section === 'ratios' && <Ratios company={company} />}
+        {section === 'balance' && <FinancialStatements key={params.join('/')} company={company} statement="balance" params={params} />}
+        {section === 'pyg' && <FinancialStatements key={params.join('/')} company={company} statement="pyg" params={params} />}
+        {section === 'cashflow' && <CashFlow key={params.join('/')} company={company} params={params} />}
+        {section === 'ratios' && <Ratios key={params.join('/')} company={company} params={params} />}
         {section === 'horizontal' && <HorizontalAnalysis company={company} />}
         {section === 'memory' && <AnnualReport company={company} readOnly={readOnly} />}
         {section === 'reports' && <Reports company={company} params={params} />}

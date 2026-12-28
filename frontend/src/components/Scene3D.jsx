@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { ArrowRight, ChevronLeft, Expand, X } from 'lucide-react'
+import { ArrowRight, ChevronLeft, Expand, MessageCircleQuestion, X } from 'lucide-react'
 import { useI18n } from '../i18n'
 import { ICON } from '../icons'
+import { useAi } from '../aiContext'
 import { fill } from '../balance3d'
 import { companyPath, navigate } from '../router'
 import ErrorBox from './ErrorBox'
@@ -11,9 +12,11 @@ import '../scene3d.css'
 // v1.2.0 · LO COMÚN DE LOS INFORMES EN 3D (ADR 0113): la ventana a pantalla completa que lee el informe, los pasos y la ficha.
 //   load(): pide los datos al abrir (una promesa) · isEmpty(rows): no hay nada que enseñar
 //   join: { year, drafts }: el último paso ofrece «Ver los tres juntos» (v1.4.0, ADR 0115)
+//   about: { route, date, year }: «Pregúntale a tu empresa» cierra la maqueta y abre el chat con lo que se está mirando (v1.14.0, ADR 0126)
 //   children({ rows, clean, setClean, more }): la explicación, cuando hay datos; more = ese botón, para Steps3D
-export function Dialog3D({ company, load, title, isEmpty, onClose, join, children }) {
+export function Dialog3D({ company, load, title, isEmpty, onClose, join, about, children }) {
   const { t } = useI18n()
+  const { allowed, ask } = useAi()
   const box = useRef(null)
   const [rows, setRows] = useState(null)
   const [error, setError] = useState('')
@@ -37,6 +40,9 @@ export function Dialog3D({ company, load, title, isEmpty, onClose, join, childre
   return createPortal(
     <dialog ref={box} className={`b3d${clean ? ' limpia' : ''}`} aria-label={title} onCancel={cancel} onClose={leave}>
       <button type="button" className="b3d-cerrar" onClick={leave}><X {...ICON} /> <span>{t('b3d.close')}</span></button>
+      {allowed && about && rows && !isEmpty(rows) && (
+        <button type="button" className="b3d-preguntar" title={t('ask.tab')} onClick={() => { leave(); ask('ask', about) }}><MessageCircleQuestion {...ICON} /> <span>{t('ask.title')}</span></button>
+      )}
       {error ? <div className="b3d-aviso"><ErrorBox error={error} company={company} /></div>
         : !rows ? <p className="b3d-aviso">{t('b3d.loading')}</p>
           : isEmpty(rows) ? <div className="b3d-aviso"><h2>{t('b3d.empty')}</h2><p>{t('b3d.emptyText')}</p></div>

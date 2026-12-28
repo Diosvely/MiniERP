@@ -6,6 +6,7 @@ import { companyPath, navigate } from '../router'
 import { fill } from '../balance3d'
 import { applyOp, buildTable, canApply, figuresOf, isEmpty, moved, operations, story, verdict } from '../together'
 import { createTogetherScene } from '../scene3d/togetherScene'
+import { aboutOf } from '../askCompany'
 import { placeOf, useAmounts } from '../report3d'
 import { Card3D, Dialog3D, Steps3D } from './Scene3D'
 
@@ -18,7 +19,7 @@ const FOCUS = { result: ['res', 'prior', 'gain', 'loss'], money: ['tank', 'cash'
 export default function Together3D({ onClose, data, ...asked }) {
   const { t, language } = useI18n()
   return (
-    <Dialog3D company={asked.company} load={() => Promise.resolve(data)} title={t('t3d.title')} onClose={onClose} isEmpty={(rows) => isEmpty(figuresOf(rows))}>
+    <Dialog3D company={asked.company} about={aboutOf('together', asked)} load={() => Promise.resolve(data)} title={t('t3d.title')} onClose={onClose} isEmpty={(rows) => isEmpty(figuresOf(rows))}>
       {({ rows, ...p }) => <Stage key={language} {...p} data={rows} company={asked.company} place={placeOf(t, 'c3d.at', asked)} />}
     </Dialog3D>
   )

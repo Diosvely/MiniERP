@@ -11,7 +11,7 @@ import ErrorBox from './ErrorBox'
 import ReportActions from './ReportActions'
 import { downloadXlsx, fileName } from '../exportXlsx'
 import SimulationToggle, { SimulationBanner } from './SimulationToggle'
-import { simTitle } from '../reportPeriod'
+import { routePeriod, simTitle } from '../reportPeriod'
 import CashWaterfall from './CashWaterfall'
 
 const CashFlow3D = lazy(() => import('./CashFlow3D'))   // v1.3.0 · la maqueta pesa: solo se descarga al pulsar «Ver en 3D» (ADR 0114)
@@ -19,10 +19,11 @@ const CashFlow3D = lazy(() => import('./CashFlow3D'))   // v1.3.0 · la maqueta 
 // Estado de flujos de efectivo por los dos métodos (como el estado de flujos de un ERP)
 //   indirecto: el modelo normal del PGC (parte del resultado) · directo: cobros y pagos por su contrapartida (NIC 7)
 // Abajo, el cuadre del auditor: efectivo inicial + flujos = efectivo final, y directo = indirecto
-export default function CashFlow({ company }) {
+export default function CashFlow({ company, params }) {
   const { t, language } = useI18n()
   const [years, setYears] = useState([])
-  const [year, setYear] = useState(() => workYear(company))   // año de la fecha de trabajo
+  const [from] = useState(() => routePeriod(params))   // v1.14.0: cashflow/<año>/3d
+  const [year, setYear] = useState(() => from.year ?? workYear(company))   // año de la fecha de trabajo
   useAiTopic({ kind: 'analyst', year: Number(year) })   // v0.41.2: el Analista del panel de IA interpreta este ejercicio
   const [method, setMethod] = useState('indirect')
   const [hideZero, setHideZero] = useState(true)
@@ -32,7 +33,7 @@ export default function CashFlow({ company }) {
   const [open, setOpen] = useState({})           // línea → cuentas que la forman (drill-down)
   const [loading, setLoading] = useState(true)   // v0.88.0 · empieza cargando (antes lo ponía el efecto al montar)
   const [error, setError] = useState('')
-  const [in3d, setIn3d] = useState(false)
+  const [in3d, setIn3d] = useState(from.in3d)
 
   useEffect(() => {
     supabase.from('fiscal_years').select('year').eq('company_id', company.id).order('year')

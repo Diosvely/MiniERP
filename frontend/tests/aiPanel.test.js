@@ -1,19 +1,16 @@
 import { describe, expect, it } from 'vitest'
-import { MAX_MESSAGES, addMessage, defaultTab, panelTabs, sendsOnKey, updateMessage } from '../src/aiPanel'
+import { FIRST_TAB, MAX_MESSAGES, addMessage, panelTabs, sendsOnKey, updateMessage } from '../src/aiPanel'
 import es from '../src/i18n/es.js'
 import en from '../src/i18n/en.js'
 
 describe('panel de IA (v0.41.2)', () => {
-  it('pestañas: el Tutor si se puede escribir; el Analista siempre, listo solo si la pantalla le pasa su ejercicio', () => {
-    expect(panelTabs({ canWrite: true, topic: null })).toEqual([{ id: 'tutor', ready: true }, { id: 'analyst', ready: false }])
-    expect(panelTabs({ canWrite: true, topic: { kind: 'analyst', year: 2026 } })[1]).toEqual({ id: 'analyst', ready: true })
-    expect(panelTabs({ canWrite: false, topic: null }).map((x) => x.id)).toEqual(['analyst'])
-  })
-  it('pestaña al abrir: la pedida; si no, el Analista en el EFE / Ratios; si no, el Tutor', () => {
-    expect(defaultTab({ canWrite: true, topic: { kind: 'analyst', year: 2026 }, asked: 'tutor' })).toBe('tutor')
-    expect(defaultTab({ canWrite: true, topic: { kind: 'analyst', year: 2026 }, asked: null })).toBe('analyst')
-    expect(defaultTab({ canWrite: true, topic: null, asked: null })).toBe('tutor')
-    expect(defaultTab({ canWrite: false, topic: null, asked: null })).toBe('analyst')
+  it('pestañas: Pregunta la primera, siempre; el Tutor si se puede escribir; el Analista siempre, listo solo si la pantalla le pasa su ejercicio', () => {
+    expect(panelTabs({ canWrite: true, topic: null })).toEqual([{ id: 'ask', ready: true }, { id: 'tutor', ready: true }, { id: 'analyst', ready: false }])
+    expect(panelTabs({ canWrite: true, topic: { kind: 'analyst', year: 2026 } })[2]).toEqual({ id: 'analyst', ready: true })
+    expect(panelTabs({ canWrite: false, topic: null }).map((x) => x.id)).toEqual(['ask', 'analyst'])
+    // el Balance o Hoy también dicen qué ejercicio enseñan (v1.14.0), pero el Analista sigue siendo solo del EFE y los Ratios
+    expect(panelTabs({ canWrite: true, topic: { kind: 'screen', year: 2026 } })[2].ready).toBe(false)
+    expect(FIRST_TAB).toBe('ask')
   })
   it('la conversación guarda las últimas 20 preguntas y actualiza la respuesta de cada una', () => {
     let m = []

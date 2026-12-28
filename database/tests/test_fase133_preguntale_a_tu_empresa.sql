@@ -88,7 +88,9 @@ do $$ declare h uuid := public.e('hotel'); r jsonb; d date; q text; x numeric; b
   r := erp.chat_tool(h, 2026, 'saldo_cuenta', '{"cuenta":"572"}');
   assert (r->>'saldo')::numeric > 0 and r->>'lado' = 'deudor' and r->>'pantalla' like 'reports/mayor/572%/2026', r::text;
   r := erp.chat_tool(h, 2026, 'saldo_cuenta', '{"cuenta":"999"}');
-  assert (r->>'saldo')::numeric = 0 and r ? 'nota', 'sin movimientos, se dice: ' || r::text;
+  assert (r->>'saldo')::numeric = 0 and r->>'nota' ~ 'no existe', 'una cuenta que no existe, se dice: ' || r::text;
+  r := erp.chat_tool(h, 2026, 'saldo_cuenta', '{"cuenta":"430","fecha":"2026-01-01"}');
+  assert (r->>'saldo')::numeric = 0 and r->>'nota' ~ 'no tiene movimientos', 'y una sin movimientos, también: ' || r::text;
 
   foreach q in array array['balance', 'pyg'] loop
     r := erp.chat_tool(h, 2026, 'estado_financiero', jsonb_build_object('tipo', q));

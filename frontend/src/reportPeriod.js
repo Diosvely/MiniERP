@@ -35,6 +35,14 @@ export function monthNames(language) {
   })
 }
 
+// Lo que va detrás de un informe en la dirección (v1.14.0): <año> o <día>, y «3d» para abrir la maqueta → { year, date, in3d }
+export function routePeriod(params = []) {
+  const m = /^(\d{4})(?:-(\d{2})-(\d{2}))?$/.exec(params[0] ?? '')
+  if (!m) return { year: null, date: '', in3d: false }
+  const real = m[2] && Number(m[2]) >= 1 && Number(m[2]) <= 12 && Number(m[3]) >= 1 && Number(m[3]) <= daysIn(m[1], m[2])
+  return { year: Number(m[1]), date: real ? params[0] : '', in3d: params[1] === '3d' }
+}
+
 // Título de un informe en simulación: «SIMULACIÓN · Balance de situación» (Excel, impresión)
 export const simTitle = (title, sim, prefix) => (sim ? `${prefix} · ${title}` : title)
 

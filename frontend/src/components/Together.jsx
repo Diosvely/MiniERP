@@ -2,6 +2,7 @@ import { Suspense, lazy, useEffect, useState } from 'react'
 import { Box, Landmark, Scale, TrendingUp } from 'lucide-react'
 import { ICON } from '../icons'
 import { supabase } from '../supabase'
+import { useAiTopic } from '../aiContext'
 import { useI18n } from '../i18n'
 import { workYear } from '../workDate'
 import { companyPath } from '../router'
@@ -29,6 +30,7 @@ export default function Together({ company, params = [] }) {
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
   const { signed } = useAmounts()
+  useAiTopic({ kind: 'screen', year: Number(year) })
 
   useEffect(() => {
     supabase.from('fiscal_years').select('year').eq('company_id', company.id).order('year').then(({ data: list, error: e }) => {

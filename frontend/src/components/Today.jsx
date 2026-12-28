@@ -5,6 +5,8 @@ import { monthLabel } from '../costs'
 import { useNotice } from '../notice'
 import { companyPath } from '../router'
 import { supabase } from '../supabase'
+import { routePeriod } from '../reportPeriod'
+import { useAiTopic } from '../aiContext'
 import { canWriteIn, pctText, useRpc } from '../retailKit'
 import { addDay, metricName, qty } from '../daily'
 import { Confirm, Failure, Figure } from './Retail'
@@ -18,10 +20,10 @@ import Loading from './Loading'
 // calcula SQL (erp.daily_flash, erp.flash_cascade y erp.flash_margin_forecast, 0138). Es gestión: no crea asientos.
 const ICON = { red: '▲', amber: '◆', green: '●', none: '○' }
 
-export default function Today({ company, readOnly }) {
+export default function Today({ company, readOnly, date: asked }) {   // v1.14.0: today/<día>
   const { t } = useI18n()
   const [round, setRound] = useState(0)
-  const [date, setDate] = useState(null)
+  const [date, setDate] = useState(() => routePeriod([asked]).date || null)
   const { data, error, loaded } = useRpc('flash_status', { p_company: company.id }, [company.id, round])
   if (!loaded) return <Loading />
   if (error) return <Broken title={t('dd.title')} error={error} company={company} />
@@ -68,6 +70,7 @@ export function Label() {
 function Flash({ company, readOnly, date, engine, onDate }) {
   const { t, language } = useI18n()
   const [open, setOpen] = useState(null)
+  useAiTopic({ kind: 'screen', year: Number(date.slice(0, 4)), date })
   const flash = useRpc('daily_flash', { p_company: company.id, p_date: date }, [company.id, date])
   const margin = useRpc('flash_margin_forecast', { p_company: company.id, p_date: date }, [company.id, date])
   const cascade = useRpc('flash_cascade', { p_company: company.id, p_date: date }, [company.id, date])

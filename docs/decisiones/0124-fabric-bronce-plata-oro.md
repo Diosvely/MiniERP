@@ -26,7 +26,7 @@ se pueda quitar.
 - **Bronce no interpreta.** Guarda cada respuesta como llegó y escribe un manifiesto al final. Una carga sin manifiesto se quedó a medias, y plata no la mira.
 - **De los apuntes, solo lo nuevo.** Desde la última marca menos 10 minutos. La marca la mueve plata, y solo cuando cuadra: si algo falla, la siguiente carga repite el tramo.
 - **Primero se une y después se borra.** Lo borrado no aparece en «lo nuevo»: la API lo da aparte.
-- **Se cuadra con el origen.** Número de apuntes, debe, haber, filas y, a cada fin de mes, activo, patrimonio neto y pasivo, y resultado, sumados aquí desde las hojas. Son 43 comprobaciones por año.
+- **Se cuadra con el origen.** Número de apuntes, debe, haber, filas y, a cada fin de mes, activo, patrimonio neto y pasivo, y resultado, sumados aquí desde las hojas. Son 43 comprobaciones por año. Desde la v1.14.0 se compara también cada mes, cada línea de los flujos de efectivo y cada saldo con la suma de sus apuntes.
 - **Dinero con decimales exactos,** de principio a fin. Nunca en coma flotante.
 - **Oro revisa las relaciones.** Ninguna clave repetida y ningún hecho sin su dimensión.
 

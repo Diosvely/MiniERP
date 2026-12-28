@@ -2,6 +2,7 @@ import { Fragment, Suspense, lazy, useEffect, useState } from 'react'
 import { Box } from 'lucide-react'
 import { ICON } from '../icons'
 import { supabase } from '../supabase'
+import { useAiTopic } from '../aiContext'
 import { useI18n } from '../i18n'
 import { workDate, workYear } from '../workDate'
 import { money } from '../format'
@@ -12,7 +13,7 @@ import { downloadXlsx, fileName } from '../exportXlsx'
 import DateField from './DateField'
 import MonthPicker from './MonthPicker'
 import SimulationToggle, { SimulationBanner } from './SimulationToggle'
-import { moveToYear, reportBase, simTitle } from '../reportPeriod'
+import { moveToYear, reportBase, routePeriod, simTitle } from '../reportPeriod'
 import { accountSubLine, anomalyByAccount, anomalyCounts } from '../anomalies'
 import { balanceKeys, bigDeviation, effect, extremes, margins, resultBridge, salesShares, structure } from '../statementStory'
 import { waterfall } from '../chart'
@@ -49,11 +50,14 @@ const Income3D = lazy(() => import('./Income3D'))   // v1.2.0
 // sigue sin compensar: la columna compensada solo enseña cuánto engañaría.
 // v0.64.2 · BALANCE DE APERTURA (ADR 0075): «Comparar con» la apertura del ejercicio (solo el asiento de apertura,
 // erp.fs_opening): hoy · apertura · variación del año · %, y el cierre del año anterior para ver que la apertura cuadra.
-export default function FinancialStatements({ company, statement }) {
+// v1.14.0 · la dirección puede llevar el año o el día y «3d»: balance/2026-06-30/3d (los enlaces del chat, ADR 0126)
+export default function FinancialStatements({ company, statement, params }) {
   const { t, language } = useI18n()
   const [years, setYears] = useState([])
-  const [year, setYear] = useState(() => workYear(company))   // año de la fecha de trabajo
-  const [toDate, setToDate] = useState('')
+  const [from] = useState(() => routePeriod(params))
+  const [year, setYear] = useState(() => from.year ?? workYear(company))   // año de la fecha de trabajo
+  const [toDate, setToDate] = useState(from.date)
+  useAiTopic({ kind: 'screen', year: Number(year), ...(toDate ? { date: toDate } : {}) })
   const [hideZero, setHideZero] = useState(true)
   const [sim, setSim] = useState(false)          // simulación: incluir los asientos en edición
   const [rows, setRows] = useState([])
@@ -66,7 +70,7 @@ export default function FinancialStatements({ company, statement }) {
   const comp = statement === 'balance' && compare === 'comp'
   const opening = statement === 'balance' && compare === 'opening'   // v0.64.2
   const [ratios, setRatios] = useState([])
-  const [in3d, setIn3d] = useState(false)   // v1.1.0: el mismo informe explicado en 3D (ADR 0112 y 0113)
+  const [in3d, setIn3d] = useState(from.in3d)   // v1.1.0: el mismo informe explicado en 3D (ADR 0112 y 0113)
   const chooseModel = (code) => { setChosen(code); saveModel(code) }
 
   useEffect(() => {

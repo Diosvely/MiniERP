@@ -6,6 +6,7 @@ import { fill } from '../balance3d'
 import { DEND, IEND, PIPES, buildCash, levelOf, operations, play, range, story } from '../cash3d'
 import { stopOf } from '../pyg3d'
 import { createCashScene } from '../scene3d/cashScene'
+import { aboutOf } from '../askCompany'
 import { ask, officialName, placeOf, useAmounts } from '../report3d'
 import { Card3D, Dialog3D, Steps3D } from './Scene3D'
 
@@ -17,7 +18,7 @@ export default function CashFlow3D({ onClose, method, ...asked }) {
   const load = () => Promise.all([ask('cash_flow_check', args), ...['direct', 'indirect'].map((m) => ask('cash_flow_statement', { ...args, p_method: m }))])
     .then(([check, direct, indirect]) => ({ check, direct, indirect }))
   return (
-    <Dialog3D company={asked.company} join={asked} load={load} title={t('c3d.title')} onClose={onClose} isEmpty={(data) => buildCash(data).empty}>
+    <Dialog3D company={asked.company} about={aboutOf('cashflow', asked)} join={asked} load={load} title={t('c3d.title')} onClose={onClose} isEmpty={(data) => buildCash(data).empty}>
       {({ rows: data, ...p }) => <Stage key={language} {...p} data={data} method={method} place={placeOf(t, 'c3d.at', asked)} />}
     </Dialog3D>
   )

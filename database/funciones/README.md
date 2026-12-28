@@ -1,6 +1,6 @@
 # Funciones del esquema erp (versión vigente)
 
-Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0150`.
+Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0151`.
 No se edita a mano: el código fuente son las migraciones. Esto es para **estudiar** cada función en su forma
 actual sin rastrear sus redefiniciones.
 
@@ -9,7 +9,7 @@ actual sin rastrear sus redefiniciones.
 - **Tipo:** *invoker* (se ejecuta con los permisos de quien llama: manda la RLS), *security definer* (con los del
   dueño: comprueba ella misma los permisos) o *trigger*.
 
-969 funciones.
+970 funciones.
 
 | Función | Versiones | Vigente en | Tipo |
 |---|---|---|---|
@@ -205,6 +205,7 @@ actual sin rastrear sus redefiniciones.
 | [`cf_line_accounts`](cf_line_accounts.sql) | 2 | 0074_report_simulation | security definer |
 | [`cf_line_flows`](cf_line_flows.sql) | 6 | 0103_treasury_accounts_transfers_advances | security definer |
 | [`charge_virtual_card`](charge_virtual_card.sql) | 1 | 0144_hotel_allotments_virtual_card | security definer |
+| [`chat_tool`](chat_tool.sql) | 1 | 0151_ask_your_company | security definer |
 | [`check_advance_line`](check_advance_line.sql) | 2 | 0105_bank_reconciliation | invoker |
 | [`check_payment_applications`](check_payment_applications.sql) | 2 | 0130_foreign_currency | invoker |
 | [`check_statement_period`](check_statement_period.sql) | 1 | 0105_bank_reconciliation | security definer |
@@ -378,7 +379,7 @@ actual sin rastrear sus redefiniciones.
 | [`export_authorize`](export_authorize.sql) | 1 | 0148_public_export_api | security definer |
 | [`export_catalog`](export_catalog.sql) | 1 | 0148_public_export_api | security definer |
 | [`export_cleanup`](export_cleanup.sql) | 1 | 0148_public_export_api | security definer |
-| [`export_control`](export_control.sql) | 2 | 0150_export_month_balances | security definer |
+| [`export_control`](export_control.sql) | 3 | 0151_ask_your_company | security definer |
 | [`export_cursor`](export_cursor.sql) | 1 | 0148_public_export_api | invoker |
 | [`export_cursor_read`](export_cursor_read.sql) | 1 | 0148_public_export_api | invoker |
 | [`export_key_create`](export_key_create.sql) | 1 | 0148_public_export_api | invoker |

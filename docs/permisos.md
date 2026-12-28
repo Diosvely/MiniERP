@@ -2,7 +2,7 @@
 
 > **Generado desde la prueba** (`database/tests/test_fase79_permissions_matrix.sql`) con
 > `node scripts/generar-permisos.mjs`. No se edita a mano: si cambia un permiso, cambia la prueba y se vuelve a generar.
-> Versión v0.58.0 · 360 intentos, cada uno deshecho al terminar.
+> Versión v0.58.0 · 374 intentos, cada uno deshecho al terminar.
 
 ## Las dos reglas
 
@@ -58,6 +58,7 @@ ningún rol.
 | IA | Analista: datos para la IA | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✗ | ✓ |
 | IA | Analista: gastar una consulta | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✗ | ✓ |
 | IA | Tutor: datos para la IA | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✗ | ✓ |
+| IA | Pregunta: consultar los datos | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✗ | ✓ |
 
 ## Fuera de una empresa
 
@@ -84,7 +85,7 @@ Solo lee el esquema `bi`, que enseña las empresas demo.
 - **Fase 79 (esta matriz):** cada actor intenta cada acción y la prueba exige el resultado de `public.esperado`.
 - **Fase 80 (la guardiana):** tres atacantes (un registrado sin acceso, un invitado y el propietario de la aplicación)
   llaman a **todas** las funciones del ERP que puede ejecutar una sesión con los identificadores de las empresas de otro
-  usuario (699 funciones; 4035 llamadas, contando las de control). Hay fuga si cambia algo de esas
+  usuario (700 funciones; 4042 llamadas, contando las de control). Hay fuga si cambia algo de esas
   empresas, si enseña un identificador suyo que no se le dio o si responde con datos distintos de los que daría ante
   identificadores que no existen. Como control, la víctima hace las mismas llamadas y ve o cambia lo suyo. Una función
   nueva entra sola en la prueba.

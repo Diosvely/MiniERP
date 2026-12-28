@@ -189,7 +189,7 @@ Siempre `{"error": "código"}`. Lo que pasó por dentro se queda en el registro 
    - `fact_apuntes`: quita todas las filas con ese `asiento_id` (viene en `record_id`).
    - `empresa`: quita todo lo de esa empresa. Si sigue en `dim_empresa`, es que volvió a publicarse: haz con ella una carga completa.
 5. **Una empresa que no tenías** necesita una carga completa: sus asientos son anteriores a tu marca.
-6. **Comprueba** con `/control`: el número de apuntes, el debe y el haber tienen que ser los tuyos.
+6. **Comprueba** con `/control`: el número de apuntes, el debe y el haber tienen que ser los tuyos. Si no cuadra, `apuntes_mes` dice en qué mes está la diferencia, y `flujos`, en qué línea del flujo de efectivo.
 7. Si todo cuadra, guarda la marca nueva. Si no, no la guardes y la próxima carga repetirá el tramo.
 
 Los borrados se guardan **400 días**. Con una marca más antigua, la API contesta `bad_params` y toca una carga completa.

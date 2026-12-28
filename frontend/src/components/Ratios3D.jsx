@@ -6,6 +6,7 @@ import { fill } from '../balance3d'
 import { ratioParts, ratioReading, ratioText, ratioZone } from '../ratioCards'
 import { GROUPS, applyOp, boards, canApply, changes, count, figuresOf, isEmpty, lanes, operations, recompute, story, toneOf } from '../ratios3d'
 import { createRatiosScene } from '../scene3d/ratiosScene'
+import { aboutOf } from '../askCompany'
 import { placeOf, useAmounts } from '../report3d'
 import { Card3D, Dialog3D, Steps3D } from './Scene3D'
 
@@ -17,7 +18,7 @@ const TAGS = { liquidity: ['CASH', 'QR', 'CR', 'WC'], solvency: ['SOLV', 'AUT', 
 export default function Ratios3D({ onClose, data, ...asked }) {
   const { t, language } = useI18n()
   return (
-    <Dialog3D company={asked.company} load={() => Promise.resolve(data)} title={t('r3d.title')} onClose={onClose} isEmpty={(rows) => isEmpty(figuresOf(rows))}>
+    <Dialog3D company={asked.company} about={aboutOf('ratios', asked)} load={() => Promise.resolve(data)} title={t('r3d.title')} onClose={onClose} isEmpty={(rows) => isEmpty(figuresOf(rows))}>
       {({ rows, ...p }) => <Stage key={language} {...p} rows={rows} year={Number(asked.year)} place={placeOf(t, 'c3d.at', asked)} />}
     </Dialog3D>
   )

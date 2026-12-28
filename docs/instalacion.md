@@ -41,7 +41,8 @@ Para probar MiniERP no hace falta instalar nada: está la [demo](https://minierp
    - en *Settings → Bindings*, añade un binding de **Workers AI** llamado `AI`, tanto en **Production** como en
      **Preview**;
    - las funciones de `/api` usan las mismas variables `VITE_SUPABASE_URL` y `VITE_SUPABASE_KEY` del paso 6, y
-     `AI_MODEL` / `TUTOR_MODEL` son opcionales, para probar otro modelo;
+     `AI_MODEL` / `TUTOR_MODEL` / `CHAT_MODEL` son opcionales, para probar otro modelo (el del chat tiene que saber usar
+     herramientas);
    - vuelve a desplegar, porque los bindings solo se aplican a los despliegues nuevos;
    - el plan gratuito incluye 10.000 *neuronas* al día.
 8. **CAPTCHA** (opcional, recomendado si la web es pública). **En este orden**:

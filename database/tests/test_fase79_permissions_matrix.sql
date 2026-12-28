@@ -77,7 +77,7 @@ begin
       r := substr(sqlerrm, 7); d := null;
     -- mensajes de permiso del ERP: «Not allowed», «No permission…», «Only the company admin…», «not found (or no
     -- permission)», «Guest visitors can only…», «The AI is not enabled for you…», y los de PostgreSQL (RLS, privilegios)
-    elsif sqlerrm ~* '(not allowed|permission denied|row-level security|no permission|only the (company admin|application owner|owner)|only .* can |guest visitors|not enabled for you|access denied|not a member)' then
+    elsif sqlerrm ~* '(not allowed|permission denied|row-level security|no permission|only the (company admin|application owner|owner)|only .* can |guest visitors|not enabled for you|chat_denied|access denied|not a member)' then
       r := 'no'; d := left(sqlerrm, 160);
     else
       r := 'sí·regla'; d := left(sqlerrm, 160);
@@ -166,7 +166,8 @@ insert into public.acciones values
  (52, 'Accesos',    'borrar la empresa',                  'select erp.delete_company(%1$L)', false),
  (60, 'IA',         'Analista: datos para la IA',         'select count(*) from (select erp.ai_context(%1$L, 2026) as v) x where v is not null and v::text not in (''{}'', ''null'', ''[]'')', true),
  (61, 'IA',         'Analista: gastar una consulta',      'select erp.ai_consume(%1$L)', false),
- (62, 'IA',         'Tutor: datos para la IA',            'select count(*) from (select erp.entry_tutor_context(%1$L) as v) x where v is not null and v::text not in (''{}'', ''null'', ''[]'')', true);
+ (62, 'IA',         'Tutor: datos para la IA',            'select count(*) from (select erp.entry_tutor_context(%1$L) as v) x where v is not null and v::text not in (''{}'', ''null'', ''[]'')', true),
+ (63, 'IA',         'Pregunta: consultar los datos',      'select erp.chat_tool(%1$L, 2026, ''contexto'')', false);
 
 -- ---------- Medir ----------
 --   actor, rol de PostgreSQL, usuario, anónimo, empresas que prueba

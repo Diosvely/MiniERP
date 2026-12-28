@@ -5,6 +5,7 @@ import SimulationToggle, { SimulationBanner } from './SimulationToggle'
 import { supabase } from '../supabase'
 import { useI18n } from '../i18n'
 import { workYear } from '../workDate'
+import { routePeriod } from '../reportPeriod'
 import { money } from '../format'
 import { AskAnalyst } from './AiPanel'
 import { useAiTopic } from '../aiContext'
@@ -25,15 +26,16 @@ const Ratios3D = lazy(() => import('./Ratios3D'))   // la maqueta pesa: solo se 
 // componentes, la operación y el resultado); al pulsar «Más», lo de siempre (qué significa y su evolución).
 const GROUPS = ['liquidity', 'solvency', 'profitability', 'activity', 'cash']
 
-export default function Ratios({ company }) {
+export default function Ratios({ company, params }) {
   const { t, language } = useI18n()
   const [years, setYears] = useState([])
-  const [year, setYear] = useState(() => workYear(company))   // año de la fecha de trabajo
+  const [from] = useState(() => routePeriod(params))   // v1.14.0: ratios/<año>/3d
+  const [year, setYear] = useState(() => from.year ?? workYear(company))   // año de la fecha de trabajo
   useAiTopic({ kind: 'analyst', year: Number(year) })   // v0.41.2: el Analista del panel de IA interpreta este ejercicio
   const [rows, setRows] = useState([])
   const [sim, setSim] = useState(false)          // v0.51.0 · simulación: incluir los asientos en edición (ADR 0051)
   const [open, setOpen] = useState({})
-  const [in3d, setIn3d] = useState(false)        // v1.5.0 · explicados con bloques (ADR 0116)
+  const [in3d, setIn3d] = useState(from.in3d)        // v1.5.0 · explicados con bloques (ADR 0116)
   const [loading, setLoading] = useState(true)   // v0.88.0 · empieza cargando (antes lo ponía el efecto al montar)
   const [error, setError] = useState('')
   // Evolución de todos los ejercicios: se pide la primera vez que se despliega un ratio ({ año: { código: valor } })
@@ -114,7 +116,7 @@ export default function Ratios({ company }) {
             </div>
           )}
         </div>
-        {in3d && (
+        {in3d && !loading && (
           <Suspense fallback={<p className="ayuda" role="status">{t('b3d.loading')}</p>}>
             <Ratios3D company={company} year={year} drafts={sim} data={cards} onClose={() => setIn3d(false)} />
           </Suspense>

@@ -4,6 +4,7 @@ import { useI18n } from '../i18n'
 import { ICON } from '../icons'
 import { CASH, MASSES, RESULT, amountsOf, applyOp, buildModel, canApply, fill, labelGroups, leafKey, operations, story } from '../balance3d'
 import { createBalanceScene } from '../scene3d/balanceScene'
+import { aboutOf } from '../askCompany'
 import { loadStatement, officialName, placeOf, useAmounts } from '../report3d'
 import { Card3D, Dialog3D, Steps3D } from './Scene3D'
 
@@ -13,7 +14,7 @@ import { Card3D, Dialog3D, Steps3D } from './Scene3D'
 export default function Balance3D({ onClose, ...asked }) {
   const { t, language } = useI18n()
   return (
-    <Dialog3D company={asked.company} join={asked} load={loadStatement('balance', asked)} title={t('b3d.title')} onClose={onClose}
+    <Dialog3D company={asked.company} about={aboutOf('balance', asked)} join={asked} load={loadStatement('balance', asked)} title={t('b3d.title')} onClose={onClose}
               isEmpty={(rows) => Object.keys(amountsOf(rows)).length === 0}>
       {(p) => <Stage key={language} {...p} place={placeOf(t, 'b3d.at', asked)} />}
     </Dialog3D>

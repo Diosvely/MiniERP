@@ -2,6 +2,25 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [1.14.0] - 2026-12-28
+### Añadido
+- **Pregúntale a tu empresa:** una pestaña nueva, «Pregunta», en el panel de IA (ADR 0126). Escribes una pregunta y la respuesta sale de las cuentas de la empresa.
+  - **La IA explica, el ERP calcula.** El modelo no ve la contabilidad: pide lo que necesita con siete consultas de solo lectura, las mismas funciones que usan las pantallas.
+  - Mientras contesta se ve qué está consultando. Debajo, **las fuentes con el enlace a cada pantalla** y tres preguntas para seguir.
+  - **No crea ni cambia nada, y la conversación no se guarda.** Una pregunta gasta una consulta de la cuota diaria; si el modelo falla, se devuelve.
+  - Botón «Pregúntale a tu empresa» en las cinco maquetas 3D, y preguntas de ejemplo según la pantalla.
+- Los informes se pueden enlazar con su año o su día y con la maqueta abierta: `balance/2026-06-30/3d`, `ratios/2026/3d`, `today/2026-07-15`.
+- Batería de 22 preguntas con nota (`docs/ia/preguntas-chat.md` y `scripts/evaluar-chat.mjs`).
+- Migración `0151_ask_your_company.sql` y fase 133. Pruebas: `tests/chat.test.js`, `tests/askCompany.test.js` y `tests/evaluarChat.test.js`.
+
+### Cambiado
+- El botón «IA» abre siempre en «Pregunta». El Analista se abre con su pestaña o con el botón de Ratios y Flujos de efectivo.
+- **Fabric:** bronce no guarda una respuesta que no diga que los datos son ficticios, y plata lo apunta en la tabla `carga` (AF-157).
+- **API de exportación:** los totales de control traen también los apuntes mes a mes y cada línea de los flujos de efectivo. Plata los compara, y además cada saldo con la suma de sus apuntes (AF-158).
+
+### Corregido
+- ADR 0123 y guía de Power BI: el acceso directo a la base se quita en la v1.13.2, no en la v1.13.0 (AF-159).
+
 ## [1.13.1] - 2026-12-27
 ### Añadido
 - **Informe de Power BI del hotel, que lee de Microsoft Fabric** (carpeta `powerbi/`, ADR 0125): Resumen, Pérdidas y ganancias, Balance, Ratios y Cuadre.

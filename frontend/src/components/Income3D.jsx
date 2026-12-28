@@ -5,6 +5,7 @@ import { ICON } from '../icons'
 import { fill } from '../balance3d'
 import { END, amountsOf, buildModel, knobs, per100, simulate, stopOf, story, subtotal } from '../pyg3d'
 import { createIncomeScene } from '../scene3d/incomeScene'
+import { aboutOf } from '../askCompany'
 import { loadStatement, officialName, placeOf, useAmounts } from '../report3d'
 import { Card3D, Dialog3D, Steps3D } from './Scene3D'
 
@@ -13,7 +14,7 @@ import { Card3D, Dialog3D, Steps3D } from './Scene3D'
 export default function Income3D({ onClose, ...asked }) {
   const { t, language } = useI18n()
   return (
-    <Dialog3D company={asked.company} join={asked} load={loadStatement('pyg', asked)} title={t('p3d.title')} onClose={onClose}
+    <Dialog3D company={asked.company} about={aboutOf('pyg', asked)} join={asked} load={loadStatement('pyg', asked)} title={t('p3d.title')} onClose={onClose}
               isEmpty={(rows) => Object.keys(amountsOf(rows)).length === 0}>
       {(p) => <Stage key={language} {...p} place={placeOf(t, 'p3d.at', asked)} months={asked.toDate ? Number(asked.toDate.slice(5, 7)) : 12} />}
     </Dialog3D>

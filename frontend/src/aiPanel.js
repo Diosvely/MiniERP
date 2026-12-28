@@ -1,22 +1,17 @@
 // PANEL DE IA (v0.41.2): un botón abajo a la derecha abre un panel lateral con las IA de la app, como el chat de una
 // web. Va aparte, sin React, para probarlo (tests/aiPanel.test.js).
 
-// Pestañas del panel: el Tutor de asientos (en cualquier pantalla, si se puede escribir) y el Analista (solo cuando
-// la pantalla abierta le pasa su ejercicio: el EFE y los Ratios)
+// Pestañas del panel: Pregunta (v1.14.0, siempre y la primera), el Tutor de asientos (en cualquier pantalla, si se puede
+// escribir) y el Analista (solo cuando la pantalla abierta le pasa su ejercicio: el EFE y los Ratios)
 export function panelTabs({ canWrite, topic }) {
-  const tabs = []
+  const tabs = ['ask']
   if (canWrite) tabs.push('tutor')
   tabs.push('analyst')
-  return tabs.map((id) => ({ id, ready: id === 'tutor' || topic?.kind === 'analyst' }))
+  return tabs.map((id) => ({ id, ready: id !== 'analyst' || topic?.kind === 'analyst' }))
 }
 
-// La pestaña que se abre: la que pide la pantalla (botón «Interpretar con el Analista»), o el Analista si la pantalla
-// lo tiene, o el Tutor
-export function defaultTab({ canWrite, topic, asked }) {
-  if (asked) return asked
-  if (topic?.kind === 'analyst') return 'analyst'
-  return canWrite ? 'tutor' : 'analyst'
-}
+// La que abre el botón «IA». Una pantalla puede pedir otra (botón «Interpretar con el Analista»)
+export const FIRST_TAB = 'ask'
 
 // Conversación del Tutor: se guardan las últimas 20 preguntas (solo en esta pestaña del navegador, nunca en la base
 // de datos: lo que escribes puede llevar nombres de terceros)

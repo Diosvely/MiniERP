@@ -82,6 +82,7 @@ Los cuadernos se paran con una frase que dice qué pasa. Plata y oro no se cambi
 | `503 gateway_unavailable` | La sesión de la pasarela se anuló: [guía de la API](../api/GUIA.md), parte A, pasos 3 y 4 |
 | `No hay ninguna empresa publicada como demo` | Abre el hotel en el Mini ERP y pulsa **Publicar como demo** |
 | `NO CUADRA` | Vuelve a ejecutar `01_bronce` y `02_plata`. Si se repite, cambia en `01_bronce` `COMPLETA = False` por `COMPLETA = True`, ejecútalo y vuelve a dejarlo como estaba |
+| `Los totales de control son de una versión anterior` | Falta la migración 0151 en Supabase. Ejecútala y vuelve a empezar por `01_bronce` |
 | `Esta carga trae solo lo nuevo y no sigue a la que hay en plata` | Ejecuta otra vez `01_bronce` y después `02_plata` |
 | `Plata no está lista` | `02_plata` no terminó: ejecútalo antes |
 
@@ -98,6 +99,6 @@ CLAVE = notebookutils.credentials.getSecret("https://TU-ALMACEN.vault.azure.net/
 
 - `Files/bronce/<carga>/`: las respuestas tal como llegaron y un `manifiesto.json`. Sirve para volver a mirar qué se descargó un día. Las cargas antiguas se pueden borrar; deja la última.
 - `Files/control/marca.json`: hasta dónde llegó la última carga que cuadró.
-- `Tables/plata` y `Tables/oro`: las 13 tablas y una más, `carga`, con el resumen de la comprobación.
+- `Tables/plata` y `Tables/oro`: las 13 tablas y una más, `carga`, con el resumen de la comprobación y la marca `datos_ficticios`. Si la API no dice que los datos son ficticios, bronce no guarda nada (v1.14.0).
 
 Lo siguiente: [abrir el informe de Power BI que lee estas tablas](GUIA-INFORME.md).

@@ -1,5 +1,5 @@
 -- =====================================================================
--- DIAGNÓSTICO DE SUPABASE · migraciones 0001 … 0150 (GENERADO por scripts/generar-diagnostico.sh: no editar)
+-- DIAGNÓSTICO DE SUPABASE · migraciones 0001 … 0151 (GENERADO por scripts/generar-diagnostico.sh: no editar)
 -- ---------------------------------------------------------------------
 -- Pégalo en el SQL Editor de Supabase y pulsa Run. SOLO LEE: no cambia nada.
 -- Devuelve una fila por cada diferencia con el repositorio. Ninguna fila («No rows returned») = todo al día.
@@ -201,6 +201,7 @@ f(sig, hash) as (values
   ('erp.cf_line_accounts(uuid,integer,text,text,boolean)', '3414ed265b4ee9feab2c0346bdf7cfb0'),
   ('erp.cf_line_flows(uuid,integer)', '0dff8b40bd3e9c9834f2c3e087d52f78'),
   ('erp.charge_virtual_card(uuid,date,numeric,text)', '145d6e3c3f4fafa861cf4bfd3a32b072'),
+  ('erp.chat_tool(uuid,integer,text,jsonb)', '30501c2034ca1923ecb2ed67544328c4'),
   ('erp.check_advance_line(uuid,text,uuid,uuid,text,text,numeric,integer)', '4bc082904b66c5de90c9574ede86f7cd'),
   ('erp.check_payment_applications(uuid,uuid,text,jsonb)', 'ccad3e1afb5214a73cb415abd38588ba'),
   ('erp.check_statement_period(uuid,date,date)', '2e0ea2719953a42ec027d826459a9704'),
@@ -374,7 +375,7 @@ f(sig, hash) as (values
   ('erp.export_authorize(text,text,text,uuid)', '2857cde84516a6f8daec6866d2a37192'),
   ('erp.export_catalog(text)', '651ef19078230d81f46766a4629f2dd2'),
   ('erp.export_cleanup()', 'b351771df0ff9a5d31b3c06dd53c49d8'),
-  ('erp.export_control(text,uuid,integer)', '6d6b545cfbf9fc0559ab9586e7edb634'),
+  ('erp.export_control(text,uuid,integer)', '69b7e4a3a510cb35966a35b132d4c8b3'),
   ('erp.export_cursor(text,jsonb)', '3da8c13d465007a36041c171d66bc4a7'),
   ('erp.export_cursor_read(text,text)', 'd453315005dd8349b7a43a31f052c6cf'),
   ('erp.export_key_create(text,text[],uuid[],integer)', '397051259e13783316bb8f8706914f81'),
@@ -1862,6 +1863,7 @@ fg(sig, rol) as (values
   ('erp.cash_moves_at(uuid,integer,date[])', 'authenticated'),
   ('erp.cf_line_accounts(uuid,integer,text,text,boolean)', 'authenticated'),
   ('erp.charge_virtual_card(uuid,date,numeric,text)', 'authenticated'),
+  ('erp.chat_tool(uuid,integer,text,jsonb)', 'authenticated'),
   ('erp.check_advance_line(uuid,text,uuid,uuid,text,text,numeric,integer)', 'authenticated'),
   ('erp.check_payment_applications(uuid,uuid,text,jsonb)', 'authenticated'),
   ('erp.check_tax_account(uuid,uuid,text,text)', 'authenticated'),

@@ -2414,6 +2414,14 @@ portada; el glosario, el README y once ADR.
   y si van dos seguidos, uno hacia cada lado. La regla está en `flowLabels` (nomina.js), con su prueba.
 - **Lo aprendido:** un umbral en % no basta en el móvil: 9 % de una barra de 340 px son 30 px, menos que «574,41».
 
+## 2026-12-28 · v1.14.0 · Pregúntale a tu empresa
+- **Por qué:** el Tutor propone y el Analista comenta, pero no se podía preguntar con palabras propias y recibir la cifra de la propia empresa.
+- **Qué se hizo:** la migración 0151 (una sola función de lectura con siete consultas), la función de Cloudflare que conversa, la pestaña «Pregunta» y la batería de 22 preguntas (ADR 0126). Antes, las
+  correcciones de Control AF-157, AF-158 y AF-159.
+- **Lo aprendido:** para que un modelo no invente cifras no basta con pedírselo: hay que no dejarle otra forma de conseguirlas. Lo de «solo lectura» tampoco se le pide, lo garantiza la base. Una herramienta tiene que
+  explicar también sus ceros: tras el cierre, las ventas de un año están a cero, y sin esa nota la respuesta sería «no has vendido nada». Y reutilizar una función de pantalla no siempre vale: la lista de
+  asientos calcula todo antes de filtrar, y con 43.000 asientos tardaba casi 4 segundos.
+
 ## 2026-12-27 · v1.13.1 · El informe del hotel lee de Fabric
 - **Por qué:** oro estaba publicado y nadie lo leía. El diseño contaba con cambiar el origen de un informe que ya existía, pero los que hay leen de un Excel: Diosvely eligió hacer uno nuevo.
 - **Qué se hizo:** un informe de cinco páginas en formato de texto, una guía y 10 pruebas (ADR 0125).

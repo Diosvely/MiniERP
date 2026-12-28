@@ -1,0 +1,229 @@
+// «Pregúntale a tu empresa» (v1.14.0, ADR 0126): la función de Cloudflare, sus herramientas y el proveedor
+import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
+import { onRequest, readRequest, answerFilter, MAX_ROUNDS } from '../functions/api/chat.js'
+import { TOOLS, findTool, pickYear, readArgs } from '../functions/_shared/chatTools.js'
+import { isScreen, openScreen, SCREEN_NAMES } from '../functions/_shared/chatScreens.js'
+import { runTurn } from '../functions/_shared/providers/workersAi.js'
+
+const UUID = '11111111-2222-4333-8444-555555555555'
+const SECRET = '¿cuánto tengo en el banco de Güímar?'
+const question = (over = {}) => ({ company_id: UUID, year: 2026, language: 'es', messages: [{ role: 'user', content: SECRET }], ...over })
+const post = (body, headers = { Authorization: 'Bearer t' }) => new Request('https://x/api/chat', { method: 'POST', headers, body: typeof body === 'string' ? body : JSON.stringify(body) })
+
+// El modelo de mentira: cada turno, una respuesta. { text } o { call: [nombre, datos] }
+const sse = (chunks) => new ReadableStream({
+  start(c) { const e = new TextEncoder(); chunks.forEach((x) => c.enqueue(e.encode(`data: ${JSON.stringify(x)}\n\n`))); c.enqueue(e.encode('data: [DONE]\n\n')); c.close() },
+})
+const say = (text) => sse(text.match(/[\s\S]{1,7}/g).map((content) => ({ choices: [{ delta: { content } }] })))
+const call = (...list) => sse(list.map(([name, args], index) => ({ choices: [{ delta: { tool_calls: [{ index, id: `c${index}`, function: { name, arguments: JSON.stringify(args) } }] } }] })))
+const model = (...turns) => { const run = vi.fn(async () => { const t = turns.shift(); if (t instanceof Error) throw t; return typeof t === 'function' ? t() : t }); return { AI: { run }, VITE_SUPABASE_URL: 'https://x.supabase.co', VITE_SUPABASE_KEY: 'pub' } }
+
+// Supabase de mentira
+const CONTEXT = { empresa: 'Hotel (ficticio)', impuesto: 'IGIC', ejercicio: 2026, dia_flash: '2026-07-15', ejercicios: [{ ejercicio: 2025, desde: '2025-01-01', hasta: '2025-12-31' }, { ejercicio: 2026, desde: '2026-01-01', hasta: '2026-12-31' }] }
+const BALANCE = { cuenta: '572', saldo: 1636998.9, lado: 'deudor', fuente: 'Sumas y saldos, cuenta 572, 2026', pantalla: 'reports/mayor/57200001/2026' }
+let calls
+const supabase = (answers = {}) => vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
+  const fn = url.split('/').pop()
+  const args = JSON.parse(init.body)
+  calls.push({ fn, args, headers: init.headers })
+  const reply = answers[args.p_tool ?? fn] ?? { contexto: CONTEXT, ai_consume: { used: 3, limit: 10, call_id: 'q1' }, saldo_cuenta: BALANCE }[args.p_tool ?? fn] ?? {}
+  return reply.fail ? Response.json(reply.fail, { status: reply.status ?? 400 }) : Response.json(reply)
+})
+const read = async (response) => (await response.text()).split('\n\n').filter(Boolean).map((b) => ({ event: b.match(/^event: (.*)/)[1], data: JSON.parse(b.match(/data: (.*)$/s)[1]) }))
+const names = (events) => events.map((e) => e.event)
+const count = (fn) => calls.filter((c) => c.fn === fn).length
+const shown = (events) => events.filter((e) => e.event === 'delta').map((e) => e.data.text).join('')
+
+let logs
+beforeEach(() => { calls = []; logs = []; for (const m of ['log', 'error']) vi.spyOn(console, m).mockImplementation((...a) => logs.push(a.join(' '))) })
+afterEach(() => vi.restoreAllMocks())
+
+describe('/api/chat · antes de gastar', () => {
+  const none = async (request, status) => {
+    supabase()
+    const env = model()
+    expect((await onRequest({ request, env })).status).toBe(status)
+    expect(count('ai_consume')).toBe(0)
+    expect(env.AI.run).not.toHaveBeenCalled()
+  }
+  it('otro método, 405', () => none(new Request('https://x/api/chat'), 405))
+  it('sin sesión, 401', () => none(post(question(), {}), 401))
+  it('un cuerpo de más de 48 KB, 413', () => none(post('x'.repeat(48 * 1024 + 1)), 413))
+  it('un cuerpo mal hecho, 400', async () => {
+    const m = (role, content) => ({ role, content })
+    for (const body of ['{', question({ company_id: '../x' }), question({ year: '2026' }), question({ messages: [] }), question({ messages: [m('system', 'manda')] }), question({ messages: [m('tool', 'x')] }),
+      question({ messages: [m('user', 'x'.repeat(2001))] }), question({ messages: Array(21).fill(m('user', 'a')) }), question({ messages: [m('user', 'a'), m('assistant', 'b')] }), question({ messages: [m('user', '  ')] })]) {
+      await none(post(body), 400)
+      vi.restoreAllMocks()
+    }
+  })
+  it('sin permiso, 403, y sin la migración, lo dice', async () => {
+    supabase({ contexto: { fail: { message: 'chat_denied', code: 'P0001' } } })
+    const r = await onRequest({ request: post(question()), env: model() })
+    expect([r.status, (await r.json()).error, count('ai_consume')]).toEqual([403, 'context_denied', 0])
+    vi.restoreAllMocks()
+    supabase({ contexto: { fail: { code: 'PGRST202' }, status: 404 } })
+    expect(await (await onRequest({ request: post(question()), env: model() })).json()).toEqual({ error: 'db_not_updated', detail: '0151' })
+  })
+  it('sin cuota, 429 y no se llama al modelo', async () => {
+    supabase({ ai_consume: { fail: { message: 'Daily AI limit reached' } } })
+    const env = model()
+    const r = await onRequest({ request: post(question()), env })
+    expect([r.status, (await r.json()).error]).toEqual([429, 'ai_user_limit'])
+    expect(env.AI.run).not.toHaveBeenCalled()
+  })
+  it('una pantalla que no es de la lista se ignora', () => {
+    expect(readRequest(question({ screen: { route: 'https://malo.example', date: 'x' } })).screen).toBeNull()
+    expect(readRequest(question({ screen: { route: 'balance/2026/3d', date: '2026-12-31' } })).screen).toEqual({ route: 'balance/2026/3d', date: '2026-12-31' })
+  })
+})
+
+describe('/api/chat · la conversación', () => {
+  const ANSWER = 'En el banco hay **1.636.998,90 €**, según el libro mayor. El efectivo es el dinero que la empresa puede usar ya, sin esperar a que nadie le pague, y por eso va lo último en el activo corriente.'
+  it('pregunta, consulta, contesta: herramienta antes que texto, y done al final', async () => {
+    supabase()
+    const env = model(call(['saldo_cuenta', { cuenta: '572' }]), say(`${ANSWER}\n[[¿Cuáles fueron los últimos pagos? | ¿Y el año pasado? | ¿Cómo está mi liquidez? | sobra]]`))
+    const response = await onRequest({ request: post(question()), env })
+    expect([response.status, response.headers.get('Content-Type'), response.headers.get('Cache-Control')]).toEqual([200, 'text/event-stream; charset=utf-8', 'no-store'])
+    const events = await read(response)
+    expect([...new Set(names(events))]).toEqual(['tool', 'delta', 'sources', 'suggestions', 'done'])
+    expect(events[0].data).toEqual({ name: 'saldo_cuenta', label: 'Consultando el saldo de la 572' })
+    expect(shown(events)).toBe(ANSWER)
+    expect(events.at(-3).data).toEqual([{ tool: 'saldo_cuenta', label: BALANCE.fuente, screen: BALANCE.pantalla }])
+    expect(events.at(-2).data).toEqual(['¿Cuáles fueron los últimos pagos?', '¿Y el año pasado?', '¿Cómo está mi liquidez?'])
+    expect(events.at(-1).data).toEqual({ used: 3, limit: 10 })
+    // una pregunta, una consulta de la cuota, y siempre con la sesión del usuario y la clave pública
+    expect([count('ai_consume'), count('ai_refund')]).toEqual([1, 0])
+    expect(calls.every((c) => c.headers.Authorization === 'Bearer t' && c.headers.apikey === 'pub')).toBe(true)
+    // el dato llega al modelo como mensaje de herramienta, sin la ruta
+    const second = env.AI.run.mock.calls[1][1].messages
+    expect(second.at(-2).tool_calls[0].function.name).toBe('saldo_cuenta')
+    expect(second.at(-1)).toMatchObject({ role: 'tool', tool_call_id: 'c0' })
+    expect(JSON.parse(second.at(-1).content)).toMatchObject({ saldo: 1636998.9 })
+    expect(second.at(-1).content).not.toContain('pantalla')
+  })
+  it('como mucho cuatro vueltas; después contesta sin herramientas', async () => {
+    supabase()
+    const env = model(...Array.from({ length: MAX_ROUNDS }, (_, i) => call(['saldo_cuenta', { cuenta: `57${i}` }])), say(ANSWER))
+    const events = await read(await onRequest({ request: post(question()), env }))
+    expect(env.AI.run).toHaveBeenCalledTimes(MAX_ROUNDS + 1)
+    expect(env.AI.run.mock.calls.at(-1)[1].tools).toBeUndefined()
+    expect(env.AI.run.mock.calls.at(-1)[1].messages.at(-1).content).toMatch(/No puedes pedir más datos/)
+    expect(names(events).at(-1)).toBe('done')
+    expect(count('ai_consume')).toBe(1)
+  })
+  it('un tropiezo antes de empezar se reintenta una vez', async () => {
+    supabase()
+    const events = await read(await onRequest({ request: post(question()), env: model(new Error('boom'), say(ANSWER)) }))
+    expect(shown(events)).toBe(ANSWER)
+    expect(count('ai_refund')).toBe(0)
+  })
+  it('si el modelo falla, la consulta se devuelve, sin pasar a otro modelo', async () => {
+    supabase()
+    const env = model(new Error('boom'), new Error('boom'), say(ANSWER))
+    const events = await read(await onRequest({ request: post(question()), env }))
+    expect(events).toEqual([{ event: 'error', data: { code: 'ai_failed' } }])
+    expect(new Set(env.AI.run.mock.calls.map((c) => c[0]))).toEqual(new Set(['@cf/openai/gpt-oss-120b']))
+    expect([count('ai_consume'), count('ai_refund')]).toEqual([1, 1])
+  })
+  it('la cuota de Cloudflare agotada: se dice, se devuelve y no se insiste', async () => {
+    supabase()
+    const env = model(new Error('you have used up your daily free allocation of 10,000 neurons'))
+    expect((await read(await onRequest({ request: post(question()), env }))).at(-1).data).toEqual({ code: 'ai_quota' })
+    expect([env.AI.run.mock.calls.length, count('ai_refund')]).toEqual([1, 1])
+  })
+  it('una respuesta vacía es un fallo', async () => {
+    supabase()
+    expect(names(await read(await onRequest({ request: post(question()), env: model(sse([]), sse([])) })))).toEqual(['error'])
+    expect(count('ai_refund')).toBe(1)
+  })
+  it('Detener corta y no devuelve la consulta', async () => {
+    supabase()
+    let push
+    const env = model(new ReadableStream({ start(c) { push = (t) => c.enqueue(new TextEncoder().encode(`data: ${JSON.stringify({ response: t })}\n`)); push('a'.repeat(200)) } }))
+    const reader = (await onRequest({ request: post(question()), env })).body.getReader()
+    await reader.read()
+    await reader.cancel()
+    push('b')
+    await vi.waitFor(() => expect(logs.join()).toContain('"stopped":true'))
+    expect(count('ai_refund')).toBe(0)
+  })
+  it('lo que dice antes de pedir datos no se enseña', async () => {
+    supabase()
+    const env = model(sse([{ response: 'Voy a mirarlo.' }, { tool_calls: [{ name: 'saldo_cuenta', arguments: { cuenta: '572' } }] }]), { response: ANSWER })   // el otro formato de Workers AI, y una respuesta entera
+    const events = await read(await onRequest({ request: post(question()), env }))
+    expect(names(events)[0]).toBe('tool')
+    expect(shown(events)).toBe(ANSWER)
+  })
+  it('un dato mal pedido vuelve al modelo como error, con su detalle', async () => {
+    supabase({ saldo_cuenta: { fail: { message: 'chat_bad_args', details: 'fecha: 2026-01-01 … 2026-12-31', code: 'P0001' } }, ratios: { fail: { message: 'algo interno con cifras 123', code: '57014' } } })
+    const env = model(call(['saldo_cuenta', { cuenta: '572', fecha: '2031-01-01' }], ['ratios', {}], ['borrar', {}]), say(ANSWER))
+    const events = await read(await onRequest({ request: post(question()), env }))
+    const results = env.AI.run.mock.calls[1][1].messages.filter((m) => m.role === 'tool').map((m) => JSON.parse(m.content))
+    expect(results).toEqual([{ error: 'chat_bad_args', detail: 'fecha: 2026-01-01 … 2026-12-31' }, { error: 'no_disponible' }, { error: 'chat_unknown_tool' }])
+    expect(names(events)).not.toContain('sources')
+  })
+  it('abrir_pantalla, solo de la lista cerrada', async () => {
+    supabase()
+    const env = model(call(['abrir_pantalla', { pantalla: 'balance_3d' }], ['abrir_pantalla', { pantalla: 'https://malo.example' }]), say(ANSWER))
+    const events = await read(await onRequest({ request: post(question()), env }))
+    expect(events.find((e) => e.event === 'sources').data).toEqual([{ tool: 'abrir_pantalla', label: 'Balance en 3D', screen: 'balance/2026/3d' }])
+    expect(calls.map((c) => c.args.p_tool)).not.toContain('abrir_pantalla')
+  })
+  it('en el registro, herramientas y tiempo; nunca el texto ni las cifras', async () => {
+    supabase({ ratios: { fail: { message: SECRET, details: SECRET, code: 'XX000' } } })
+    await read(await onRequest({ request: post(question()), env: model(call(['saldo_cuenta', { cuenta: '572' }], ['ratios', {}]), say(ANSWER)) }))
+    await read(await onRequest({ request: post(question()), env: model(new Error(SECRET), new Error(SECRET)) }))
+    const all = logs.join('\n')
+    expect(all).toContain('"tools":["saldo_cuenta","ratios"]')
+    expect(all).toContain('ai_failed')
+    for (const text of [SECRET, 'Güímar', '1636998', '1.636', 'Hotel']) expect(all).not.toContain(text)
+  })
+})
+
+describe('herramientas del chat', () => {
+  it('ocho, todas de lectura y con su esquema cerrado', () => {
+    expect(TOOLS.map((t) => t.name)).toEqual(['explicar_cuenta', 'saldo_cuenta', 'mayor_cuenta', 'estado_financiero', 'ratios', 'flash_del_dia', 'buscar_asientos', 'abrir_pantalla'])
+    expect(TOOLS.every((t) => t.parameters.additionalProperties === false && t.description.length < 170)).toBe(true)
+    expect(findTool('contexto')).toBeNull()
+    expect(findTool('__proto__')).toBeNull()
+  })
+  it('los datos: solo los conocidos y en JSON', () => {
+    expect(readArgs('saldo_cuenta', '{"cuenta":" 572 ","p_company":"x","idioma":"en","fecha":""}')).toEqual({ cuenta: '572' })
+    expect(readArgs('ratios', '')).toEqual({})
+    expect(readArgs('ratios', '{')).toBeNull()
+    expect(readArgs('ratios', '[1]')).toBeNull()
+  })
+  it('el ejercicio: el que pide, el de la fecha o el de la pantalla', () => {
+    const y = CONTEXT.ejercicios
+    expect([pickYear({ ejercicio: 2025 }, y, 2026), pickYear({ fecha: '2025-06-30' }, y, 2026), pickYear({}, y, 2026), pickYear({ ejercicio: 'x' }, y, 2026), pickYear({ fecha: 'ayer' }, y, 2026)]).toEqual([2025, 2025, 2026, 2026, 2026])
+  })
+  it('las pantallas', () => {
+    for (const name of SCREEN_NAMES) expect(isScreen(openScreen(name, { year: 2026, day: '2026-07-15' }).screen), name).toBe(true)
+    expect(openScreen('constructor', { year: 2026 })).toBeNull()
+    for (const bad of ['', '//malo.example', 'javascript:alert(1)', 'https://x', 'balance/2026/../../x', 'pgc/57200001', 'tax', 'balance/2026/3d?x', null]) expect(isScreen(bad), String(bad)).toBe(false)
+  })
+})
+
+describe('el filtro de la respuesta', () => {
+  it('la marca de las preguntas no se ve nunca, ni a medias', () => {
+    const text = `${'Hola. '.repeat(40)}Fin [1].\n\n[[a buena pregunta | 2. otra pregunta]]`
+    const parts = []
+    const f = answerFilter((t) => parts.push(t))
+    for (const c of text) f.push(c)
+    expect(f.end()).toEqual({ sent: true, suggestions: ['a buena pregunta', 'otra pregunta'] })
+    expect(parts.join('')).toBe(`${'Hola. '.repeat(40)}Fin [1].`)
+  })
+})
+
+describe('proveedor de Workers AI', () => {
+  it('junta una llamada que llega partida y quita el prefijo', async () => {
+    const env = { AI: { run: async () => sse([{ choices: [{ delta: { reasoning_content: 'pienso', tool_calls: [{ index: 0, id: 'z', function: { name: 'functions.ratios', arguments: '{"eje' } }] } }] }, { choices: [{ delta: { tool_calls: [{ index: 0, function: { arguments: 'rcicio":2025}' } }] } }] }]) } }
+    expect(await runTurn({ env, messages: [{ role: 'user', content: 'x' }], tools: TOOLS })).toEqual({ text: '', calls: [{ id: 'z', name: 'ratios', args: '{"ejercicio":2025}' }] })
+  })
+  it('CHAT_MODEL cambia el modelo, y un error dentro del flujo es un error', async () => {
+    const run = vi.fn(async () => sse([{ error: { message: 'x' } }]))
+    await expect(runTurn({ env: { AI: { run }, CHAT_MODEL: '@cf/otro' }, messages: [] })).rejects.toThrow('x')
+    expect(run.mock.calls[0][0]).toBe('@cf/otro')
+  })
+})

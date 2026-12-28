@@ -32,7 +32,7 @@ Lo siguiente es llevar los datos a Microsoft Fabric. Antes hace falta una puerta
 | D7 | `fact_apuntes` se carga por incrementos, con registro de borrados. Lo demás es una foto |
 | D8 | Páginas con un cursor opaco y 5.000 filas como mucho |
 | D9 | Las claves se crean y se revocan en el SQL Editor. Sin pantalla |
-| D10 | `powerbi_reader` sigue vivo hasta la v1.13.0 |
+| D10 | `powerbi_reader` sigue vivo hasta la v1.13.2, cuando el informe que lee de Fabric (v1.13.1) dé las mismas cifras |
 | D11 | Se llama «Mini ERP · API de exportación v1» |
 
 ## Lo que cambió al construirlo
@@ -60,8 +60,9 @@ Lo siguiente es llevar los datos a Microsoft Fabric. Antes hace falta una puerta
 ## La retirada de `powerbi_reader`
 
 1. **v1.12.0:** conviven. Power BI sigue igual.
-2. **v1.13.0:** Fabric se alimenta de la API, y el informe lee de Fabric.
-3. Cuando los dos den las mismas cifras, se quita el acceso de `powerbi_reader` y su contraseña. El esquema `bi` se queda: es de donde lee la API.
+2. **v1.13.0:** Fabric se alimenta de la API.
+3. **v1.13.1:** el informe lee de Fabric.
+4. **v1.13.2:** cuando los dos den las mismas cifras, se quita el acceso de `powerbi_reader` y su contraseña. El esquema `bi` se queda: es de donde lee la API.
 
 ## Consecuencias
 
@@ -70,13 +71,9 @@ Lo siguiente es llevar los datos a Microsoft Fabric. Antes hace falta una puerta
 - El KV guarda la sesión de la pasarela. Quien lo lea puede entrar como ese usuario, pero sin una clave no saca nada por la API. Cómo anularla está en la guía.
 - La API no es para una página web de otro dominio: no lleva CORS, porque la clave acabaría a la vista en el navegador.
 
-## Pendiente
-
-- Qué empresas publica como demo y si tiene acceso a Fabric (v1.13.0).
-
 ## Cómo explicarlo
 
-> «Un ERP no deja que los demás abran sus tablas. En Business Central se publican páginas y consultas como API; en Dataverse se usa su Web API o el enlace con Fabric; en SAP se publican
+> «Un ERP no deja que los demás abran sus tablas. En Business Central se publican páginas y consultas como API; en SAP se publican
 > servicios OData sobre vistas CDS. Yo hice lo mismo en pequeño.
 >
 > Piensa en un hotel. La base de datos es la cocina, la API es la recepción y el contrato es la carta. El cliente pide en recepción lo que está en la carta; no entra en la cocina a abrir
@@ -89,6 +86,6 @@ Lo siguiente es llevar los datos a Microsoft Fabric. Antes hace falta una puerta
 >
 > Y al final se cuadra, como en contabilidad. La API dice cuántos apuntes hay y cuánto suman el debe y el haber. Si lo descargado no da lo mismo, la carga no vale.»
 
-Fuentes: [Business Central, API](https://learn.microsoft.com/dynamics365/business-central/dev-itpro/api-reference/v2.0/) · [Dataverse Web API](https://learn.microsoft.com/power-apps/developer/data-platform/webapi/overview) ·
+Fuentes: [Business Central, API](https://learn.microsoft.com/dynamics365/business-central/dev-itpro/api-reference/v2.0/) ·
 [Supabase, sesiones](https://supabase.com/docs/guides/auth/sessions) · [Cloudflare Pages, bindings](https://developers.cloudflare.com/pages/functions/bindings/) ·
 [OpenAPI 3.1](https://spec.openapis.org/oas/v3.1.0)

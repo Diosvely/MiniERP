@@ -2414,6 +2414,14 @@ portada; el glosario, el README y once ADR.
   y si van dos seguidos, uno hacia cada lado. La regla está en `flowLabels` (nomina.js), con su prueba.
 - **Lo aprendido:** un umbral en % no basta en el móvil: 9 % de una barra de 340 px son 30 px, menos que «574,41».
 
+## 2026-12-28 · v1.14.0 · Pregúntale a tu empresa
+- **Por qué:** el Tutor propone y el Analista comenta, pero no se podía preguntar con palabras propias y recibir la cifra de la propia empresa.
+- **Qué se hizo:** la migración 0151 (una sola función de lectura con siete consultas), la función de Cloudflare que conversa, la pestaña «Pregunta» y la batería de 22 preguntas (ADR 0126). Antes, las
+  correcciones de Control AF-157, AF-158 y AF-159.
+- **Lo aprendido:** para que un modelo no invente cifras no basta con pedírselo: hay que no dejarle otra forma de conseguirlas. Lo de «solo lectura» tampoco se le pide, lo garantiza la base. Una herramienta tiene que
+  explicar también sus ceros: tras el cierre, las ventas de un año están a cero, y sin esa nota la respuesta sería «no has vendido nada». Y reutilizar una función de pantalla no siempre vale: la lista de
+  asientos calcula todo antes de filtrar, y con 43.000 asientos tardaba casi 4 segundos.
+
 ## 2026-12-27 · v1.13.0 · El hotel en Microsoft Fabric
 - **Por qué:** la API estaba encendida y faltaba quien recogiera los datos. Es el paso previo a que Power BI deje de entrar en la base de datos.
 - **Qué se hizo:** tres cuadernos (bronce, plata y oro), una guía y 16 pruebas que ejecutan los cuadernos contra una API de mentira (ADR 0124).

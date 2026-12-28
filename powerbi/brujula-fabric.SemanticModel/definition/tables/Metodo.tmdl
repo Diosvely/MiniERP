@@ -1,0 +1,31 @@
+/// Los dos métodos del estado de flujos de efectivo.
+table Metodo
+	lineageTag: 43c93ee2-64dc-5123-bbe9-a604f1305e54
+
+	column 'Método'
+		dataType: string
+		lineageTag: 55f5a2b9-bb66-5547-b900-07fcbb7725fd
+		summarizeBy: none
+		sourceColumn: Método
+		sortByColumn: orden
+
+	column orden
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 7db80f05-ad3a-5861-a5bf-882abd28d54d
+		summarizeBy: none
+		sourceColumn: orden
+
+	column estado
+		dataType: string
+		isHidden
+		lineageTag: 74d6759b-a431-5af5-9853-7cef0c0b1474
+		summarizeBy: none
+		sourceColumn: estado
+
+	partition Metodo = m
+		mode: import
+		source =
+				#table(type table [#"Método" = text, orden = Int64.Type, estado = text], {{"Método directo", 1, "efe_directo"}, {"Método indirecto", 2, "efe_indirecto"}})
+

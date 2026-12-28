@@ -1,0 +1,93 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "caja",
+  "displayName": "Flujo de caja",
+  "displayOption": "FitToPage",
+  "height": 864,
+  "width": 1440,
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#F1F4F4'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "outspace": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#E2E9E9'"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "visualInteractions": [
+    {
+      "source": "89812def8e69e74727db",
+      "target": "fcc861750edcb5125e8c",
+      "type": "NoFilter"
+    },
+    {
+      "source": "89812def8e69e74727db",
+      "target": "dce0a7f8ca1de4587269",
+      "type": "NoFilter"
+    },
+    {
+      "source": "89812def8e69e74727db",
+      "target": "8a6eec6c0197a244c63c",
+      "type": "NoFilter"
+    },
+    {
+      "source": "89812def8e69e74727db",
+      "target": "932e124f91bd2a9bd2c2",
+      "type": "NoFilter"
+    },
+    {
+      "source": "89812def8e69e74727db",
+      "target": "cc89194f69685cbd96a2",
+      "type": "NoFilter"
+    },
+    {
+      "source": "89812def8e69e74727db",
+      "target": "29795eca1ade7a0a657c",
+      "type": "NoFilter"
+    },
+    {
+      "source": "89812def8e69e74727db",
+      "target": "b31b7b99b2862ab403c1",
+      "type": "NoFilter"
+    },
+    {
+      "source": "89812def8e69e74727db",
+      "target": "8aa5808e77563371fcb0",
+      "type": "NoFilter"
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+/// Estado de flujos de efectivo del ejercicio, por los dos métodos y con su hoja ya decidida por el Mini ERP.
+table fact_flujos
+	lineageTag: 226fa753-1198-5ae9-a535-60d8c5b13899
+
+	column empresa_id
+		dataType: string
+		isHidden
+		lineageTag: 6ecf1f99-416e-597a-9e8f-95b36a027335
+		summarizeBy: none
+		sourceColumn: empresa_id
+
+	column ejercicio
+		dataType: int64
+		formatString: 0
+		lineageTag: ab3c5996-b3ac-53c5-a363-d4a74e01fa88
+		summarizeBy: none
+		sourceColumn: ejercicio
+
+	column estado
+		dataType: string
+		lineageTag: 4b600514-d882-5fa6-aaa6-9c938e5efa1e
+		summarizeBy: none
+		sourceColumn: estado
+
+	column clave_hoja
+		dataType: string
+		lineageTag: bc6c2a75-b51b-54ce-9f21-499d66737562
+		summarizeBy: none
+		sourceColumn: clave_hoja
+
+	column subcuenta
+		dataType: string
+		lineageTag: 0e30bb36-a8f5-58d7-8c4a-517e8074fcd3
+		summarizeBy: none
+		sourceColumn: subcuenta
+
+	column nombre
+		dataType: string
+		lineageTag: 731def25-fc98-532c-bb47-82ec872d4e27
+		summarizeBy: none
+		sourceColumn: nombre
+
+	column importe
+		dataType: decimal
+		formatString: #,##0.00
+		lineageTag: f53b6aa1-74ee-587b-8d42-582667001fed
+		summarizeBy: none
+		sourceColumn: importe
+
+	partition fact_flujos = m
+		mode: import
+		source =
+				let
+				    Origen = Sql.Database(Servidor, Almacen),
+				    Columnas = Table.SelectColumns(Origen{[Schema = "oro", Item = "fact_flujos"]}[Data], {"empresa_id", "ejercicio", "estado", "clave_hoja", "subcuenta", "nombre", "importe"})
+				in
+				    Table.TransformColumnTypes(Columnas, {{"empresa_id", type text}, {"ejercicio", Int64.Type}, {"estado", type text}, {"clave_hoja", type text}, {"subcuenta", type text}, {"nombre", type text}, {"importe", Currency.Type}})
+

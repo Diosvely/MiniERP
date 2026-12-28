@@ -1,0 +1,24 @@
+/// Lo que enseña el gráfico mensual.
+table Indicador
+	lineageTag: 1fa88146-9636-5597-8c33-283ad1fe1d74
+
+	column Indicador
+		dataType: string
+		lineageTag: 747294db-1ad3-554c-8595-ae5cc53c0534
+		summarizeBy: none
+		sourceColumn: Indicador
+		sortByColumn: orden
+
+	column orden
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: faab1cfb-c62d-5726-9edd-52ce6ad4cea8
+		summarizeBy: none
+		sourceColumn: orden
+
+	partition Indicador = m
+		mode: import
+		source =
+				#table(type table [Indicador = text, orden = Int64.Type], {{"Ventas", 1}, {"EBITDA", 2}, {"Resultado", 3}, {"Caja", 4}})
+

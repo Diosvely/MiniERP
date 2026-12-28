@@ -1,0 +1,32 @@
+/// Qué hojas suma cada línea de un estado. Así un total no necesita importes propios.
+table puente_linea
+	isHidden
+	lineageTag: 6aedf20b-be23-5d40-b4fa-e99f0e6b0fee
+
+	column clave_linea
+		dataType: string
+		lineageTag: a82cf166-6a30-52ca-9b8b-8e54af760492
+		summarizeBy: none
+		sourceColumn: clave_linea
+
+	column clave_hoja
+		dataType: string
+		lineageTag: d23d2fb5-db92-57a5-a4cd-06341428a4a8
+		summarizeBy: none
+		sourceColumn: clave_hoja
+
+	column estado
+		dataType: string
+		lineageTag: 7deb50c7-15d4-59f3-9101-b23bd9976193
+		summarizeBy: none
+		sourceColumn: estado
+
+	partition puente_linea = m
+		mode: import
+		source =
+				let
+				    Origen = Sql.Database(Servidor, Almacen),
+				    Columnas = Table.SelectColumns(Origen{[Schema = "oro", Item = "puente_linea"]}[Data], {"clave_linea", "clave_hoja", "estado"})
+				in
+				    Table.TransformColumnTypes(Columnas, {{"clave_linea", type text}, {"clave_hoja", type text}, {"estado", type text}})
+

@@ -47,7 +47,7 @@ Detalle en [`docs/modelo-datos.md`](modelo-datos.md) y vocabulario español ↔ 
 │   ├── seed/                  datos de ejemplo (opcional)
 │   └── tests/                 pruebas automáticas en SQL (fases 1 → 94) y simulador de Supabase
 ├── fabric/                    cuadernos de Microsoft Fabric (bronce, plata y oro) y sus pruebas
-├── powerbi/                   informe del hotel que lee de Fabric (proyecto PBIP) y sus pruebas
+├── powerbi/                   dos informes que leen de Fabric (proyectos PBIP) y sus pruebas
 ├── frontend/                  web React + Vite
 │   ├── .env.example           variables de entorno (sin valores reales)
 │   ├── public/_headers        cabeceras de seguridad (CSP…) que aplica Cloudflare Pages

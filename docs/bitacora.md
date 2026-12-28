@@ -2414,6 +2414,13 @@ portada; el glosario, el README y once ADR.
   y si van dos seguidos, uno hacia cada lado. La regla está en `flowLabels` (nomina.js), con su prueba.
 - **Lo aprendido:** un umbral en % no basta en el móvil: 9 % de una barra de 340 px son 30 px, menos que «574,41».
 
+## 2026-12-28 · v1.15.0 · El tablero con flujo de caja
+- **Por qué:** el primer informe cuadra, pero no enseña el flujo de caja y se lee como una hoja. Diosvely pidió otra versión con la caja y con el diseño de su tablero Brújula 8, el que más le gusta.
+- **Qué se hizo:** diez páginas con menú, dibujadas con fórmulas que escriben SVG, y la caja sacada de los apuntes de las cuentas 57 (ADR 0127). 14 pruebas más.
+- **Lo aprendido:** cobros y pagos no son el debe y el haber del banco: un traspaso entre dos cuentas propias suma en los dos lados sin que entre ni salga dinero. Hay que sumar por asiento y quedarse con el neto. El
+  estado de flujos es del año entero, así que una página que mezcla «el año» y «hasta marzo» tiene que decir cuál es cuál. Y para ver un dibujo hecho con fórmulas sin abrir Power BI, lo práctico es escribirlo
+  una vez y generar las dos cosas: la fórmula y la vista previa.
+
 ## 2026-12-28 · v1.14.0 · Pregúntale a tu empresa
 - **Por qué:** el Tutor propone y el Analista comenta, pero no se podía preguntar con palabras propias y recibir la cifra de la propia empresa.
 - **Qué se hizo:** la migración 0151 (una sola función de lectura con siete consultas), la función de Cloudflare que conversa, la pestaña «Pregunta» y la batería de 22 preguntas (ADR 0126). Antes, las

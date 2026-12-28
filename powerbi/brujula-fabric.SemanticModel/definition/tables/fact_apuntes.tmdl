@@ -1,0 +1,111 @@
+/// Una fila por apunte contabilizado.
+table fact_apuntes
+	lineageTag: 88a8720c-ebb8-51ad-8780-a34c60ceb1d2
+
+	column apunte_id
+		dataType: string
+		isHidden
+		lineageTag: 6af2ca44-0901-502c-9b7f-41cec8379a1a
+		summarizeBy: none
+		sourceColumn: apunte_id
+
+	column empresa_id
+		dataType: string
+		isHidden
+		lineageTag: 623e57b6-f29e-5472-8a91-dd9f36bfbf3e
+		summarizeBy: none
+		sourceColumn: empresa_id
+
+	column asiento_id
+		dataType: string
+		isHidden
+		lineageTag: 7faa12c5-c074-50d9-b060-b0de9b2a1814
+		summarizeBy: none
+		sourceColumn: asiento_id
+
+	column ejercicio
+		dataType: int64
+		formatString: 0
+		lineageTag: 1db37267-d1b8-5a3a-9d63-833096cc6063
+		summarizeBy: none
+		sourceColumn: ejercicio
+
+	column numero
+		dataType: int64
+		formatString: 0
+		lineageTag: e91a8166-aa4e-5ada-b0ac-f2a7336eed9b
+		summarizeBy: none
+		sourceColumn: numero
+
+	column fecha
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: aea5028b-ea43-555a-a342-b0d1ab19f7d3
+		summarizeBy: none
+		sourceColumn: fecha
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column tipo_asiento
+		dataType: string
+		isHidden
+		lineageTag: 21d2d4b1-0d98-54e0-b97a-4913f01fb9a9
+		summarizeBy: none
+		sourceColumn: tipo_asiento
+
+	column Tipo
+		dataType: string
+		lineageTag: 61835149-fca4-5168-a913-dba8eecf23b9
+		summarizeBy: none
+		sourceColumn: Tipo
+
+	column concepto
+		dataType: string
+		lineageTag: 61d447f1-d4a9-5085-a803-ddf93f0c8f9c
+		summarizeBy: none
+		sourceColumn: concepto
+
+	column documento
+		dataType: string
+		lineageTag: 6ab6c053-d83c-5815-9295-13c60e96ed09
+		summarizeBy: none
+		sourceColumn: documento
+
+	column cuenta_id
+		dataType: string
+		isHidden
+		lineageTag: 9ee22fed-b296-5a78-8a2c-7d500c67f74f
+		summarizeBy: none
+		sourceColumn: cuenta_id
+
+	column debe
+		dataType: decimal
+		formatString: #,##0.00
+		lineageTag: f5fc01fe-0bca-59e1-ae08-f59364de7146
+		summarizeBy: none
+		sourceColumn: debe
+
+	column haber
+		dataType: decimal
+		formatString: #,##0.00
+		lineageTag: 09a6c49c-540f-576f-b1ec-e3695e8c9083
+		summarizeBy: none
+		sourceColumn: haber
+
+	column importe
+		dataType: decimal
+		formatString: #,##0.00
+		lineageTag: 7169a752-dde4-587c-8d69-fbab9c42337c
+		summarizeBy: none
+		sourceColumn: importe
+
+	partition fact_apuntes = m
+		mode: import
+		source =
+				let
+				    Origen = Sql.Database(Servidor, Almacen),
+				    Columnas = Table.SelectColumns(Origen{[Schema = "oro", Item = "fact_apuntes"]}[Data], {"apunte_id", "empresa_id", "asiento_id", "ejercicio", "numero", "fecha", "tipo_asiento", "concepto", "documento", "cuenta_id", "debe", "haber", "importe"}),
+				    Tipos = Table.TransformColumnTypes(Columnas, {{"apunte_id", type text}, {"empresa_id", type text}, {"asiento_id", type text}, {"ejercicio", Int64.Type}, {"numero", Int64.Type}, {"fecha", type date}, {"tipo_asiento", type text}, {"concepto", type text}, {"documento", type text}, {"cuenta_id", type text}, {"debe", Currency.Type}, {"haber", Currency.Type}, {"importe", Currency.Type}})
+				in
+				    Table.AddColumn(Tipos, "Tipo", each if [tipo_asiento] = "opening" then "Apertura" else if [tipo_asiento] = "closing_pl" then "Regularización" else if [tipo_asiento] = "closing" then "Cierre" else "Normal", type text)
+

@@ -2,6 +2,21 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [1.15.0] - 2026-12-28
+### Añadido
+- **Un tablero de Power BI con menú, botones y flujo de caja** (`powerbi/brujula-fabric.pbip`, ADR 0127). Lee de Microsoft Fabric, como el informe de la v1.13.1, que sigue en su sitio. Diez páginas:
+  - **Dirección:** Resumen, Evolución mensual y un simulador de ventas y costes.
+  - **Estados financieros:** Resultados, Balance, Flujo de caja y los 21 ratios.
+  - **Control contable:** Alertas (saldos al revés), Cuadre y Diario.
+- **Flujo de caja:** del resultado al dinero que entra, los cobros y pagos de cada mes, el dinero a fin de mes y el estado de flujos de efectivo por los dos métodos.
+- **Cuadre** compara también los flujos de efectivo, los cobros y los pagos, y todos los ratios.
+- Guía paso a paso (`docs/fabric/GUIA-TABLERO.md`).
+
+### Cambiado
+- Las pruebas de `powerbi/pruebas/` miran los dos informes. En el nuevo comprueban además que el menú llega a todas las páginas y que ningún dibujo pide nada a internet.
+
+La web y la base de datos no cambian: no hay migración.
+
 ## [1.14.0] - 2026-12-28
 ### Añadido
 - **Pregúntale a tu empresa:** una pestaña nueva, «Pregunta», en el panel de IA (ADR 0126). Escribes una pregunta y la respuesta sale de las cuentas de la empresa.

@@ -1,0 +1,23 @@
+/// Simulador: cuánto cambian las compras y el personal.
+table CambioCostes
+	lineageTag: d5c9aab2-7c38-5373-8870-acef922127bb
+
+	column Etiqueta
+		dataType: string
+		lineageTag: f85eec40-3298-5ae6-b792-b6f95d45d501
+		summarizeBy: none
+		sourceColumn: Etiqueta
+		sortByColumn: Paso
+
+	column Paso
+		dataType: int64
+		formatString: 0
+		lineageTag: 35ddb322-b512-572c-b2f3-64728ee8015f
+		summarizeBy: none
+		sourceColumn: Paso
+
+	partition CambioCostes = m
+		mode: import
+		source =
+				#table(type table [Etiqueta = text, Paso = Int64.Type], {{"−10 %", -10}, {"−5 %", -5}, {"0 %", 0}, {"+5 %", 5}, {"+10 %", 10}})
+

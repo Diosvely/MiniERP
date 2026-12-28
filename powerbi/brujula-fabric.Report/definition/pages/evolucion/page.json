@@ -1,0 +1,78 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "evolucion",
+  "displayName": "Evolución",
+  "displayOption": "FitToPage",
+  "height": 864,
+  "width": 1440,
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#F1F4F4'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "outspace": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#E2E9E9'"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "visualInteractions": [
+    {
+      "source": "0d033a353e19150c9172",
+      "target": "8921630bfb862328b1a5",
+      "type": "NoFilter"
+    },
+    {
+      "source": "0d033a353e19150c9172",
+      "target": "47268bc2fe99ee02b994",
+      "type": "NoFilter"
+    },
+    {
+      "source": "0d033a353e19150c9172",
+      "target": "870d4c3f705de3b41b54",
+      "type": "NoFilter"
+    },
+    {
+      "source": "0d033a353e19150c9172",
+      "target": "e3b4752a62187d180621",
+      "type": "NoFilter"
+    },
+    {
+      "source": "0d033a353e19150c9172",
+      "target": "d9c09fd8a2b514d46436",
+      "type": "NoFilter"
+    }
+  ]
+}

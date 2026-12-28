@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "brujula-fabric"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "983b4bc3-a67f-5415-8f71-16d9851256b8"
+  }
+}

@@ -1,0 +1,32 @@
+/// Los 12 meses, sin relaciones. Es el eje de los gráficos.
+table Meses
+	lineageTag: d8301946-7f36-53e7-bf5a-9af5ecf0bcc4
+
+	column num
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f4278e58-a23b-58b4-9165-0fd618c39939
+		summarizeBy: none
+		sourceColumn: num
+
+	column Mes
+		dataType: string
+		lineageTag: 5a6406ee-865c-56ed-8e8a-f2e34666d132
+		summarizeBy: none
+		sourceColumn: Mes
+		sortByColumn: num
+
+	column Corto
+		dataType: string
+		isHidden
+		lineageTag: c47b7c55-25b3-5be2-ad31-9c26d9ba73e5
+		summarizeBy: none
+		sourceColumn: Corto
+		sortByColumn: num
+
+	partition Meses = m
+		mode: import
+		source =
+				#table(type table [num = Int64.Type, Mes = text, Corto = text], {{1, "enero", "ene"}, {2, "febrero", "feb"}, {3, "marzo", "mar"}, {4, "abril", "abr"}, {5, "mayo", "may"}, {6, "junio", "jun"}, {7, "julio", "jul"}, {8, "agosto", "ago"}, {9, "septiembre", "sep"}, {10, "octubre", "oct"}, {11, "noviembre", "nov"}, {12, "diciembre", "dic"}})
+

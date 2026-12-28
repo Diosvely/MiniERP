@@ -203,7 +203,7 @@ components:
       allOf:
         - { $ref: '#/components/schemas/Envelope' }
         - type: object
-          required: [entity, company_id, year, apuntes, filas, estados]
+          required: [entity, company_id, year, apuntes, apuntes_mes, filas, flujos, estados]
           properties:
             entity: { const: control }
             company_id: { type: string, format: uuid }
@@ -216,6 +216,18 @@ components:
                 debe: { type: number }
                 haber: { type: number }
                 diferencia: { type: number }
+            apuntes_mes:
+              type: array
+              description: Los mismos totales, mes a mes (v1.14.0)
+              items:
+                type: object
+                required: [fin_mes, filas, debe, haber, diferencia]
+                properties:
+                  fin_mes: { type: string, format: date }
+                  filas: { type: integer }
+                  debe: { type: number }
+                  haber: { type: number }
+                  diferencia: { type: number }
             filas:
               type: object
               required: [fact_saldos_mes, fact_flujos, control_estados]
@@ -223,6 +235,16 @@ components:
                 fact_saldos_mes: { type: integer }
                 fact_flujos: { type: integer }
                 control_estados: { type: integer }
+            flujos:
+              type: array
+              description: Cada linea del estado de flujos de efectivo, por los dos metodos (v1.14.0)
+              items:
+                type: object
+                required: [estado, clave_linea, importe]
+                properties:
+                  estado: { type: string, enum: [efe_directo, efe_indirecto] }
+                  clave_linea: { type: string }
+                  importe: { type: number }
             estados:
               type: array
               items:

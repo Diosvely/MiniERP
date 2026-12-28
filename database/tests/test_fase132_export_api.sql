@@ -240,6 +240,13 @@ do $$ declare j json; begin
   assert (j#>>'{filas,fact_saldos_mes}')::int = (select count(*) from public.filas where tanda = 'fact_saldos_mes') and (j#>>'{filas,fact_flujos}')::int = (select count(*) from public.filas where tanda = 'fact_flujos')
     and (j#>>'{filas,control_estados}')::int = (select count(*) from public.filas where tanda = 'control_estados'), 'el número de filas';
   assert json_array_length(j->'estados') = 12 and (select bool_and((x->>'activo')::numeric = (x->>'patrimonio_neto_y_pasivo')::numeric) from json_array_elements(j->'estados') x), 'doce meses, y el balance cuadra en todos';
+  -- v1.14.0 (AF-158) · los apuntes de cada mes y los dos estados de flujos, para que lo descargado se compare también ahí
+  assert (select count(*) = 12 and sum((x->>'filas')::int) = (j#>>'{apuntes,filas}')::int and bool_and((x->>'diferencia')::numeric = 0) from json_array_elements(j->'apuntes_mes') x), 'doce meses de apuntes, y cada uno cuadra';
+  assert not exists (select 1 from json_array_elements(j->'apuntes_mes') x where ((x->>'debe')::numeric, (x->>'haber')::numeric) is distinct from
+    (select (sum((r->>'debe')::numeric), sum((r->>'haber')::numeric)) from public.filas where tanda = 'fact_apuntes' and r->>'ejercicio' = '2026' and left(r->>'fecha', 7) = left(x->>'fin_mes', 7))), 'los apuntes de cada mes';
+  assert (select array_agg(distinct x->>'estado' order by x->>'estado') from json_array_elements(j->'flujos') x) = array['efe_directo', 'efe_indirecto']
+    and (select json_agg(json_build_object('estado', r->>'estado', 'clave_linea', r->>'clave_linea', 'importe', (r->>'importe')::numeric) order by r->>'estado', r->>'clave_linea')::text from public.filas where tanda = 'control_estados' and r->>'estado' like 'efe%')
+      = (select json_agg(json_build_object('estado', x->>'estado', 'clave_linea', x->>'clave_linea', 'importe', (x->>'importe')::numeric) order by x->>'estado', x->>'clave_linea')::text from json_array_elements(j->'flujos') x), 'los flujos';
   assert erp.export_control(public.c('todo'), public.e('D'), null)->>'error' = 'bad_params' and erp.export_control(public.c('todo'), null, 2026)->>'error' = 'bad_params', 'empresa y ejercicio, los dos';
   insert into public.filas values ('control', 1, j);
 end $$;

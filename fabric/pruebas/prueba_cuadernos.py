@@ -1,4 +1,4 @@
-"""Pruebas de los cuadernos de Fabric (v1.13.0, ADR 0124), sin Fabric y sin internet.
+"""Pruebas de los cuadernos de Fabric (v1.13.0, ampliadas en la v1.14.0; ADR 0124), sin Fabric y sin internet.
 
 Ejecutan las celdas de los tres cuadernos, tal como están en el repositorio, sobre una carpeta que hace de Lakehouse y contra una API de mentira con dos empresas ficticias.
 Se lanzan desde la raíz: python fabric/pruebas/prueba_cuadernos.py
@@ -71,9 +71,10 @@ class ApiDeMentira:
             return [{"fecha": d, "anio": 2026, "trimestre": 1, "mes": 1, "nombre_mes": "enero", "anio_mes": "2026-01", "fin_mes": FIN_MES, "es_fin_mes": d == FIN_MES} for d in ("2026-01-15", FIN_MES)]
         if ruta == "dim_linea":
             return [{"clave_linea": c, "estado": c.split("|")[0], "codigo": c.split("|")[1], "clave_padre": None, "orden": n, "nivel": 1, "texto": c, "texto_en": c, "es_total": True, "lado": None,
-                     "orden_informe": n} for n, c in enumerate(("balance|ACT", "balance|PNP", "pyg|PD"))]
+                     "orden_informe": n} for n, c in enumerate(("balance|ACT", "balance|PNP", "pyg|PD", "efe_directo|DE", "efe_indirecto|IE"))]
         if ruta == "puente_linea":
-            return [{"clave_linea": c, "clave_hoja": h, "estado": c.split("|")[0]} for c, h in (("balance|ACT", "balance|TES"), ("balance|PNP", "balance|RES"), ("pyg|PD", "pyg|VEN"))]
+            return [{"clave_linea": c, "clave_hoja": h, "estado": c.split("|")[0]} for c, h in (("balance|ACT", "balance|TES"), ("balance|PNP", "balance|RES"), ("pyg|PD", "pyg|VEN"),
+                                                                                                              ("efe_directo|DE", "efe_directo|DA1"), ("efe_indirecto|IE", "efe_indirecto|IA1"))]
         if ruta == "dim_ratio":
             return [{"ratio": "liquidez", "grupo": "corto", "orden": 1, "nombre": "Liquidez", "nombre_en": "Current ratio", "formula": "AC / PC", "formula_en": "CA / CL", "unidad": "x",
                      "referencia_min": Decimal("1.5"), "referencia_max": 2, "ayuda": None, "primera_entrega": True}]
@@ -90,7 +91,8 @@ class ApiDeMentira:
             return [{"empresa_id": e, "ejercicio": 2026, "fin_mes": FIN_MES, "cuenta_id": f"{e}-{c}", "subcuenta": c, "estado": h.split("|")[0], "clave_hoja": h, "saldo": s, "importe": t}
                     for c, h, s in (("572", "balance|TES", t), ("700", "balance|RES", -t), ("700", "pyg|VEN", -t))]
         if ruta == "fact_flujos":
-            return [{"empresa_id": e, "ejercicio": 2026, "estado": "efe", "clave_hoja": "balance|TES", "subcuenta": "572", "nombre": "Bancos", "importe": self.total(e)}]
+            return [{"empresa_id": e, "ejercicio": 2026, "estado": h.split("|")[0], "clave_hoja": h, "subcuenta": "572", "nombre": "Bancos", "importe": self.total(e)}
+                    for h in ("efe_directo|DA1", "efe_indirecto|IA1")]
         if ruta == "control_estados":
             return [{"empresa_id": e, "ejercicio": 2026, "fecha": FIN_MES, "estado": "balance", "clave_linea": "balance|ACT", "importe": self.total(e), "numerador": None, "denominador": None}]
         if ruta == "control_tablero":
@@ -113,11 +115,15 @@ class ApiDeMentira:
             r.status_code, cuerpo = 200, {
                 "company_id": e, "year": 2026, "apuntes": {"filas": sum(a["empresa_id"] == e for a in self.apuntes), "debe": t, "haber": t, "diferencia": 0},
                 "filas": {n: len(self.filas(n, p)) for n in ("fact_saldos_mes", "fact_flujos", "control_estados")},
-                "estados": [{"fecha": FIN_MES, "activo": t, "patrimonio_neto_y_pasivo": t, "resultado": t}]}
+                "estados": [{"fecha": FIN_MES, "activo": t, "patrimonio_neto_y_pasivo": t, "resultado": t}],
+                "apuntes_mes": [{"fin_mes": FIN_MES, "filas": sum(a["empresa_id"] == e for a in self.apuntes), "debe": t, "haber": t, "diferencia": 0}],
+                "flujos": [{"estado": x.split("|")[0], "clave_linea": x, "importe": t} for x in ("efe_directo|DE", "efe_indirecto|IE")]}
         else:
             todas = self.filas(ruta, p)                # de dos en dos, para que haya varias páginas
             desde = int(p.get("cursor", 0))
             r.status_code, cuerpo = 200, {"rows": todas[desde:desde + 2], "count": len(todas[desde:desde + 2]), "next_cursor": str(desde + 2) if desde + 2 < len(todas) else None}
+        if r.status_code == 200:
+            cuerpo = {"api": "mini-erp-export", "version": "1", "datos_ficticios": True, **cuerpo}
         r._content = json.dumps(self.retoca(ruta, cuerpo), default=lambda d: float(d)).encode()
         return r
 
@@ -233,6 +239,51 @@ class Cuadernos(unittest.TestCase):
     def test_un_estado_que_no_cuadra_tambien_para(self):
         self.api.retoca = lambda ruta, c: {**c, "estados": [{**e, "resultado": 1} for e in c["estados"]]} if ruta == "control" else c
         self.falla("resultado a 2026-01-31")
+
+    def test_sin_la_marca_de_datos_ficticios_no_entra_nada(self):
+        # regresión (AF-157): la API lo dice en cada respuesta, y bronce no lo miraba
+        for ruta_mala, valor in (("", None), ("fact_apuntes", False), ("control", "true")):
+            self.api.retoca = lambda ruta, c, mala=ruta_mala, v=valor: {**c, "datos_ficticios": v} if ruta == mala else c
+            self.falla("no dice que los datos sean ficticios", "01_bronce")
+            self.api.pasa(minutes=1)
+        self.falla("ejecuta antes 01_bronce", "02_plata")                  # ninguna de las tres cargas vale
+
+    def test_plata_tambien_mira_la_marca_y_la_guarda(self):
+        self.ejecuta()
+        self.assertEqual(self.lee("carga")["datos_ficticios"].to_list(), [True, True])
+        fichero = next((self.raiz / "Files/bronce").glob("*/*_fact_apuntes.json"))
+        fichero.write_text(fichero.read_text().replace('"datos_ficticios": true', '"datos_ficticios": false'))
+        self.falla("sin la marca de datos ficticios", "02_plata")
+
+    def test_flujos_y_apuntes_por_mes(self):
+        # regresión (AF-158): un flujo distinto o un apunte en otro mes pasaban sin que nadie lo viera
+        def otro_flujo(ruta, c):
+            return {**c, "rows": [{**f, "importe": 1} if f["clave_hoja"].startswith("efe_directo") else f for f in c["rows"]]} if ruta == "fact_flujos" else c
+
+        def otro_mes(ruta, c):
+            return {**c, "rows": [{**f, "fecha": "2026-02-15"} if f["asiento_id"] == "e1-a2" else f for f in c["rows"]]} if ruta == "fact_apuntes" else c
+
+        def otra_cuenta(ruta, c):                       # el debe y el haber del mes son los mismos; la cuenta, no
+            return {**c, "rows": [{**f, "cuenta_id": "e1-700"} if f["apunte_id"] == "e1-a2-0" else f for f in c["rows"]]} if ruta == "fact_apuntes" else c
+
+        for retoca, texto in ((otro_flujo, r"flujos efe_directo\|DE: aquí 1.00, en el Mini ERP 1000.30"), (otro_mes, "apuntes, debe y haber de 2026-02-28"),
+                              (otra_cuenta, "saldos que no salen de sus apuntes: aquí 2, en el Mini ERP 0")):
+            self.api.retoca = retoca
+            self.falla(r"NO CUADRA[\s\S]*" + texto)
+            self.api.pasa(hours=1)
+
+    def test_los_asientos_de_cierre_no_cuentan_en_los_saldos(self):
+        self.api.asiento("e1", "a3", "50")
+        for a in self.api.apuntes[-2:]:
+            a["tipo_asiento"] = "closing"
+        cierre = Decimal("50")
+        self.api.retoca = lambda ruta, c: ({**c, "rows": [{**f, "saldo": f["saldo"] - (cierre if f["saldo"] > 0 else -cierre) * (f["empresa_id"] == "e1")} for f in c["rows"]]}
+                                           if ruta == "fact_saldos_mes" else c)
+        self.assertIn("Plata lista", self.ejecuta("01_bronce", "02_plata"))
+
+    def test_control_de_una_version_anterior(self):
+        self.api.retoca = lambda ruta, c: {k: v for k, v in c.items() if k != "flujos"} if ruta == "control" else c
+        self.falla("Ejecuta la migración 0151")
 
     def test_carga_a_medias(self):
         self.ejecuta()

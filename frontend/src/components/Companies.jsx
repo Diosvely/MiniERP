@@ -9,7 +9,8 @@ import { companyPath, navigate, useHashRoute } from '../router'
 import Empty from './Empty'
 import ErrorBox from './ErrorBox'
 import WebUsage from './WebUsage'
-import { continueCase, MODES } from '../cases'
+import { continueCase } from '../cases'
+import CaseCards from './CaseCards'
 import DateField from './DateField'
 import { defaultStart } from '../monthly'
 import { todayIso } from '../workDate'
@@ -262,25 +263,7 @@ export default function Companies({ session }) {
     create: canCreate ? createForm : profile && <p className="ayuda">{t('companyLimit').replace('{n}', profile.max_companies)}</p>,
     synthetic: <SyntheticCompany card={imp} temp={temp} profiles={synProfiles} onCreated={(r) => { setPanel(null); synthesized(r) }}
                                  onFailed={(e, m) => { setPanel(null); synthesisFailed(e, m) }} />,
-    case: (
-      <section className="tarjeta">
-        <h2 id="panel-titulo">{t('cs.cardTitle')}</h2>
-        <p className="ayuda">{t('cs.cardHelp')}</p>
-        {cases.map((c) => (
-          <div key={c.key} className="caso-cargar">
-            <strong>{language === 'en' ? c.title_en : c.title}</strong>
-            <p className="ayuda">{language === 'en' ? c.description_en : c.description}</p>
-            <div className="fila-botones">
-              {MODES.map((md) => (
-                <button key={md} type="button" className={md === 'full' ? '' : 'secundario'} disabled={Boolean(loadingCase)}
-                        aria-describedby={`caso-${c.key}-${md}`} onClick={() => loadCase(c.key, md)}>
-                  {loadingCase === `${c.key}/${md}` ? (loadingProgress || `${t('cs.loading')}…`) : t(`cs.load.${md}`)}
-                </button>))}
-            </div>
-            {MODES.map((md) => <p key={md} id={`caso-${c.key}-${md}`} className="ayuda">{t(`cs.load.${md}`)}: {t(`cs.loadHelp.${md}`)}</p>)}
-          </div>))}
-      </section>
-    ),
+    case: <CaseCards cases={cases} loadingCase={loadingCase} loadingProgress={loadingProgress} onLoad={loadCase} />,
     import: importing
       ? <JournalImport onDone={imported} onCancel={() => { setImporting(false); load() }} temporary={imp.temporary ? temp : null} />
       : (

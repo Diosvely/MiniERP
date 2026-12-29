@@ -2,6 +2,18 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [1.15.0] - 2026-12-29
+### Cambiado
+- **«Casos completos», más visual:** cada empresa es una tarjeta vertical con su foto, su nombre, un texto corto con «Leer más» y sus dos botones. Al abrir el texto, la tarjeta ocupa la fila entera, con la foto al lado.
+  - El panel es más ancho: hasta cuatro tarjetas por fila en el ordenador y una en el móvil.
+  - Un caso sin foto enseña el icono de su sector.
+- Las fotos van en `frontend/public/casos/` y su origen, en `docs/fotos-casos.md`.
+
+### Corregido
+- La ayuda de los botones decía «las 19 operaciones» y «operaciones 1 a 10» en todos los casos, y solo era cierto en Taller Atlántico. Ahora es general y sale una sola vez, arriba.
+
+No hay migración: la base de datos no cambia.
+
 ## [1.14.0] - 2026-12-28
 ### Añadido
 - **Pregúntale a tu empresa:** una pestaña nueva, «Pregunta», en el panel de IA (ADR 0126). Escribes una pregunta y la respuesta sale de las cuentas de la empresa.

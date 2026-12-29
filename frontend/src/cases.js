@@ -7,6 +7,17 @@ import { isTimeout } from './synthetic'
 // Modos de carga: «completo» (con el cierre hecho) o «hasta el cierre» (el cierre lo hace quien estudia)
 export const MODES = ['full', 'until_closing']
 
+// v1.15.0 · Foto de cada caso (public/casos). Sin foto, la tarjeta enseña el icono de su sector
+export const PHOTOS = ['taller_atlantico', 'salsas_laurisilva', 'imprenta_tabaiba', 'tajinaste_rojo', 'cardon_azul', 'malpais_cosmetica',
+  'jable_oscuro', 'mareta_alta']
+export const casePhoto = (key) => (PHOTOS.includes(key) ? `/casos/${key}.webp` : null)
+
+// El título del caso es «empresa · de qué va»: en la tarjeta, cada parte en su línea
+export function splitTitle(title) {
+  const [name, ...rest] = String(title ?? '').replace('S. L.', 'S.\u00a0L.').split(' · ')
+  return { name, subtitle: rest.join(' · ') }
+}
+
 // Grupos de la comparación, en el orden de las cuentas anuales, y la pantalla donde se ve cada uno
 export const KINDS = [
   ['pyg', 'pyg'], ['balance', 'balance'], ['ecpn', 'ecpn'], ['cf_indirect', 'cashflow'], ['cf_direct', 'cashflow'],

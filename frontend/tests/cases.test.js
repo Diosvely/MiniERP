@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { continueCase, counts, entryList, entrySection, exportRows, groupCompare, overall, progress, rowLabel, screenOf } from '../src/cases'
+import { casePhoto, continueCase, counts, entryList, entrySection, exportRows, groupCompare, overall, progress, PHOTOS, rowLabel, screenOf, splitTitle } from '../src/cases'
 import { friendlyError } from '../src/errors'
 import es from '../src/i18n/es.js'
 import en from '../src/i18n/en.js'
@@ -100,5 +100,29 @@ describe('casos largos · la siguiente tanda', () => {
     const b = fake({ data: null, error: { message: 'No permission' } })
     expect((await continueCase(b.rpc, 'E')).error.message).toBe('No permission')
     expect(b.calls).toHaveLength(1)
+  })
+})
+
+// v1.15.0 · las tarjetas de «Casos completos»
+describe('casos completos · las tarjetas', () => {
+  it('el título se parte en empresa y tema, y «S. L.» no se corta', () => {
+    expect(splitTitle('Salsas Laurisilva, S. L. (ficticia) · el coste de un frasco, fase a fase'))
+      .toEqual({ name: 'Salsas Laurisilva, S.\u00a0L. (ficticia)', subtitle: 'el coste de un frasco, fase a fase' })
+    expect(splitTitle('Sin tema')).toEqual({ name: 'Sin tema', subtitle: '' })
+  })
+  it('cada foto existe, y un caso nuevo sin foto no pide ninguna', () => {
+    expect(PHOTOS.filter((k) => !fs.existsSync(new URL(`../public${casePhoto(k)}`, import.meta.url)))).toEqual([])
+    expect(casePhoto('otro_caso')).toBeNull()
+  })
+  it('todos los casos de la base de datos tienen su foto', () => {
+    const migrations = new URL('../../database/migrations/', import.meta.url)
+    const keys = fs.readdirSync(migrations).flatMap((n) => [...fs.readFileSync(new URL(n, migrations), 'utf8')
+      .matchAll(/insert into erp\.cases\b[^;]*?values\s*\(\s*'(\w+)'/gi)].map((m) => m[1]))
+    expect(keys.length).toBeGreaterThan(0)
+    expect([...new Set(keys)].filter((k) => !casePhoto(k))).toEqual([])
+  })
+  // Regresión: la ayuda de los botones citaba las 19 operaciones de Taller Atlántico en los ocho casos
+  it('la ayuda de los botones vale para todos los casos: sin números de operaciones', () => {
+    for (const d of [es, en]) for (const m of ['full', 'until_closing']) expect(d.cs.loadHelp[m]).not.toMatch(/\d/)
   })
 })

@@ -13,6 +13,8 @@ La lista completa de funciones, por áreas. Antes estaba en el README. Volver al
   sintética, cargar un caso completo, importar un diario; el propietario ve además compartir la demo y el uso de la
   web). Cada acción abre su formulario en un panel solo al pulsarla. Debajo, tus empresas y las de demostración en
   fichas. Quien entra por primera vez ve «Crear una empresa» marcada con «Empieza aquí».
+- **Casos completos en tarjetas** (v1.15.0): cada empresa con su foto, un texto corto con «Leer más» y los botones
+  «Cargar completo» y «Cargar hasta el cierre».
 
 **Primeros pasos y navegación**
 - **Pantalla de Inicio** en cada empresa:

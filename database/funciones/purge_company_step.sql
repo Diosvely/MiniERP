@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.purge_company_step · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0072_temporary_companies 0103_treasury_accounts_transfers_advances 0105_bank_reconciliation 0106_bills_portfolio 0110_annual_report_notes 0111_process_costing 0137_errors_estimates_related 0143_hotel_bookings_daily_close   →   la vigente es la de 0143_hotel_bookings_daily_close
+-- Definida en: 0072_temporary_companies 0103_treasury_accounts_transfers_advances 0105_bank_reconciliation 0106_bills_portfolio 0110_annual_report_notes 0111_process_costing 0137_errors_estimates_related 0143_hotel_bookings_daily_close 0152_delete_company_time_limit   →   la vigente es la de 0152_delete_company_time_limit
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.purge_company_step(p_company uuid, p_batch integer DEFAULT 5000)
@@ -13,6 +13,9 @@ AS $function$
 declare
   v_ids  uuid[];
   v_left int;
+  v_rows int;
+  v_done int := 0;                                         -- asientos borrados en esta llamada
+  v_stop timestamptz := statement_timestamp() + interval '2 seconds';   -- desde que la web hizo la llamada
 begin
   perform set_config('erp.deleting_company', 'on', true);   -- solo dura esta transacción
 
@@ -50,27 +53,60 @@ begin
   delete from erp.invoice_lines   where company_id = p_company;   -- v1.7.0: antes que las facturas, porque la que descuenta un anticipo apunta a otra
   delete from erp.invoices        where company_id = p_company;   -- sus líneas, en cascada
 
-  -- Tanda de asientos (los más recientes primero) + su pareja de anulación
-  with b as (
-    select id, reversal_of, reversed_by from erp.journal_entries
-    where company_id = p_company
-    order by posting_date desc, entry_no desc nulls first
-    limit greatest(p_batch, 1)
-  )
-  select array_agg(distinct x) into v_ids
-  from (select id from b
-        union all select reversal_of from b where reversal_of is not null
-        union all select reversed_by from b where reversed_by is not null) s(x);
+  -- Asientos, de 250 en 250 (los más recientes primero) y cada uno con su pareja de anulación. Se para al llegar a p_batch o a
+  -- los 2 segundos: cada asiento obliga a mirar unas 70 tablas que podrían apuntarle, y 5.000 de golpe no caben en el tope
+  -- de tiempo de Supabase (v1.15.1).
+  loop
+    with b as (
+      select id, reversal_of, reversed_by from erp.journal_entries
+      where company_id = p_company
+      order by posting_date desc, entry_no desc nulls first
+      limit least(greatest(p_batch, 1) - v_done, 250)
+    )
+    select array_agg(distinct x) into v_ids
+    from (select id from b
+          union all select reversal_of from b where reversal_of is not null
+          union all select reversed_by from b where reversed_by is not null) s(x);
+    exit when v_ids is null;
 
-  if v_ids is not null then
     delete from erp.journal_lines   where entry_id = any (v_ids);
     delete from erp.journal_entries where id = any (v_ids);
-  end if;
+    v_done := v_done + cardinality(v_ids);
+    exit when v_done >= greatest(p_batch, 1) or clock_timestamp() > v_stop;
+  end loop;
 
   select count(*)::int into v_left from erp.journal_entries where company_id = p_company;
+
+  -- Sin asientos ya: lo importado, los terceros y las cuentas, también por partes. Devuelve 1 mientras quede algo.
   if v_left = 0 then
-    delete from erp.import_lines where company_id = p_company;
-    delete from erp.companies    where id = p_company;
+    v_left := 1;
+    loop
+      if v_done > 0 and clock_timestamp() > v_stop then exit; end if;   -- seguirá en la próxima llamada
+      v_done := 1;
+
+      delete from erp.import_lines where ctid = any (array(select ctid from erp.import_lines where company_id = p_company limit 10000));
+      get diagnostics v_rows = row_count;
+      continue when v_rows > 0;
+
+      begin
+        delete from erp.business_partners where id in (select id from erp.business_partners where company_id = p_company limit 250);
+        get diagnostics v_rows = row_count;
+        if v_rows = 0 then
+          delete from erp.tax_setup            where company_id = p_company;   -- apuntan a cuentas
+          delete from erp.tax_settlement_setup where company_id = p_company;
+          delete from erp.withholding_setup    where company_id = p_company;
+          delete from erp.gl_accounts where id in (select id from erp.gl_accounts where company_id = p_company limit 250);
+          get diagnostics v_rows = row_count;
+        end if;
+      exception when foreign_key_violation then
+        v_rows := 0;   -- un documento de los casos aún apunta a alguno: sale todo junto con la empresa, como hasta ahora
+      end;
+      continue when v_rows > 0;
+
+      delete from erp.companies where id = p_company;   -- lo que queda, en cascada
+      v_left := 0;
+      exit;
+    end loop;
   end if;
 
   perform set_config('erp.deleting_company', 'off', true);

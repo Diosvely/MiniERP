@@ -2,6 +2,13 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [1.15.1] - 2026-12-29
+### Corregido
+- **Borrar una empresa importada grande** daba «La consulta ha tardado demasiado» y no borraba nada. Ahora se borra en trozos pequeños: cada llamada para a los 2 segundos y la web sigue hasta terminar.
+  - Los apuntes importados, los clientes, los proveedores y las cuentas también salen por partes.
+  - No cambia quién puede borrar ni qué se borra.
+- Migración `0152_delete_company_time_limit.sql` y fase 134.
+
 ## [1.15.0] - 2026-12-29
 ### Cambiado
 - **«Casos completos», más visual:** cada empresa es una tarjeta vertical con su foto, su nombre, un texto corto con «Leer más» y sus dos botones. Al abrir el texto, la tarjeta ocupa la fila entera, con la foto al lado.

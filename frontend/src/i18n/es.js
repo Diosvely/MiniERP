@@ -2446,6 +2446,7 @@ export default {
   deleteCompanyType: 'Para confirmar, escribe el nombre de la empresa: {c}',
   deleteCompanyButton: 'Borrar la empresa para siempre',
   deleteCompanyProgress: 'Borrando… quedan {n} asientos',
+  deleteCompanyLast: 'Borrando… faltan los clientes, los proveedores y las cuentas',
   deleteCompanyDemoHint: 'Es una demo publicada: deja de publicarla para poder borrarla.',
   // v0.29.0 · Rastro contable
   goBack: 'Volver',

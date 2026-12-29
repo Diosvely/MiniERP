@@ -2447,6 +2447,7 @@ export default {
   deleteCompanyType: 'To confirm, type the company name: {c}',
   deleteCompanyButton: 'Delete the company forever',
   deleteCompanyProgress: 'Deleting… {n} entries left',
+  deleteCompanyLast: 'Deleting… customers, vendors and accounts left',
   deleteCompanyDemoHint: 'This is a published demo: stop publishing it to be able to delete it.',
   // v0.29.0 · Audit trail
   goBack: 'Back',

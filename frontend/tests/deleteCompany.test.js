@@ -30,6 +30,12 @@ describe('deleteCompany · borrar la empresa por tandas', () => {
     await deleteCompany(c, 'e1')
     expect(c.calls).toHaveLength(1)
   })
+  it('sin asientos pero con cuentas por borrar (1) → sigue llamando hasta el 0', async () => {
+    const answers = [1, 1, 0]
+    let calls = 0
+    await deleteCompany({ rpc: async () => ({ data: answers[calls++], error: null }) }, 'e1')
+    expect(calls).toBe(3)
+  })
   it('si la base de datos lo rechaza, para y lanza el error', async () => {
     const c = fakeClient(12000, { failAt: 2 })
     await expect(deleteCompany(c, 'e1')).rejects.toMatchObject({ message: /Only the company admin/ })

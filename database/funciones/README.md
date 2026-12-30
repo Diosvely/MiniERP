@@ -1,6 +1,6 @@
 # Funciones del esquema erp (versión vigente)
 
-Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0151`.
+Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0153`.
 No se edita a mano: el código fuente son las migraciones. Esto es para **estudiar** cada función en su forma
 actual sin rastrear sus redefiniciones.
 
@@ -9,7 +9,7 @@ actual sin rastrear sus redefiniciones.
 - **Tipo:** *invoker* (se ejecuta con los permisos de quien llama: manda la RLS), *security definer* (con los del
   dueño: comprueba ella misma los permisos) o *trigger*.
 
-970 funciones.
+971 funciones.
 
 | Función | Versiones | Vigente en | Tipo |
 |---|---|---|---|
@@ -205,7 +205,8 @@ actual sin rastrear sus redefiniciones.
 | [`cf_line_accounts`](cf_line_accounts.sql) | 2 | 0074_report_simulation | security definer |
 | [`cf_line_flows`](cf_line_flows.sql) | 6 | 0103_treasury_accounts_transfers_advances | security definer |
 | [`charge_virtual_card`](charge_virtual_card.sql) | 1 | 0144_hotel_allotments_virtual_card | security definer |
-| [`chat_tool`](chat_tool.sql) | 1 | 0151_ask_your_company | security definer |
+| [`chat_departments`](chat_departments.sql) | 1 | 0153_chat_departments | security definer |
+| [`chat_tool`](chat_tool.sql) | 2 | 0153_chat_departments | security definer |
 | [`check_advance_line`](check_advance_line.sql) | 2 | 0105_bank_reconciliation | invoker |
 | [`check_payment_applications`](check_payment_applications.sql) | 2 | 0130_foreign_currency | invoker |
 | [`check_statement_period`](check_statement_period.sql) | 1 | 0105_bank_reconciliation | security definer |

@@ -1,5 +1,5 @@
 -- =====================================================================
--- DIAGNÓSTICO DE SUPABASE · migraciones 0001 … 0151 (GENERADO por scripts/generar-diagnostico.sh: no editar)
+-- DIAGNÓSTICO DE SUPABASE · migraciones 0001 … 0153 (GENERADO por scripts/generar-diagnostico.sh: no editar)
 -- ---------------------------------------------------------------------
 -- Pégalo en el SQL Editor de Supabase y pulsa Run. SOLO LEE: no cambia nada.
 -- Devuelve una fila por cada diferencia con el repositorio. Ninguna fila («No rows returned») = todo al día.
@@ -201,7 +201,8 @@ f(sig, hash) as (values
   ('erp.cf_line_accounts(uuid,integer,text,text,boolean)', '3414ed265b4ee9feab2c0346bdf7cfb0'),
   ('erp.cf_line_flows(uuid,integer)', '0dff8b40bd3e9c9834f2c3e087d52f78'),
   ('erp.charge_virtual_card(uuid,date,numeric,text)', '145d6e3c3f4fafa861cf4bfd3a32b072'),
-  ('erp.chat_tool(uuid,integer,text,jsonb)', '30501c2034ca1923ecb2ed67544328c4'),
+  ('erp.chat_departments(uuid,date,boolean,boolean)', '564c640016f6f1492a88a8c640442442'),
+  ('erp.chat_tool(uuid,integer,text,jsonb)', 'af757526736a7017d8b5d32519ac0ff0'),
   ('erp.check_advance_line(uuid,text,uuid,uuid,text,text,numeric,integer)', '4bc082904b66c5de90c9574ede86f7cd'),
   ('erp.check_payment_applications(uuid,uuid,text,jsonb)', 'ccad3e1afb5214a73cb415abd38588ba'),
   ('erp.check_statement_period(uuid,date,date)', '2e0ea2719953a42ec027d826459a9704'),

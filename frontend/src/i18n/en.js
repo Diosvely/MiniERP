@@ -2970,6 +2970,7 @@ export default {
   aiError: {
     not_signed_in: 'You need to sign in.',
     context_denied: 'You are not allowed to analyse this company with AI.',
+    ai_model_gone: 'Cloudflare has retired this model. Choose another one in “Model”.',
     ai_quota: 'Today\'s free AI allowance is used up. Try again tomorrow (it resets at 00:00 UTC).',
     ai_failed: 'The AI model did not respond.',
     ai_not_configured: 'The Workers AI "AI" binding is missing in Cloudflare.',
@@ -3008,7 +3009,8 @@ export default {
     noRealData: 'Do not type real people\'s data.', placeholder: 'Ask Lopi…', keys: 'Enter sends · Shift + Enter, new line', send: 'Ask', stop: 'Stop',
     thinking: 'Lopi is thinking…', checked: 'What has been checked', fictitious: 'Fictitious data', sources: 'Sources:', open: 'See {s}', copy: 'Copy', copied: 'Copied', table: 'Table in the answer',
     left: 'You have {n} questions left today.', leftOne: 'You have 1 question left today.', stopped: 'You stopped the answer. The question counts towards today\'s limit.', interrupted: 'The answer was cut off. Try again.',
-    try: 'Try one of these:',
+    try: 'Try one of these:', model: 'Model:', answeredBy: 'Answered by {m}',
+    models: { 'gpt-oss': 'the usual one', glm: 'uses less quota', qwen: 'uses more quota' },
     samples: {
       start: ['How much money do I have in the bank?', 'Am I making or losing money this year?', 'What is a customer in accounting?'],
       balance: ['What is cash and how much do I have?', 'How much do I owe, and to whom?', 'What is equity?'],

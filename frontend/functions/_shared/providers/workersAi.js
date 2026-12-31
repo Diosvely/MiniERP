@@ -4,20 +4,20 @@
 // El único sitio que sabe cómo habla el modelo. El resto del chat usa un formato propio y sencillo:
 //   mensajes      { role: 'system' | 'user', content } · { role: 'assistant', content, calls } · { role: 'tool', id, name, content }
 //   herramientas  { name, description, parameters }
-//   runTurn       → { text, calls: [{ id, name, args }] }, y va dando el texto por onText
+//   runTurn       → { text, calls: [{ id, name, args }], tokens: [entrada, salida] | null }, y va dando el texto por onText
 // Para cambiar de proveedor se escribe otro archivo con la misma función runTurn.
 // =====================================================================
 
-export const DEFAULT_MODEL = '@cf/openai/gpt-oss-120b'
-const MAX_TOKENS = 1500          // incluye lo que el modelo razona por dentro
+import { DEFAULT_MODEL } from '../chatModels.js'
+
 const PATIENCE = 45_000          // sin recibir nada en este tiempo, se da por perdido
 
-const outgoing = (m) => {
+const outgoing = (model) => (m, i) => {
   if (m.role === 'assistant' && m.calls?.length) {
     return { role: 'assistant', content: m.content ?? '', tool_calls: m.calls.map((c) => ({ id: c.id, type: 'function', function: { name: c.name, arguments: c.args } })) }
   }
   if (m.role === 'tool') return { role: 'tool', tool_call_id: m.id, name: m.name, content: m.content }
-  return { role: m.role, content: m.content }
+  return { role: m.role === 'system' && i > 0 && model.oneSystem ? 'user' : m.role, content: m.content }
 }
 
 const patient = (promise) => {
@@ -29,6 +29,7 @@ const patient = (promise) => {
 // Junta los trozos de un turno. Vale para los dos formatos: el de Workers AI (response, tool_calls) y el de «choices»
 function collector(onText) {
   let text = ''
+  let tokens = null
   const calls = []
   const addText = (t) => { if (typeof t === 'string' && t) { text += t; onText?.(t) } }
   const addCall = (c, i) => {
@@ -44,12 +45,13 @@ function collector(onText) {
   return {
     add(data) {
       if (data?.error) throw new Error(String(data.error?.message ?? data.error))
+      if (data?.usage) tokens = [data.usage.prompt_tokens ?? 0, data.usage.completion_tokens ?? 0]   // va subiendo: vale el último
       const choice = data?.choices?.[0]
       const part = choice?.delta ?? choice?.message
       if (part) { addText(part.content); part.tool_calls?.forEach(addCall) } else if (data) { addText(data.response); data.tool_calls?.forEach(addCall) }
     },
     end: () => ({
-      text,
+      text, tokens,
       // «functions.saldo_cuenta» y restos de su formato interno: se queda el nombre
       calls: calls.filter((c) => c?.name).map((c, i) => ({ id: c.id || `call_${i}`, name: c.name.replace(/^functions\./, '').replace(/<\|.*$/s, ''), args: c.args || '{}' })),
     }),
@@ -81,11 +83,11 @@ async function readEvents(stream, onData, signal) {
   } finally { reader.cancel().catch(() => null) }
 }
 
-export async function runTurn({ env, messages, tools = [], stream = true, onText, signal }) {
-  const out = await patient(env.AI.run(env.CHAT_MODEL || DEFAULT_MODEL, {
-    messages: messages.map(outgoing),
+export async function runTurn({ env, model = DEFAULT_MODEL, messages, tools = [], stream = true, onText, signal }) {
+  const out = await patient(env.AI.run(model.id, {
+    messages: messages.map(outgoing(model)),
     ...(tools.length ? { tools: tools.map((t) => ({ type: 'function', function: t })) } : {}),
-    max_tokens: MAX_TOKENS, temperature: 0.2, reasoning_effort: 'low', stream,
+    max_tokens: model.maxTokens, temperature: 0.2, reasoning_effort: 'low', stream,
   }))
   const turn = collector(onText)
   const events = out instanceof ReadableStream ? out : out instanceof Response ? out.body : null
@@ -94,4 +96,6 @@ export async function runTurn({ env, messages, tools = [], stream = true, onText
   return turn.end()
 }
 
+// Cloudflare retira modelos: desde ese día contesta 410 con el código 5028
+export const isGoneError = (e) => /\b(5028|410)\b|deprecated/i.test(String(e?.message ?? e))
 export const isQuotaError = (e) => /limit|quota|neuron|429/i.test(String(e?.message ?? e))

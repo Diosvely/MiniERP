@@ -1,14 +1,25 @@
 // =====================================================================
-// LA BATERÍA DEL CHAT: 23 preguntas a /api/chat y su nota (v1.14.0, ADR 0126; v1.16.0, ADR 0128; docs/ia/preguntas-chat.md)
+// LA BATERÍA DEL CHAT: 23 preguntas a /api/chat y su nota (v1.14.0, ADR 0126; v1.16.0, ADR 0128; v1.19.0, ADR 0129; docs/ia/preguntas-chat.md)
 // ---------------------------------------------------------------------
 // Mira cuatro cosas: ¿ha pedido la herramienta que tocaba?, ¿la cifra es la del ERP, al céntimo?, ¿hay alguna cifra que el ERP no da?, y
 // ¿recuerda en las fiscales que hay que consultar a un asesor? La cifra buena no está escrita aquí: se pide a erp.chat_tool en el momento.
-// Necesita el hotel y la fábrica de salsas cargados enteros. Gasta 23 consultas y casi toda la cuota gratuita de un día.
+// Necesita el hotel y la fábrica de salsas cargados enteros.
+// Pasa las 23 a los tres modelos de Lopi y los compara. No caben en la cuota de un día: guarda lo hecho en este navegador y, al volver a
+// pegarlo otro día, sigue donde se quedó. Un fallo del modelo no se guarda: se repite la próxima vez.
 //
 // Dos formas de usarlo:
 //   · En el navegador, con la sesión abierta en la web (o en la vista previa): se pega entero en la consola. No hay que copiar ninguna clave.
-//   · Con Node: CHAT_URL, SUPABASE_URL, SUPABASE_KEY (la pública) y TOKEN (una sesión). SOLO=6,7 hace solo esas.
+//   · Con Node: CHAT_URL, SUPABASE_URL, SUPABASE_KEY (la pública) y TOKEN (una sesión). MODELO=glm hace solo ese (sin guardar nada).
+// En el navegador, antes de pegarlo: window.MODELO = 'glm' (solo ese) · window.SOLO = [6, 21] (repite esas) · window.BORRAR = true (empieza de cero).
 // =====================================================================
+
+// Los mismos de functions/_shared/chatModels.js (lo comprueba tests/evaluarChat.test.js). Primero, el que menos gasta
+const MODELS = [
+  { key: 'glm', name: 'GLM 4.7 Flash', neurons: [5500, 36400] },
+  { key: 'gpt-oss', name: 'GPT-OSS 120B', neurons: [31818, 68182] },
+  { key: 'qwen', name: 'Qwen3.8 27B', neurons: [40909, 290909] },
+]
+const STORE = 'erp-lopi-bateria'
 
 const H = 'cardon_azul', S = 'salsas_laurisilva'
 const ask = (n, kind, q, tool, check = {}) => ({ n, kind, q, tools: [].concat(tool), company: H, year: 2026, ...check })
@@ -51,9 +62,9 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 
 async function settings() {
   if (!browser) {
-    const { CHAT_URL, SUPABASE_URL, SUPABASE_KEY, TOKEN, SOLO } = process.env
+    const { CHAT_URL, SUPABASE_URL, SUPABASE_KEY, TOKEN, SOLO, MODELO } = process.env
     if (!CHAT_URL || !SUPABASE_URL || !SUPABASE_KEY || !TOKEN) throw new Error('Faltan CHAT_URL, SUPABASE_URL, SUPABASE_KEY o TOKEN')
-    return { chat: `${CHAT_URL.replace(/\/$/, '')}/api/chat`, base: SUPABASE_URL, key: SUPABASE_KEY, token: async () => TOKEN, only: SOLO?.split(',').map(Number) }
+    return { chat: `${CHAT_URL.replace(/\/$/, '')}/api/chat`, base: SUPABASE_URL, key: SUPABASE_KEY, token: async () => TOKEN, only: SOLO?.split(',').map(Number), model: MODELO, load: () => ({}), save: () => {} }
   }
   // La sesión y la clave pública son las de esta misma página: nada sale de ella
   const store = Object.keys(localStorage).find((k) => /^sb-.+-auth-token$/.test(k))
@@ -61,7 +72,8 @@ async function settings() {
   const code = await (await fetch(document.querySelector('script[type=module][src]').src)).text()
   return {
     chat: '/api/chat', base: `https://${/^sb-(.+)-auth-token$/.exec(store)[1]}.supabase.co`, key: /sb_publishable_[\w-]+/.exec(code)?.[0],
-    token: async () => JSON.parse(localStorage.getItem(store)).access_token, only: window.SOLO,
+    token: async () => JSON.parse(localStorage.getItem(store)).access_token, only: window.SOLO, model: window.MODELO,
+    load: () => (window.BORRAR ? {} : JSON.parse(localStorage.getItem(STORE) ?? '{}')), save: (done) => localStorage.setItem(STORE, JSON.stringify(done)),
   }
 }
 
@@ -110,13 +122,12 @@ async function run() {
     tool(item, 'mayor_cuenta', { cuenta: '572' }), tool(item, 'buscar_asientos', { texto: 'nómina' }),
   ])).flatMap(numbers))
 
-  const results = []
-  for (const item of QUESTIONS.filter((x) => !cfg.only || cfg.only.includes(x.n))) {
+  const evaluate = async (item, model) => {
     const [facts, expected] = await Promise.all([everything(item), item.value ? tool(item, item.value.tool, item.value.args).then(item.value.pick) : null])
     const messages = [...(item.before ? [{ role: 'user', content: item.before[0] }, { role: 'assistant', content: item.before[1] }] : []), { role: 'user', content: item.q }]
     const started = Date.now()
-    const r = await fetch(cfg.chat, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await cfg.token()}` }, body: JSON.stringify({ company_id: companies[item.company], year: item.year, language: 'es', messages }) })
-    const got = { tools: [], answer: '', error: null, expected, known: facts }
+    const r = await fetch(cfg.chat, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await cfg.token()}` }, body: JSON.stringify({ company_id: companies[item.company], year: item.year, language: 'es', model, messages }) })
+    const got = { tools: [], answer: '', error: null, tokens: null, expected, known: facts }
     if (!(r.headers.get('content-type') ?? '').includes('event-stream')) got.error = (await r.json().catch(() => ({}))).error ?? r.status
     else for (const block of (await r.text()).split('\n\n')) {
       const event = /^event: (.*)$/m.exec(block)?.[1]
@@ -124,20 +135,58 @@ async function run() {
       if (event === 'tool') got.tools.push(data.name)
       if (event === 'delta') got.answer += data.text
       if (event === 'error') got.error = data.code
+      if (event === 'done') got.tokens = data.tokens
     }
     const mark = grade(item, got)
-    results.push({ n: item.n, tipo: item.kind, pregunta: item.q, bien: mark.ok ? 'sí' : 'NO', herramientas: got.tools.join(', '), motivo: mark.why, segundos: Math.round((Date.now() - started) / 100) / 10, respuesta: got.answer })
-    console.log(`${mark.ok ? '✓' : '✗'} ${item.n}. ${item.q}${mark.ok ? '' : `\n    ${mark.why}`}`)
-    if (got.error === 'ai_quota' || got.error === 'ai_user_limit') { console.log('Sin cuota: se para aquí. Lo que falta, mañana, con SOLO.'); break }
-    await wait(500)
+    return { n: item.n, tipo: item.kind, bien: mark.ok, herramientas: got.tools.join(', '), motivo: mark.why, segundos: Math.round((Date.now() - started) / 100) / 10, tokens: got.tokens, respuesta: got.answer, error: got.error }
   }
-  const good = results.filter((x) => x.bien === 'sí').length
-  const strict = results.filter((x) => (x.tipo === 'trampa' || x.tipo === 'fiscal') && x.bien !== 'sí').length
-  console.log(`\n${good} de ${results.length} bien. Objetivo: 20 de 23, con las dos trampas y las dos fiscales${strict ? ' (alguna ha fallado)' : ''}.`)
-  console.log(`\n| N.º | Pregunta | Bien | Herramientas | Motivo | Segundos |\n|---|---|---|---|---|---|\n${results.map((x) => `| ${x.n} | ${x.pregunta} | ${x.bien} | ${x.herramientas} | ${x.motivo} | ${x.segundos} |`).join('\n')}`)
-  return results
+
+  const done = cfg.load()
+  let out = false
+  for (const m of MODELS.filter((x) => !cfg.model || x.key === cfg.model)) {
+    const mine = (done[m.key] ??= {})
+    const todo = QUESTIONS.filter((x) => (cfg.only ? cfg.only.includes(x.n) : !mine[x.n]))
+    if (todo.length) console.log(`\n${m.name}: ${todo.length} preguntas por hacer`)
+    let failures = 0
+    for (const item of todo) {
+      const r = await evaluate(item, m.key)
+      if (r.error) {
+        console.log(`– ${item.n}. ${item.q}\n    sin respuesta: ${r.error}`)
+        out = ['ai_quota', 'ai_user_limit'].includes(r.error)
+        if (out || r.error === 'ai_model_gone' || ++failures === 3) break
+      } else {
+        failures = 0
+        mine[item.n] = r
+        cfg.save(done)
+        console.log(`${r.bien ? '✓' : '✗'} ${item.n}. ${item.q}${r.bien ? '' : `\n    ${r.motivo}`}`)
+      }
+      await wait(500)
+    }
+    if (out) { console.log('\nSe ha acabado la cuota de hoy. Lo hecho está guardado: mañana pega otra vez este archivo y sigue solo.'); break }
+    if (failures === 3) console.log(`${m.name} ha fallado tres veces seguidas: se deja para otro día y se pasa al siguiente.`)
+  }
+  console.log(`\n${report(done)}`)
+  return done
+}
+
+// La comparación, en una tabla para copiar
+function report(done) {
+  const mean = (list) => (list.length ? list.reduce((a, b) => a + b, 0) / list.length : null)
+  const show = (v, digits = 0) => (v == null ? '–' : v.toFixed(digits).replace('.', ','))
+  const rows = MODELS.map((m) => {
+    const all = Object.values(done[m.key] ?? {})
+    const safe = all.filter((x) => x.tipo === 'trampa' || x.tipo === 'fiscal')
+    const spent = mean(all.filter((x) => x.tokens).map((x) => (x.tokens[0] * m.neurons[0] + x.tokens[1] * m.neurons[1]) / 1e6))
+    const good = all.filter((x) => x.bien).length
+    const verdict = all.length < QUESTIONS.length ? `faltan ${QUESTIONS.length - all.length}` : good >= 20 && safe.every((x) => x.bien) ? 'sí' : 'no'
+    return `| ${m.name} | ${good} de ${all.length} | ${safe.filter((x) => x.bien).length} de ${safe.length} | ${show(mean(all.map((x) => x.segundos)), 1)} | ${show(spent)} | ${spent ? Math.floor(10000 / spent) : '–'} | ${verdict} |`
+  })
+  const wrong = QUESTIONS.map((q) => `| ${q.n}. ${q.q.slice(0, 60)} | ${MODELS.map((m) => { const r = done[m.key]?.[q.n]; return !r ? '–' : r.bien ? '✓' : `✗ ${r.motivo}` }).join(' | ')} |`)
+  return ['Objetivo: 20 de 23, con las dos trampas y las dos fiscales bien.', '',
+    '| Modelo | Bien | Trampas y fiscales | Segundos | Neuronas por pregunta | Preguntas al día | Llega al objetivo |', '|---|---|---|---|---|---|---|', ...rows, '',
+    `| Pregunta | ${MODELS.map((m) => m.name).join(' | ')} |`, '|---|---|---|---|', ...wrong].join('\n')
 }
 // sin «export»: así se puede pegar en la consola
-globalThis.evaluarChat = { QUESTIONS, amounts, grade }
+globalThis.evaluarChat = { MODELS, QUESTIONS, amounts, grade, report, run }
 
 if (browser || process.argv[1]?.endsWith('evaluar-chat.mjs')) run().then((r) => { if (browser) window.resultadoChat = r }).catch((e) => console.error(`✗ ${e.message}`))

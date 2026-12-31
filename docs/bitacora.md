@@ -2414,6 +2414,11 @@ portada; el glosario, el README y once ADR.
   y si van dos seguidos, uno hacia cada lado. La regla está en `flowLabels` (nomina.js), con su prueba.
 - **Lo aprendido:** un umbral en % no basta en el móvil: 9 % de una barra de 340 px son 30 px, menos que «574,41».
 
+## 2026-12-31 · v1.19.0 · Tres modelos para Lopi y el mismo examen para todos
+- **Por qué:** Diosvely preguntó si se podían usar modelos chinos abiertos. Algunos entran en la misma cuota y gastan mucho menos.
+- **Qué se hizo:** un selector con una lista cerrada (`chatModels.js`) y la batería de 23 preguntas repartida en varios días, con una tabla que los compara (ADR 0129).
+- **Lo aprendido:** estar en la página de tarifas no quiere decir que funcione. Qwen3 30B sigue ahí, pero Cloudflare lo retiró el 20 de noviembre. Antes de elegir un modelo hay que mirar su ficha y la lista de cambios.
+
 ## 2026-12-31 · v1.18.0 · Lopi, el camarón del chat
 - **Por qué:** Diosvely quería un chat con más vida: con nombre, con mascota y con el aspecto de una conversación de móvil.
 - **Qué se hizo:** el dibujo de Lopi en SVG (`components/Lopi.jsx`), su movimiento y el estilo de la ventana (`lopi.css`). Sin librerías.

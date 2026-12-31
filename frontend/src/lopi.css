@@ -41,6 +41,10 @@
 .chat-caja:focus-within { outline: 2px solid var(--primario); outline-offset: 1px; }
 .panel-lopi .chat-caja textarea { flex: 1; min-width: 0; min-height: 44px; max-height: 150px; border: 0; outline: 0; background: transparent; resize: none; field-sizing: content; }
 .chat-caja button { flex: none; width: 44px; height: 44px; padding: 0; display: grid; place-items: center; border-radius: 50%; background: var(--lopi-azul-1); color: #fff; }
+.panel-lopi .chat-modelo { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 6px; margin: 0; color: var(--suave); font-size: .8rem; }
+.panel-lopi .chat-modelo select { width: auto; margin: 0; min-width: 0; min-height: 36px; padding: 4px 8px; border: 0; border-radius: 999px; background: transparent; color: var(--texto); font-size: .82rem; font-weight: 600; }
+.panel-lopi .chat-modelo select option { background: var(--tarjeta); color: var(--texto); }
+.chat-contesta { margin: 6px 0 0; color: var(--suave); font-size: .75rem; }
 .chat-aviso { margin: 0; color: var(--suave); font-size: .75rem; line-height: 1.35; text-align: center; }
 
 /* El movimiento: flota, parpadea y mueve antenas, cola y patas. Mientras piensa, más deprisa */

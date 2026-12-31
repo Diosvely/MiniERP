@@ -44,18 +44,24 @@ Que la explicación sea clara lo juzga una persona: el guion guarda las respuest
 
 ## Cómo se pasa
 
-Hacen falta las migraciones 0151 y 0153, el hotel y la fábrica de salsas cargados enteros, y la cuota de Cloudflare del día sin gastar: las 23 se llevan casi toda.
+Hacen falta las migraciones 0151 y 0153, y el hotel y la fábrica de salsas cargados enteros. Las 23 preguntas se hacen a los tres modelos de Lopi: son 69 y no caben en la cuota de un día. Con el gasto calculado, salen unos
+tres días.
 
-1. Abre la web, o la vista previa de la PR, y entra con tu usuario.
+1. Abre la web en el ordenador y entra con tu usuario. Usa siempre la misma dirección: lo hecho se guarda en ese navegador y en esa dirección.
 2. Abre la consola con **Ctrl + Mayús + J**.
 3. Pega entero el archivo `scripts/evaluar-chat.mjs` y pulsa **Enter**. Si Chrome no deja pegar, escribe antes lo que pide.
-4. Espera unos cinco minutos. Sale una línea por pregunta y, al final, la tabla.
+4. No cierres la pestaña. Sale una línea por pregunta y, al final, la tabla que compara los modelos.
+5. Si dice que se ha acabado la cuota, repite los mismos pasos al día siguiente: sigue donde se quedó.
 
-No hay que copiar ninguna clave: usa la sesión que ya está abierta. Para repetir solo algunas, escribe antes `window.SOLO = [6, 21]`.
+No hay que copiar ninguna clave: usa la sesión que ya está abierta. Antes de pegar el archivo se puede escribir:
+
+- `window.MODELO = 'glm'` para pasar solo ese (`gpt-oss`, `glm` o `qwen`).
+- `window.SOLO = [6, 21]` para repetir solo esas.
+- `window.BORRAR = true` para empezar de cero. Hace falta si han cambiado las instrucciones o las herramientas.
 
 ## Resultados
 
 | Fecha | Versión | Modelo | Nota |
 |---|---|---|---|
-| 30-12-2026 | v1.14.0 | `@cf/openai/gpt-oss-120b` | Solo la 23, a mano: mal. «El ERP no dispone de datos de presupuesto». De ahí salió la v1.16.0 |
-| Pendiente | v1.16.0 | `@cf/openai/gpt-oss-120b` | La batería entera |
+| 30-12-2026 | v1.14.0 | GPT-OSS 120B | Solo la 23, a mano: mal. «El ERP no dispone de datos de presupuesto». De ahí salió la v1.16.0 |
+| Pendiente | v1.19.0 | GLM 4.7 Flash, GPT-OSS 120B y Qwen3.8 27B | La batería entera |

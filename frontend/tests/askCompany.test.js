@@ -1,8 +1,9 @@
 // «Pregúntale a tu empresa» (v1.14.0, ADR 0126): la conversación y el formato de las respuestas en la web
 import { describe, it, expect } from 'vitest'
-import { aboutOf, applyEvent, currentScreen, historyFor, newTurn, readStream, samplesOf, yearOf } from '../src/askCompany'
+import { aboutOf, applyEvent, currentScreen, historyFor, newTurn, readStream, saveModel, savedModel, samplesOf, yearOf } from '../src/askCompany'
 import { blocks, inline, plainText } from '../src/chatMarkdown'
 import { routePeriod } from '../src/reportPeriod'
+import { MODELS } from '../functions/_shared/chatModels.js'
 import { isScreen } from '../functions/_shared/chatScreens.js'
 import es from '../src/i18n/es.js'
 import en from '../src/i18n/en.js'
@@ -100,5 +101,20 @@ describe('el formato de las respuestas', () => {
   })
   it('para copiar, sin marcas', () => {
     expect(plainText('**Hola**\n\n- uno\n\n| a | b |\n|---|---|\n| 1 | 2 |')).toBe('Hola\n\n- uno\n\na\tb\n1\t2')
+  })
+})
+
+describe('el modelo elegido (v1.19.0)', () => {
+  it('se recuerda, y uno que ya no está en la lista vuelve al de siempre', () => {
+    const box = {}
+    const storage = { getItem: (k) => box[k] ?? null, setItem: (k, v) => { box[k] = v } }
+    expect(savedModel(storage)).toBe('gpt-oss')
+    saveModel('glm', storage)
+    expect(savedModel(storage)).toBe('glm')
+    saveModel('retirado', storage)
+    expect(savedModel(storage)).toBe('gpt-oss')
+  })
+  it('cada modelo tiene su explicación en los dos idiomas', () => {
+    for (const m of MODELS) expect([es.ask.models[m.key], en.ask.models[m.key]].every(Boolean), m.key).toBe(true)
   })
 })

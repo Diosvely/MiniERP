@@ -2418,6 +2418,7 @@ portada; el glosario, el README y once ADR.
 - **Por qué:** Diosvely quería un chat con más vida: con nombre, con mascota y con el aspecto de una conversación de móvil.
 - **Qué se hizo:** el dibujo de Lopi en SVG (`components/Lopi.jsx`), su movimiento y el estilo de la ventana (`lopi.css`). Sin librerías.
 - **Lo aprendido:** un personaje simpático hace que se confíe más en lo que dice. Por eso se presenta como IA y el aviso de datos ficticios pasa a estar siempre a la vista, no solo al empezar.
+- **Segundo dibujo:** Diosvely prefirió un camarón de aspecto real y enseñó una foto de internet. Se rehízo en SVG propio con esa pose y esos colores, sin copiar la imagen: no se conoce su licencia y el repositorio es público.
 
 ## 2026-12-31 · v1.16.1 · Borrar una empresa importada grande
 - **Por qué:** Diosvely quiso borrar empresas importadas y salía «La consulta ha tardado demasiado».

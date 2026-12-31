@@ -48,15 +48,15 @@ export default function AiPanel({ company, canWrite, onDraft }) {
   if (!allowed) return null
   return (
     <>
-      <button ref={buttonRef} type="button" className="boton-ia" aria-expanded={open} aria-controls="panel-ia"
+      <button ref={buttonRef} type="button" className="boton-ia boton-lopi" aria-expanded={open} aria-controls="panel-ia"
               onClick={() => (open ? close() : ask(FIRST_TAB))} title={t('aiPanelOpen')}>
-        <Lopi size={28} still /> <span className="boton-ia-texto">{t('aiPanelButton')}</span>
+        <Lopi size={58} still /> <span className="boton-ia-texto">{t('aiPanelButton')}</span>
       </button>
       <aside id="panel-ia" ref={panelRef} className="panel-ia panel-lopi" hidden={!open} aria-label={t('aiPanelTitle')}
              onKeyDown={(e) => { if (e.key === 'Escape') close() }}>
         {/* v1.18.0 · Lopi en el centro, con su nombre. Mientras piensa, nada más deprisa (lopi.css) */}
         <div className="lopi-cabecera">
-          <Lopi size={68} />
+          <Lopi size={84} />
           <strong className="lopi-nombre">{t('aiPanelButton')} <small>{t('aiPanelKind')}</small></strong>
           <button type="button" className="lopi-cerrar" onClick={close} aria-label={t('aiPanelClose')}><X {...ICON} size={20} /></button>
         </div>

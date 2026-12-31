@@ -1226,7 +1226,7 @@ table.casillas tr.excluido td:first-child { text-decoration: none; }
 /* --- v0.41.2 · PANEL DE IA: botón flotante abajo a la derecha y panel lateral (en el móvil, a pantalla completa) --- */
 .boton-ia { position: fixed; right: 20px; bottom: 20px; z-index: 60; border-radius: 999px; padding: 12px 18px;
             font-weight: 700; box-shadow: 0 6px 20px rgba(0,0,0,.25); display: flex; align-items: center; gap: 6px; }
-.boton-ia[aria-expanded="true"] { background: var(--texto); color: var(--fondo); }
+.boton-ia[aria-expanded="true"] { display: none; }   /* con el panel abierto se cierra con ✕ o Escape */
 .panel-ia { position: fixed; z-index: 55; top: 0; right: 0; bottom: 0; width: min(440px, 100vw); display: flex; flex-direction: column;
             background: var(--tarjeta); border-left: 1px solid var(--borde); box-shadow: -8px 0 24px rgba(0,0,0,.15); }
 .panel-ia[hidden] { display: none; }
@@ -1276,11 +1276,9 @@ table.casillas tr.excluido td:first-child { text-decoration: none; }
 @media (min-width: 1100px) {
   /* PC ancho: el panel se pone al lado y el contenido deja su sitio (no tapa nada) */
   .empresa-layout:has(> .panel-ia:not([hidden])) { padding-right: 440px; }
-  .boton-ia[aria-expanded="true"] { right: 460px; }
 }
 @media (max-width: 600px) {
   .boton-ia { right: 12px; bottom: 12px; padding: 10px 14px; }
-  .boton-ia[aria-expanded="true"] { display: none; }   /* a pantalla completa se cierra con ✕ o Escape */
 }
 @media print { .boton-ia, .panel-ia { display: none !important; } }
 

@@ -1,32 +1,41 @@
 import { useId } from 'react'
 import '../lopi.css'
 
-// LOPI (v1.18.0): el camarón del chat. Dibujo propio, sin librerías. Las partes que se mueven (antenas, cola, patas y ojos) van en su
+// LOPI (v1.18.0): el camarón del chat. Dibujo propio, sin librerías. Las partes que se mueven (antenas, cola, patas y ojo) van en su
 // grupo y las mueve lopi.css; con «reducir movimiento» en el sistema se queda quieto. Es adorno: el nombre lo dice el texto de al lado.
 export default function Lopi({ size = 64, still = false }) {
-  const shell = `lopi${useId().replace(/[^\w-]/g, '')}`   // cada dibujo, su degradado: el de un panel oculto no se ve desde fuera
-  const fill = `url(#${shell})`
+  const id = `lopi${useId().replace(/[^\w-]/g, '')}`   // cada dibujo, sus degradados: los de un panel oculto no se ven desde fuera
+  const shell = `url(#${id}c)`, flesh = `url(#${id}r)`   // caparazón y carne
   return (
-    <svg className={`lopi${still ? ' quieto' : ''}`} viewBox="0 0 96 96" width={size} height={size} aria-hidden="true" focusable="false">
+    <svg className={`lopi${still ? ' quieto' : ''}`} viewBox="0 0 960 960" width={size} height={size} aria-hidden="true" focusable="false">
       <defs>
-        <radialGradient id={shell} cx=".38" cy=".25" r=".85"><stop offset="0" stopColor="#ffc9b0" /><stop offset=".5" stopColor="#ff9074" /><stop offset="1" stopColor="#ec624e" /></radialGradient>
+      <linearGradient id={`${id}c`} x1="0" y1="0" x2=".7" y2="1"><stop offset="0" stopColor="#ffb08a"/><stop offset=".35" stopColor="#ff5f35"/><stop offset="1" stopColor="#e8330f"/></linearGradient>
+      <linearGradient id={`${id}r`} x1="0" y1="0" x2=".5" y2="1"><stop offset="0" stopColor="#f0322a"/><stop offset="1" stopColor="#b80f22"/></linearGradient>
       </defs>
-      <g className="lopi-cola" fill={fill}>
-        <path d="M31 62C22 52 11 50 7 54C9 62 20 67 30 66Z" /><path d="M31 64C20 63 9 69 9 75C16 79 26 75 32 68Z" /><path d="M32 66C24 72 19 81 23 86C31 86 36 77 36 69Z" />
+      <g transform="translate(-20)">
+      <g className="lopi-antenas" fill="none" stroke="#e2502c" strokeWidth="9" strokeLinecap="round"><path d="M250 172C190 120 165 70 150 18"/><path d="M262 188C180 120 110 88 40 112" stroke="#f0a47e"/><path d="M330 262C230 205 150 215 78 262"/></g>
+      <g className="lopi-cola" fill={shell} stroke="#d8341a" strokeWidth="5" strokeLinejoin="round">
+      <path d="M430 800C350 720 355 600 415 535C465 590 480 700 452 800Z"/><path d="M425 815C310 760 270 640 312 545C385 600 425 700 440 800Z"/><path d="M428 850C350 830 300 760 296 690C360 705 420 750 450 800Z"/></g>
+      <g className="lopi-patas" fill="none" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M735 530L625 540Q580 560 560 605M735 580L620 590Q570 610 545 655M725 635L635 635Q595 655 578 700" stroke="#f3b797" strokeWidth="20"/>
+      <path d="M560 415L430 350L345 385M590 440L450 405L395 435M615 462L510 470L450 480" stroke="#d92b1c" strokeWidth="17"/>
+      <path d="M345 385Q275 435 255 530M395 435Q340 480 330 555M450 480Q400 495 380 545" stroke="#f3b797" strokeWidth="17"/>
       </g>
-      <path className="lopi-patas" d="M64.9 53.8Q60.3 55.7 56.3 54.7M63.6 59.8Q58.4 59.7 55.2 57.1M59.5 65.0Q54.7 62.7 52.8 60.0M52.6 68.2Q49.0 63.8 48.6 60.5" fill="none" stroke="#e8654f" strokeWidth="2.6" strokeLinecap="round" />
-      <path fill={fill} d="M29.1 19.2L31.4 17.7L33.9 16.4L36.4 15.3L39.0 14.3L41.7 13.5L44.4 13.0L47.2 12.6L49.9 12.4L52.7 12.4L55.4 12.7L58.2 13.1L60.8 13.7L63.5 14.5L66.0 15.4L68.5 16.6L70.9 17.9L73.2 19.4L75.3 21.0L77.4 22.8L79.3 24.7L81.0 26.8L82.6 28.9L84.1 31.2L85.3 33.5L86.4 35.9L87.4 38.4L88.1 41.0L88.7 43.5L89.0 46.1L89.2 48.7L89.2 51.3L89.1 53.9L88.7 56.5L88.2 59.0L87.4 61.5L86.6 63.9L85.5 66.2L84.3 68.5L83.0 70.6L81.5 72.6L79.8 74.5L78.1 76.3L76.2 78.0L74.2 79.5L72.2 80.8L70.0 82.0L67.8 83.1L65.6 83.9L63.2 84.6L60.9 85.2L58.5 85.6L56.1 85.8L53.8 85.8L51.4 85.7L49.1 85.4L46.8 84.9L44.5 84.3L42.4 83.5L40.3 82.6L38.2 81.5L36.3 80.3L34.5 79.0L32.7 77.6L31.1 76.0L29.6 74.4L28.3 72.6L27.0 70.8L26.0 68.9L25.0 67.0L24.2 65.0L35.4 59.8L36.1 60.8L36.9 61.8L37.8 62.7L38.7 63.5L39.7 64.3L40.7 65.0L41.8 65.6L42.9 66.1L43.9 66.5L45.1 66.9L46.2 67.2L47.3 67.4L48.4 67.5L49.5 67.5L50.6 67.5L51.7 67.3L52.8 67.1L53.8 66.9L54.8 66.5L55.8 66.1L56.7 65.7L57.6 65.2L58.4 64.6L59.2 64.0L59.9 63.3L60.6 62.6L61.2 61.9L61.8 61.1L62.3 60.3L62.7 59.5L63.0 58.6L63.4 57.8L63.6 56.9L63.8 56.1L63.9 55.2L63.9 54.3L63.9 53.5L63.9 52.6L63.8 51.8L63.6 51.0L63.4 50.2L63.1 49.4L62.7 48.7L62.4 48.0L62.0 47.4L61.5 46.7L61.0 46.1L60.5 45.6L60.0 45.1L59.4 44.6L58.8 44.2L58.2 43.8L57.5 43.5L56.9 43.2L56.2 43.0L55.5 42.8L54.9 42.7L54.2 42.6L53.5 42.5L52.8 42.5L52.2 42.6L51.5 42.7L50.9 42.8L50.2 42.9L49.6 43.1L49.0 43.4L48.5 43.6L47.9 43.9L47.4 44.3L46.8 44.6Z" />
-      <path d="M83.4 31.6Q74.9 43.2 62.1 46.1M88.5 50.1Q76.2 55.8 64.7 52.0M83.6 68.1Q71.0 67.4 63.9 58.9M70.7 80.8Q60.8 74.9 59.5 64.9M53.7 85.0Q48.2 76.2 52.0 68.2M37.6 80.2Q36.6 71.0 43.2 67.2"
-            fill="none" stroke="#d94f3d" strokeOpacity=".5" strokeWidth="1.8" strokeLinecap="round" />
-      <g className="lopi-antenas" fill="none" stroke="#f0705a" strokeWidth="2.2" strokeLinecap="round"><path d="M22 24C14 14 8 12 2 16" /><path d="M26 20C23 9 16 5 8 6" /></g>
-      <path d="M29 18C27 13 27 8 30 4C36 7 42 11 45 17Z" fill={fill} />
-      <ellipse cx="36" cy="33" rx="23" ry="19.5" fill={fill} />
-      <g className="lopi-ojos">
-        <g fill="#1d2330"><ellipse cx="26" cy="32" rx="3.4" ry="4.8" /><ellipse cx="39" cy="32" rx="3.4" ry="4.8" /></g>
-        <g fill="#fff"><circle cx="27.2" cy="30" r="1.2" /><circle cx="40.2" cy="30" r="1.2" /></g>
+      <path d="M586 928Q487 937 406 879Q414 803 474 770Q540 755 588 788Z" fill={shell} stroke="#cf2c14" strokeWidth="5" strokeLinejoin="round"/>
+      <path d="M766 883Q686 943 563 934Q536 853 574 785Q632 740 685 745Z" fill={shell} stroke="#cf2c14" strokeWidth="5" strokeLinejoin="round"/>
+      <path d="M898 749Q860 843 750 900Q681 835 673 749Q694 684 739 664Z" fill={shell} stroke="#cf2c14" strokeWidth="5" strokeLinejoin="round"/>
+      <path d="M941 565Q958 665 893 772Q792 747 732 673Q714 612 742 576Z" fill={shell} stroke="#cf2c14" strokeWidth="5" strokeLinejoin="round"/>
+      <path d="M882 383Q949 461 949 588Q840 618 740 586Q694 549 701 508Z" fill={shell} stroke="#cf2c14" strokeWidth="5" strokeLinejoin="round"/>
+      <path d="M736 258Q835 290 901 399Q814 486 704 517Q649 514 638 477Z" fill={shell} stroke="#cf2c14" strokeWidth="5" strokeLinejoin="round"/>
+      <path d="M586 900Q498 900 434 854L463 807Q525 808 587 824ZM750 855Q675 903 597 894L597 829Q647 796 706 781ZM866 732Q829 813 755 844L717 781Q738 726 781 686ZM901 567Q914 656 864 720L790 682Q776 626 794 573ZM846 408Q904 477 893 557L800 564Q757 527 748 476ZM716 302Q803 328 833 405L750 465Q694 459 663 420Z" fill={flesh} opacity=".62"/>
+      <path d="M554 908Q494 911 442 872Q499 895 554 908ZM728 880Q679 916 613 908Q674 897 728 880ZM861 765Q840 824 777 849Q824 809 861 765ZM916 598Q931 659 887 713Q906 654 916 598ZM875 427Q922 471 911 540Q896 479 875 427ZM752 301Q816 312 841 379Q797 335 752 301Z" fill="#fff" opacity=".5"/><path d="M552 882Q560 858 546 835Q537 858 552 882ZM711 855Q703 827 678 812Q684 839 711 855ZM831 751Q807 729 775 727Q798 749 831 751ZM878 601Q843 595 812 609Q846 616 878 601ZM842 451Q805 466 782 494Q819 481 842 451ZM733 342Q708 377 702 416Q728 383 733 342Z" fill="#fff" opacity=".5"/>
+      <path d="M205 112C330 135 470 150 560 180C640 205 710 235 742 268C735 340 705 415 655 462C560 475 465 420 415 330C360 270 270 205 205 112Z" fill={shell} stroke="#cf2c14" strokeWidth="5" strokeLinejoin="round"/>
+      <path d="M412 205C520 190 640 225 706 285C695 350 670 405 638 436C560 442 490 400 445 325C420 285 405 245 412 205Z" fill={flesh} opacity=".8"/>
+      <path d="M425 212C520 198 625 228 690 280C640 292 560 285 500 262C465 250 440 235 425 212Z" fill="#fff" opacity=".6"/>
+      <path d="M205 112C330 148 450 160 560 190" fill="none" stroke="#fff" strokeOpacity=".55" strokeWidth="9" strokeLinecap="round"/>
+      <path d="M655 330Q668 372 632 412" fill="none" stroke="#fff" strokeOpacity=".5" strokeWidth="10" strokeLinecap="round"/>
+      <g className="lopi-ojos"><circle cx="378" cy="188" r="31" fill="#1c2a33"/><circle cx="367" cy="177" r="10" fill="#fff"/></g>
       </g>
-      <path d="M29.5 39.5Q32.5 42.5 35.5 39.5" fill="none" stroke="#1d2330" strokeWidth="1.8" strokeLinecap="round" />
-      <g fill="#ff5f6b" opacity=".45"><ellipse cx="20" cy="39" rx="3.4" ry="2.2" /><ellipse cx="46" cy="39" rx="3.4" ry="2.2" /></g>
     </svg>
   )
 }

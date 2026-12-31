@@ -6,11 +6,15 @@
 /* Lopi en el centro y su nombre debajo */
 .lopi-cabecera { position: relative; display: flex; flex-direction: column; align-items: center; padding: 10px 14px 4px; }
 .lopi-cabecera .lopi { filter: drop-shadow(0 5px 6px rgba(120, 40, 25, .22)); }
-.lopi-nombre { position: relative; margin-top: 2px; padding: 3px 14px; border-radius: 999px; background: var(--lopi-control); box-shadow: 0 2px 8px rgba(0,0,0,.12); font-size: 1rem; }
+.lopi-nombre { margin-top: 2px; font-size: 1.05rem; }
 .lopi-nombre small { color: var(--suave); font-weight: 500; font-size: .78rem; }
 .lopi-cerrar { position: absolute; top: 12px; right: 14px; width: 44px; height: 44px; padding: 0; display: grid; place-items: center; border-radius: 50%; background: var(--lopi-control); color: var(--texto); box-shadow: 0 2px 8px rgba(0,0,0,.12); }
 .lopi { flex: none; overflow: visible; }
-.boton-ia .lopi { margin: -6px 0; }
+/* El botón: Lopi suelto con su nombre debajo, sin fondo. El halo mantiene el nombre legible encima de una tabla */
+.boton-ia.boton-lopi, .boton-ia.boton-lopi:hover { flex-direction: column; gap: 0; padding: 4px 8px; border-radius: 16px; background: transparent; box-shadow: none; color: var(--texto); }
+.boton-lopi .lopi { filter: drop-shadow(0 3px 5px rgba(60, 20, 10, .35)); transition: transform .15s; }
+.boton-lopi:hover .lopi { transform: scale(1.08); }
+.boton-lopi .boton-ia-texto { font-weight: 700; line-height: 1.2; text-shadow: 0 0 3px var(--fondo), 0 0 3px var(--fondo), 0 0 6px var(--fondo), 0 0 6px var(--fondo); }
 
 /* Las pestañas, en pastilla */
 .panel-lopi .panel-ia-pestanas { align-self: center; gap: 2px; margin: 8px 14px 6px; padding: 3px; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--texto) 8%, transparent); }
@@ -43,10 +47,10 @@
 @media (prefers-reduced-motion: no-preference) {
   .lopi:not(.quieto) { animation: lopi-flota 4s ease-in-out infinite; }
   .lopi:not(.quieto) :is(.lopi-antenas, .lopi-cola, .lopi-patas) { animation: lopi-mueve 2.6s ease-in-out infinite alternate; }
-  .lopi-antenas { transform-origin: 26px 22px; }
-  .lopi-cola { transform-origin: 34px 65px; --giro: 9deg; }
-  .lopi .lopi-patas { transform-origin: 66px 62px; --giro: 4deg; }
-  .lopi:not(.quieto) .lopi-ojos { transform-origin: 32px 32px; animation: lopi-parpadea 5s infinite; }
+  .lopi-antenas { transform-origin: 280px 190px; }
+  .lopi-cola { transform-origin: 435px 820px; --giro: 6deg; }
+  .lopi .lopi-patas { transform-origin: 660px 470px; --giro: 3deg; }
+  .lopi:not(.quieto) .lopi-ojos { transform-origin: 378px 188px; animation: lopi-parpadea 5s infinite; }
   .panel-lopi:has(.escribiendo) .lopi:not(.quieto) { animation-duration: 1.1s; }
   .panel-lopi:has(.escribiendo) .lopi :is(.lopi-antenas, .lopi-cola, .lopi-patas) { animation-duration: .35s; }
   .chat-turno .burbuja { animation: burbuja-entra .22s ease-out; }

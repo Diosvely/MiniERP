@@ -1,0 +1,61 @@
+/// Calendario. Es el eje de los gráficos por meses.
+table dim_fecha
+	lineageTag: 2f13c387-4af6-587e-b09f-d7a1e93ccfb3
+	dataCategory: Time
+
+	column fecha
+		dataType: dateTime
+		isKey
+		formatString: dd/mm/yyyy
+		lineageTag: dc4c5650-39fa-55e3-a22a-84dabe54741a
+		summarizeBy: none
+		sourceColumn: fecha
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column anio
+		dataType: int64
+		formatString: 0
+		lineageTag: fd71a506-9191-5b12-981a-8bb770c8d6c6
+		summarizeBy: none
+		sourceColumn: anio
+
+	column mes
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 456f3095-b2e1-5928-8ae5-58347b86d6de
+		summarizeBy: none
+		sourceColumn: mes
+
+	column nombre_mes
+		dataType: string
+		lineageTag: f57df0f5-8191-51ec-8ee4-1b3b36059b1e
+		summarizeBy: none
+		sourceColumn: nombre_mes
+		sortByColumn: mes
+
+	column anio_mes
+		dataType: string
+		lineageTag: 7da33266-f31d-5ddf-88b3-36828e5e7139
+		summarizeBy: none
+		sourceColumn: anio_mes
+
+	column fin_mes
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 217c6d8b-8509-59af-b4d9-cd45969e7e2f
+		summarizeBy: none
+		sourceColumn: fin_mes
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition dim_fecha = m
+		mode: import
+		source =
+				let
+				    Origen = Sql.Database(Servidor, Almacen),
+				    Columnas = Table.SelectColumns(Origen{[Schema = "oro", Item = "dim_fecha"]}[Data], {"fecha", "anio", "mes", "nombre_mes", "anio_mes", "fin_mes"})
+				in
+				    Table.TransformColumnTypes(Columnas, {{"fecha", type date}, {"anio", Int64.Type}, {"mes", Int64.Type}, {"nombre_mes", type text}, {"anio_mes", type text}, {"fin_mes", type date}})
+

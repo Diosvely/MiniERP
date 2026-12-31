@@ -1,0 +1,75 @@
+/// Saldo de cada cuenta a cada fin de mes, con su línea del Balance o de la PyG ya decidida por el Mini ERP.
+table fact_saldos_mes
+	lineageTag: 3a1269c1-79ec-52f1-ad7d-b09db0453ef0
+
+	column empresa_id
+		dataType: string
+		isHidden
+		lineageTag: 6280374a-e724-5d16-ad5f-064c34fdfa10
+		summarizeBy: none
+		sourceColumn: empresa_id
+
+	column ejercicio
+		dataType: int64
+		formatString: 0
+		lineageTag: 6d775dde-a36b-55c4-b03d-c662eb58971f
+		summarizeBy: none
+		sourceColumn: ejercicio
+
+	column fin_mes
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: c22e90bf-8380-5489-8355-30d79e607360
+		summarizeBy: none
+		sourceColumn: fin_mes
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column cuenta_id
+		dataType: string
+		isHidden
+		lineageTag: 53c229ca-b091-56f7-a34b-8f3bb200a1f8
+		summarizeBy: none
+		sourceColumn: cuenta_id
+
+	column subcuenta
+		dataType: string
+		lineageTag: c1fe61a5-6a7b-5aaa-bd3a-bf187a8a63b7
+		summarizeBy: none
+		sourceColumn: subcuenta
+
+	column estado
+		dataType: string
+		lineageTag: b86ac1f2-abee-5151-b543-d7229c916db2
+		summarizeBy: none
+		sourceColumn: estado
+
+	column clave_hoja
+		dataType: string
+		lineageTag: 46d5375c-ed86-58b2-86dc-021e3f5355bb
+		summarizeBy: none
+		sourceColumn: clave_hoja
+
+	column saldo
+		dataType: decimal
+		formatString: #,##0.00
+		lineageTag: 2891cb7c-ac8a-5c71-8f5e-763b44fd709a
+		summarizeBy: none
+		sourceColumn: saldo
+
+	column importe
+		dataType: decimal
+		formatString: #,##0.00
+		lineageTag: 4e3d66cc-afae-5512-9f3b-c57f8e05b610
+		summarizeBy: none
+		sourceColumn: importe
+
+	partition fact_saldos_mes = m
+		mode: import
+		source =
+				let
+				    Origen = Sql.Database(Servidor, Almacen),
+				    Columnas = Table.SelectColumns(Origen{[Schema = "oro", Item = "fact_saldos_mes"]}[Data], {"empresa_id", "ejercicio", "fin_mes", "cuenta_id", "subcuenta", "estado", "clave_hoja", "saldo", "importe"})
+				in
+				    Table.TransformColumnTypes(Columnas, {{"empresa_id", type text}, {"ejercicio", Int64.Type}, {"fin_mes", type date}, {"cuenta_id", type text}, {"subcuenta", type text}, {"estado", type text}, {"clave_hoja", type text}, {"saldo", Currency.Type}, {"importe", Currency.Type}})
+

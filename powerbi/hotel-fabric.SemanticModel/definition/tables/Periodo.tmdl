@@ -1,0 +1,31 @@
+/// Cierres de mes con datos. Va suelta: las medidas leen de aquí la fecha elegida.
+table Periodo
+	lineageTag: ba06312a-0ab7-5eb3-ab3b-888a03e97bd5
+
+	column fin_mes
+		dataType: dateTime
+		isKey
+		formatString: dd/mm/yyyy
+		lineageTag: 2f89e464-e07d-5e55-a027-85eda4198ba3
+		summarizeBy: none
+		sourceColumn: fin_mes
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Cierre
+		dataType: string
+		lineageTag: 4ec74f3d-4228-53d1-8334-97302b646494
+		summarizeBy: none
+		sourceColumn: Cierre
+		sortByColumn: fin_mes
+
+	partition Periodo = m
+		mode: import
+		source =
+				let
+				    Origen = Sql.Database(Servidor, Almacen),
+				    Meses = Table.Distinct(Table.SelectColumns(Origen{[Schema = "oro", Item = "fact_saldos_mes"]}[Data], {"fin_mes"})),
+				    Tipos = Table.TransformColumnTypes(Meses, {{"fin_mes", type date}})
+				in
+				    Table.AddColumn(Tipos, "Cierre", each Date.ToText([fin_mes], [Format = "MMMM yyyy", Culture = "es-ES"]), type text)
+

@@ -101,4 +101,4 @@ CLAVE = notebookutils.credentials.getSecret("https://TU-ALMACEN.vault.azure.net/
 - `Files/control/marca.json`: hasta dónde llegó la última carga que cuadró.
 - `Tables/plata` y `Tables/oro`: las 13 tablas y una más, `carga`, con el resumen de la comprobación y la marca `datos_ficticios`. Si la API no dice que los datos son ficticios, bronce no guarda nada (v1.14.0).
 
-Power BI sigue leyendo de donde siempre. El cambio al Lakehouse llega en la v1.13.1.
+Lo siguiente: [abrir el informe de Power BI que lee estas tablas](GUIA-INFORME.md).

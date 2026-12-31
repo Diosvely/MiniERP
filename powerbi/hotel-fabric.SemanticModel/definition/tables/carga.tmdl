@@ -1,0 +1,62 @@
+/// Resumen de la última carga de Fabric que cuadró.
+table carga
+	lineageTag: 9227a43f-8d54-56bc-84ef-0f013b778a0a
+
+	column empresa_id
+		dataType: string
+		isHidden
+		lineageTag: d3818bf1-359e-5508-84f4-38c4bdbdebbd
+		summarizeBy: none
+		sourceColumn: empresa_id
+
+	column ejercicio
+		dataType: int64
+		formatString: 0
+		lineageTag: 212badc2-2b53-52ca-b184-38995150b228
+		summarizeBy: none
+		sourceColumn: ejercicio
+
+	column descargado_en
+		dataType: dateTime
+		formatString: dd/mm/yyyy hh:nn
+		lineageTag: 5b75d31c-a999-5855-b3b5-9c3f14639954
+		summarizeBy: none
+		sourceColumn: descargado_en
+
+	column apuntes
+		dataType: int64
+		formatString: 0
+		lineageTag: 8f6a72a7-8b5f-5b9c-b3fa-d77f32f47999
+		summarizeBy: none
+		sourceColumn: apuntes
+
+	column debe
+		dataType: decimal
+		formatString: #,##0.00
+		lineageTag: ad239020-96be-5f0b-bb46-b7490de6b986
+		summarizeBy: none
+		sourceColumn: debe
+
+	column haber
+		dataType: decimal
+		formatString: #,##0.00
+		lineageTag: d5c8a850-b7b2-52ab-920c-56a0a0612d48
+		summarizeBy: none
+		sourceColumn: haber
+
+	column comprobaciones
+		dataType: int64
+		formatString: 0
+		lineageTag: 696e3824-98d4-55c3-a424-4fa07af216cd
+		summarizeBy: none
+		sourceColumn: comprobaciones
+
+	partition carga = m
+		mode: import
+		source =
+				let
+				    Origen = Sql.Database(Servidor, Almacen),
+				    Columnas = Table.SelectColumns(Origen{[Schema = "oro", Item = "carga"]}[Data], {"empresa_id", "ejercicio", "descargado_en", "apuntes", "debe", "haber", "comprobaciones"})
+				in
+				    Table.TransformColumnTypes(Columnas, {{"ejercicio", Int64.Type}, {"descargado_en", type datetime}, {"apuntes", Int64.Type}, {"debe", Currency.Type}, {"haber", Currency.Type}, {"comprobaciones", Int64.Type}})
+

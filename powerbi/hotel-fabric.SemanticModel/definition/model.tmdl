@@ -1,0 +1,29 @@
+/// Informe financiero de las empresas demo del Mini ERP (datos ficticios). Lee la capa oro de Microsoft Fabric.
+model Model
+	culture: es-ES
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: es-ES
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["Servidor", "Almacen", "Medidas", "Periodo", "dim_empresa", "dim_fecha", "dim_cuenta", "dim_linea", "dim_ratio", "puente_linea", "fact_apuntes", "fact_saldos_mes", "Control", "carga"]
+
+ref table Medidas
+ref table Periodo
+ref table dim_empresa
+ref table dim_fecha
+ref table dim_cuenta
+ref table dim_linea
+ref table dim_ratio
+ref table puente_linea
+ref table fact_apuntes
+ref table fact_saldos_mes
+ref table Control
+ref table carga
+
+ref cultureInfo es-ES
+

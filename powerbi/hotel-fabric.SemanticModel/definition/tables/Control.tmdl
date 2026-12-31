@@ -1,0 +1,87 @@
+/// Las cifras que calcula el Mini ERP, para compararlas con las de este informe.
+table Control
+	lineageTag: 65ba8ea2-c7f2-5be3-a652-2eb155619558
+
+	column empresa_id
+		dataType: string
+		isHidden
+		lineageTag: 0d0e0e8b-93c9-5781-901e-ef95ea78a8a2
+		summarizeBy: none
+		sourceColumn: empresa_id
+
+	column fecha
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 442946e4-4e8e-5d12-91a2-c3e55254f148
+		summarizeBy: none
+		sourceColumn: fecha
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Bloque
+		dataType: string
+		lineageTag: bdfbe7af-44f4-52a4-8386-d16384d795e9
+		summarizeBy: none
+		sourceColumn: Bloque
+
+	column clave
+		dataType: string
+		isHidden
+		lineageTag: 8eab4633-b959-5eed-8047-8dc41048d3a0
+		summarizeBy: none
+		sourceColumn: clave
+
+	column Concepto
+		dataType: string
+		lineageTag: bd349c91-7d3e-523f-a881-5e25dbf466c4
+		summarizeBy: none
+		sourceColumn: Concepto
+		sortByColumn: orden
+
+	column orden
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: ae4c3c29-404f-52c7-bbe5-a9646be66dd0
+		summarizeBy: none
+		sourceColumn: orden
+
+	column erp
+		dataType: decimal
+		isHidden
+		formatString: #,##0.00
+		lineageTag: 038f8fd2-2847-5ccf-9606-979763798399
+		summarizeBy: none
+		sourceColumn: erp
+
+	partition Control = m
+		mode: import
+		source =
+				let
+				    Origen = Sql.Database(Servidor, Almacen),
+				    Columnas = Table.SelectColumns(Origen{[Schema = "oro", Item = "dim_linea"]}[Data], {"clave_linea", "estado", "codigo", "orden_informe", "nivel", "texto", "es_total", "lado"}),
+				    Estados = Table.SelectRows(Columnas, each [estado] = "balance" or [estado] = "pyg"),
+				    Orden = Table.Buffer(Table.Sort(Estados, {{"estado", Order.Ascending}, {"orden_informe", Order.Ascending}})),
+				    Numero = Table.AddIndexColumn(Orden, "orden_linea", 1, 1, Int64.Type),
+				    // Hay textos iguales en líneas distintas («1. Deudas con entidades de crédito»). Un carácter invisible los distingue; sin él, la tabla sumaría las dos en una fila
+				    Repetidas = Table.Combine(Table.Group(Numero, {"texto"}, {{"filas", each Table.AddIndexColumn(_, "repetida", 0, 1, Int64.Type), type table}})[filas]),
+				    Sangria = (fila as record) as number => if fila[estado] = "pyg" then (if fila[es_total] then 0 else 4) else List.Max({0, fila[nivel] - 2}) * 4,
+				    ConLinea = Table.AddColumn(Repetidas, "Línea", each Text.Repeat(Character.FromNumber(8203), [repetida]) & Text.Repeat(Character.FromNumber(160), Sangria(_)) & [texto], type text),
+				    Lineas = Table.TransformColumnTypes(Table.RemoveColumns(ConLinea, {"repetida"}), {{"clave_linea", type text}, {"estado", type text}, {"codigo", type text}, {"orden_informe", Int64.Type}, {"nivel", Int64.Type}, {"texto", type text}, {"es_total", type logical}, {"lado", type text}, {"orden_linea", Int64.Type}}),
+				    // Lo que calcula el Mini ERP
+				    CifrasEstados = Table.SelectRows(Table.SelectColumns(Origen{[Schema = "oro", Item = "control_estados"]}[Data], {"empresa_id", "fecha", "estado", "clave_linea", "importe"}),
+				        each [estado] = "balance" or [estado] = "pyg" or [clave_linea] = "ratio|ROA" or [clave_linea] = "ratio|ROE"),
+				    EstadosBien = Table.RenameColumns(Table.RemoveColumns(CifrasEstados, {"estado"}), {{"clave_linea", "clave"}, {"importe", "erp"}}),
+				    // ROA y ROE solo los da el Mini ERP al cierre del ejercicio; los demás, a cada fin de mes
+				    Tablero = Table.SelectRows(Table.SelectColumns(Origen{[Schema = "oro", Item = "control_tablero"]}[Data], {"empresa_id", "fecha", "codigo", "valor"}), each List.Contains({"WC", "CR", "QR", "DEBT", "NPM", "EBITDA"}, [codigo])),
+				    TableroClave = Table.AddColumn(Tablero, "clave", each "ratio|" & [codigo], type text),
+				    TableroBien = Table.RenameColumns(Table.RemoveColumns(TableroClave, {"codigo"}), {{"valor", "erp"}}),
+				    Ratios = Table.AddColumn(Table.SelectColumns(Origen{[Schema = "oro", Item = "dim_ratio"]}[Data], {"ratio", "nombre", "orden"}), "clave_linea", each "ratio|" & [ratio], type text),
+				    RatiosBien = Table.TransformColumns(Table.RenameColumns(Table.RemoveColumns(Table.AddIndexColumn(Table.Sort(Ratios, {{"orden", Order.Ascending}, {"ratio", Order.Ascending}}), "orden_linea", 1001, 1, Int64.Type), {"ratio", "orden"}), {{"nombre", "Línea"}}), {{"Línea", Text.From, type text}}),
+				    Nombres = Table.Buffer(Table.Combine({Table.SelectColumns(Lineas, {"clave_linea", "Línea", "orden_linea"}), RatiosBien})),
+				    Todo = Table.TransformColumnTypes(Table.Combine({EstadosBien, TableroBien}), {{"fecha", type date}, {"erp", Currency.Type}}),
+				    ConNombre = Table.ExpandTableColumn(Table.NestedJoin(Todo, {"clave"}, Nombres, {"clave_linea"}, "n", JoinKind.LeftOuter), "n", {"Línea", "orden_linea"}, {"Concepto", "orden"}),
+				    Bloque = Table.AddColumn(ConNombre, "Bloque", each if Text.StartsWith([clave], "balance|") then "Balance" else if Text.StartsWith([clave], "pyg|") then "PyG" else "Ratios", type text)
+				in
+				    Table.TransformColumnTypes(Bloque, {{"empresa_id", type text}, {"clave", type text}, {"Concepto", type text}, {"orden", Int64.Type}})
+

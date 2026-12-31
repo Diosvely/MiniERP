@@ -2433,6 +2433,12 @@ portada; el glosario, el README y once ADR.
   explicar también sus ceros: tras el cierre, las ventas de un año están a cero, y sin esa nota la respuesta sería «no has vendido nada». Y reutilizar una función de pantalla no siempre vale: la lista de
   asientos calcula todo antes de filtrar, y con 43.000 asientos tardaba casi 4 segundos.
 
+## 2026-12-27 · v1.13.1 · El informe del hotel lee de Fabric
+- **Por qué:** oro estaba publicado y nadie lo leía. El diseño contaba con cambiar el origen de un informe que ya existía, pero los que hay leen de un Excel: Diosvely eligió hacer uno nuevo.
+- **Qué se hizo:** un informe de cinco páginas en formato de texto, una guía y 10 pruebas (ADR 0125).
+- **Lo aprendido:** antes de diseñar un cambio de origen hay que abrir el informe y mirar de dónde lee. Una página que enseña la cifra del ERP al lado de la suya vale más que cualquier explicación, siempre que las dos
+  lleguen por caminos distintos. Y al sumar apuntes a 31 de diciembre hay que dejar fuera los asientos de cierre, o todo da cero.
+
 ## 2026-12-27 · v1.13.0 · El hotel en Microsoft Fabric
 - **Por qué:** la API estaba encendida y faltaba quien recogiera los datos. Es el paso previo a que Power BI deje de entrar en la base de datos.
 - **Qué se hizo:** tres cuadernos (bronce, plata y oro), una guía y 16 pruebas que ejecutan los cuadernos contra una API de mentira (ADR 0124).

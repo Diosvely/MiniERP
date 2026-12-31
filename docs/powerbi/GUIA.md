@@ -13,7 +13,8 @@ ratios que **cuadran al céntimo con el ERP**. Decisión de diseño: [ADR 0050](
 
 ---
 
-> **v1.12.0:** los mismos datos salen también por la [API de exportación](../api/GUIA.md). Esta conexión directa sigue igual hasta la v1.13.2.
+> **v1.12.0:** los mismos datos salen también por la [API de exportación](../api/GUIA.md). Desde la v1.13.1 hay un [informe del hotel que los lee de Fabric](../fabric/GUIA-INFORME.md): es el
+> camino recomendado. Esta conexión directa se retira en la v1.13.2.
 
 ## 1. Qué hay en `bi`
 

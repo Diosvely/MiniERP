@@ -2417,7 +2417,9 @@ portada; el glosario, el README y once ADR.
 ## 2026-12-31 · v1.19.1 · Un examen en blanco no es un suspenso
 - **Por qué:** Diosvely pasó la batería. GLM 4.7 Flash sacó 18 de 23, y los otros dos, 5 y 1. Los motivos de esos fallos eran, uno por uno, los de una respuesta vacía.
 - **Qué se hizo:** el guion distingue «cortada» de «mala» y la función del chat gasta menos tiempo de proceso.
-- **Pendiente:** saber por qué se cortan. La sospecha es el límite de 10 ms de proceso por petición del plan de Cloudflare; está sin confirmar.
+- **Segunda pasada:** GLM 18 de 23, GPT-OSS 17 y Qwen 11 de 13. Revisadas a mano, dos de cada una de las dos primeras eran fallos del guion: quedan en 20 y 19. Lo grave eran los fallos fiscales: GPT-OSS dio lo movido en la 477 como deuda, con el saldo a cero.
+- **El aviso fiscal** ya no depende del modelo: lo que tiene que salir siempre se pone con código.
+- **Pendiente:** saber por qué se cortan. Las dos veces fue tras unas 30 preguntas seguidas. La sospecha es el límite de 10 ms de proceso por petición del plan de Cloudflare; está sin confirmar.
 - **Lo aprendido:** un flujo que se corta no da error, simplemente se acaba. Quien lo lee tiene que exigir la señal de final. La web ya lo hacía; el guion que pone la nota, no.
 
 ## 2026-12-31 · v1.19.0 · Tres modelos para Lopi y el mismo examen para todos

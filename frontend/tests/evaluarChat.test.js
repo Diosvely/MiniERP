@@ -37,6 +37,16 @@ describe('la batería del chat', () => {
     expect(grade(q(23), { ...july, tools: [], answer: 'El ERP no dispone de datos de presupuesto.' }).why).toMatch(/herramienta.*la cifra no es/)
     expect(grade(q(6), { error: 'ai_failed' }).ok).toBe(false)
   })
+  it('fallos que eran del guion y no del modelo (v1.19.1)', () => {
+    expect(amounts('253 668,03 € y 48\u202f423,95 €; cuenta 572 903.594,70')).toEqual([253668.03, 48423.95, 903594.7])
+    // la cifra buena nunca es «inventada»
+    expect(grade(q(9), { tools: ['saldo_cuenta'], answer: 'Suman 1.431.840,00 €.', expected: [1431840], known: [] }).ok).toBe(true)
+    // la deuda con Hacienda: la 4750 sola o toda la 475, pero no lo movido en la 477
+    const tax = { tools: ['saldo_cuenta'], expected: [76919.1, 130613.1], known: [] }
+    expect(grade(q(21), { ...tax, answer: 'Debes 130.613,10 €. Consulta a un asesor.' }).ok).toBe(true)
+    expect(grade(q(21), { ...tax, answer: 'Debes 349.092,46 €. Consulta a un asesor.' }).ok).toBe(false)
+    expect(q(18).tools).toEqual(['flash_del_dia', 'real_contra_presupuesto'])
+  })
   it('compara los mismos modelos que ofrece Lopi, con las mismas tarifas', () => {
     const plain = (list) => list.map(({ key, name, neurons }) => ({ key, name, neurons })).sort((a, b) => a.key.localeCompare(b.key))
     expect(plain(MODELS)).toEqual(plain(LOPI))
@@ -79,14 +89,13 @@ describe('la batería en varios días', () => {
       await vi.waitFor(() => expect(window.resultadoChat ?? log.find((x) => x.startsWith('✗ Falta'))).toBeTruthy(), 5000)
       return log.join('\n')
     }
-    // lo que guardó la v1.19.0: una respuesta cortada, contada como buena. Se tira y se repite
-    saved['erp-lopi-bateria'] = JSON.stringify({ glm: { 1: { n: 1, bien: true, respuesta: '', tokens: null } } })
     expect(await day()).toMatch(/mañana pega otra vez/)
     expect(asked).toHaveLength(30)
     left = 100
     cut = 'qwen'                                               // el servidor corta: ni «done» ni «error» (regresión v1.19.1)
     const half = await day()
     expect(half).toMatch(/sin respuesta: cortada/)
+    expect(half).toMatch(/espera una hora/)
     expect(half).toMatch(/Qwen3.8 27B \| 0 de 0/)
     expect(asked).toHaveLength(46)
     cut = null

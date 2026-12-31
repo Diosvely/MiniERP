@@ -26,8 +26,8 @@ export const TOOLS = [
   tool('flash_del_dia', 'Cómo va el mes frente al plan: avance, lo que hace falta al día para llegar y las causas de la diferencia.', { fecha: date('El día') }),
   tool('real_contra_presupuesto', 'Hotel, por departamentos: real contra presupuesto, indicadores (ocupación, ADR, GOPPAR…), cuentas que se desvían y si la comida es por cantidad o por precio.',
     { mes: { type: 'string', description: 'AAAA-MM' }, periodo: { type: 'string', enum: ['mes', 'acumulado'], description: 'Solo ese mes (por defecto) o de enero a ese mes' }, ejercicio: year }),
-  tool('buscar_asientos', 'Busca asientos por una palabra de su concepto o de su documento.',
-    { texto: { type: 'string', description: 'Una palabra o dos, de 2 a 60 letras' }, desde: date('Desde'), hasta: date('Hasta'), limite: { type: 'integer', description: '1 a 20' }, ejercicio: year }, ['texto']),
+  tool('buscar_asientos', 'Busca asientos por una palabra de su concepto o de su documento, con su importe. Para el último pago de algo («pago de la nómina», «alquiler»), esta.',
+    { texto: { type: 'string', description: 'Unas palabras del concepto, de 2 a 60 letras' }, desde: date('Desde'), hasta: date('Hasta'), limite: { type: 'integer', description: '1 a 20' }, ejercicio: year }, ['texto']),
   tool('abrir_pantalla', 'Pone un botón para ir a una pantalla del ERP. Úsala si el usuario quiere ver algo.', { pantalla: { type: 'string', enum: SCREEN_NAMES } }, ['pantalla']),
 ]
 const BY_NAME = new Map(TOOLS.map((t) => [t.name, t]))

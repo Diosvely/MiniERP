@@ -88,7 +88,7 @@ describe('/api/chat · la conversación', () => {
     expect([response.status, response.headers.get('Content-Type'), response.headers.get('Cache-Control')]).toEqual([200, 'text/event-stream; charset=utf-8', 'no-store'])
     const events = await read(response)
     expect([...new Set(names(events))]).toEqual(['tool', 'delta', 'sources', 'suggestions', 'done'])
-    expect(events[0].data).toEqual({ name: 'saldo_cuenta', label: 'Consultando el saldo de la 572' })
+    expect(events[0].data).toEqual({ name: 'saldo_cuenta', label: 'Consultando el saldo de la 572', args: { cuenta: '572' }, year: 2026 })
     expect(shown(events)).toBe(ANSWER)
     expect(events.at(-3).data).toEqual([{ tool: 'saldo_cuenta', label: BALANCE.fuente, screen: BALANCE.pantalla }])
     expect(events.at(-2).data).toEqual(['¿Cuáles fueron los últimos pagos?', '¿Y el año pasado?', '¿Cómo está mi liquidez?'])
@@ -102,6 +102,18 @@ describe('/api/chat · la conversación', () => {
     expect(second.at(-1)).toMatchObject({ role: 'tool', tool_call_id: 'c0' })
     expect(JSON.parse(second.at(-1).content)).toMatchObject({ saldo: 1636998.9 })
     expect(second.at(-1).content).not.toContain('pantalla')
+  })
+  it('el aviso del asesor sale siempre en las de impuestos: si el modelo lo olvida, lo pone el servidor, y no se repite (v1.19.1)', async () => {
+    const asked = async (content, answer, language = 'es') => {
+      supabase()
+      const text = shown(await read(await onRequest({ request: post(question({ language, messages: [{ role: 'user', content }] })), env: model(say(answer)) })))
+      vi.restoreAllMocks()
+      return text
+    }
+    expect(await asked('¿Cuánto debo pagar a Hacienda?', 'Debes 10 €.')).toBe('Debes 10 €.\n\nEsto es un laboratorio con datos ficticios: para una empresa real, consulta a un asesor.')
+    expect(await asked('¿Me conviene otro préstamo?', 'No recomiendo. Consulta a un asesor.')).toBe('No recomiendo. Consulta a un asesor.')
+    expect(await asked('How much VAT do I owe?', 'You owe €10.', 'en')).toMatch(/consult an adviser\.$/)
+    expect(await asked('¿Cuánto hay en el banco? ¿Y en la privada?', 'Hay 10 €.')).toBe('Hay 10 €.')
   })
   it('como mucho cuatro vueltas; después contesta sin herramientas', async () => {
     supabase()

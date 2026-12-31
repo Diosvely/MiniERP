@@ -28,7 +28,12 @@ const isRule = (line) => /^\s*\|[\s:|-]+\|\s*$/.test(line) && line.includes('-')
 const BULLET = /^\s*[-*•]\s+(.*)$/
 const NUMBER = /^\s*\d+[.)]\s+(.*)$/
 
-export function blocks(source) {
+// Algún modelo escribe las comillas como «&#34;». Se cambian por su signo; lo que salga se pinta como texto, nunca como HTML (v1.19.1)
+const SIGNS = { '#34': '"', quot: '"', '#39': "'", apos: "'", lt: '<', gt: '>', amp: '&' }
+const readable = (text) => text.replace(/&(#34|quot|#39|apos|lt|gt|amp);/g, (_, x) => SIGNS[x])
+
+export function blocks(raw) {
+  const source = readable(raw)
   const out = []
   // mientras se escribe, una negrita a medias no enseña sus asteriscos
   const text = (source.match(/\*\*/g) ?? []).length % 2 ? `${source.replace(/\*\*$/, '')}${/\*\*$/.test(source) ? '' : '**'}` : source

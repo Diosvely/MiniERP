@@ -4,7 +4,11 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## [1.19.1] - 2026-12-31
 ### Corregido
-- **La batería de Lopi contaba como respuesta mala, o incluso buena, una respuesta cortada y vacía.** Ahora no la guarda, la repite la próxima vez y, si pasa tres veces seguidas, cambia de modelo.
+- **La batería de Lopi contaba como respuesta mala, o incluso buena, una respuesta cortada y vacía.** Ahora no la guarda, la repite la próxima vez y, si pasa tres veces seguidas, para.
+- **En las preguntas de impuestos, el aviso de consultar a un asesor sale siempre.** Si el modelo lo olvida, lo pone el servidor.
+- **Instrucciones de Lopi,** con lo que falló en la batería: la deuda con Hacienda se mira en la 475 y no en la 477, de una cuenta se da el saldo y no lo movido, sin fecha no se inventa una y si preguntan cuánto se da la cifra.
+- La batería suspendía respuestas buenas: cifras con espacios en los miles, cifras de otra fecha que sí había dado el ERP y dos preguntas con más de una respuesta correcta.
+- Las comillas que algún modelo escribe como código se leen bien.
 - Lopi trabaja menos en el servidor: ya no abre las líneas de lo que el modelo razona por dentro y manda el texto en trozos de unas palabras.
 
 ### Cambiado

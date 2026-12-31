@@ -10,6 +10,7 @@
 
 import { DEFAULT_MODEL } from '../chatModels.js'
 
+const CHUNK = 24
 const PATIENCE = 45_000          // sin recibir nada en este tiempo, se da por perdido
 
 const outgoing = (model) => (m, i) => {
@@ -31,7 +32,9 @@ function collector(onText) {
   let text = ''
   let tokens = null
   const calls = []
-  const addText = (t) => { if (typeof t === 'string' && t) { text += t; onText?.(t) } }
+  let waiting = ''                                             // el texto sale en trozos de unas palabras, no letra a letra: menos trabajo
+  const flush = () => { if (waiting) { onText?.(waiting); waiting = '' } }
+  const addText = (t) => { if (typeof t === 'string' && t) { text += t; waiting += t; if (waiting.length >= CHUNK) flush() } }
   const addCall = (c, i) => {
     const f = c?.function ?? c
     const at = Number.isInteger(c?.index) ? c.index : i
@@ -50,7 +53,7 @@ function collector(onText) {
       const part = choice?.delta ?? choice?.message
       if (part) { addText(part.content); part.tool_calls?.forEach(addCall) } else if (data) { addText(data.response); data.tool_calls?.forEach(addCall) }
     },
-    end: () => ({
+    end: () => (flush(), {
       text, tokens,
       // «functions.saldo_cuenta» y restos de su formato interno: se queda el nombre
       calls: calls.filter((c) => c?.name).map((c, i) => ({ id: c.id || `call_${i}`, name: c.name.replace(/^functions\./, '').replace(/<\|.*$/s, ''), args: c.args || '{}' })),
@@ -58,14 +61,23 @@ function collector(onText) {
   }
 }
 
+// Lo que el modelo razona por dentro llega en cientos de líneas que no se usan. Abrirlas todas gasta el tiempo de proceso de Cloudflare
+// (10 ms por petición en el plan sin coste) y, si se acaba, corta la respuesta sin avisar (v1.19.1)
+const USEFUL = /"(?:content|response)":\s*"(?!")|"tool_calls":\s*\[\s*\{|"error"/
+
 async function readEvents(stream, onData, signal) {
   const reader = stream.getReader()
   const decoder = new TextDecoder()
   let pending = ''
+  let spent = null
   const line = (l) => {
     if (!l.startsWith('data:')) return
     const data = l.slice(5).trim()
     if (!data || data === '[DONE]') return
+    if (!USEFUL.test(data)) { if (data.includes('"usage"')) spent = data; return }
+    open(data)
+  }
+  const open = (data) => {
     let parsed
     try { parsed = JSON.parse(data) } catch { return }        // una línea rota no tira la respuesta entera
     onData(parsed)
@@ -80,6 +92,7 @@ async function readEvents(stream, onData, signal) {
       lines.forEach((l) => line(l.trim()))
     }
     line(pending.trim())
+    if (spent) open(spent)                                     // el gasto va en la última línea, casi siempre sin texto
   } finally { reader.cancel().catch(() => null) }
 }
 

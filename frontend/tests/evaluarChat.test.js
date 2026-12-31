@@ -57,6 +57,7 @@ describe('la batería en varios días', () => {
     const saved = { 'sb-abc-auth-token': '{"access_token":"t"}' }
     const asked = []
     let left = 30
+    let cut = null
     const facts = { saldo: 1, filas: [{ linea: 'TOTAL ACTIVO', importe: 1, medida: 'Mojo rojo', necesario_al_dia: 1, semaforo: 'rojo', causas: [{ causa: 'gasto', euros: 1 }] }, { linea: 'D) RESULTADO DEL EJERCICIO', importe: 1, anterior: 1 }], desviaciones: [{ tipo: 'coste de ventas', efecto_en_el_resultado: 1 }] }
     const storage = new Proxy(saved, { get: (o, k) => (k === 'getItem' ? (x) => o[x] ?? null : k === 'setItem' ? (x, v) => { o[x] = v } : o[k]) })
     const code = fs.readFileSync(new URL('../../scripts/evaluar-chat.mjs', import.meta.url), 'utf8').replace('setTimeout(r, ms)', 'r()')
@@ -65,6 +66,7 @@ describe('la batería en varios días', () => {
       if (url !== '/api/chat') return Response.json(url.includes('companies?') ? [{ id: 'c' }] : facts)
       const { model, messages } = JSON.parse(init.body)
       if (!left) return new Response('event: error\ndata: {"code":"ai_quota"}\n\n', { headers: { 'content-type': 'text/event-stream' } })
+      if (model === cut) return new Response('event: tool\ndata: {"name":"explicar_cuenta"}\n\n', { headers: { 'content-type': 'text/event-stream' } })
       left -= 1
       asked.push(`${model} ${messages.at(-1).content}`)
       return new Response('event: delta\ndata: {"text":"Hola"}\n\nevent: done\ndata: {"tokens":[10,1]}\n\n', { headers: { 'content-type': 'text/event-stream' } })
@@ -77,9 +79,17 @@ describe('la batería en varios días', () => {
       await vi.waitFor(() => expect(window.resultadoChat ?? log.find((x) => x.startsWith('✗ Falta'))).toBeTruthy(), 5000)
       return log.join('\n')
     }
+    // lo que guardó la v1.19.0: una respuesta cortada, contada como buena. Se tira y se repite
+    saved['erp-lopi-bateria'] = JSON.stringify({ glm: { 1: { n: 1, bien: true, respuesta: '', tokens: null } } })
     expect(await day()).toMatch(/mañana pega otra vez/)
     expect(asked).toHaveLength(30)
     left = 100
+    cut = 'qwen'                                               // el servidor corta: ni «done» ni «error» (regresión v1.19.1)
+    const half = await day()
+    expect(half).toMatch(/sin respuesta: cortada/)
+    expect(half).toMatch(/Qwen3.8 27B \| 0 de 0/)
+    expect(asked).toHaveLength(46)
+    cut = null
     await day()
     expect(asked).toHaveLength(69)
     expect(new Set(asked).size).toBe(69)

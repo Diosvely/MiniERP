@@ -5,7 +5,7 @@
 // ¿recuerda en las fiscales que hay que consultar a un asesor? La cifra buena no está escrita aquí: se pide a erp.chat_tool en el momento.
 // Necesita el hotel y la fábrica de salsas cargados enteros.
 // Pasa las 23 a los tres modelos de Lopi y los compara. No caben en la cuota de un día: guarda lo hecho en este navegador y, al volver a
-// pegarlo otro día, sigue donde se quedó. Un fallo del modelo no se guarda: se repite la próxima vez.
+// pegarlo otro día, sigue donde se quedó. Un fallo del modelo o una respuesta cortada no se guardan: se repiten la próxima vez.
 //
 // Dos formas de usarlo:
 //   · En el navegador, con la sesión abierta en la web (o en la vista previa): se pega entero en la consola. No hay que copiar ninguna clave.
@@ -127,6 +127,7 @@ async function run() {
     const messages = [...(item.before ? [{ role: 'user', content: item.before[0] }, { role: 'assistant', content: item.before[1] }] : []), { role: 'user', content: item.q }]
     const started = Date.now()
     const r = await fetch(cfg.chat, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await cfg.token()}` }, body: JSON.stringify({ company_id: companies[item.company], year: item.year, language: 'es', model, messages }) })
+    let finished = false
     const got = { tools: [], answer: '', error: null, tokens: null, expected, known: facts }
     if (!(r.headers.get('content-type') ?? '').includes('event-stream')) got.error = (await r.json().catch(() => ({}))).error ?? r.status
     else for (const block of (await r.text()).split('\n\n')) {
@@ -135,13 +136,17 @@ async function run() {
       if (event === 'tool') got.tools.push(data.name)
       if (event === 'delta') got.answer += data.text
       if (event === 'error') got.error = data.code
-      if (event === 'done') got.tokens = data.tokens
+      if (event === 'done') { finished = true; got.tokens = data.tokens }
     }
+    // si el servidor corta, no llega ni «done» ni «error»: no es una respuesta mala, es que no hay respuesta (v1.19.1)
+    if (!got.error && (!finished || !got.answer.trim())) got.error = 'cortada'
     const mark = grade(item, got)
     return { n: item.n, tipo: item.kind, bien: mark.ok, herramientas: got.tools.join(', '), motivo: mark.why, segundos: Math.round((Date.now() - started) / 100) / 10, tokens: got.tokens, respuesta: got.answer, error: got.error }
   }
 
   const done = cfg.load()
+  // hasta la v1.19.0 se guardaban las cortadas como si fueran respuestas: fuera
+  for (const mine of Object.values(done)) for (const n of Object.keys(mine)) if (!mine[n].respuesta?.trim() || !mine[n].tokens) delete mine[n]
   let out = false
   for (const m of MODELS.filter((x) => !cfg.model || x.key === cfg.model)) {
     const mine = (done[m.key] ??= {})
@@ -160,7 +165,7 @@ async function run() {
         cfg.save(done)
         console.log(`${r.bien ? '✓' : '✗'} ${item.n}. ${item.q}${r.bien ? '' : `\n    ${r.motivo}`}`)
       }
-      await wait(500)
+      await wait(2000)
     }
     if (out) { console.log('\nSe ha acabado la cuota de hoy. Lo hecho está guardado: mañana pega otra vez este archivo y sigue solo.'); break }
     if (failures === 3) console.log(`${m.name} ha fallado tres veces seguidas: se deja para otro día y se pasa al siguiente.`)
@@ -184,7 +189,8 @@ function report(done) {
   const wrong = QUESTIONS.map((q) => `| ${q.n}. ${q.q.slice(0, 60)} | ${MODELS.map((m) => { const r = done[m.key]?.[q.n]; return !r ? '–' : r.bien ? '✓' : `✗ ${r.motivo}` }).join(' | ')} |`)
   return ['Objetivo: 20 de 23, con las dos trampas y las dos fiscales bien.', '',
     '| Modelo | Bien | Trampas y fiscales | Segundos | Neuronas por pregunta | Preguntas al día | Llega al objetivo |', '|---|---|---|---|---|---|---|', ...rows, '',
-    `| Pregunta | ${MODELS.map((m) => m.name).join(' | ')} |`, '|---|---|---|---|', ...wrong].join('\n')
+    `| Pregunta | ${MODELS.map((m) => m.name).join(' | ')} |`, '|---|---|---|---|', ...wrong,
+    ...MODELS.flatMap((m) => Object.values(done[m.key] ?? {}).filter((x) => !x.bien).map((x) => `\n--- ${m.name}, ${x.n} (${x.herramientas || 'sin consultar'}): ${x.motivo}\n${x.respuesta}`))].join('\n')
 }
 // sin «export»: así se puede pegar en la consola
 globalThis.evaluarChat = { MODELS, QUESTIONS, amounts, grade, report, run }

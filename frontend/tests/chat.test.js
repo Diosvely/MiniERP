@@ -243,6 +243,14 @@ describe('proveedor de Workers AI', () => {
     const env = { AI: { run: async () => sse([{ choices: [{ delta: { reasoning_content: 'pienso', tool_calls: [{ index: 0, id: 'z', function: { name: 'functions.ratios', arguments: '{"eje' } }] } }] }, { choices: [{ delta: { tool_calls: [{ index: 0, function: { arguments: 'rcicio":2025}' } }] } }] }]) } }
     expect(await runTurn({ env, messages: [{ role: 'user', content: 'x' }], tools: TOOLS })).toEqual({ text: '', tokens: null, calls: [{ id: 'z', name: 'ratios', args: '{"ejercicio":2025}' }] })
   })
+  it('lo que razona por dentro no se abre ni se enseña, y el gasto de la última línea se cuenta (v1.19.1)', async () => {
+    const parse = vi.spyOn(JSON, 'parse')
+    const think = Array.from({ length: 300 }, (_, i) => ({ choices: [{ delta: { content: '', reasoning_content: ' pienso' } }], usage: { prompt_tokens: 9, completion_tokens: i } }))
+    const env = { AI: { run: async () => sse([...think, { choices: [{ delta: { content: 'Hola.' } }] }, { choices: [{ delta: {} }], usage: { prompt_tokens: 9, completion_tokens: 305 } }]) } }
+    const seen = []
+    expect(await runTurn({ env, messages: [], onText: (t) => seen.push(t) })).toEqual({ text: 'Hola.', tokens: [9, 305], calls: [] })
+    expect([seen, parse.mock.calls.length]).toEqual([['Hola.'], 2])
+  })
   it('un error dentro del flujo es un error', async () => {
     await expect(runTurn({ env: { AI: { run: async () => sse([{ error: { message: 'x' } }]) } }, messages: [] })).rejects.toThrow('x')
   })

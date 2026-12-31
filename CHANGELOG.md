@@ -2,6 +2,16 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [1.19.1] - 2026-12-31
+### Corregido
+- **La batería de Lopi contaba como respuesta mala, o incluso buena, una respuesta cortada y vacía.** Ahora no la guarda, la repite la próxima vez y, si pasa tres veces seguidas, cambia de modelo.
+- Lopi trabaja menos en el servidor: ya no abre las líneas de lo que el modelo razona por dentro y manda el texto en trozos de unas palabras.
+
+### Cambiado
+- La batería enseña al final el texto de cada respuesta mala, para poder corregirla.
+
+No hay migración: la base de datos no cambia.
+
 ## [1.19.0] - 2026-12-31
 ### Añadido
 - **Elegir el modelo de Lopi** (ADR 0129): GPT-OSS 120B, el de siempre; GLM 4.7 Flash, que gasta menos cuota, y Qwen3.8 27B, que gasta más. Se recuerda en el navegador y cada respuesta dice qué modelo la ha escrito.

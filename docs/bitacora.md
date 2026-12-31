@@ -2414,6 +2414,12 @@ portada; el glosario, el README y once ADR.
   y si van dos seguidos, uno hacia cada lado. La regla está en `flowLabels` (nomina.js), con su prueba.
 - **Lo aprendido:** un umbral en % no basta en el móvil: 9 % de una barra de 340 px son 30 px, menos que «574,41».
 
+## 2026-12-31 · v1.19.1 · Un examen en blanco no es un suspenso
+- **Por qué:** Diosvely pasó la batería. GLM 4.7 Flash sacó 18 de 23, y los otros dos, 5 y 1. Los motivos de esos fallos eran, uno por uno, los de una respuesta vacía.
+- **Qué se hizo:** el guion distingue «cortada» de «mala» y la función del chat gasta menos tiempo de proceso.
+- **Pendiente:** saber por qué se cortan. La sospecha es el límite de 10 ms de proceso por petición del plan de Cloudflare; está sin confirmar.
+- **Lo aprendido:** un flujo que se corta no da error, simplemente se acaba. Quien lo lee tiene que exigir la señal de final. La web ya lo hacía; el guion que pone la nota, no.
+
 ## 2026-12-31 · v1.19.0 · Tres modelos para Lopi y el mismo examen para todos
 - **Por qué:** Diosvely preguntó si se podían usar modelos chinos abiertos. Algunos entran en la misma cuota y gastan mucho menos.
 - **Qué se hizo:** un selector con una lista cerrada (`chatModels.js`) y la batería de 23 preguntas repartida en varios días, con una tabla que los compara (ADR 0129).

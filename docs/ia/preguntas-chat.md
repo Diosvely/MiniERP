@@ -64,4 +64,6 @@ No hay que copiar ninguna clave: usa la sesión que ya está abierta. Antes de p
 | Fecha | Versión | Modelo | Nota |
 |---|---|---|---|
 | 30-12-2026 | v1.14.0 | GPT-OSS 120B | Solo la 23, a mano: mal. «El ERP no dispone de datos de presupuesto». De ahí salió la v1.16.0 |
-| Pendiente | v1.19.0 | GLM 4.7 Flash, GPT-OSS 120B y Qwen3.8 27B | La batería entera |
+| 31-12-2026 | v1.19.0 | GLM 4.7 Flash | 18 de 23, con 2 de las 4 de trampas y fiscales. No llega. Fallan la 6, la 13, la 18, la 21 y la 22 (provisional: aquel guion podía contar como buena una respuesta vacía) |
+| 31-12-2026 | v1.19.0 | GPT-OSS 120B y Qwen3.8 27B | Sin nota: casi todas las respuestas llegaron cortadas |
+| Pendiente | v1.19.1 | Los tres | Repetir lo que falta |

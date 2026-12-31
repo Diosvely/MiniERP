@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowRight, Copy, Square } from 'lucide-react'
+import { ArrowRight, ArrowUp, Copy, Square } from 'lucide-react'
 import { supabase } from '../supabase'
 import { useI18n } from '../i18n'
 import { useAi } from '../aiContext'
@@ -90,8 +90,7 @@ export default function AskCompany({ company, onNavigate }) {
 
   return (
     <div className="chat-ia">
-      <p className="ayuda">{t('ask.intro')}</p>
-      <p className="chat-aviso">{t('ask.notice')}</p>
+      <p className="burbuja ia">{t('ask.intro')}</p>
       <ol className="chat-mensajes">
         {turns.map((turn, i) => (
           <li key={turn.id} className="chat-turno">
@@ -120,15 +119,14 @@ export default function AskCompany({ company, onNavigate }) {
       <p className="oculto" role="status">{growing?.state === 'done' ? plainText(growing.answer) : ''}</p>
       {turns.length === 0 && <><p className="ayuda chat-vacio">{t('ask.try')}</p>{buttons(samplesOf(screen, t('ask.samples')))}</>}
       <form className="chat-entrada" onSubmit={(e) => { e.preventDefault(); ask(text) }}>
-        <label className="ayuda" htmlFor="pregunta-empresa">{t('ask.noRealData')}</label>
-        <textarea ref={box} id="pregunta-empresa" rows={2} maxLength={MAX_CONTENT} value={text} placeholder={t('ask.placeholder')} onChange={(e) => setText(e.target.value)}
-                  onKeyDown={(e) => { if (sendsOnKey(e)) { e.preventDefault(); ask(text) } }} />
-        <div className="chat-botones">
-          <small>{left === null ? '' : fill(t(left === 1 ? 'ask.leftOne' : 'ask.left'), { n: left })}</small>
+        <div className="chat-caja">
+          <textarea ref={box} id="pregunta-empresa" rows={1} maxLength={MAX_CONTENT} value={text} placeholder={t('ask.placeholder')} title={t('ask.keys')} aria-label={t('ask.placeholder')} aria-describedby="pregunta-aviso"
+                    onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (sendsOnKey(e)) { e.preventDefault(); ask(text) } }} />
           {busy
-            ? <button key="parar" type="button" className="secundario" onClick={() => running.current?.abort()}><Square {...ICON} size={14} /> {t('ask.stop')}</button>
-            : <button key="enviar" type="submit" disabled={text.trim().length < 2 || left === 0}>{t('ask.send')}</button>}
+            ? <button key="parar" type="button" aria-label={t('ask.stop')} title={t('ask.stop')} onClick={() => running.current?.abort()}><Square {...ICON} size={16} fill="currentColor" /></button>
+            : <button key="enviar" type="submit" aria-label={t('ask.send')} title={t('ask.send')} disabled={text.trim().length < 2 || left === 0}><ArrowUp {...ICON} size={20} /></button>}
         </div>
+        <p id="pregunta-aviso" className="chat-aviso">{left !== null && <strong>{fill(t(left === 1 ? 'ask.leftOne' : 'ask.left'), { n: left })} </strong>}{t('ask.noRealData')} {t('ask.notice')}</p>
       </form>
     </div>
   )

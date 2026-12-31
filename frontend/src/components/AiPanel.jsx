@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
+import { X } from 'lucide-react'
 import { useI18n } from '../i18n'
 import { useAi } from '../aiContext'
 import AskCompany from './AskCompany'
 import EntryTutor from './EntryTutor'
 import AiAnalyst from './AiAnalyst'
+import Lopi from './Lopi'
 import Link from './Link'
+import { ICON } from '../icons'
 import { companyPath } from '../router'
 import { FIRST_TAB, panelTabs } from '../aiPanel'
 
@@ -45,15 +48,17 @@ export default function AiPanel({ company, canWrite, onDraft }) {
   if (!allowed) return null
   return (
     <>
-      <button ref={buttonRef} type="button" className="boton-ia" aria-expanded={open} aria-controls="panel-ia"
+      <button ref={buttonRef} type="button" className="boton-ia boton-lopi" aria-expanded={open} aria-controls="panel-ia"
               onClick={() => (open ? close() : ask(FIRST_TAB))} title={t('aiPanelOpen')}>
-        <span aria-hidden="true">✨</span> <span className="boton-ia-texto">{t('aiPanelButton')}</span>
+        <Lopi size={58} still /> <span className="boton-ia-texto">{t('aiPanelButton')}</span>
       </button>
-      <aside id="panel-ia" ref={panelRef} className="panel-ia" hidden={!open} aria-label={t('aiPanelTitle')}
+      <aside id="panel-ia" ref={panelRef} className="panel-ia panel-lopi" hidden={!open} aria-label={t('aiPanelTitle')}
              onKeyDown={(e) => { if (e.key === 'Escape') close() }}>
-        <div className="panel-ia-cabecera">
-          <strong>✨ {t('aiPanelTitle')}</strong>
-          <button type="button" className="secundario cerrar" onClick={close} aria-label={t('aiPanelClose')}>✕</button>
+        {/* v1.18.0 · Lopi en el centro, con su nombre. Mientras piensa, nada más deprisa (lopi.css) */}
+        <div className="lopi-cabecera">
+          <Lopi size={84} />
+          <strong className="lopi-nombre">{t('aiPanelButton')} <small>{t('aiPanelKind')}</small></strong>
+          <button type="button" className="lopi-cerrar" onClick={close} aria-label={t('aiPanelClose')}><X {...ICON} size={20} /></button>
         </div>
         <div role="tablist" className="panel-ia-pestanas" aria-label={t('aiPanelTitle')}>
           {tabs.map((x) => (

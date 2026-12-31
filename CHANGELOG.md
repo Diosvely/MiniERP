@@ -2,6 +2,15 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [1.18.0] - 2026-12-31
+### Cambiado
+- **El chat se llama Lopi y es un camarón.** El dibujo es propio. Flota, parpadea y mueve las antenas; mientras piensa, nada más deprisa. Si el sistema pide menos movimiento, se queda quieto.
+- **La ventana del chat, más limpia:** Lopi en el centro con su nombre, la conversación en burbujas grandes y una caja de escribir redondeada abajo. El Tutor y el Analista llevan el mismo estilo.
+- El botón flotante es Lopi con su nombre debajo, sin fondo ni marco (se esconde con el panel abierto), y los avisos del chat están siempre a la vista, debajo de la caja.
+- Lopi dice que es una IA al saludar, y sabe su nombre si se lo preguntan. Lo que puede consultar no cambia.
+
+No hay migración: la base de datos no cambia.
+
 ## [1.16.1] - 2026-12-31
 ### Corregido
 - **Borrar una empresa importada grande** daba «La consulta ha tardado demasiado» y no borraba nada. Ahora se borra en trozos pequeños: cada llamada para a los 2 segundos y la web sigue hasta terminar.

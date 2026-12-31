@@ -62,7 +62,7 @@ export default function DeleteCompany({ company, onCancel, onDeleted }) {
       {busy ? (
         <div className="borrado-progreso" role="status">
           <progress max={Math.max(total, 1)} value={Math.max(total - left, 0)} aria-label={t('deleteCompanyTitle')} />
-          <span>{t('deleteCompanyProgress').replace('{n}', num(left))}</span>
+          <span>{left > 1 ? t('deleteCompanyProgress').replace('{n}', num(left)) : t('deleteCompanyLast')}</span>
         </div>
       ) : (
         <>

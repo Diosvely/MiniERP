@@ -1,5 +1,6 @@
 // BORRAR UNA EMPRESA ENTERA, POR TANDAS
-// La base de datos (erp.delete_company_step, migración 0029) borra 5.000 asientos por llamada y devuelve los que quedan.
+// La base de datos (erp.delete_company_step, migraciones 0029 y 0152) borra durante unos 2 segundos por llamada, hasta 5.000
+// asientos, y devuelve los que quedan. Sin asientos ya, devuelve 1 mientras queden cuentas o terceros, y 0 al terminar.
 // Aquí se repite hasta llegar a 0: así ninguna llamada pasa del límite de tiempo de Supabase (unos 8 s),
 // aunque la empresa tenga años de datos importados. Igual que la importación, que va mes a mes.
 //   client:     el cliente de Supabase (se recibe como parámetro para poder probarlo sin conexión)

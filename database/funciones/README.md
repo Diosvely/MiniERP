@@ -687,7 +687,7 @@ actual sin rastrear sus redefiniciones.
 | [`provision_balance`](provision_balance.sql) | 1 | 0045_provisions | invoker |
 | [`provision_post`](provision_post.sql) | 1 | 0045_provisions | security definer |
 | [`provision_prefix`](provision_prefix.sql) | 1 | 0045_provisions | invoker |
-| [`purge_company_step`](purge_company_step.sql) | 8 | 0143_hotel_bookings_daily_close | security definer |
+| [`purge_company_step`](purge_company_step.sql) | 9 | 0152_delete_company_time_limit | security definer |
 | [`quality_card`](quality_card.sql) | 1 | 0084_quality_dashboard | invoker |
 | [`quality_checks`](quality_checks.sql) | 1 | 0084_quality_dashboard | invoker |
 | [`quarter_end`](quarter_end.sql) | 1 | 0012_tax_settlement | invoker |

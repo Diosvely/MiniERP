@@ -683,7 +683,7 @@ f(sig, hash) as (values
   ('erp.provision_balance(uuid)', '13b06e701bbbad321c1a6a60ea4fe649'),
   ('erp.provision_post(uuid,date,text,jsonb)', '23c22e6fbc31863616b4df4b77ce97ef'),
   ('erp.provision_prefix(text,text)', 'e013d6fd4b8e5e82c8555add1cc12e89'),
-  ('erp.purge_company_step(uuid,integer)', 'f73ec58f2330074ff31a5448def9a204'),
+  ('erp.purge_company_step(uuid,integer)', 'e0d55fde9e62e65f9f4cf8d6b549d454'),
   ('erp.quality_card(uuid,integer,date,boolean)', '8ace60b5209be51dd8b71a333ef1169c'),
   ('erp.quality_checks(uuid,integer,date,boolean)', '92bf377206d7f0544327df17ee3c387d'),
   ('erp.quarter_end(integer,integer)', 'b98619cc1b0e6fd9ce7016626b3f9e40'),

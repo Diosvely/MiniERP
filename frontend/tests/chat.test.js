@@ -4,6 +4,7 @@ import { onRequest, readRequest, answerFilter, MAX_ROUNDS } from '../functions/a
 import { TOOLS, findTool, pickYear, readArgs } from '../functions/_shared/chatTools.js'
 import { isScreen, openScreen, SCREEN_NAMES } from '../functions/_shared/chatScreens.js'
 import { MODELS } from '../functions/_shared/chatModels.js'
+import { figures, isTax, lineBrake, numbersIn, unknownFigures } from '../functions/_shared/taxBrake.js'
 import { runTurn } from '../functions/_shared/providers/workersAi.js'
 
 const UUID = '11111111-2222-4333-8444-555555555555'
@@ -105,7 +106,7 @@ describe('/api/chat · la conversación', () => {
   })
   it('el aviso del asesor sale siempre en las de impuestos: si el modelo lo olvida, lo pone el servidor, y no se repite (v1.19.1)', async () => {
     const asked = async (content, answer, language = 'es') => {
-      supabase()
+      supabase({ impuestos: { deuda_total: 10 } })
       const text = shown(await read(await onRequest({ request: post(question({ language, messages: [{ role: 'user', content }] })), env: model(say(answer)) })))
       vi.restoreAllMocks()
       return text
@@ -215,9 +216,9 @@ describe('/api/chat · la conversación', () => {
 })
 
 describe('herramientas del chat', () => {
-  it('ocho, todas de lectura y con su esquema cerrado', () => {
-    expect(TOOLS.map((t) => t.name)).toEqual(['explicar_cuenta', 'saldo_cuenta', 'mayor_cuenta', 'estado_financiero', 'ratios', 'flash_del_dia', 'real_contra_presupuesto', 'buscar_asientos', 'abrir_pantalla'])
-    expect(TOOLS.every((t) => t.parameters.additionalProperties === false && t.description.length < 170)).toBe(true)
+  it('todas de lectura y con su esquema cerrado', () => {
+    expect(TOOLS.map((t) => t.name)).toEqual(['explicar_cuenta', 'saldo_cuenta', 'mayor_cuenta', 'estado_financiero', 'ratios', 'flash_del_dia', 'real_contra_presupuesto', 'impuestos', 'buscar_asientos', 'abrir_pantalla'])
+    expect(TOOLS.every((t) => t.parameters.additionalProperties === false && t.description.length < 180)).toBe(true)
     expect(findTool('contexto')).toBeNull()
     expect(findTool('__proto__')).toBeNull()
   })
@@ -310,3 +311,71 @@ describe('el modelo de Lopi (v1.19.0, ADR 0129)', () => {
     expect([env.AI.run.mock.calls.length, count('ai_refund')]).toEqual([1, 1])
   })
 })
+
+// Los impuestos los calcula el ERP y el servidor lo comprueba (v1.20.0, ADR 0130)
+describe('los impuestos de Lopi', () => {
+  const TAXES = { hasta: '2026-12-31', deuda_total: 130613.1, en_una_frase: 'A 31/12/2026 se deben a Hacienda 130.613,10 €.', filas: [{ impuesto: 'IGIC', pendiente: 76919.1, ultimo_dia: '2027-01-31' }], fuente: 'Impuestos calculados por el ERP, 31/12/2026', pantalla: 'settlement' }
+  const asked = async (content, turns, { answers = { impuestos: TAXES }, before = [], ...over } = {}) => {
+    globalThis.fetch.mockRestore?.()
+    calls = []
+    supabase(answers)
+    const env = model(...turns)
+    const events = await read(await onRequest({ request: post(question({ ...over, messages: [...before, { role: 'user', content }] })), env }))
+    return { events, text: shown(events), env }
+  }
+  it('el modelo empieza con los impuestos ya leídos, sin tener que pedirlos', async () => {
+    const { events, text, env } = await asked('¿Cuánto debo a Hacienda?', [say('Debes **130.613,10 €**; de ellos, 76.919 € de IGIC. Consulta a un asesor.')])
+    expect(events[0].data).toMatchObject({ name: 'impuestos', args: {}, year: 2026 })
+    const sent = env.AI.run.mock.calls[0][1].messages
+    expect(sent.slice(-2)).toMatchObject([{ role: 'assistant', tool_calls: [{ id: 'impuestos_0' }] }, { role: 'tool', tool_call_id: 'impuestos_0' }])
+    expect(JSON.parse(sent.at(-1).content).deuda_total).toBe(130613.1)
+    expect(text).toBe('Debes **130.613,10 €**; de ellos, 76.919 € de IGIC. Consulta a un asesor.')
+    expect(events.find((e) => e.event === 'sources').data[0].screen).toBe('settlement')
+    expect((await asked('¿Cuánto tengo en el banco?', [say('Nada.')])).events[0].event).toBe('delta')
+  })
+  it('un importe que no es del ERP no se enseña: el modelo lo repite una vez y, si acierta, sale', async () => {
+    const { text, env, events } = await asked('¿Cuánto debo a Hacienda?', [say('Debes 349.092,46 €.'), say('Debes 130.613,10 €. Consulta a un asesor.')])
+    expect(text).toBe('Debes 130.613,10 €. Consulta a un asesor.')
+    expect(env.AI.run.mock.calls[1][1].messages.at(-1).content).toMatch(/349\.092,46 €.*no lo sabes/)
+    expect(names(events)).not.toContain('brake')
+    expect(count('ai_consume')).toBe(1)
+  })
+  it('si insiste, sale lo que dice el ERP y el aviso; y si el ERP no tiene nada, que no lo sabe', async () => {
+    const bad = () => [say('Debes 349.092,46 €.'), say('Son 5.000 euros, el 25 %.')]
+    const { text, events } = await asked('¿Cuánto debo a Hacienda?', bad())
+    expect(text).toMatch(/^No lo sé: iba a darte una cifra de impuestos que no sale del ERP.*\n\nA 31\/12\/2026 se deben a Hacienda 130\.613,10 €\.\n\nEsto es un laboratorio.*asesor\.$/)
+    expect(events.find((e) => e.event === 'brake').data.figures).toEqual(['5.000 euros', '25 %'])
+    const none = await asked('How much tax do I owe?', bad(), { answers: { impuestos: { fail: { message: 'chat_unknown_tool' } } }, language: 'en' })
+    expect(none.text).toMatch(/^I do not know:.*adviser\.$/s)
+    expect(none.text).not.toMatch(/349|5[.,]000/)
+    expect(logs.join('\n')).toContain('"brake":"blocked"')
+    expect(logs.join('\n')).not.toMatch(/349|5\.000/)
+  })
+  it('también en la pregunta siguiente, y lo que escribe el usuario vale', async () => {
+    const before = [{ role: 'user', content: '¿Cuánto IGIC debo?' }, { role: 'assistant', content: 'Debes 76.919,10 €.' }]
+    expect((await asked('¿Y el trimestre pasado?', [say('Fueron 1.111,11 €.'), say('Fueron 1.111,11 €.')], { before })).text).toMatch(/^No lo sé/)
+    expect((await asked('¿Los 5.000 € de IGIC son una deuda?', [say('Esos 5.000 € no, consulta a un asesor.')])).text).toMatch(/^Esos 5\.000 €/)
+  })
+  it('en las demás preguntas solo se quita la línea que lleva el importe inventado', async () => {
+    const { text } = await asked('¿Cómo va la empresa?', [say(`${ANSWER_START}\nDe IGIC debes 4.321,00 € este año.\nLos ingresos son 12,00 €.`)])
+    expect(text).toContain('He quitado una línea')
+    expect(text).not.toContain('4.321')
+    expect(text).toMatch(/Los ingresos son 12,00 €\.$/)                  // no es de impuestos: el freno no la mira
+  })
+  it('qué es una cifra y qué no', () => {
+    expect(figures('El modelo 420 del 4T 2026 va en la 4750, hasta el 31/01/2027').length).toBe(0)
+    expect(figures('1.234,56 € · €1,234.56 · **1.234** € · 1 234,56 € · 12,5 % · 1,1 millones · 20 mil').map((f) => f.value)).toEqual([1234.56, 1234.56, 1234, 1234.56, 12.5, 1100000, 20000])
+    expect(numbersIn({ a: -5, b: 'IGIC soportado 7%, cuenta 475', c: [{ d: 'son 1.000,00 €' }] })).toEqual([5, 7, 1000])
+    expect(unknownFigures('130.613 €, 130,6 mil € y 130.614 €', [130613.1])).toEqual(['130.614 €'])
+    expect(['¿Y las retenciones?', 'la 4751', '¿Cuánto IVA?', 'What VAT?'].every(isTax)).toBe(true)
+    expect(['¿Qué es un activo?', 'la 572', 'la privada'].some(isTax)).toBe(false)
+  })
+  it('el freno por líneas no enseña ni un trozo de la cifra, llegue como llegue', () => {
+    let out = ''
+    const b = lineBrake({ known: [10], emit: (t) => { out += t }, onBlock: (started) => { out += started ? '…\n#\n' : '#\n' } })
+    for (const c of 'Hola, qué tal.\nDebes 77,00 € de IVA.\nDebes 10,00 € de IVA.\nY 77,00 € de luz.') b.push(c)
+    b.end()
+    expect(out).toBe('Hola, qué tal.\nDebes …\n#\nDebes 10,00 € de IVA.\nY 77,00 € de luz.')
+  })
+})
+const ANSWER_START = 'La empresa va bien.'

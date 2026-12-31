@@ -3021,6 +3021,7 @@ export default {
       hotel_usali: ['¿En qué departamentos nos desviamos del presupuesto?', '¿Por qué se ha gastado de más en comida?', '¿Qué es el GOP y cuánto tenemos?'],
       reports: ['¿Cuáles han sido los últimos movimientos del banco?', '¿Cuánto me deben los clientes?', '¿Qué es el libro mayor?'],
       entries: ['Busca los asientos de la nómina', '¿Cuáles han sido los últimos movimientos del banco?', '¿Qué es un asiento?'],
+      settlement: ['¿Cuánto debo a Hacienda y hasta cuándo?', '¿Cuánto salió a pagar cada trimestre?', '¿Qué diferencia hay entre la 477 y la 4750?'],
     },
   },
   aiPanelButton: 'Lopi',

@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.chat_tool · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0151_ask_your_company 0153_chat_departments   →   la vigente es la de 0153_chat_departments
+-- Definida en: 0151_ask_your_company 0153_chat_departments 0154_chat_taxes   →   la vigente es la de 0154_chat_taxes
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.chat_tool(p_company uuid, p_year integer, p_tool text, p_args jsonb DEFAULT '{}'::jsonb)
@@ -18,7 +18,7 @@ declare
 begin
   if p_company is null or not coalesce(erp.can_read(p_company), false) or not coalesce(erp.ai_allowed(p_company), false) then
     raise exception 'chat_denied'; end if;
-  if p_tool is null or p_tool not in ('contexto', 'explicar_cuenta', 'saldo_cuenta', 'mayor_cuenta', 'estado_financiero', 'ratios', 'flash_del_dia', 'buscar_asientos', 'real_contra_presupuesto') then
+  if p_tool is null or p_tool not in ('contexto', 'explicar_cuenta', 'saldo_cuenta', 'mayor_cuenta', 'estado_financiero', 'ratios', 'flash_del_dia', 'buscar_asientos', 'real_contra_presupuesto', 'impuestos') then
     raise exception 'chat_unknown_tool'; end if;
   if jsonb_typeof(a) <> 'object' then raise exception 'chat_bad_args' using detail = 'args: object'; end if;
   select y.year::int as year, y.starting_date, y.ending_date, y.status into fy from erp.fiscal_years y where y.company_id = p_company and y.year = p_year;
@@ -222,6 +222,11 @@ begin
     r := jsonb_strip_nulls(jsonb_build_object('texto', v_texto, 'desde', coalesce(v_desde, fy.starting_date), 'hasta', coalesce(v_hasta, fy.ending_date), 'encontrados', v_n, 'filas', f,
       'truncated', case when v_n > jsonb_array_length(f) then true end,
       'fuente', case when en then 'Journal entries, ' else 'Asientos, ' end || p_year, 'pantalla', 'entries'));
+  when 'impuestos' then
+    -- sin fecha, el último día con asientos y no el fin del ejercicio: si el año va por la mitad, lo que aún está en plazo saldría vencido
+    v_d := coalesce(v_d, (select max(e.posting_date) from erp.journal_entries e join erp.fiscal_years y on y.id = e.fiscal_year_id
+                          where e.company_id = p_company and y.year = p_year and e.status = 'posted'), fy.starting_date);
+    r := erp.chat_taxes(p_company, p_year, v_d, en);
   end case;
 
   -- ----- Lo que no cabe se recorta por el final, y se dice -----

@@ -1,6 +1,6 @@
 # Funciones del esquema erp (versión vigente)
 
-Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0153`.
+Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0154`.
 No se edita a mano: el código fuente son las migraciones. Esto es para **estudiar** cada función en su forma
 actual sin rastrear sus redefiniciones.
 
@@ -9,7 +9,7 @@ actual sin rastrear sus redefiniciones.
 - **Tipo:** *invoker* (se ejecuta con los permisos de quien llama: manda la RLS), *security definer* (con los del
   dueño: comprueba ella misma los permisos) o *trigger*.
 
-971 funciones.
+974 funciones.
 
 | Función | Versiones | Vigente en | Tipo |
 |---|---|---|---|
@@ -206,7 +206,9 @@ actual sin rastrear sus redefiniciones.
 | [`cf_line_flows`](cf_line_flows.sql) | 6 | 0103_treasury_accounts_transfers_advances | security definer |
 | [`charge_virtual_card`](charge_virtual_card.sql) | 1 | 0144_hotel_allotments_virtual_card | security definer |
 | [`chat_departments`](chat_departments.sql) | 1 | 0153_chat_departments | security definer |
-| [`chat_tool`](chat_tool.sql) | 2 | 0153_chat_departments | security definer |
+| [`chat_money`](chat_money.sql) | 1 | 0154_chat_taxes | invoker |
+| [`chat_taxes`](chat_taxes.sql) | 1 | 0154_chat_taxes | security definer |
+| [`chat_tool`](chat_tool.sql) | 3 | 0154_chat_taxes | security definer |
 | [`check_advance_line`](check_advance_line.sql) | 2 | 0105_bank_reconciliation | invoker |
 | [`check_payment_applications`](check_payment_applications.sql) | 2 | 0130_foreign_currency | invoker |
 | [`check_statement_period`](check_statement_period.sql) | 1 | 0105_bank_reconciliation | security definer |
@@ -884,6 +886,7 @@ actual sin rastrear sus redefiniciones.
 | [`synthetic_step`](synthetic_step.sql) | 1 | 0087_synthetic_batches | invoker |
 | [`synthetic_version`](synthetic_version.sql) | 1 | 0086_synthetic_companies | invoker |
 | [`tax_accounts`](tax_accounts.sql) | 1 | 0082_tax_dashboard | invoker |
+| [`tax_due_date`](tax_due_date.sql) | 1 | 0154_chat_taxes | invoker |
 | [`tax_form_boxes`](tax_form_boxes.sql) | 2 | 0134_construction_case | invoker |
 | [`tax_form_lines`](tax_form_lines.sql) | 2 | 0134_construction_case | invoker |
 | [`tax_moves_at`](tax_moves_at.sql) | 1 | 0082_tax_dashboard | security definer |

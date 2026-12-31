@@ -2414,6 +2414,14 @@ portada; el glosario, el README y once ADR.
   y si van dos seguidos, uno hacia cada lado. La regla está en `flowLabels` (nomina.js), con su prueba.
 - **Lo aprendido:** un umbral en % no basta en el móvil: 9 % de una barra de 340 px son 30 px, menos que «574,41».
 
+## 2026-12-31 · v1.20.0 · Lopi lee los impuestos, con freno y marcador
+
+- Diosvely pidió que Lopi no se invente cifras de impuestos y saber en qué porcentaje acierta cada pregunta. No espera un 100 %.
+- Hecho: la consulta `impuestos` (0154), el freno en el servidor y la batería con tres pasadas y 28 preguntas (ADR 0130).
+- Aprendido: a un modelo no se le pide que interprete un saldo si el ERP ya tiene la respuesta. Se le da entera, y el servidor comprueba lo que escribe.
+- Aprendido: las retenciones del 4.º trimestre vencen el 20 de enero y el IGIC, el 31. No son el mismo día.
+- Pendiente: corregir esos plazos en la previsión de tesorería y en el presupuesto, pasar el marcador con los modelos reales y las fichas de normativa.
+
 ## 2026-12-31 · v1.19.1 · Un examen en blanco no es un suspenso
 - **Por qué:** Diosvely pasó la batería. GLM 4.7 Flash sacó 18 de 23, y los otros dos, 5 y 1. Los motivos de esos fallos eran, uno por uno, los de una respuesta vacía.
 - **Qué se hizo:** el guion distingue «cortada» de «mala» y la función del chat gasta menos tiempo de proceso.
@@ -2834,4 +2842,3 @@ portada; el glosario, el README y once ADR.
   programa redondea en cada centro (cada centro pasa céntimos al siguiente) y el diseño al final; el total, la
   subactividad y toda la mano de obra salen exactos, sin ajustar nada. Leer la mano de obra desde una función en vez
   de copiarla al parte evita dos fuentes que se desincronicen si se anula una nómina.
-

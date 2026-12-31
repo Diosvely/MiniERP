@@ -3022,6 +3022,7 @@ export default {
       hotel_usali: ['Which departments are off budget?', 'Why did we overspend on food?', 'What is GOP and how much do we have?'],
       reports: ['What were the latest movements in the bank?', 'How much do customers owe me?', 'What is the general ledger?'],
       entries: ['Find the payroll entries', 'What were the latest movements in the bank?', 'What is a journal entry?'],
+      settlement: ['How much do I owe the tax office, and until when?', 'How much was payable each quarter?', 'What is the difference between 477 and 4750?'],
     },
   },
   aiPanelButton: 'Lopi',

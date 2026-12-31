@@ -2,6 +2,18 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [1.20.0] - 2026-12-31
+### Añadido
+- **Lopi lee los impuestos que ya calcula el ERP** (ADR 0130): cuánto se debe a Hacienda por impuesto y trimestre, hasta qué día, qué está pagado, las liquidaciones del IGIC o del IVA y el impuesto sobre beneficios.
+- **El freno de los impuestos:** el servidor comprueba cada cifra de impuestos antes de enseñarla. Si no la ha dado el ERP, Lopi repite la respuesta; si insiste, dice que no lo sabe, enseña lo que sí tiene el ERP y recomienda consultar a un asesor.
+- **El marcador de Lopi:** la batería hace cada pregunta tres veces y dice qué tanto por ciento acierta, por modelo, por tema y por pregunta. Pasa de 23 a 28 preguntas, con cinco fiscales nuevas.
+
+### Cambiado
+- En las preguntas de impuestos, el servidor le da a Lopi los datos antes de empezar: no tiene que adivinar qué cuenta mirar.
+- Si el servidor corta varias respuestas seguidas, la batería espera 20 minutos y sigue sola.
+
+**Migración 0154**: ejecutar en Supabase antes de fusionar y pasar el diagnóstico.
+
 ## [1.19.1] - 2026-12-31
 ### Corregido
 - **La batería de Lopi contaba como respuesta mala, o incluso buena, una respuesta cortada y vacía.** Ahora no la guarda, la repite la próxima vez y, si pasa tres veces seguidas, para.

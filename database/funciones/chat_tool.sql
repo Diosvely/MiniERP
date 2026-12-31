@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.chat_tool · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0151_ask_your_company   →   la vigente es la de 0151_ask_your_company
+-- Definida en: 0151_ask_your_company 0153_chat_departments   →   la vigente es la de 0153_chat_departments
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.chat_tool(p_company uuid, p_year integer, p_tool text, p_args jsonb DEFAULT '{}'::jsonb)
@@ -18,7 +18,7 @@ declare
 begin
   if p_company is null or not coalesce(erp.can_read(p_company), false) or not coalesce(erp.ai_allowed(p_company), false) then
     raise exception 'chat_denied'; end if;
-  if p_tool is null or p_tool not in ('contexto', 'explicar_cuenta', 'saldo_cuenta', 'mayor_cuenta', 'estado_financiero', 'ratios', 'flash_del_dia', 'buscar_asientos') then
+  if p_tool is null or p_tool not in ('contexto', 'explicar_cuenta', 'saldo_cuenta', 'mayor_cuenta', 'estado_financiero', 'ratios', 'flash_del_dia', 'buscar_asientos', 'real_contra_presupuesto') then
     raise exception 'chat_unknown_tool'; end if;
   if jsonb_typeof(a) <> 'object' then raise exception 'chat_bad_args' using detail = 'args: object'; end if;
   select y.year::int as year, y.starting_date, y.ending_date, y.status into fy from erp.fiscal_years y where y.company_id = p_company and y.year = p_year;
@@ -190,6 +190,21 @@ begin
       from jsonb_array_elements(f -> 'metrics') with ordinality m(v, n);
     end if;
     r := r || jsonb_build_object('fuente', case when en then 'Today, ' else 'Hoy (flash), ' end || to_char(v_d, 'DD/MM/YYYY'), 'pantalla', 'today/' || v_d);
+
+  when 'real_contra_presupuesto' then   -- v1.16.0 · ADR 0128
+    if nullif(a ->> 'mes', '') is not null then
+      if a ->> 'mes' !~ '^\d{4}-(0[1-9]|1[0-2])$' then raise exception 'chat_bad_args' using detail = 'mes: AAAA-MM'; end if;
+      v_d := (a ->> 'mes' || '-01')::date;
+      if v_d not between date_trunc('month', fy.starting_date)::date and fy.ending_date then
+        raise exception 'chat_bad_args' using detail = format('mes: %s … %s', to_char(fy.starting_date, 'YYYY-MM'), to_char(fy.ending_date, 'YYYY-MM')); end if;
+    else
+      -- sin mes, el que abre la pantalla; si es de otro ejercicio, el último del que se pide
+      v_d := erp.usali_month(p_company, null);
+      if v_d not between date_trunc('month', fy.starting_date)::date and fy.ending_date then v_d := date_trunc('month', fy.ending_date)::date; end if;
+    end if;
+    v_tipo := coalesce(nullif(a ->> 'periodo', ''), 'mes');
+    if v_tipo not in ('mes', 'acumulado') then raise exception 'chat_bad_args' using detail = 'periodo: mes, acumulado'; end if;
+    r := erp.chat_departments(p_company, v_d, v_tipo = 'acumulado', en);
 
   when 'buscar_asientos' then
     v_texto := btrim(coalesce(a ->> 'texto', ''));

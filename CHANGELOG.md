@@ -2,12 +2,23 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
-## [1.15.1] - 2026-12-29
+## [1.16.1] - 2026-12-31
 ### Corregido
 - **Borrar una empresa importada grande** daba «La consulta ha tardado demasiado» y no borraba nada. Ahora se borra en trozos pequeños: cada llamada para a los 2 segundos y la web sigue hasta terminar.
   - Los apuntes importados, los clientes, los proveedores y las cuentas también salen por partes.
   - No cambia quién puede borrar ni qué se borra.
-- Migración `0152_delete_company_time_limit.sql` y fase 134.
+- Migración `0152_delete_company_time_limit.sql` y fase 134 (el SQL dice v1.15.1: se escribió antes de la 1.16.0).
+
+## [1.16.0] - 2026-12-30
+### Añadido
+- **El chat contesta por departamentos** (ADR 0128): «¿en qué departamentos nos desviamos del presupuesto?». Lee el informe USALI del hotel, de un mes o del acumulado, con sus indicadores y las cuentas que se desvían.
+  - Si se desvía la comida, dice qué parte es de cantidad y cuál de precio, ingrediente a ingrediente.
+  - Si le piden tres desviaciones y solo hay una, lo dice.
+  - Puede proponer medidas de gestión, apoyadas en una cifra. Las causas van como hipótesis y decide el usuario.
+- Migración `0153_chat_departments.sql` y fase 135. La batería del chat pasa a 23 preguntas.
+
+### Corregido
+- El chat decía «el ERP no dispone de datos» cuando era él quien no podía verlos. Ahora dice que desde el chat no tiene acceso.
 
 ## [1.15.0] - 2026-12-29
 ### Cambiado

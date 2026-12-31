@@ -2,7 +2,7 @@
 
 - **Fecha:** 2026-12-28
 - **Versión:** v1.14.0 (migración `0151_ask_your_company.sql`, fase 133, `frontend/functions/api/chat.js`)
-- **Estado:** aceptada (diseño de Diosvely del 2026-12-28)
+- **Estado:** aceptada (diseño de Diosvely del 2026-12-28). Ampliada por la [ADR 0128](0128-el-chat-lee-los-departamentos.md)
 
 El número 0125 es del informe de Power BI sobre Fabric (v1.13.1).
 

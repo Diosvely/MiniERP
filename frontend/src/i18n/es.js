@@ -3016,6 +3016,7 @@ export default {
       cashflow: ['¿Cuánto efectivo tengo?', '¿Cuáles han sido los últimos pagos del banco?', '¿Por qué ganar dinero no es lo mismo que tenerlo?'],
       together: ['¿Qué es el efectivo y cuánto tengo?', '¿Cuánto he ganado este año?', '¿Qué une los tres informes?'],
       today: ['¿Cómo vamos este mes?', '¿Qué va peor y por qué?', '¿Cuánto hace falta al día para llegar al plan?'],
+      hotel_usali: ['¿En qué departamentos nos desviamos del presupuesto?', '¿Por qué se ha gastado de más en comida?', '¿Qué es el GOP y cuánto tenemos?'],
       reports: ['¿Cuáles han sido los últimos movimientos del banco?', '¿Cuánto me deben los clientes?', '¿Qué es el libro mayor?'],
       entries: ['Busca los asientos de la nómina', '¿Cuáles han sido los últimos movimientos del banco?', '¿Qué es un asiento?'],
     },

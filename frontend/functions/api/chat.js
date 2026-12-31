@@ -8,13 +8,14 @@
 // 4. La respuesta sale por trozos (SSE): tool, delta, sources, suggestions, done y error.
 // No se guarda nada: la conversación vive en la pestaña del navegador. En el registro, solo herramientas, vueltas, tiempo y
 // código de error; NUNCA el texto de los mensajes ni los resultados.
-// Usa el binding "AI" y las variables de /api/ai. CHAT_MODEL permite probar otro modelo que sepa usar herramientas.
+// Usa el binding "AI" y las variables de /api/ai. El modelo lo elige el usuario de una lista cerrada (chatModels.js, ADR 0129).
 // =====================================================================
 
 import { API_HEADERS, isUuid, json, logError, readBody } from '../_shared/http.js'
+import { DEFAULT_MODEL, findModel } from '../_shared/chatModels.js'
 import { isScreen, openScreen } from '../_shared/chatScreens.js'
 import { TOOLS, findTool, pickYear, readArgs, toolLabel } from '../_shared/chatTools.js'
-import { isQuotaError, runTurn } from '../_shared/providers/workersAi.js'
+import { isGoneError, isQuotaError, runTurn } from '../_shared/providers/workersAi.js'
 
 export const MAX_ROUNDS = 4
 const MAX_BODY = 48 * 1024
@@ -94,12 +95,14 @@ async function rpc(env, auth, fn, args) {
 export function readRequest(body) {
   const { company_id: company, year, messages } = body ?? {}
   if (!isUuid(company) || !Number.isInteger(year) || year < 1000 || year > 9999) return null
+  const model = body.model === undefined ? DEFAULT_MODEL : findModel(body.model)
+  if (!model) return null
   if (!Array.isArray(messages) || !messages.length || messages.length > MAX_MESSAGES) return null
   const good = messages.every((m) => (m?.role === 'user' || m?.role === 'assistant') && typeof m.content === 'string' && m.content.trim() && m.content.length <= MAX_CONTENT)
   if (!good || messages.at(-1).role !== 'user') return null
   const date = typeof body.screen?.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(body.screen.date) ? body.screen.date : undefined
   return {
-    company, year, language: body.language === 'en' ? 'en' : 'es',
+    company, year, model, language: body.language === 'en' ? 'en' : 'es',
     screen: isScreen(body.screen?.route) ? { route: body.screen.route, date } : null,
     messages: messages.map(({ role, content }) => ({ role, content: content.trim() })),
   }
@@ -182,13 +185,14 @@ async function converse({ env, auth, ask, context, send, signal, log }) {
     let answer
     const turn = async () => {
       answer = answerFilter((text) => send('delta', { text }))
-      const t = await runTurn({ env, stream: true, signal, tools: last ? [] : TOOLS, onText: answer.push, messages: last ? [...messages, { role: 'system', content: LAST_ROUND[language] }] : messages })
+      const t = await runTurn({ env, model: ask.model, stream: true, signal, tools: last ? [] : TOOLS, onText: answer.push, messages: last ? [...messages, { role: 'system', content: LAST_ROUND[language] }] : messages })
+      if (t.tokens) log.tokens = t.tokens.map((n, i) => n + (log.tokens?.[i] ?? 0))
       if (!signal.aborted && !t.text.trim() && (last || !t.calls.length)) throw new Error('empty')
       return t
     }
     let out
     try { out = await turn() } catch (e) {
-      if (retried || signal.aborted || answer.started() || isQuotaError(e)) throw e
+      if (retried || signal.aborted || answer.started() || isQuotaError(e) || isGoneError(e)) throw e
       retried = true                                          // un tropiezo antes de empezar a escribir: se intenta una vez más
       out = await turn()
     }
@@ -238,7 +242,7 @@ export async function onRequest({ request, env }) {
   }
 
   const started = Date.now()
-  const log = { tools: [], failed: [], rounds: 0, error: null }
+  const log = { tools: [], failed: [], rounds: 0, tokens: null, error: null }
   const stopper = new AbortController()
   const encoder = new TextEncoder()
   const stream = new ReadableStream({
@@ -249,16 +253,16 @@ export async function onRequest({ request, env }) {
       }
       try {
         await converse({ env, auth, ask, context: ctx.body, send, signal: stopper.signal, log })
-        send('done', { used: quota.body?.used ?? null, limit: quota.body?.limit ?? null })
+        send('done', { used: quota.body?.used ?? null, limit: quota.body?.limit ?? null, model: ask.model.key, tokens: log.tokens })
       } catch (e) {
         if (!stopper.signal.aborted) {
-          log.error = isQuotaError(e) ? 'ai_quota' : 'ai_failed'
+          log.error = isQuotaError(e) ? 'ai_quota' : isGoneError(e) ? 'ai_model_gone' : 'ai_failed'
           // el modelo no ha contestado: la consulta se devuelve. Si es el usuario quien para, no
           if (quota.body?.call_id) await rpc(env, auth, 'ai_refund', { p_call: quota.body.call_id }).catch(() => null)
           send('error', { code: log.error })
         }
       }
-      console.log('[api] chat', JSON.stringify({ tools: log.tools, rounds: log.rounds, ms: Date.now() - started, error: log.error ?? undefined, failed: log.failed.length ? log.failed : undefined, stopped: stopper.signal.aborted || undefined }))
+      console.log('[api] chat', JSON.stringify({ model: ask.model.key, tokens: log.tokens ?? undefined, tools: log.tools, rounds: log.rounds, ms: Date.now() - started, error: log.error ?? undefined, failed: log.failed.length ? log.failed : undefined, stopped: stopper.signal.aborted || undefined }))
       try { controller.close() } catch { /* ya se había ido */ }
     },
     cancel() { stopper.abort() },

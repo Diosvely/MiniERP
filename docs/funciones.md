@@ -481,6 +481,7 @@ La lista completa de funciones, por áreas. Antes estaba en el README. Volver al
 - **Pregúntale a tu empresa** (v1.14.0, ADR 0126): preguntas con tus palabras y la respuesta sale de las cuentas de la empresa. **La IA explica, el ERP calcula:** cada cifra viene de una consulta de solo lectura, con su
   fuente y el enlace a la pantalla. No crea nada y la conversación no se guarda. También se abre desde las maquetas 3D.
   - En un hotel compara lo real con el presupuesto por departamentos (v1.16.0, ADR 0128), dice por qué se desvía la comida y puede proponer medidas de gestión. En lo fiscal no aconseja.
+  - Se elige el modelo (v1.19.0, ADR 0129): GPT-OSS 120B, GLM 4.7 Flash o Qwen3.8 27B. Los tres los ejecuta Cloudflare y consultan lo mismo.
 - **Lopi, el panel de IA** (v1.18.0; el botón del camarón, abajo a la derecha): Pregunta, el Tutor como conversación y el Analista del ejercicio que estés
   viendo, en un panel lateral que no tapa la pantalla en el PC.
 - **Analista IA:** interpreta el balance, la PyG, el EFE y los ratios ya calculados (fortalezas, alertas y

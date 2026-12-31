@@ -1,6 +1,7 @@
 // PREGÚNTALE A TU EMPRESA (v1.14.0, ADR 0126): la lógica del chat, sin React, para probarla (tests/askCompany.test.js).
 // La conversación vive en esta pestaña del navegador y no se guarda en ningún sitio.
 import { isScreen } from '../functions/_shared/chatScreens.js'
+import { DEFAULT_MODEL, findModel } from '../functions/_shared/chatModels.js'
 import { workYear } from './workDate'
 
 export const MAX_CONTENT = 2000   // lo mismo que admite /api/chat por mensaje
@@ -63,4 +64,10 @@ export function applyEvent(turn, name, data) {
   if (name === 'error') return { ...turn, state: 'error', error: data.code }
   return turn
 }
-export const newTurn = (id, text) => ({ id, text, tools: [], answer: '', sources: [], suggestions: [], state: 'busy', error: null })
+export const newTurn = (id, text, model) => ({ id, text, model, tools: [], answer: '', sources: [], suggestions: [], state: 'busy', error: null })
+
+// El modelo elegido (v1.19.0): se recuerda en este navegador. Si se quitó de la lista, vuelve el de siempre
+export function savedModel(storage = globalThis.localStorage) {
+  try { return (findModel(storage.getItem('erp-lopi-modelo')) ?? DEFAULT_MODEL).key } catch { return DEFAULT_MODEL.key }
+}
+export function saveModel(key, storage = globalThis.localStorage) { try { storage.setItem('erp-lopi-modelo', key) } catch { /* sin almacenamiento */ } }

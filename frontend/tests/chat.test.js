@@ -3,6 +3,7 @@ import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
 import { onRequest, readRequest, answerFilter, MAX_ROUNDS } from '../functions/api/chat.js'
 import { TOOLS, findTool, pickYear, readArgs } from '../functions/_shared/chatTools.js'
 import { isScreen, openScreen, SCREEN_NAMES } from '../functions/_shared/chatScreens.js'
+import { MODELS } from '../functions/_shared/chatModels.js'
 import { runTurn } from '../functions/_shared/providers/workersAi.js'
 
 const UUID = '11111111-2222-4333-8444-555555555555'
@@ -91,7 +92,7 @@ describe('/api/chat · la conversación', () => {
     expect(shown(events)).toBe(ANSWER)
     expect(events.at(-3).data).toEqual([{ tool: 'saldo_cuenta', label: BALANCE.fuente, screen: BALANCE.pantalla }])
     expect(events.at(-2).data).toEqual(['¿Cuáles fueron los últimos pagos?', '¿Y el año pasado?', '¿Cómo está mi liquidez?'])
-    expect(events.at(-1).data).toEqual({ used: 3, limit: 10 })
+    expect(events.at(-1).data).toEqual({ used: 3, limit: 10, model: 'gpt-oss', tokens: null })
     // una pregunta, una consulta de la cuota, y siempre con la sesión del usuario y la clave pública
     expect([count('ai_consume'), count('ai_refund')]).toEqual([1, 0])
     expect(calls.every((c) => c.headers.Authorization === 'Bearer t' && c.headers.apikey === 'pub')).toBe(true)
@@ -240,11 +241,52 @@ describe('el filtro de la respuesta', () => {
 describe('proveedor de Workers AI', () => {
   it('junta una llamada que llega partida y quita el prefijo', async () => {
     const env = { AI: { run: async () => sse([{ choices: [{ delta: { reasoning_content: 'pienso', tool_calls: [{ index: 0, id: 'z', function: { name: 'functions.ratios', arguments: '{"eje' } }] } }] }, { choices: [{ delta: { tool_calls: [{ index: 0, function: { arguments: 'rcicio":2025}' } }] } }] }]) } }
-    expect(await runTurn({ env, messages: [{ role: 'user', content: 'x' }], tools: TOOLS })).toEqual({ text: '', calls: [{ id: 'z', name: 'ratios', args: '{"ejercicio":2025}' }] })
+    expect(await runTurn({ env, messages: [{ role: 'user', content: 'x' }], tools: TOOLS })).toEqual({ text: '', tokens: null, calls: [{ id: 'z', name: 'ratios', args: '{"ejercicio":2025}' }] })
   })
-  it('CHAT_MODEL cambia el modelo, y un error dentro del flujo es un error', async () => {
-    const run = vi.fn(async () => sse([{ error: { message: 'x' } }]))
-    await expect(runTurn({ env: { AI: { run }, CHAT_MODEL: '@cf/otro' }, messages: [] })).rejects.toThrow('x')
-    expect(run.mock.calls[0][0]).toBe('@cf/otro')
+  it('un error dentro del flujo es un error', async () => {
+    await expect(runTurn({ env: { AI: { run: async () => sse([{ error: { message: 'x' } }]) } }, messages: [] })).rejects.toThrow('x')
+  })
+  it('un modelo que manda la llamada en los dos formatos a la vez no la duplica, y se cuenta lo que gasta (v1.19.0)', async () => {
+    const both = (piece) => ({ tool_calls: [{ arguments: piece }], choices: [{ delta: { tool_calls: [{ index: 0, id: 'a', function: { name: 'ratios', arguments: piece } }] } }] })
+    const env = { AI: { run: async () => sse([both('{"a"'), both(':1}'), { choices: [], usage: { prompt_tokens: 900, completion_tokens: 40 } }]) } }
+    expect(await runTurn({ env, model: MODELS[2], messages: [] })).toEqual({ text: '', tokens: [900, 40], calls: [{ id: 'a', name: 'ratios', args: '{"a":1}' }] })
+  })
+})
+
+describe('el modelo de Lopi (v1.19.0, ADR 0129)', () => {
+  it('se usa el elegido, con sus límites, y la respuesta dice cuál ha sido y cuánto ha gastado', async () => {
+    for (const m of MODELS) {
+      supabase()
+      const env = model(sse([{ choices: [{ delta: { content: 'Hola.' } }] }, { choices: [], usage: { prompt_tokens: 7, completion_tokens: 2 } }]))
+      const events = await read(await onRequest({ request: post(question({ model: m.key })), env }))
+      expect([env.AI.run.mock.calls[0][0], env.AI.run.mock.calls[0][1].max_tokens]).toEqual([m.id, m.maxTokens])
+      expect(events.at(-1).data).toMatchObject({ model: m.key, tokens: [7, 2] })
+      vi.restoreAllMocks()
+    }
+  })
+  it('solo los de la lista: otro nombre no gasta nada', async () => {
+    for (const bad of ['@cf/openai/gpt-oss-120b', 'otro', null, 3]) {
+      supabase()
+      const env = model()
+      expect((await onRequest({ request: post(question({ model: bad })), env })).status).toBe(400)
+      expect([count('ai_consume'), env.AI.run.mock.calls.length]).toEqual([0, 0])
+      vi.restoreAllMocks()
+    }
+  })
+  it('la última vuelta: los modelos que solo admiten instrucciones al principio la reciben como un mensaje', async () => {
+    for (const [key, role] of [['gpt-oss', 'system'], ['glm', 'user'], ['qwen', 'user']]) {
+      supabase()
+      const env = model(...Array.from({ length: MAX_ROUNDS }, (_, i) => call(['saldo_cuenta', { cuenta: `57${i}` }])), say('Hola.'))
+      await read(await onRequest({ request: post(question({ model: key })), env }))
+      const sent = env.AI.run.mock.calls.at(-1)[1].messages
+      expect([sent[0].role, sent.at(-1).role]).toEqual(['system', role])
+      vi.restoreAllMocks()
+    }
+  })
+  it('un modelo retirado: se dice, se devuelve la consulta y no se insiste', async () => {
+    supabase()
+    const env = model(new Error('5028: This model has been deprecated'))
+    expect(await read(await onRequest({ request: post(question({ model: 'glm' })), env }))).toEqual([{ event: 'error', data: { code: 'ai_model_gone' } }])
+    expect([env.AI.run.mock.calls.length, count('ai_refund')]).toEqual([1, 1])
   })
 })

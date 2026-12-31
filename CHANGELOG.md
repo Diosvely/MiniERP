@@ -2,6 +2,17 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [1.19.0] - 2026-12-31
+### Añadido
+- **Elegir el modelo de Lopi** (ADR 0129): GPT-OSS 120B, el de siempre; GLM 4.7 Flash, que gasta menos cuota, y Qwen3.8 27B, que gasta más. Se recuerda en el navegador y cada respuesta dice qué modelo la ha escrito.
+- **La batería de 23 preguntas compara los tres modelos.** Guarda lo hecho y sigue otro día si se acaba la cuota. Al final da una tabla con aciertos, segundos y gasto medido.
+- Si Cloudflare retira un modelo, Lopi lo dice y pide elegir otro.
+
+### Cambiado
+- La variable `CHAT_MODEL` ya no se usa: el modelo sale de una lista cerrada que comprueba el servidor.
+
+No hay migración: la base de datos no cambia.
+
 ## [1.18.0] - 2026-12-31
 ### Cambiado
 - **El chat se llama Lopi y es un camarón.** El dibujo es propio. Flota, parpadea y mueve las antenas; mientras piensa, nada más deprisa. Si el sistema pide menos movimiento, se queda quieto.

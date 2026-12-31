@@ -6,7 +6,8 @@ import { useAi } from '../aiContext'
 import { ICON } from '../icons'
 import { fill } from '../balance3d'
 import { addMessage, sendsOnKey, updateMessage } from '../aiPanel'
-import { MAX_CONTENT, applyEvent, currentScreen, historyFor, newTurn, readStream, samplesOf, yearOf } from '../askCompany'
+import { MAX_CONTENT, applyEvent, currentScreen, historyFor, newTurn, readStream, saveModel, savedModel, samplesOf, yearOf } from '../askCompany'
+import { MODELS, findModel } from '../../functions/_shared/chatModels.js'
 import { blocks, plainText } from '../chatMarkdown'
 import { companyPath, useHashRoute } from '../router'
 import ErrorBox from './ErrorBox'
@@ -23,6 +24,7 @@ export default function AskCompany({ company, onNavigate }) {
   const [text, setText] = useState('')
   const [turns, setTurns] = useState([])
   const [status, setStatus] = useState(null)   // { allowed, used, limit } · limit null = sin límite (el owner)
+  const [model, setModel] = useState(() => savedModel())
   const [copied, setCopied] = useState(null)
   const running = useRef(null)
   const end = useRef(null)
@@ -41,7 +43,7 @@ export default function AskCompany({ company, onNavigate }) {
     const id = (turns.at(-1)?.id ?? 0) + 1
     const change = (f) => setTurns((all) => updateMessage(all, id, f(all.find((x) => x.id === id))))
     const messages = historyFor(turns, clean)
-    setTurns((all) => addMessage(all, newTurn(id, clean)))
+    setTurns((all) => addMessage(all, newTurn(id, clean, model)))
     setText('')
     const control = new AbortController()
     running.current = control
@@ -51,7 +53,7 @@ export default function AskCompany({ company, onNavigate }) {
       const res = await fetch('/api/chat', {
         method: 'POST', signal: control.signal,
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session?.access_token ?? ''}` },
-        body: JSON.stringify({ company_id: company.id, year: yearOf(screen, company), language, messages, ...(screen ? { screen: { route: screen.route, date: screen.date } } : {}) }),
+        body: JSON.stringify({ company_id: company.id, year: yearOf(screen, company), language, model, messages, ...(screen ? { screen: { route: screen.route, date: screen.date } } : {}) }),
       })
       const type = res.headers.get('content-type') ?? ''
       if (type.includes('json')) {
@@ -103,6 +105,7 @@ export default function AskCompany({ company, onNavigate }) {
                 <Answer source={turn.answer} company={company} link={go} label={t('ask.table')} />
                 {turn.state === 'stopped' && <p className="ayuda">{t('ask.stopped')}</p>}
                 {turn.sources.length > 0 && <Sources turn={turn} company={company} t={t} link={go} />}
+                {turn.state === 'done' && <p className="chat-contesta">{fill(t('ask.answeredBy'), { m: findModel(turn.model)?.name })}</p>}
                 {turn.state !== 'busy' && (
                   <button type="button" className="secundario chat-copiar" onClick={() => copy(turn)}><Copy {...ICON} size={14} /> <span aria-live="polite">{t(copied === turn.id ? 'ask.copied' : 'ask.copy')}</span></button>
                 )}
@@ -119,6 +122,11 @@ export default function AskCompany({ company, onNavigate }) {
       <p className="oculto" role="status">{growing?.state === 'done' ? plainText(growing.answer) : ''}</p>
       {turns.length === 0 && <><p className="ayuda chat-vacio">{t('ask.try')}</p>{buttons(samplesOf(screen, t('ask.samples')))}</>}
       <form className="chat-entrada" onSubmit={(e) => { e.preventDefault(); ask(text) }}>
+        <label className="chat-modelo">{t('ask.model')}
+          <select value={model} disabled={busy} onChange={(e) => { setModel(e.target.value); saveModel(e.target.value) }}>
+            {MODELS.map((m) => <option key={m.key} value={m.key}>{m.name} · {t('ask.models')[m.key]}</option>)}
+          </select>
+        </label>
         <div className="chat-caja">
           <textarea ref={box} id="pregunta-empresa" rows={1} maxLength={MAX_CONTENT} value={text} placeholder={t('ask.placeholder')} title={t('ask.keys')} aria-label={t('ask.placeholder')} aria-describedby="pregunta-aviso"
                     onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (sendsOnKey(e)) { e.preventDefault(); ask(text) } }} />

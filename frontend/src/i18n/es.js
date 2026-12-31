@@ -2969,6 +2969,7 @@ export default {
   aiError: {
     not_signed_in: 'Tienes que iniciar sesión.',
     context_denied: 'No tienes permiso para analizar esta empresa con IA.',
+    ai_model_gone: 'Cloudflare ha retirado este modelo. Elige otro en «Modelo».',
     ai_quota: 'Se ha agotado el límite gratuito de IA de hoy. Vuelve a intentarlo mañana (se reinicia a las 00:00 UTC).',
     ai_failed: 'El modelo de IA no ha respondido.',
     ai_not_configured: 'Falta el binding "AI" de Workers AI en Cloudflare.',
@@ -3007,7 +3008,8 @@ export default {
     noRealData: 'No escribas datos reales de personas.', placeholder: 'Pregunta a Lopi…', keys: 'Enter envía · Mayús + Enter, nueva línea', send: 'Preguntar', stop: 'Detener',
     thinking: 'Lopi está pensando…', checked: 'Lo que se ha consultado', fictitious: 'Datos ficticios', sources: 'Fuentes:', open: 'Ver {s}', copy: 'Copiar', copied: 'Copiado', table: 'Tabla de la respuesta',
     left: 'Te quedan {n} preguntas hoy.', leftOne: 'Te queda 1 pregunta hoy.', stopped: 'Has parado la respuesta. La pregunta cuenta en tu límite de hoy.', interrupted: 'La respuesta se ha cortado. Vuelve a intentarlo.',
-    try: 'Prueba con una de estas:',
+    try: 'Prueba con una de estas:', model: 'Modelo:', answeredBy: 'Ha contestado {m}',
+    models: { 'gpt-oss': 'el de siempre', glm: 'gasta menos cuota', qwen: 'gasta más cuota' },
     samples: {
       start: ['¿Cuánto dinero tengo en el banco?', '¿Gano o pierdo dinero este año?', '¿Qué es un cliente en contabilidad?'],
       balance: ['¿Qué es el efectivo y cuánto tengo?', '¿Cuánto debo y a quién?', '¿Qué es el patrimonio neto?'],

@@ -2414,6 +2414,11 @@ portada; el glosario, el README y once ADR.
   y si van dos seguidos, uno hacia cada lado. La regla está en `flowLabels` (nomina.js), con su prueba.
 - **Lo aprendido:** un umbral en % no basta en el móvil: 9 % de una barra de 340 px son 30 px, menos que «574,41».
 
+## 2026-12-31 · v1.18.0 · Lopi, el camarón del chat
+- **Por qué:** Diosvely quería un chat con más vida: con nombre, con mascota y con el aspecto de una conversación de móvil.
+- **Qué se hizo:** el dibujo de Lopi en SVG (`components/Lopi.jsx`), su movimiento y el estilo de la ventana (`lopi.css`). Sin librerías.
+- **Lo aprendido:** un personaje simpático hace que se confíe más en lo que dice. Por eso se presenta como IA y el aviso de datos ficticios pasa a estar siempre a la vista, no solo al empezar.
+
 ## 2026-12-31 · v1.16.1 · Borrar una empresa importada grande
 - **Por qué:** Diosvely quiso borrar empresas importadas y salía «La consulta ha tardado demasiado».
 - **Qué se hizo:** la migración 0152. La función de borrar trabaja en trozos de 250 y para a los 2 segundos, en vez de borrar 5.000 asientos por llamada.

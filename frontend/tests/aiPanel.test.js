@@ -1,3 +1,4 @@
+import fs from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { FIRST_TAB, MAX_MESSAGES, addMessage, panelTabs, sendsOnKey, updateMessage } from '../src/aiPanel'
 import es from '../src/i18n/es.js'
@@ -32,5 +33,12 @@ describe('panel de IA (v0.41.2)', () => {
       expect(es[k], k).toBeTruthy()
       expect(en[k], k).toBeTruthy()
     }
+  })
+  it('Lopi dice siempre que es una IA, y el movimiento respeta «reducir movimiento» (v1.18.0)', () => {
+    expect([es.aiPanelButton, en.aiPanelButton]).toEqual(['Lopi', 'Lopi'])
+    expect([es.ask.intro, es.aiPanelKind, es.aiPanelTitle].every((x) => /\bIA\b/.test(x))).toBe(true)
+    expect([en.ask.intro, en.aiPanelKind, en.aiPanelTitle].every((x) => /\bAI\b/.test(x))).toBe(true)
+    const css = fs.readFileSync(new URL('../src/lopi.css', import.meta.url), 'utf8')
+    expect(css.slice(0, css.indexOf('prefers-reduced-motion: no-preference'))).not.toMatch(/animation/)
   })
 })

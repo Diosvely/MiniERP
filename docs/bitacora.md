@@ -2414,12 +2414,23 @@ portada; el glosario, el README y once ADR.
   y si van dos seguidos, uno hacia cada lado. La regla está en `flowLabels` (nomina.js), con su prueba.
 - **Lo aprendido:** un umbral en % no basta en el móvil: 9 % de una barra de 340 px son 30 px, menos que «574,41».
 
-## 2026-12-28 · v1.15.0 · El tablero con flujo de caja
+## 2026-12-31 · v1.17.0 · El tablero con flujo de caja
 - **Por qué:** el primer informe cuadra, pero no enseña el flujo de caja y se lee como una hoja. Diosvely pidió otra versión con la caja y con el diseño de su tablero Brújula 8, el que más le gusta.
 - **Qué se hizo:** diez páginas con menú, dibujadas con fórmulas que escriben SVG, y la caja sacada de los apuntes de las cuentas 57 (ADR 0127). 14 pruebas más.
 - **Lo aprendido:** cobros y pagos no son el debe y el haber del banco: un traspaso entre dos cuentas propias suma en los dos lados sin que entre ni salga dinero. Hay que sumar por asiento y quedarse con el neto. El
   estado de flujos es del año entero, así que una página que mezcla «el año» y «hasta marzo» tiene que decir cuál es cuál. Y para ver un dibujo hecho con fórmulas sin abrir Power BI, lo práctico es escribirlo
   una vez y generar las dos cosas: la fórmula y la vista previa.
+
+## 2026-12-30 · v1.16.0 · El chat lee los departamentos
+- **Por qué:** Diosvely preguntó por las desviaciones de julio del hotel y el chat contestó que no había presupuesto. Lo había, en el informe USALI, y el chat no podía leerlo.
+- **Qué se hizo:** la consulta `real_contra_presupuesto` (0153), el mensaje «no tengo acceso» y la pregunta de Diosvely en la batería (ADR 0128).
+- **Lo aprendido:** un asistente que no sabe distinguir «no existe» de «no lo veo» da información falsa con toda seguridad. Y una pregunta que pide tres cosas empuja a inventarse las que faltan: conviene que el dato
+  mismo diga cuántas hay.
+
+## 2026-12-29 · v1.15.0 · Casos completos en tarjetas con foto
+- **Por qué:** eran ocho párrafos largos uno debajo de otro; el de las salsas llenaba la pantalla y no se veía qué negocios había.
+- **Qué se hizo:** una tarjeta vertical por empresa con foto, tres líneas de texto, «Leer más» y los dos botones. Diseño aprobado por Diosvely con capturas.
+- **Lo aprendido:** la ayuda de los botones se escribió cuando solo había un caso y citaba sus 19 operaciones; al crecer a ocho nadie la tocó. Un texto que se repite para todos no debe llevar las cifras de uno.
 
 ## 2026-12-28 · v1.14.0 · Pregúntale a tu empresa
 - **Por qué:** el Tutor propone y el Analista comenta, pero no se podía preguntar con palabras propias y recibir la cifra de la propia empresa.

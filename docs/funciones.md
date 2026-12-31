@@ -13,6 +13,8 @@ La lista completa de funciones, por áreas. Antes estaba en el README. Volver al
   sintética, cargar un caso completo, importar un diario; el propietario ve además compartir la demo y el uso de la
   web). Cada acción abre su formulario en un panel solo al pulsarla. Debajo, tus empresas y las de demostración en
   fichas. Quien entra por primera vez ve «Crear una empresa» marcada con «Empieza aquí».
+- **Casos completos en tarjetas** (v1.15.0): cada empresa con su foto, un texto corto con «Leer más» y los botones
+  «Cargar completo» y «Cargar hasta el cierre».
 
 **Primeros pasos y navegación**
 - **Pantalla de Inicio** en cada empresa:
@@ -461,7 +463,7 @@ La lista completa de funciones, por áreas. Antes estaba en el README. Volver al
 - **Microsoft Fabric** (v1.13.0, ADR 0124): tres cuadernos llevan las empresas demo a un Lakehouse por la API, comprueban que los totales son los del ERP y publican las tablas del informe. Guía en
   [`docs/fabric/GUIA.md`](fabric/GUIA.md).
 - **Informe de Power BI sobre Fabric** (v1.13.1, ADR 0125): el hotel en cinco páginas, con una que compara cada cifra con la del ERP. Guía en [`docs/fabric/GUIA-INFORME.md`](fabric/GUIA-INFORME.md).
-- **Tablero de Power BI con flujo de caja** (v1.15.0, ADR 0127): diez páginas con menú, del resumen al diario, un simulador y la caja mes a mes. Guía en [`docs/fabric/GUIA-TABLERO.md`](fabric/GUIA-TABLERO.md).
+- **Tablero de Power BI con flujo de caja** (v1.17.0, ADR 0127): diez páginas con menú, del resumen al diario, un simulador y la caja mes a mes. Guía en [`docs/fabric/GUIA-TABLERO.md`](fabric/GUIA-TABLERO.md).
 - En el móvil, el mayor y sumas y saldos se ven como **tarjetas**, y las fechas van en formato dd/mm/aaaa.
 - **Rastro contable:** el nº de asiento del mayor abre la **ficha del asiento**, y cada cuenta de la ficha (y del
   diario) abre su libro mayor; una anulación lleva a su pareja. Como el FBL3N → FB03 de SAP. "Volver" y el botón
@@ -479,7 +481,8 @@ La lista completa de funciones, por áreas. Antes estaba en el README. Volver al
 
 **Inteligencia artificial** (Cloudflare Workers AI, modelos open source)
 - **Pregúntale a tu empresa** (v1.14.0, ADR 0126): preguntas con tus palabras y la respuesta sale de las cuentas de la empresa. **La IA explica, el ERP calcula:** cada cifra viene de una consulta de solo lectura, con su
-  fuente y el enlace a la pantalla. No crea nada, no aconseja y la conversación no se guarda. También se abre desde las maquetas 3D.
+  fuente y el enlace a la pantalla. No crea nada y la conversación no se guarda. También se abre desde las maquetas 3D.
+  - En un hotel compara lo real con el presupuesto por departamentos (v1.16.0, ADR 0128), dice por qué se desvía la comida y puede proponer medidas de gestión. En lo fiscal no aconseja.
 - **Panel de IA** (botón ✨ abajo a la derecha): Pregunta, el Tutor como conversación y el Analista del ejercicio que estés
   viendo, en un panel lateral que no tapa la pantalla en el PC.
 - **Analista IA:** interpreta el balance, la PyG, el EFE y los ratios ya calculados (fortalezas, alertas y

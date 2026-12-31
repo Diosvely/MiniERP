@@ -170,6 +170,26 @@ describe('/api/chat · la conversación', () => {
     expect(events.find((e) => e.event === 'sources').data).toEqual([{ tool: 'abrir_pantalla', label: 'Balance en 3D', screen: 'balance/2026/3d' }])
     expect(calls.map((c) => c.args.p_tool)).not.toContain('abrir_pantalla')
   })
+  it('un dato que el chat no alcanza no es un dato que el ERP no tenga (v1.16.0)', async () => {
+    for (const [language, no, yes] of [['es', /«el ERP no lo calcula»/, /no tengo acceso a ese dato/], ['en', /the ERP does not calculate it/, /no access to that figure/]]) {
+      supabase()
+      const env = model(say(ANSWER))
+      await read(await onRequest({ request: post(question({ language })), env }))
+      const { messages, tools } = env.AI.run.mock.calls[0][1]
+      expect(messages[0].content).not.toMatch(no)
+      expect(messages[0].content).toMatch(yes)
+      expect(messages[0].content).toContain('real_contra_presupuesto')
+      expect(tools.map((t) => t.function.name)).toContain('real_contra_presupuesto')
+      vi.restoreAllMocks()
+    }
+  })
+  it('el informe por departamentos llega con su fuente enlazada', async () => {
+    supabase({ real_contra_presupuesto: { nota: 'Cuentas que se desvían: 1.', fuente: 'Informe USALI, 07/2026', pantalla: 'hotel_usali/2026-07' } })
+    const events = await read(await onRequest({ request: post(question()), env: model(call(['real_contra_presupuesto', { mes: '2026-07', otro: 'x' }]), say(ANSWER)) }))
+    expect(calls.find((c) => c.args.p_tool === 'real_contra_presupuesto').args).toMatchObject({ p_year: 2026, p_args: { mes: '2026-07', idioma: 'es' } })
+    expect(events[0].data.label).toBe('Comparando los departamentos con el presupuesto')
+    expect(events.find((e) => e.event === 'sources').data).toEqual([{ tool: 'real_contra_presupuesto', label: 'Informe USALI, 07/2026', screen: 'hotel_usali/2026-07' }])
+  })
   it('en el registro, herramientas y tiempo; nunca el texto ni las cifras', async () => {
     supabase({ ratios: { fail: { message: SECRET, details: SECRET, code: 'XX000' } } })
     await read(await onRequest({ request: post(question()), env: model(call(['saldo_cuenta', { cuenta: '572' }], ['ratios', {}]), say(ANSWER)) }))
@@ -183,7 +203,7 @@ describe('/api/chat · la conversación', () => {
 
 describe('herramientas del chat', () => {
   it('ocho, todas de lectura y con su esquema cerrado', () => {
-    expect(TOOLS.map((t) => t.name)).toEqual(['explicar_cuenta', 'saldo_cuenta', 'mayor_cuenta', 'estado_financiero', 'ratios', 'flash_del_dia', 'buscar_asientos', 'abrir_pantalla'])
+    expect(TOOLS.map((t) => t.name)).toEqual(['explicar_cuenta', 'saldo_cuenta', 'mayor_cuenta', 'estado_financiero', 'ratios', 'flash_del_dia', 'real_contra_presupuesto', 'buscar_asientos', 'abrir_pantalla'])
     expect(TOOLS.every((t) => t.parameters.additionalProperties === false && t.description.length < 170)).toBe(true)
     expect(findTool('contexto')).toBeNull()
     expect(findTool('__proto__')).toBeNull()
@@ -197,6 +217,7 @@ describe('herramientas del chat', () => {
   it('el ejercicio: el que pide, el de la fecha o el de la pantalla', () => {
     const y = CONTEXT.ejercicios
     expect([pickYear({ ejercicio: 2025 }, y, 2026), pickYear({ fecha: '2025-06-30' }, y, 2026), pickYear({}, y, 2026), pickYear({ ejercicio: 'x' }, y, 2026), pickYear({ fecha: 'ayer' }, y, 2026)]).toEqual([2025, 2025, 2026, 2026, 2026])
+    expect([pickYear({ mes: '2025-07' }, y, 2026), pickYear({ mes: 'julio' }, y, 2026)]).toEqual([2025, 2026])
   })
   it('las pantallas', () => {
     for (const name of SCREEN_NAMES) expect(isScreen(openScreen(name, { year: 2026, day: '2026-07-15' }).screen), name).toBe(true)

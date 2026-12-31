@@ -1317,8 +1317,34 @@ table.informe tr.seleccionado td { background: color-mix(in srgb, var(--primario
 .opciones-subvencion label.opcion input { width: auto; margin: 0; }
 
 /* v0.46.0 · Casos completos */
-.caso-cargar { border-top: 1px solid var(--borde); padding-top: 10px; margin-top: 10px; }
-.caso-cargar > p { margin: 4px 0; }
+/* v1.15.0 · Tarjetas verticales: foto, texto corto y botones. La abierta ocupa la fila entera, con la foto al lado */
+.in-panel:has(.casos-panel) { width: min(1120px, 100%); }
+.casos-panel > .ayuda { max-width: 75ch; }
+.casos-modos { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
+.casos-modos li { display: block; padding: 0; border: 0; font-size: .9rem; color: var(--suave); }
+.casos-modos strong { color: var(--texto); }
+.casos-rejilla { margin: 10px 0 0; padding: 0; list-style: none; display: grid; gap: 18px; grid-auto-flow: dense;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); }
+.casos-rejilla > .caso { display: flex; flex-direction: column; padding: 0; overflow: hidden; border: 1px solid var(--borde);
+  border-radius: 14px; background: var(--tarjeta); }
+.caso-foto { flex: none; aspect-ratio: 3 / 2; display: grid; place-items: center; overflow: hidden; color: var(--primario);
+  background: color-mix(in srgb, var(--primario) 12%, var(--tarjeta)); }
+.caso-foto img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.caso-cuerpo { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; padding: 14px; }
+.caso-cuerpo h3 { margin: 0; font-size: 1.02rem; line-height: 1.3; color: var(--texto); }
+.caso-cuerpo p { margin: 0; }
+.caso-lema { color: var(--texto); font-size: .9rem; }
+.caso-lema::first-letter { text-transform: uppercase; }
+.caso-texto { color: var(--suave); font-size: .88rem; line-height: 1.5; display: -webkit-box; -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
+.caso-mas { min-height: 28px; font-size: .88rem; font-weight: 600; }
+.caso-botones { display: grid; gap: 8px; margin-top: auto; padding-top: 6px; }
+.caso.abierto .caso-texto { display: block; overflow: visible; max-width: 75ch; }
+@media (min-width: 700px) {
+  .casos-rejilla > .caso.abierto { grid-column: 1 / -1; flex-direction: row; align-items: stretch; }
+  .caso.abierto .caso-foto { width: 36%; aspect-ratio: auto; min-height: 260px; }
+  .caso.abierto .caso-botones { grid-template-columns: repeat(2, max-content); }
+}
 .grupo-caso { border-top: 1px solid var(--borde); padding: 6px 0; }
 .grupo-caso > summary { cursor: pointer; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 4px 0; }
 .grupo-caso table .codigo { min-width: 4.5em; display: inline-block; }

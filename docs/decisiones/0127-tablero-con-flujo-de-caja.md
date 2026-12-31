@@ -1,7 +1,7 @@
 # ADR 0127 · Un tablero con menú y flujo de caja, dibujado con fórmulas
 
 - **Fecha:** 2026-12-28
-- **Versión:** v1.15.0 (`powerbi/brujula-fabric.pbip`, pruebas en `powerbi/pruebas/`, guía en `docs/fabric/GUIA-TABLERO.md`)
+- **Versión:** v1.17.0 (`powerbi/brujula-fabric.pbip`, pruebas en `powerbi/pruebas/`, guía en `docs/fabric/GUIA-TABLERO.md`)
 - **Estado:** aceptada (Diosvely aprobó el diseño el 2026-12-28)
 
 ## Contexto

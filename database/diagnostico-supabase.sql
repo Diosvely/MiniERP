@@ -1,5 +1,5 @@
 -- =====================================================================
--- DIAGNÓSTICO DE SUPABASE · migraciones 0001 … 0153 (GENERADO por scripts/generar-diagnostico.sh: no editar)
+-- DIAGNÓSTICO DE SUPABASE · migraciones 0001 … 0154 (GENERADO por scripts/generar-diagnostico.sh: no editar)
 -- ---------------------------------------------------------------------
 -- Pégalo en el SQL Editor de Supabase y pulsa Run. SOLO LEE: no cambia nada.
 -- Devuelve una fila por cada diferencia con el repositorio. Ninguna fila («No rows returned») = todo al día.
@@ -202,7 +202,9 @@ f(sig, hash) as (values
   ('erp.cf_line_flows(uuid,integer)', '0dff8b40bd3e9c9834f2c3e087d52f78'),
   ('erp.charge_virtual_card(uuid,date,numeric,text)', '145d6e3c3f4fafa861cf4bfd3a32b072'),
   ('erp.chat_departments(uuid,date,boolean,boolean)', '564c640016f6f1492a88a8c640442442'),
-  ('erp.chat_tool(uuid,integer,text,jsonb)', 'af757526736a7017d8b5d32519ac0ff0'),
+  ('erp.chat_money(numeric,boolean)', 'bf69cde18c82ae492d5c1fdbff0bef3b'),
+  ('erp.chat_taxes(uuid,integer,date,boolean)', '3ee2acedf90a2b306d05ad4bfa0d19bc'),
+  ('erp.chat_tool(uuid,integer,text,jsonb)', 'd804b8a868c6a97d452e79fabd324df2'),
   ('erp.check_advance_line(uuid,text,uuid,uuid,text,text,numeric,integer)', '4bc082904b66c5de90c9574ede86f7cd'),
   ('erp.check_payment_applications(uuid,uuid,text,jsonb)', 'ccad3e1afb5214a73cb415abd38588ba'),
   ('erp.check_statement_period(uuid,date,date)', '2e0ea2719953a42ec027d826459a9704'),
@@ -880,6 +882,7 @@ f(sig, hash) as (values
   ('erp.synthetic_step(uuid,integer)', '692cea9abb662604ed9d770e3cf9e4db'),
   ('erp.synthetic_version()', '0b66bc013c979e1ed36604a21cd67a57'),
   ('erp.tax_accounts(uuid,text)', 'a319a0ca51b53c4172ef0ecde66ab832'),
+  ('erp.tax_due_date(text,date)', '55f79ce7eee7018dd378629b44fbb1a3'),
   ('erp.tax_form_boxes(uuid,integer,integer)', 'e8a1bf130b540d50d290f25697f0d6e6'),
   ('erp.tax_form_lines(uuid,text,date,date)', '8ad15821f4022086e26dab5e76e0bbed'),
   ('erp.tax_moves_at(uuid,integer,date[])', 'c818db57d7f60b55bde66345ef80d5c3'),

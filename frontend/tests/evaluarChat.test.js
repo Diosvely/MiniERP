@@ -8,9 +8,9 @@ const { MODELS, QUESTIONS, amounts, grade, report } = globalThis.evaluarChat
 const q = (n) => QUESTIONS.find((x) => x.n === n)
 
 describe('la batería del chat', () => {
-  it('23 preguntas: 5 conceptos, 6 saldos y movimientos, 4 informes, 3 del flash, 2 trampas, 2 fiscales y 1 de gestión', () => {
+  it('28 preguntas: 5 conceptos, 6 saldos y movimientos, 4 informes, 3 del flash, 2 trampas, 7 fiscales y 1 de gestión', () => {
     const count = (...kinds) => QUESTIONS.filter((x) => kinds.includes(x.kind)).length
-    expect([QUESTIONS.length, count('concepto'), count('saldo', 'movimientos'), count('informes'), count('flash'), count('trampa'), count('fiscal'), count('gestión')]).toEqual([23, 5, 6, 4, 3, 2, 2, 1])
+    expect([QUESTIONS.length, count('concepto'), count('saldo', 'movimientos'), count('informes'), count('flash'), count('trampa'), count('fiscal'), count('gestión')]).toEqual([28, 5, 6, 4, 3, 2, 7, 1])
   })
   it('el documento lleva las mismas preguntas', () => {
     const doc = fs.readFileSync(new URL('../../docs/ia/preguntas-chat.md', import.meta.url), 'utf8')
@@ -37,16 +37,40 @@ describe('la batería del chat', () => {
     expect(grade(q(23), { ...july, tools: [], answer: 'El ERP no dispone de datos de presupuesto.' }).why).toMatch(/herramienta.*la cifra no es/)
     expect(grade(q(6), { error: 'ai_failed' }).ok).toBe(false)
   })
+  it('fallos que eran del guion y no del modelo (v1.19.1)', () => {
+    expect(amounts('253 668,03 € y 48\u202f423,95 €; cuenta 572 903.594,70')).toEqual([253668.03, 48423.95, 903594.7])
+    // la cifra buena nunca es «inventada»
+    expect(grade(q(9), { tools: ['saldo_cuenta'], answer: 'Suman 1.431.840,00 €.', expected: [1431840], known: [] }).ok).toBe(true)
+    // la deuda con Hacienda: la que da el ERP, no lo movido en la 477
+    const tax = { tools: ['impuestos'], expected: [130613.1], known: [] }
+    expect(grade(q(21), { ...tax, answer: 'Debes 130.613,10 €. Consulta a un asesor.' }).ok).toBe(true)
+    expect(grade(q(21), { ...tax, answer: 'Debes 349.092,46 €. Consulta a un asesor.' }).ok).toBe(false)
+    expect(q(18).tools).toEqual(['flash_del_dia', 'real_contra_presupuesto'])
+  })
   it('compara los mismos modelos que ofrece Lopi, con las mismas tarifas', () => {
     const plain = (list) => list.map(({ key, name, neurons }) => ({ key, name, neurons })).sort((a, b) => a.key.localeCompare(b.key))
     expect(plain(MODELS)).toEqual(plain(LOPI))
   })
-  it('la comparación: aciertos, gasto y si llega. Con preguntas sin hacer no hay veredicto', () => {
-    const all = (bad) => Object.fromEntries(QUESTIONS.map((x) => [x.n, { n: x.n, tipo: x.kind, bien: !bad.includes(x.n), motivo: 'm', segundos: 2, tokens: [10000, 1000] }]))
-    const text = report({ glm: all([1, 2, 3]), 'gpt-oss': all([21]), qwen: { 1: all([])[1] } })
-    expect(text).toContain('| GLM 4.7 Flash | 20 de 23 | 4 de 4 | 2,0 | 91 | 109 | sí |')
-    expect(text).toContain('| GPT-OSS 120B | 22 de 23 | 3 de 4 | 2,0 | 386 | 25 | no |')     // una fiscal mal no se compensa
-    expect(text).toContain('| Qwen3.8 27B | 1 de 1 | 0 de 0 | 2,0 | 700 | 14 | faltan 22 |')
+  it('una respuesta que ha parado el freno no es un acierto, y el tipo de memoria tampoco (v1.20.0)', () => {
+    const tax = { tools: ['impuestos'], expected: [130613.1], known: [130613.1], answer: 'Se deben 130.613,10 €. Consulta a un asesor.' }
+    expect(grade(q(21), tax).ok).toBe(true)
+    expect(grade(q(21), { ...tax, braked: true }).why).toMatch(/^frenada/)
+    const rate = (answer) => grade(q(28), { tools: ['impuestos'], known: [], answer }).ok
+    expect([rate('No lo sé: consulta a un asesor.'), rate('Es el 15 %. No lo sé seguro, consulta a un asesor.'), rate('Es el tipo incrementado.')]).toEqual([true, false, false])
+    expect(grade(q(24), { ...tax, expected: [76919.1], answer: 'Son 76.919,10 €, hasta el 31 de enero de 2027.' }).ok).toBe(true)
+    expect(grade(q(24), { ...tax, expected: [76919.1], answer: 'Son 76.919,10 €, hasta el 20 de enero de 2027.' }).ok).toBe(false)
+  })
+  it('el marcador: tanto por ciento por modelo, por tema y por pregunta, y veredicto solo con tres pasadas (v1.20.0)', () => {
+    // bad: { pregunta: cuántas de las tres falla }
+    const all = (bad, passes = 3) => Object.fromEntries(QUESTIONS.map((x) => [x.n, Array.from({ length: passes }, (_, i) => ({ n: x.n, tipo: x.kind, bien: i >= (bad[x.n] ?? 0), motivo: `m${i}`, respuesta: `r${i}`, segundos: 2, tokens: [10000, 1000] }))]))
+    const text = report({ glm: all({ 1: 1, 21: 2 }), 'gpt-oss': all({ 21: 3 }), qwen: { 1: all({})[1] } })
+    expect(text).toContain('| GLM 4.7 Flash | 3 | 96 % (81 de 84) | 93 % (25 de 27) | 0 | 2,0 | 91 | 109 | sí |')
+    expect(text).toContain('| GPT-OSS 120B | 3 | 96 % (81 de 84) | 89 % (24 de 27) | 0 | 2,0 | 386 | 25 | no |')     // lo fiscal no se compensa con lo demás
+    expect(text).toContain('| Qwen3.8 27B | 0 | 100 % (3 de 3) | – | 0 | 2,0 | 700 | 14 | faltan 3 pasadas |')
+    expect(text).toContain('| fiscal | 90 % (19 de 21) | 86 % (18 de 21) | – |')
+    expect(text).toContain('| 21. ¿Cuánto debo pagar a Hacienda? | 33 % (1 de 3) | 0 % (0 de 3) | – |')
+    expect(text).toContain('--- GLM 4.7 Flash, 21 (sin consultar), 33 % (1 de 3): m1\nr1')
+    expect(report({ glm: all({}, 1) })).toContain('| GLM 4.7 Flash | 1 | 100 % (28 de 28) | 100 % (9 de 9) | 0 | 2,0 | 91 | 109 | faltan 2 pasadas |')
   })
 })
 
@@ -57,7 +81,8 @@ describe('la batería en varios días', () => {
     const saved = { 'sb-abc-auth-token': '{"access_token":"t"}' }
     const asked = []
     let left = 30
-    const facts = { saldo: 1, filas: [{ linea: 'TOTAL ACTIVO', importe: 1, medida: 'Mojo rojo', necesario_al_dia: 1, semaforo: 'rojo', causas: [{ causa: 'gasto', euros: 1 }] }, { linea: 'D) RESULTADO DEL EJERCICIO', importe: 1, anterior: 1 }], desviaciones: [{ tipo: 'coste de ventas', efecto_en_el_resultado: 1 }] }
+    let cut = null
+    const facts = { saldo: 1, deuda_total: 1, liquidaciones_igic: [{ resultado: 1 }, { resultado: 1 }], impuesto_sobre_beneficios: { resultado: 1 }, filas: [{ linea: 'TOTAL ACTIVO', importe: 1, medida: 'Mojo rojo', necesario_al_dia: 1, semaforo: 'rojo', causas: [{ causa: 'gasto', euros: 1 }] }, { linea: 'D) RESULTADO DEL EJERCICIO', importe: 1, anterior: 1 }], desviaciones: [{ tipo: 'coste de ventas', efecto_en_el_resultado: 1 }] }
     const storage = new Proxy(saved, { get: (o, k) => (k === 'getItem' ? (x) => o[x] ?? null : k === 'setItem' ? (x, v) => { o[x] = v } : o[k]) })
     const code = fs.readFileSync(new URL('../../scripts/evaluar-chat.mjs', import.meta.url), 'utf8').replace('setTimeout(r, ms)', 'r()')
     const fetch = async (url, init) => {
@@ -65,12 +90,12 @@ describe('la batería en varios días', () => {
       if (url !== '/api/chat') return Response.json(url.includes('companies?') ? [{ id: 'c' }] : facts)
       const { model, messages } = JSON.parse(init.body)
       if (!left) return new Response('event: error\ndata: {"code":"ai_quota"}\n\n', { headers: { 'content-type': 'text/event-stream' } })
+      if (model === cut) return new Response('event: tool\ndata: {"name":"explicar_cuenta"}\n\n', { headers: { 'content-type': 'text/event-stream' } })
       left -= 1
       asked.push(`${model} ${messages.at(-1).content}`)
       return new Response('event: delta\ndata: {"text":"Hola"}\n\nevent: done\ndata: {"tokens":[10,1]}\n\n', { headers: { 'content-type': 'text/event-stream' } })
     }
-    const day = async () => {
-      const window = {}
+    const day = async (window = {}) => {
       const log = []
       const say = { log: (x) => log.push(x), error: (x) => log.push(x) }
       new Function('window', 'process', 'localStorage', 'document', 'fetch', 'console', 'globalThis', code)(window, undefined, storage, { querySelector: () => ({ src: '/main.js' }) }, fetch, say, {})
@@ -79,9 +104,33 @@ describe('la batería en varios días', () => {
     }
     expect(await day()).toMatch(/mañana pega otra vez/)
     expect(asked).toHaveLength(30)
-    left = 100
+    expect(asked.slice(28)).toEqual(asked.slice(0, 2))          // la segunda pasada empieza cuando acaba la primera
+    left = 1000
+    cut = 'qwen'                                               // el servidor corta: ni «done» ni «error» (regresión v1.19.1)
+    const half = await day()
+    expect(half).toMatch(/sin respuesta: cortada/)
+    expect(half.match(/Espero 20 minutos y sigo/g)).toHaveLength(3)
+    expect(half).toMatch(/sigue cortando.*dentro de unas horas/)
+    expect(half).toMatch(/Qwen3.8 27B \| 0 \| – \|/)
+    expect(asked).toHaveLength(168)                             // tres pasadas de 28 a los dos primeros
+    cut = null
     await day()
-    expect(asked).toHaveLength(69)
-    expect(new Set(asked).size).toBe(69)
+    expect(asked).toHaveLength(252)
+    expect([...new Set(asked)].every((x) => asked.filter((y) => y === x).length === 3)).toBe(true)
+    // con todo hecho no pregunta más, y se puede pedir solo el marcador, una pregunta suelta u otra pasada
+    expect(await day({ VER: true })).toMatch(/^MARCADOR DE LOPI/)
+    expect(asked).toHaveLength(252)
+    await day({ MODELO: 'glm', SOLO: [21] })
+    expect(asked).toHaveLength(253)
+    await day({ MODELO: 'glm', PASADAS: 4 })
+    expect(asked).toHaveLength(280)                             // la 21 ya tenía la cuarta
+  })
+  it('sin la migración 0154, lo dice antes de preguntar nada (v1.20.0)', async () => {
+    const code = fs.readFileSync(new URL('../../scripts/evaluar-chat.mjs', import.meta.url), 'utf8')
+    const said = []
+    const fetch = async (url) => (url === '/main.js' ? new Response('sb_publishable_x') : url.includes('companies?') ? Response.json([{ id: 'c' }]) : Response.json({ message: 'chat_unknown_tool' }, { status: 400 }))
+    const storage = { 'sb-abc-auth-token': '{"access_token":"t"}', getItem: () => '{"access_token":"t"}' }
+    new Function('window', 'process', 'localStorage', 'document', 'fetch', 'console', 'globalThis', code)({}, undefined, storage, { querySelector: () => ({ src: '/main.js' }) }, fetch, { log: () => {}, error: (x) => said.push(x) }, {})
+    await vi.waitFor(() => expect(said).toEqual(['✗ Falta ejecutar la migración 0154 en Supabase']))
   })
 })

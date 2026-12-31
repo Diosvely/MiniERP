@@ -16,7 +16,7 @@ const tool = (name, description, properties = {}, required = []) =>
 export const TOOLS = [
   tool('explicar_cuenta', 'Qué es una cuenta del plan contable: para qué sirve, cuándo se carga y se abona, dónde va en las cuentas anuales. Sin importes.',
     { cuenta: { type: 'string', description: '3 o 4 cifras' } }, ['cuenta']),
-  tool('saldo_cuenta', 'Saldo de una cuenta o de un grupo de cuentas (572 bancos, 43 clientes, 475 lo que se debe a Hacienda, 477 y 472 IVA o IGIC…), con su desglose.',
+  tool('saldo_cuenta', 'Saldo de una cuenta o de un grupo de cuentas (572 bancos, 43 clientes, 40 proveedores…), con su desglose.',
     { cuenta: { type: 'string', description: 'Las primeras cifras de la cuenta: 1 a 10' }, fecha: date('Saldo a este día'), ejercicio: year }, ['cuenta']),
   tool('mayor_cuenta', 'Movimientos de una cuenta, del más nuevo al más antiguo, con saldo inicial y final.',
     { cuenta: { type: 'string', description: 'Las primeras cifras de la cuenta' }, desde: date('Desde'), hasta: date('Hasta'), limite: { type: 'integer', description: '1 a 30' }, ejercicio: year }, ['cuenta']),
@@ -26,8 +26,10 @@ export const TOOLS = [
   tool('flash_del_dia', 'Cómo va el mes frente al plan: avance, lo que hace falta al día para llegar y las causas de la diferencia.', { fecha: date('El día') }),
   tool('real_contra_presupuesto', 'Hotel, por departamentos: real contra presupuesto, indicadores (ocupación, ADR, GOPPAR…), cuentas que se desvían y si la comida es por cantidad o por precio.',
     { mes: { type: 'string', description: 'AAAA-MM' }, periodo: { type: 'string', enum: ['mes', 'acumulado'], description: 'Solo ese mes (por defecto) o de enero a ese mes' }, ejercicio: year }),
-  tool('buscar_asientos', 'Busca asientos por una palabra de su concepto o de su documento.',
-    { texto: { type: 'string', description: 'Una palabra o dos, de 2 a 60 letras' }, desde: date('Desde'), hasta: date('Hasta'), limite: { type: 'integer', description: '1 a 20' }, ejercicio: year }, ['texto']),
+  tool('impuestos', 'Todo lo de impuestos: cuánto se debe a Hacienda por impuesto y trimestre, hasta qué día, qué está pagado, liquidaciones de IGIC o IVA, retenciones e impuesto sobre beneficios.',
+    { fecha: date('Cómo estaba ese día'), ejercicio: year }),
+  tool('buscar_asientos', 'Busca asientos por una palabra de su concepto o de su documento, con su importe. Para el último pago de algo («pago de la nómina», «alquiler»), esta.',
+    { texto: { type: 'string', description: 'Unas palabras del concepto, de 2 a 60 letras' }, desde: date('Desde'), hasta: date('Hasta'), limite: { type: 'integer', description: '1 a 20' }, ejercicio: year }, ['texto']),
   tool('abrir_pantalla', 'Pone un botón para ir a una pantalla del ERP. Úsala si el usuario quiere ver algo.', { pantalla: { type: 'string', enum: SCREEN_NAMES } }, ['pantalla']),
 ]
 const BY_NAME = new Map(TOOLS.map((t) => [t.name, t]))
@@ -38,12 +40,12 @@ const LABELS = {
   es: {
     explicar_cuenta: (a) => `Leyendo la ficha de la cuenta ${a}`, saldo_cuenta: (a) => `Consultando el saldo de la ${a}`, mayor_cuenta: (a) => `Mirando los movimientos de la ${a}`,
     estado_financiero: (a, args) => (args.tipo === 'pyg' ? 'Consultando la cuenta de resultados' : 'Consultando el balance'), ratios: () => 'Consultando los ratios',
-    flash_del_dia: () => 'Mirando cómo va el mes', real_contra_presupuesto: () => 'Comparando los departamentos con el presupuesto', buscar_asientos: () => 'Buscando asientos', abrir_pantalla: () => 'Preparando la pantalla',
+    flash_del_dia: () => 'Mirando cómo va el mes', real_contra_presupuesto: () => 'Comparando los departamentos con el presupuesto', impuestos: () => 'Leyendo los impuestos que ha calculado el ERP', buscar_asientos: () => 'Buscando asientos', abrir_pantalla: () => 'Preparando la pantalla',
   },
   en: {
     explicar_cuenta: (a) => `Reading the card of account ${a}`, saldo_cuenta: (a) => `Checking the balance of ${a}`, mayor_cuenta: (a) => `Looking at the entries in ${a}`,
     estado_financiero: (a, args) => (args.tipo === 'pyg' ? 'Checking the income statement' : 'Checking the balance sheet'), ratios: () => 'Checking the ratios',
-    flash_del_dia: () => 'Looking at how the month is going', real_contra_presupuesto: () => 'Comparing departments with the budget', buscar_asientos: () => 'Searching journal entries', abrir_pantalla: () => 'Preparing the screen',
+    flash_del_dia: () => 'Looking at how the month is going', real_contra_presupuesto: () => 'Comparing departments with the budget', impuestos: () => 'Reading the taxes the ERP has calculated', buscar_asientos: () => 'Searching journal entries', abrir_pantalla: () => 'Preparing the screen',
   },
 }
 export const toolLabel = (name, args, language) => LABELS[language === 'en' ? 'en' : 'es'][name](String(args.cuenta ?? '').replace(/\D/g, '').slice(0, 10), args)

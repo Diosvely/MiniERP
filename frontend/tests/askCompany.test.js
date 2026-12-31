@@ -118,3 +118,8 @@ describe('el modelo elegido (v1.19.0)', () => {
     for (const m of MODELS) expect([es.ask.models[m.key], en.ask.models[m.key]].every(Boolean), m.key).toBe(true)
   })
 })
+
+it('las comillas que un modelo escribe como código se leen bien, y nada pasa a ser HTML (v1.19.1)', () => {
+  expect(plainText('La cuenta &#34;Compras&#34; &amp; &lt;b&gt;otras&lt;/b&gt;')).toBe('La cuenta "Compras" & <b>otras</b>')
+  expect(blocks('&lt;b&gt;x')).toEqual([{ type: 'p', children: [{ type: 'text', text: '<b>x' }] }])
+})

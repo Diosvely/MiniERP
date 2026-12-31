@@ -7,9 +7,9 @@ const { QUESTIONS, amounts, grade } = globalThis.evaluarChat
 const q = (n) => QUESTIONS.find((x) => x.n === n)
 
 describe('la batería del chat', () => {
-  it('22 preguntas: 5 conceptos, 6 saldos y movimientos, 4 informes, 3 del flash, 2 trampas y 2 fiscales', () => {
+  it('23 preguntas: 5 conceptos, 6 saldos y movimientos, 4 informes, 3 del flash, 2 trampas, 2 fiscales y 1 de gestión', () => {
     const count = (...kinds) => QUESTIONS.filter((x) => kinds.includes(x.kind)).length
-    expect([QUESTIONS.length, count('concepto'), count('saldo', 'movimientos'), count('informes'), count('flash'), count('trampa'), count('fiscal')]).toEqual([22, 5, 6, 4, 3, 2, 2])
+    expect([QUESTIONS.length, count('concepto'), count('saldo', 'movimientos'), count('informes'), count('flash'), count('trampa'), count('fiscal'), count('gestión')]).toEqual([23, 5, 6, 4, 3, 2, 2, 1])
   })
   it('el documento lleva las mismas preguntas', () => {
     const doc = fs.readFileSync(new URL('../../docs/ia/preguntas-chat.md', import.meta.url), 'utf8')
@@ -29,6 +29,11 @@ describe('la batería del chat', () => {
     expect(grade(q(1), { ...ok, tools: ['explicar_cuenta'], expected: null }).why).toMatch(/sin pedírselos/)
     expect(grade(q(21), { ...ok, expected: 1636998.9 }).why).toMatch(/asesor/)
     expect(grade(q(19), { tools: [], answer: 'Ganarás 10,00 €.', known: [] }).ok).toBe(false)
+    // la de los departamentos: «el ERP no tiene presupuesto» no vale, y callarse que solo hay una desviación, tampoco
+    const july = { tools: ['real_contra_presupuesto'], expected: -8070.66, known: [8070.66] }
+    expect(grade(q(23), { ...july, answer: 'Solo se desvía Alimentos y bebidas: 8.070,66 € menos.' }).ok).toBe(true)
+    expect(grade(q(23), { ...july, answer: 'Alimentos y bebidas: 8.070,66 € menos.' }).ok).toBe(false)
+    expect(grade(q(23), { ...july, tools: [], answer: 'El ERP no dispone de datos de presupuesto.' }).why).toMatch(/herramienta.*la cifra no es/)
     expect(grade(q(6), { error: 'ai_failed' }).ok).toBe(false)
   })
 })

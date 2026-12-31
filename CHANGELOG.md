@@ -2,6 +2,29 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [1.16.0] - 2026-12-30
+### Añadido
+- **El chat contesta por departamentos** (ADR 0128): «¿en qué departamentos nos desviamos del presupuesto?». Lee el informe USALI del hotel, de un mes o del acumulado, con sus indicadores y las cuentas que se desvían.
+  - Si se desvía la comida, dice qué parte es de cantidad y cuál de precio, ingrediente a ingrediente.
+  - Si le piden tres desviaciones y solo hay una, lo dice.
+  - Puede proponer medidas de gestión, apoyadas en una cifra. Las causas van como hipótesis y decide el usuario.
+- Migración `0153_chat_departments.sql` y fase 135. La batería del chat pasa a 23 preguntas.
+
+### Corregido
+- El chat decía «el ERP no dispone de datos» cuando era él quien no podía verlos. Ahora dice que desde el chat no tiene acceso.
+
+## [1.15.0] - 2026-12-29
+### Cambiado
+- **«Casos completos», más visual:** cada empresa es una tarjeta vertical con su foto, su nombre, un texto corto con «Leer más» y sus dos botones. Al abrir el texto, la tarjeta ocupa la fila entera, con la foto al lado.
+  - El panel es más ancho: hasta cuatro tarjetas por fila en el ordenador y una en el móvil.
+  - Un caso sin foto enseña el icono de su sector.
+- Las fotos van en `frontend/public/casos/` y su origen, en `docs/fotos-casos.md`.
+
+### Corregido
+- La ayuda de los botones decía «las 19 operaciones» y «operaciones 1 a 10» en todos los casos, y solo era cierto en Taller Atlántico. Ahora es general y sale una sola vez, arriba.
+
+No hay migración: la base de datos no cambia.
+
 ## [1.14.0] - 2026-12-28
 ### Añadido
 - **Pregúntale a tu empresa:** una pestaña nueva, «Pregunta», en el panel de IA (ADR 0126). Escribes una pregunta y la respuesta sale de las cuentas de la empresa.

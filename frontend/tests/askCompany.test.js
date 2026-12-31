@@ -30,6 +30,8 @@ describe('la pantalla desde la que se pregunta', () => {
     expect(samplesOf({ route: 'balance/2026/3d' }, es.ask.samples)[0]).toBe('¿Qué es el efectivo y cuánto tengo?')
     expect(samplesOf({ route: 'ratios/2026' }, es.ask.samples)[0]).toBe('¿Por qué mi liquidez está así?')
     expect(samplesOf({ route: 'today/2026-07-15' }, es.ask.samples)[0]).toBe('¿Cómo vamos este mes?')
+    expect(samplesOf(currentScreen({ parts: ['empresa', 'x', 'hotel_usali', '2026-07', 'food_beverage'] }), es.ask.samples)[0]).toMatch(/departamentos/)
+    expect([isScreen('hotel_usali'), isScreen('hotel_usali/2026-07'), isScreen('hotel_usali/x')]).toEqual([true, true, false])
     expect(samplesOf(null, es.ask.samples)).toBe(es.ask.samples.start)
     expect(samplesOf({ route: 'constructor' }, es.ask.samples)).toBe(es.ask.samples.start)
     expect(Object.keys(en.ask.samples)).toEqual(Object.keys(es.ask.samples))

@@ -1,0 +1,67 @@
+/// Cuentas con el saldo al revés a cada fin de mes, según las reglas del Mini ERP.
+table saldos_reves
+	lineageTag: e07563ee-6f6d-59ff-b84d-636abb489173
+
+	column empresa_id
+		dataType: string
+		isHidden
+		lineageTag: 20581d09-2a7a-52cc-a59c-3b04f0528228
+		summarizeBy: none
+		sourceColumn: empresa_id
+
+	column fecha
+		dataType: dateTime
+		isHidden
+		formatString: dd/mm/yyyy
+		lineageTag: de77a53b-cd72-5fda-bab3-7f22e1000cc2
+		summarizeBy: none
+		sourceColumn: fecha
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column subcuenta
+		dataType: string
+		isHidden
+		lineageTag: 2b07598f-7213-50a2-92ba-af58eb5e1e68
+		summarizeBy: none
+		sourceColumn: subcuenta
+
+	column Cuenta
+		dataType: string
+		lineageTag: da3dd7fd-a6b4-5a0c-9cb3-9a6eb4130d38
+		summarizeBy: none
+		sourceColumn: Cuenta
+
+	column saldo
+		dataType: decimal
+		isHidden
+		formatString: #,##0.00
+		lineageTag: 51c7d1bd-1a49-5da0-acc0-7eaaa16c3efb
+		summarizeBy: none
+		sourceColumn: saldo
+
+	column 'Debería ser'
+		dataType: string
+		lineageTag: 292661e2-3b94-5602-b044-cd0f7133624e
+		summarizeBy: none
+		sourceColumn: Debería ser
+
+	column Gravedad
+		dataType: string
+		lineageTag: f444f7e1-93c7-5001-a233-d857119d52ab
+		summarizeBy: none
+		sourceColumn: Gravedad
+
+	partition saldos_reves = m
+		mode: import
+		source =
+				let
+				    Origen = Sql.Database(Servidor, Almacen),
+				    Columnas = Table.SelectColumns(Origen{[Schema = "oro", Item = "control_saldos_reves"]}[Data], {"empresa_id", "fecha", "subcuenta", "nombre", "saldo", "deberia_ser", "gravedad"}),
+				    Tipos = Table.TransformColumnTypes(Columnas, {{"empresa_id", type text}, {"fecha", type date}, {"subcuenta", type text}, {"nombre", type text}, {"saldo", Currency.Type}, {"deberia_ser", type text}, {"gravedad", type text}}),
+				    Cuenta = Table.AddColumn(Tipos, "Cuenta", each [subcuenta] & " " & [nombre], type text),
+				    Lado = Table.AddColumn(Cuenta, "Debería ser", each if [deberia_ser] = "credit" then "Acreedor" else "Deudor", type text),
+				    Gravedad = Table.AddColumn(Lado, "Gravedad", each if [gravedad] = "error" then "Error" else "Aviso", type text)
+				in
+				    Table.RemoveColumns(Gravedad, {"nombre", "deberia_ser", "gravedad"})
+

@@ -2414,6 +2414,13 @@ portada; el glosario, el README y once ADR.
   y si van dos seguidos, uno hacia cada lado. La regla está en `flowLabels` (nomina.js), con su prueba.
 - **Lo aprendido:** un umbral en % no basta en el móvil: 9 % de una barra de 340 px son 30 px, menos que «574,41».
 
+## 2026-12-31 · v1.17.0 · El tablero con flujo de caja
+- **Por qué:** el primer informe cuadra, pero no enseña el flujo de caja y se lee como una hoja. Diosvely pidió otra versión con la caja y con el diseño de su tablero Brújula 8, el que más le gusta.
+- **Qué se hizo:** diez páginas con menú, dibujadas con fórmulas que escriben SVG, y la caja sacada de los apuntes de las cuentas 57 (ADR 0127). 14 pruebas más.
+- **Lo aprendido:** cobros y pagos no son el debe y el haber del banco: un traspaso entre dos cuentas propias suma en los dos lados sin que entre ni salga dinero. Hay que sumar por asiento y quedarse con el neto. El
+  estado de flujos es del año entero, así que una página que mezcla «el año» y «hasta marzo» tiene que decir cuál es cuál. Y para ver un dibujo hecho con fórmulas sin abrir Power BI, lo práctico es escribirlo
+  una vez y generar las dos cosas: la fórmula y la vista previa.
+
 ## 2026-12-30 · v1.16.0 · El chat lee los departamentos
 - **Por qué:** Diosvely preguntó por las desviaciones de julio del hotel y el chat contestó que no había presupuesto. Lo había, en el informe USALI, y el chat no podía leerlo.
 - **Qué se hizo:** la consulta `real_contra_presupuesto` (0153), el mensaje «no tengo acceso» y la pregunta de Diosvely en la batería (ADR 0128).
@@ -2432,6 +2439,12 @@ portada; el glosario, el README y once ADR.
 - **Lo aprendido:** para que un modelo no invente cifras no basta con pedírselo: hay que no dejarle otra forma de conseguirlas. Lo de «solo lectura» tampoco se le pide, lo garantiza la base. Una herramienta tiene que
   explicar también sus ceros: tras el cierre, las ventas de un año están a cero, y sin esa nota la respuesta sería «no has vendido nada». Y reutilizar una función de pantalla no siempre vale: la lista de
   asientos calcula todo antes de filtrar, y con 43.000 asientos tardaba casi 4 segundos.
+
+## 2026-12-27 · v1.13.1 · El informe del hotel lee de Fabric
+- **Por qué:** oro estaba publicado y nadie lo leía. El diseño contaba con cambiar el origen de un informe que ya existía, pero los que hay leen de un Excel: Diosvely eligió hacer uno nuevo.
+- **Qué se hizo:** un informe de cinco páginas en formato de texto, una guía y 10 pruebas (ADR 0125).
+- **Lo aprendido:** antes de diseñar un cambio de origen hay que abrir el informe y mirar de dónde lee. Una página que enseña la cifra del ERP al lado de la suya vale más que cualquier explicación, siempre que las dos
+  lleguen por caminos distintos. Y al sumar apuntes a 31 de diciembre hay que dejar fuera los asientos de cierre, o todo da cero.
 
 ## 2026-12-27 · v1.13.0 · El hotel en Microsoft Fabric
 - **Por qué:** la API estaba encendida y faltaba quien recogiera los datos. Es el paso previo a que Power BI deje de entrar en la base de datos.

@@ -1,0 +1,451 @@
+/// Todas las medidas del informe, por carpetas.
+table Medidas
+	lineageTag: 146a3dba-e9b2-59cd-8c66-5bd74c983ade
+
+	/// Fin de mes elegido en el filtro. Sin elegir, el último.
+	measure 'Fecha de corte' = MAX ( Periodo[fin_mes] )
+		formatString: dd/mm/yyyy
+		displayFolder: 1 Estados
+		lineageTag: 7396e19b-b5fc-502c-96a3-fa38b220d21f
+
+	/// Suma las hojas de la línea que se está leyendo.
+	measure 'Importe línea' =
+			CALCULATE (
+			    SUM ( fact_saldos_mes[importe] ),
+			    TREATAS ( VALUES ( puente_linea[clave_hoja] ), fact_saldos_mes[clave_hoja] )
+			)
+		formatString: #,##0.00;-#,##0.00;0.00
+		displayFolder: 1 Estados
+		lineageTag: 82d9b022-4ede-596a-8206-bc8317b98d5f
+
+	/// Importe del Balance a la fecha de corte.
+	measure Balance =
+			VAR corte = [Fecha de corte]
+			RETURN
+			    CALCULATE ( [Importe línea], fact_saldos_mes[fin_mes] = corte, fact_saldos_mes[estado] = "balance" )
+		formatString: #,##0.00;-#,##0.00;0.00
+		displayFolder: 1 Estados
+		lineageTag: 641f99cb-724d-5532-bcfd-d2aa05f8dfc0
+
+	/// Importe de la PyG desde enero hasta la fecha de corte.
+	measure 'PyG acumulada' =
+			VAR corte = [Fecha de corte]
+			RETURN
+			    CALCULATE ( [Importe línea], fact_saldos_mes[fin_mes] = corte, fact_saldos_mes[estado] = "pyg" )
+		formatString: #,##0.00;-#,##0.00;0.00
+		displayFolder: 1 Estados
+		lineageTag: 9fa21904-569a-50ba-a0a6-f53023d036e6
+
+	/// Solo el mes elegido: acumulado menos acumulado del mes anterior.
+	measure 'PyG del mes' =
+			VAR corte = [Fecha de corte]
+			VAR anterior = EOMONTH ( corte, -1 )
+			VAR previo =
+			    IF (
+			        MONTH ( corte ) > 1,
+			        CALCULATE ( [Importe línea], fact_saldos_mes[fin_mes] = anterior, fact_saldos_mes[estado] = "pyg" )
+			    )
+			RETURN
+			    [PyG acumulada] - previo
+		formatString: #,##0.00;-#,##0.00;0.00
+		displayFolder: 1 Estados
+		lineageTag: e4065521-aa5e-5fd7-824c-d07bb2842e67
+
+	/// Lo que pesa la línea por cada 100 € de ventas.
+	measure '% sobre ventas' = DIVIDE ( [PyG acumulada], [Cifra de negocios] )
+		formatString: 0.0 %;-0.0 %;0.0 %
+		displayFolder: 1 Estados
+		lineageTag: ce6a29e8-51cc-5edd-a19c-b80ae62c230f
+
+	/// Peso de la línea sobre el total del Balance.
+	measure '% del total' = DIVIDE ( [Balance], [Activo total] )
+		formatString: 0.0 %;-0.0 %;0.0 %
+		displayFolder: 1 Estados
+		lineageTag: 79a406be-d8fa-5735-ad01-55023cf391f2
+
+	/// Activo corriente a la fecha de corte.
+	measure 'Activo corriente' = CALCULATE ( [Balance], REMOVEFILTERS ( dim_linea ), dim_linea[clave_linea] = "balance|AC" )
+		formatString: #,##0 €;-#,##0 €;0 €
+		displayFolder: 2 Ratios
+		lineageTag: cc841445-349a-5497-8948-a39fda6670da
+
+	/// Pasivo corriente a la fecha de corte.
+	measure 'Pasivo corriente' = CALCULATE ( [Balance], REMOVEFILTERS ( dim_linea ), dim_linea[clave_linea] = "balance|PC" )
+		formatString: #,##0 €;-#,##0 €;0 €
+		displayFolder: 2 Ratios
+		lineageTag: dc542492-25ab-567d-8632-9cad952489c6
+
+	/// Pasivo no corriente a la fecha de corte.
+	measure 'Pasivo no corriente' = CALCULATE ( [Balance], REMOVEFILTERS ( dim_linea ), dim_linea[clave_linea] = "balance|PNC" )
+		formatString: #,##0 €;-#,##0 €;0 €
+		displayFolder: 2 Ratios
+		lineageTag: 21a7b12f-9b2c-5b91-997a-e2af026da647
+
+	/// Patrimonio neto a la fecha de corte.
+	measure 'Patrimonio neto' = CALCULATE ( [Balance], REMOVEFILTERS ( dim_linea ), dim_linea[clave_linea] = "balance|PN" )
+		formatString: #,##0 €;-#,##0 €;0 €
+		displayFolder: 2 Ratios
+		lineageTag: e09cc782-a241-5b04-8097-c44d458ff3c6
+
+	/// Activo total a la fecha de corte.
+	measure 'Activo total' = CALCULATE ( [Balance], REMOVEFILTERS ( dim_linea ), dim_linea[clave_linea] = "balance|ACT" )
+		formatString: #,##0 €;-#,##0 €;0 €
+		displayFolder: 2 Ratios
+		lineageTag: 15ad58f4-d88b-5bb1-9926-a63b40c93a1a
+
+	/// Existencias a la fecha de corte.
+	measure Existencias = CALCULATE ( [Balance], REMOVEFILTERS ( dim_linea ), dim_linea[clave_linea] = "balance|AC.I" )
+		formatString: #,##0 €;-#,##0 €;0 €
+		displayFolder: 2 Ratios
+		lineageTag: 2cb0d530-b992-544b-8078-6f7d8778a646
+
+	/// Tesorería a la fecha de corte.
+	measure 'Tesorería' = CALCULATE ( [Balance], REMOVEFILTERS ( dim_linea ), dim_linea[clave_linea] = "balance|AC.VI" )
+		formatString: #,##0 €;-#,##0 €;0 €
+		displayFolder: 2 Ratios
+		lineageTag: 8057661c-44f2-5e02-b918-065e8ec32f61
+
+	/// Cifra de negocios a la fecha de corte.
+	measure 'Cifra de negocios' = CALCULATE ( [PyG acumulada], REMOVEFILTERS ( dim_linea ), dim_linea[clave_linea] = "pyg|P1" )
+		formatString: #,##0 €;-#,##0 €;0 €
+		displayFolder: 2 Ratios
+		lineageTag: 397ed75c-1399-53dc-8be2-c476d3676fa7
+
+	/// Resultado de explotación a la fecha de corte.
+	measure 'Resultado de explotación' = CALCULATE ( [PyG acumulada], REMOVEFILTERS ( dim_linea ), dim_linea[clave_linea] = "pyg|PA" )
+		formatString: #,##0 €;-#,##0 €;0 €
+		displayFolder: 2 Ratios
+		lineageTag: 229282b6-ea3d-57c5-9f84-f29fb8c1af41
+
+	/// Resultado del ejercicio a la fecha de corte.
+	measure 'Resultado del ejercicio' = CALCULATE ( [PyG acumulada], REMOVEFILTERS ( dim_linea ), dim_linea[clave_linea] = "pyg|PD" )
+		formatString: #,##0 €;-#,##0 €;0 €
+		displayFolder: 2 Ratios
+		lineageTag: 1513bbf5-ef17-5ccb-a310-1fd092e8d9ba
+
+	/// Amortización en positivo: en la PyG va en negativo.
+	measure 'Amortización' = - CALCULATE ( [PyG acumulada], REMOVEFILTERS ( dim_linea ), dim_linea[clave_linea] = "pyg|P8" )
+		formatString: #,##0 €;-#,##0 €;0 €
+		displayFolder: 2 Ratios
+		lineageTag: 8a9733c6-37c5-56fd-9c14-037d8b9e85e0
+
+	/// Resultado de explotación más amortización.
+	measure EBITDA = [Resultado de explotación] + [Amortización]
+		formatString: #,##0 €;-#,##0 €;0 €
+		displayFolder: 2 Ratios
+		lineageTag: 5aa7a9d7-0006-5aa8-8ea8-2b7d15e491a6
+
+	/// Activo corriente menos pasivo corriente.
+	measure 'Fondo de maniobra' = [Activo corriente] - [Pasivo corriente]
+		formatString: #,##0 €;-#,##0 €;0 €
+		displayFolder: 2 Ratios
+		lineageTag: 9fe12859-6a92-509a-b067-98464c95981e
+
+	/// Euros de activo corriente por cada euro de deuda a corto.
+	measure 'Liquidez general' = DIVIDE ( [Activo corriente], [Pasivo corriente] )
+		formatString: 0.00
+		displayFolder: 2 Ratios
+		lineageTag: 203ae624-1eb6-5700-a5f5-75f7052c83e0
+
+	/// Como la liquidez, sin las existencias.
+	measure 'Prueba ácida' = DIVIDE ( [Activo corriente] - [Existencias], [Pasivo corriente] )
+		formatString: 0.00
+		displayFolder: 2 Ratios
+		lineageTag: 7c58964b-fcc5-53ee-9dc0-954b5af01c2c
+
+	/// Parte de la empresa financiada con deuda.
+	measure Endeudamiento =
+			VAR deuda = [Pasivo no corriente] + [Pasivo corriente]
+			RETURN
+			    DIVIDE ( deuda, [Patrimonio neto] + deuda )
+		formatString: 0.0 %
+		displayFolder: 2 Ratios
+		lineageTag: a0a5f6ab-6ae0-5a1b-aa31-89132a306c89
+
+	/// Lo que rinde el activo. Antes de diciembre es el rendimiento de los meses que van.
+	measure ROA = DIVIDE ( [Resultado de explotación], [Activo total] )
+		formatString: 0.0 %
+		displayFolder: 2 Ratios
+		lineageTag: 2c4407b4-c9ac-5773-9fbf-7a65fe6fc200
+
+	/// Lo que gana el socio. Con patrimonio neto negativo no tiene sentido.
+	measure ROE = IF ( [Patrimonio neto] > 0, DIVIDE ( [Resultado del ejercicio], [Patrimonio neto] ) )
+		formatString: 0.0 %
+		displayFolder: 2 Ratios
+		lineageTag: dc507d2f-1e9f-5de2-89a3-7b83bfdc700b
+
+	/// Resultado por cada euro vendido.
+	measure 'Margen neto' = DIVIDE ( [Resultado del ejercicio], [Cifra de negocios] )
+		formatString: 0.0 %
+		displayFolder: 2 Ratios
+		lineageTag: 8a8a5df6-4b77-510b-b660-ac4be6141ed4
+
+	/// EBITDA por cada euro vendido.
+	measure 'Margen EBITDA' = DIVIDE ( [EBITDA], [Cifra de negocios] )
+		formatString: 0.0 %
+		displayFolder: 2 Ratios
+		lineageTag: f2be8fd3-be3e-537a-ad16-017d162e41be
+
+	/// El ratio de la fila, calculado por este informe.
+	measure 'Valor del ratio' =
+			SWITCH (
+			    SELECTEDVALUE ( dim_ratio[ratio] ),
+			    "WC", [Fondo de maniobra],
+			    "CR", [Liquidez general],
+			    "QR", [Prueba ácida],
+			    "DEBT", [Endeudamiento],
+			    "ROA", [ROA],
+			    "ROE", [ROE],
+			    "NPM", [Margen neto],
+			    "EBITDA", [EBITDA]
+			)
+		displayFolder: 2 Ratios
+		lineageTag: 5a73121b-7f6d-5089-9a8a-0f299b054476
+
+		formatStringDefinition = SWITCH ( SELECTEDVALUE ( dim_ratio[unidad] ), "eur", "#,##0 €", "pct", "0.0 %", "0.00" )
+
+	/// Intervalo orientativo que usa el Mini ERP. No es un objetivo universal.
+	measure Referencia =
+			VAR minimo = SELECTEDVALUE ( dim_ratio[referencia_min] )
+			VAR maximo = SELECTEDVALUE ( dim_ratio[referencia_max] )
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( minimo ) && ISBLANK ( maximo ), "Sin referencia",
+			        ISBLANK ( maximo ), "Desde " & FORMAT ( minimo, "0.00" ),
+			        ISBLANK ( minimo ), "Hasta " & FORMAT ( maximo, "0.00" ),
+			        FORMAT ( minimo, "0.00" ) & " a " & FORMAT ( maximo, "0.00" )
+			    )
+		displayFolder: 2 Ratios
+		lineageTag: cedde0d4-9d02-5b9d-88ae-d3bf3a69b5dd
+
+	/// Dónde cae el ratio respecto a su referencia.
+	measure 'Lectura del ratio' =
+			VAR v = [Valor del ratio]
+			VAR minimo = SELECTEDVALUE ( dim_ratio[referencia_min] )
+			VAR maximo = SELECTEDVALUE ( dim_ratio[referencia_max] )
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( v ) || ( ISBLANK ( minimo ) && ISBLANK ( maximo ) ), "—",
+			        NOT ISBLANK ( minimo ) && v < minimo, "Por debajo",
+			        NOT ISBLANK ( maximo ) && v > maximo, "Por encima",
+			        "En rango"
+			    )
+		displayFolder: 2 Ratios
+		lineageTag: 7187d7d2-0251-5b8a-bf5e-820a85e05f59
+
+	/// La PyG del mes que marca el eje del gráfico, hasta la fecha de corte.
+	measure 'PyG de cada mes' =
+			VAR corte = [Fecha de corte]
+			VAR fin = EOMONTH ( DATE ( YEAR ( corte ), MAX ( dim_fecha[mes] ), 1 ), 0 )
+			VAR anterior = EOMONTH ( fin, -1 )
+			RETURN
+			    IF (
+			        fin <= corte,
+			        CALCULATE ( [Importe línea], fact_saldos_mes[fin_mes] = fin, fact_saldos_mes[estado] = "pyg" )
+			            - IF (
+			                MONTH ( fin ) > 1,
+			                CALCULATE ( [Importe línea], fact_saldos_mes[fin_mes] = anterior, fact_saldos_mes[estado] = "pyg" )
+			            )
+			    )
+		formatString: #,##0 €;-#,##0 €;0 €
+		displayFolder: 3 Gráficos
+		lineageTag: 9473c2e6-4cc4-55da-8e66-f1ae17f89599
+
+	/// Ventas de cada mes del año elegido.
+	measure 'Ventas por mes' = CALCULATE ( [PyG de cada mes], REMOVEFILTERS ( dim_linea ), dim_linea[clave_linea] = "pyg|P1" )
+		formatString: #,##0 €;-#,##0 €;0 €
+		displayFolder: 3 Gráficos
+		lineageTag: a95c3860-cb5e-57a8-b401-2f8fee593a27
+
+	/// Resultado de cada mes del año elegido.
+	measure 'Resultado por mes' = CALCULATE ( [PyG de cada mes], REMOVEFILTERS ( dim_linea ), dim_linea[clave_linea] = "pyg|PD" )
+		formatString: #,##0 €;-#,##0 €;0 €
+		displayFolder: 3 Gráficos
+		lineageTag: cd81df27-61a0-5c72-aa55-5defc87a23d0
+
+	/// Dinero en caja y bancos a cada fin de mes.
+	measure 'Tesorería por mes' =
+			VAR corte = [Fecha de corte]
+			VAR fin = EOMONTH ( DATE ( YEAR ( corte ), MAX ( dim_fecha[mes] ), 1 ), 0 )
+			RETURN
+			    IF (
+			        fin <= corte,
+			        CALCULATE (
+			            [Importe línea],
+			            REMOVEFILTERS ( dim_linea ),
+			            dim_linea[clave_linea] = "balance|AC.VI",
+			            fact_saldos_mes[fin_mes] = fin,
+			            fact_saldos_mes[estado] = "balance"
+			        )
+			    )
+		formatString: #,##0 €;-#,##0 €;0 €
+		displayFolder: 3 Gráficos
+		lineageTag: cf8de82b-d254-5c5b-ac5e-ffeb3f5efe12
+
+	/// Líneas de gasto en positivo, para compararlas en un gráfico.
+	measure Gasto = IF ( [PyG acumulada] < 0, - [PyG acumulada] )
+		formatString: #,##0 €;-#,##0 €;0 €
+		displayFolder: 3 Gráficos
+		lineageTag: 4d17bb14-4e41-5d79-993d-e8625dfead93
+
+	/// Cifra que calcula el Mini ERP a la fecha de corte.
+	measure 'Mini ERP' =
+			VAR corte = [Fecha de corte]
+			RETURN
+			    CALCULATE ( SUM ( Control[erp] ), KEEPFILTERS ( Control[fecha] = corte ) )
+		formatString: #,##0.00##;-#,##0.00##;0.00
+		displayFolder: 4 Comprobación
+		lineageTag: bd657769-3cef-5379-b1ff-649dce413bee
+
+	/// La misma cifra, calculada por este informe con los datos de Fabric.
+	measure Fabric =
+			IF (
+			    HASONEVALUE ( Control[clave] ) && NOT ISBLANK ( [Mini ERP] ),
+			    VAR clave = SELECTEDVALUE ( Control[clave] )
+			    RETURN
+			        SWITCH (
+			            SELECTEDVALUE ( Control[Bloque] ),
+			            "Balance", CALCULATE ( [Balance], REMOVEFILTERS ( dim_linea ), dim_linea[clave_linea] = clave ),
+			            "PyG", CALCULATE ( [PyG acumulada], REMOVEFILTERS ( dim_linea ), dim_linea[clave_linea] = clave ),
+			            "Ratios", CALCULATE ( [Valor del ratio], REMOVEFILTERS ( dim_ratio ), dim_ratio[ratio] = SUBSTITUTE ( clave, "ratio|", "" ) )
+			        ) + 0
+			)
+		formatString: #,##0.00##;-#,##0.00##;0.00
+		displayFolder: 4 Comprobación
+		lineageTag: d36d9663-a720-5d47-a563-e924b51c4c62
+
+	/// Diferencia sin signo: a 2 decimales en importes y a 4 en ratios.
+	measure Diferencia =
+			SUMX (
+			    FILTER ( VALUES ( Control[clave] ), NOT ISBLANK ( [Mini ERP] ) ),
+			    VAR decimales = IF ( CALCULATE ( SELECTEDVALUE ( Control[Bloque] ) ) = "Ratios", 4, 2 )
+			    RETURN
+			        ABS ( ROUND ( [Fabric], decimales ) - ROUND ( [Mini ERP], decimales ) )
+			)
+		formatString: #,##0.00##;-#,##0.00##;0.00
+		displayFolder: 4 Comprobación
+		lineageTag: df43b73b-a032-527c-8a1f-1a54a0d067c4
+
+	/// Cuántas cifras se comparan a la fecha de corte.
+	measure 'Cifras comparadas' = COUNTROWS ( FILTER ( VALUES ( Control[clave] ), NOT ISBLANK ( [Mini ERP] ) ) ) + 0
+		formatString: #,##0
+		displayFolder: 4 Comprobación
+		lineageTag: 5f15aa2e-d312-5f34-861e-073f62cf3a70
+
+	/// Tiene que ser cero.
+	measure 'Cifras que no coinciden' = COUNTROWS ( FILTER ( VALUES ( Control[clave] ), ROUND ( [Diferencia], 4 ) <> 0 ) ) + 0
+		formatString: #,##0
+		displayFolder: 4 Comprobación
+		lineageTag: 1eb4f0ae-6eaf-59c9-bfbf-5384319532d0
+
+	/// Apuntes cargados del año elegido.
+	measure 'Apuntes del ejercicio' =
+			VAR anio = YEAR ( [Fecha de corte] )
+			RETURN
+			    CALCULATE ( COUNTROWS ( fact_apuntes ), fact_apuntes[ejercicio] = anio ) + 0
+		formatString: #,##0
+		displayFolder: 4 Comprobación
+		lineageTag: 917b6bbc-e784-5a7e-b4ac-fe1de3b3b674
+
+	/// Tiene que ser cero.
+	measure 'Debe menos haber' =
+			VAR anio = YEAR ( [Fecha de corte] )
+			RETURN
+			    CALCULATE ( SUM ( fact_apuntes[debe] ) - SUM ( fact_apuntes[haber] ), fact_apuntes[ejercicio] = anio ) + 0
+		formatString: #,##0.00;-#,##0.00;0.00
+		displayFolder: 4 Comprobación
+		lineageTag: 9e33a732-3230-5f38-8c2a-292d60854598
+
+	/// Cuentas cuyo saldo no sale de sumar sus apuntes, sin los asientos de cierre. Tiene que ser cero.
+	measure 'Cuentas sin explicar' =
+			VAR corte = [Fecha de corte]
+			RETURN
+			    COUNTROWS (
+			        FILTER (
+			            VALUES ( dim_cuenta[cuenta_id] ),
+			            VAR saldo = CALCULATE ( MAX ( fact_saldos_mes[saldo] ), fact_saldos_mes[fin_mes] = corte )
+			            VAR apuntes =
+			                CALCULATE (
+			                    SUM ( fact_apuntes[importe] ),
+			                    fact_apuntes[ejercicio] = YEAR ( corte ),
+			                    fact_apuntes[fecha] <= corte,
+			                    NOT fact_apuntes[tipo_asiento] IN { "closing", "closing_pl" }
+			                )
+			            RETURN
+			                ROUND ( saldo - apuntes, 2 ) <> 0
+			        )
+			    ) + 0
+		formatString: #,##0
+		displayFolder: 4 Comprobación
+		lineageTag: 3a1f27f4-3e63-58b9-b4ce-2ff8ed03e97b
+
+	/// Sombrea los totales.
+	measure 'Color de línea' =
+			IF (
+			    NOT ( ISBLANK ( [Balance] ) && ISBLANK ( [PyG acumulada] ) ),
+			    IF ( SELECTEDVALUE ( dim_linea[es_total] ), "#E3EFEC", "#FFFFFF" )
+			)
+		displayFolder: 5 Textos
+		lineageTag: fe7728e0-6d3f-5776-8640-dcdf7f56a019
+
+	/// Verde si coincide y rojo si no.
+	measure 'Color de la diferencia' =
+			IF (
+			    NOT ISBLANK ( [Diferencia] ),
+			    IF ( ROUND ( [Diferencia], 4 ) = 0, "#0B7A5F", "#C2413B" )
+			)
+		displayFolder: 5 Textos
+		lineageTag: ee86f576-db4a-5c55-8654-97de005bfb24
+
+	/// Resumen en una frase.
+	measure Titular =
+			VAR resultado = [Resultado del ejercicio]
+			RETURN
+			    "Hasta el " & FORMAT ( [Fecha de corte], "dd/mm/yyyy" ) & " vende " & FORMAT ( [Cifra de negocios], "#,##0 €" )
+			        & IF ( resultado >= 0, " y gana ", " y pierde " ) & FORMAT ( ABS ( resultado ), "#,##0 €" )
+			        & ": " & FORMAT ( ABS ( [Margen neto] ) * 100, "0.0" ) & " € por cada 100 € de ventas."
+		displayFolder: 5 Textos
+		lineageTag: 98750a43-3a67-573b-8418-d618ae9e02e6
+
+	/// Subtítulo de la PyG.
+	measure 'Lectura de la PyG' = "Acumulado desde enero hasta el " & FORMAT ( [Fecha de corte], "dd/mm/yyyy" ) & ". Los gastos van en negativo."
+		displayFolder: 5 Textos
+		lineageTag: b0897d02-0a94-5ce4-86c3-1b0308c30a9b
+
+	/// Subtítulo del Balance.
+	measure 'Lectura del Balance' =
+			VAR diferencia = ROUND ( [Activo total] - [Patrimonio neto] - [Pasivo no corriente] - [Pasivo corriente], 2 )
+			RETURN
+			    "A " & FORMAT ( [Fecha de corte], "dd/mm/yyyy" ) & ". "
+			        & IF ( diferencia = 0, "Cuadra: el activo es igual al patrimonio neto más el pasivo.", "NO CUADRA: hay una diferencia de " & FORMAT ( diferencia, "#,##0.00 €" ) & "." )
+		displayFolder: 5 Textos
+		lineageTag: 415cec68-fe5d-5744-acec-914c90e8e12e
+
+	/// Subtítulo de los ratios.
+	measure 'Lectura de los ratios' = "A " & FORMAT ( [Fecha de corte], "dd/mm/yyyy" ) & ". Las referencias son orientativas y dependen del sector."
+		displayFolder: 5 Textos
+		lineageTag: 8ef6ba1d-874b-574a-90c8-62149daecf6f
+
+	/// Subtítulo del cuadre.
+	measure 'Lectura del cuadre' =
+			VAR malas = [Cifras que no coinciden] + [Cuentas sin explicar] + IF ( ROUND ( [Debe menos haber], 2 ) = 0, 0, 1 )
+			RETURN
+			    IF ( malas = 0, "Todo coincide. ", "HAY DIFERENCIAS: no uses el informe hasta aclararlas. " )
+			        & "Última carga de Fabric: " & FORMAT ( MAX ( carga[descargado_en] ), "dd/mm/yyyy hh:nn" ) & " (UTC)."
+		displayFolder: 5 Textos
+		lineageTag: 1f106d85-69f7-5dc1-9f68-2ad9a4a00e24
+
+	column 'Vacía'
+		dataType: string
+		isHidden
+		lineageTag: 8767415c-623b-5270-b89a-23fdcbae7628
+		summarizeBy: none
+		sourceColumn: Vacía
+
+	partition Medidas = m
+		mode: import
+		source =
+				#table(type table [#"Vacía" = text], {})
+

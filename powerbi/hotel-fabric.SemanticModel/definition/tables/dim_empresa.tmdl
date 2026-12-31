@@ -1,0 +1,44 @@
+/// Empresas demo del Mini ERP. Datos ficticios.
+table dim_empresa
+	lineageTag: 96536d68-0642-5297-a985-b5fcc74d2426
+
+	column empresa_id
+		dataType: string
+		isHidden
+		lineageTag: b57677bb-2d2d-58ee-9eb0-9928c9790e17
+		summarizeBy: none
+		sourceColumn: empresa_id
+
+	column empresa
+		dataType: string
+		lineageTag: ebf71415-3f8a-507d-8cbe-58421be42b2e
+		summarizeBy: none
+		sourceColumn: empresa
+
+	column territorio
+		dataType: string
+		lineageTag: cad0f5ec-a6a8-576e-9e67-ccd85a6ede9e
+		summarizeBy: none
+		sourceColumn: territorio
+
+	column impuesto
+		dataType: string
+		lineageTag: d8b825ca-8d8b-5b03-8540-0ff01a145cff
+		summarizeBy: none
+		sourceColumn: impuesto
+
+	column sector
+		dataType: string
+		lineageTag: cd76249f-ba99-546d-a4ef-1c56307cf2cf
+		summarizeBy: none
+		sourceColumn: sector
+
+	partition dim_empresa = m
+		mode: import
+		source =
+				let
+				    Origen = Sql.Database(Servidor, Almacen),
+				    Columnas = Table.SelectColumns(Origen{[Schema = "oro", Item = "dim_empresa"]}[Data], {"empresa_id", "empresa", "territorio", "impuesto", "sector"})
+				in
+				    Table.TransformColumnTypes(Columnas, {{"empresa_id", type text}, {"empresa", type text}, {"territorio", type text}, {"impuesto", type text}, {"sector", type text}})
+

@@ -1,0 +1,83 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "diario",
+  "displayName": "Diario",
+  "displayOption": "FitToPage",
+  "height": 864,
+  "width": 1440,
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#F1F4F4'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "outspace": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#E2E9E9'"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "visualInteractions": [
+    {
+      "source": "9f051ec10b6546922bc2",
+      "target": "7b0fd8ed817c422347bb",
+      "type": "NoFilter"
+    },
+    {
+      "source": "9f051ec10b6546922bc2",
+      "target": "e38857a80c9e12efb9dd",
+      "type": "NoFilter"
+    },
+    {
+      "source": "9f051ec10b6546922bc2",
+      "target": "fdbd70cb2a7184dd49b1",
+      "type": "NoFilter"
+    },
+    {
+      "source": "9f051ec10b6546922bc2",
+      "target": "c85d19e03549fa534b22",
+      "type": "NoFilter"
+    },
+    {
+      "source": "9f051ec10b6546922bc2",
+      "target": "179c43621d671da72747",
+      "type": "NoFilter"
+    },
+    {
+      "source": "9f051ec10b6546922bc2",
+      "target": "6f1b15a46a5a698354f1",
+      "type": "NoFilter"
+    }
+  ]
+}

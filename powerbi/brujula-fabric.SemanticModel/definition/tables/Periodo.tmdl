@@ -1,0 +1,49 @@
+/// Cierres de mes con datos. Va suelta: las medidas leen de aquí la fecha elegida.
+table Periodo
+	lineageTag: 7ee9b8e6-0044-531e-979a-07a2b4557156
+
+	column fin_mes
+		dataType: dateTime
+		isKey
+		isHidden
+		formatString: dd/mm/yyyy
+		lineageTag: 11980bbe-167e-5692-bbdb-9aeabb68c562
+		summarizeBy: none
+		sourceColumn: fin_mes
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Ejercicio
+		dataType: int64
+		formatString: 0
+		lineageTag: 8ec5042b-618e-5f7a-aa8b-0f0182b9900f
+		summarizeBy: none
+		sourceColumn: Ejercicio
+
+	column Mes
+		dataType: string
+		lineageTag: c170daa8-36a9-515b-9946-53a0eae2c22d
+		summarizeBy: none
+		sourceColumn: Mes
+		sortByColumn: num_mes
+
+	column num_mes
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 4659baec-590f-516c-8329-dac87b7883b9
+		summarizeBy: none
+		sourceColumn: num_mes
+
+	partition Periodo = m
+		mode: import
+		source =
+				let
+				    Origen = Sql.Database(Servidor, Almacen),
+				    Cierres = Table.Distinct(Table.SelectColumns(Origen{[Schema = "oro", Item = "fact_saldos_mes"]}[Data], {"fin_mes"})),
+				    Tipos = Table.TransformColumnTypes(Cierres, {{"fin_mes", type date}}),
+				    Ejercicio = Table.AddColumn(Tipos, "Ejercicio", each Date.Year([fin_mes]), Int64.Type),
+				    Numero = Table.AddColumn(Ejercicio, "num_mes", each Date.Month([fin_mes]), Int64.Type)
+				in
+				    Table.AddColumn(Numero, "Mes", each Date.ToText([fin_mes], [Format = "MMMM", Culture = "es-ES"]), type text)
+

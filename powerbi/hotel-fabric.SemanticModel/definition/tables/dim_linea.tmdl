@@ -1,0 +1,92 @@
+/// Líneas del Balance y de la PyG, en el orden del modelo oficial.
+table dim_linea
+	lineageTag: 2813cacd-7b48-5137-84fb-9a860eb11578
+
+	column clave_linea
+		dataType: string
+		isKey
+		isHidden
+		lineageTag: 7751c1fb-5603-50ac-97bb-b4e27adc8023
+		summarizeBy: none
+		sourceColumn: clave_linea
+
+	column estado
+		dataType: string
+		lineageTag: ab7c9eed-e6b1-5a4f-8179-602acae9f65e
+		summarizeBy: none
+		sourceColumn: estado
+
+	column codigo
+		dataType: string
+		lineageTag: fc48d3d8-f2d2-5724-a4f4-210e00b64faa
+		summarizeBy: none
+		sourceColumn: codigo
+
+	column orden_informe
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 1effe520-e68f-5c37-966f-88bc11de5263
+		summarizeBy: none
+		sourceColumn: orden_informe
+
+	column nivel
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 9a53708e-b67c-58fb-8261-f2fe42e5da07
+		summarizeBy: none
+		sourceColumn: nivel
+
+	column texto
+		dataType: string
+		isHidden
+		lineageTag: f3b9ff12-6cdd-5447-b0b8-6abd756ea916
+		summarizeBy: none
+		sourceColumn: texto
+
+	column es_total
+		dataType: boolean
+		isHidden
+		lineageTag: 99fe17b9-52cf-5b7d-a192-864baeaa0f81
+		summarizeBy: none
+		sourceColumn: es_total
+
+	column lado
+		dataType: string
+		lineageTag: bb24fe87-ee4c-5c87-8b33-451b66a91188
+		summarizeBy: none
+		sourceColumn: lado
+
+	column 'Línea'
+		dataType: string
+		lineageTag: 9653620b-66fa-5521-8d9d-af4f74301017
+		summarizeBy: none
+		sourceColumn: Línea
+		sortByColumn: orden_linea
+
+	column orden_linea
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: cae686ce-ecc3-5834-96ee-eeb712da109f
+		summarizeBy: none
+		sourceColumn: orden_linea
+
+	partition dim_linea = m
+		mode: import
+		source =
+				let
+				    Origen = Sql.Database(Servidor, Almacen),
+				    Columnas = Table.SelectColumns(Origen{[Schema = "oro", Item = "dim_linea"]}[Data], {"clave_linea", "estado", "codigo", "orden_informe", "nivel", "texto", "es_total", "lado"}),
+				    Estados = Table.SelectRows(Columnas, each [estado] = "balance" or [estado] = "pyg"),
+				    Orden = Table.Buffer(Table.Sort(Estados, {{"estado", Order.Ascending}, {"orden_informe", Order.Ascending}})),
+				    Numero = Table.AddIndexColumn(Orden, "orden_linea", 1, 1, Int64.Type),
+				    // Hay textos iguales en líneas distintas («1. Deudas con entidades de crédito»). Un carácter invisible los distingue; sin él, la tabla sumaría las dos en una fila
+				    Repetidas = Table.Combine(Table.Group(Numero, {"texto"}, {{"filas", each Table.AddIndexColumn(_, "repetida", 0, 1, Int64.Type), type table}})[filas]),
+				    Sangria = (fila as record) as number => if fila[estado] = "pyg" then (if fila[es_total] then 0 else 4) else List.Max({0, fila[nivel] - 2}) * 4,
+				    ConLinea = Table.AddColumn(Repetidas, "Línea", each Text.Repeat(Character.FromNumber(8203), [repetida]) & Text.Repeat(Character.FromNumber(160), Sangria(_)) & [texto], type text),
+				    Lineas = Table.TransformColumnTypes(Table.RemoveColumns(ConLinea, {"repetida"}), {{"clave_linea", type text}, {"estado", type text}, {"codigo", type text}, {"orden_informe", Int64.Type}, {"nivel", Int64.Type}, {"texto", type text}, {"es_total", type logical}, {"lado", type text}, {"orden_linea", Int64.Type}})
+				in
+				    Lineas
+

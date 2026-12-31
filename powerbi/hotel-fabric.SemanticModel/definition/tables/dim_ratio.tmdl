@@ -1,0 +1,78 @@
+/// Los ratios del Mini ERP con su fórmula y su referencia.
+table dim_ratio
+	lineageTag: 648dfbfc-9464-5e09-b33d-e80910dedc23
+
+	column ratio
+		dataType: string
+		lineageTag: 1193795b-e9ac-5ff9-9ddf-856fb56dbf84
+		summarizeBy: none
+		sourceColumn: ratio
+
+	column grupo
+		dataType: string
+		lineageTag: 00b0eabd-158b-5d79-829d-36cd9afc407c
+		summarizeBy: none
+		sourceColumn: grupo
+
+	column orden
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 01f62adb-e8a7-5854-a1e5-5438d06117ad
+		summarizeBy: none
+		sourceColumn: orden
+
+	column nombre
+		dataType: string
+		lineageTag: 93e15c2e-0c00-5c15-b923-fc28ccc45648
+		summarizeBy: none
+		sourceColumn: nombre
+
+	column formula
+		dataType: string
+		lineageTag: db766dd1-848a-5acd-82d3-e733abf883d0
+		summarizeBy: none
+		sourceColumn: formula
+
+	column unidad
+		dataType: string
+		lineageTag: 9874940d-fb2d-5370-b349-88ea5835de5f
+		summarizeBy: none
+		sourceColumn: unidad
+
+	column referencia_min
+		dataType: decimal
+		formatString: #,##0.00
+		lineageTag: c02e3e6c-fe9d-5e6b-afcb-4c49f6e3dba3
+		summarizeBy: none
+		sourceColumn: referencia_min
+
+	column referencia_max
+		dataType: decimal
+		formatString: #,##0.00
+		lineageTag: 099e4848-4d52-5bc9-bb7e-edecdffe0c31
+		summarizeBy: none
+		sourceColumn: referencia_max
+
+	column ayuda
+		dataType: string
+		lineageTag: 271ebe9d-2bf9-5ce5-90d4-821dff330685
+		summarizeBy: none
+		sourceColumn: ayuda
+
+	column primera_entrega
+		dataType: boolean
+		isHidden
+		lineageTag: 7e7e947b-0fa3-58e2-ad4b-ef532c0a19ca
+		summarizeBy: none
+		sourceColumn: primera_entrega
+
+	partition dim_ratio = m
+		mode: import
+		source =
+				let
+				    Origen = Sql.Database(Servidor, Almacen),
+				    Columnas = Table.SelectColumns(Origen{[Schema = "oro", Item = "dim_ratio"]}[Data], {"ratio", "grupo", "orden", "nombre", "formula", "unidad", "referencia_min", "referencia_max", "ayuda", "primera_entrega"})
+				in
+				    Table.TransformColumnTypes(Columnas, {{"ratio", type text}, {"grupo", type text}, {"orden", Int64.Type}, {"nombre", type text}, {"formula", type text}, {"unidad", type text}, {"referencia_min", Currency.Type}, {"referencia_max", Currency.Type}, {"ayuda", type text}, {"primera_entrega", type logical}})
+

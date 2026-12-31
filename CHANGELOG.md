@@ -2,6 +2,21 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [1.17.0] - 2026-12-31
+### Añadido
+- **Un tablero de Power BI con menú, botones y flujo de caja** (`powerbi/brujula-fabric.pbip`, ADR 0127). Lee de Microsoft Fabric, como el informe de la v1.13.1, que sigue en su sitio. Diez páginas:
+  - **Dirección:** Resumen, Evolución mensual y un simulador de ventas y costes.
+  - **Estados financieros:** Resultados, Balance, Flujo de caja y los 21 ratios.
+  - **Control contable:** Alertas (saldos al revés), Cuadre y Diario.
+- **Flujo de caja:** del resultado al dinero que entra, los cobros y pagos de cada mes, el dinero a fin de mes y el estado de flujos de efectivo por los dos métodos.
+- **Cuadre** compara también los flujos de efectivo, los cobros y los pagos, y todos los ratios.
+- Guía paso a paso (`docs/fabric/GUIA-TABLERO.md`).
+
+### Cambiado
+- Las pruebas de `powerbi/pruebas/` miran los dos informes. En el nuevo comprueban además que el menú llega a todas las páginas y que ningún dibujo pide nada a internet.
+
+La web y la base de datos no cambian: no hay migración.
+
 ## [1.16.0] - 2026-12-30
 ### Añadido
 - **El chat contesta por departamentos** (ADR 0128): «¿en qué departamentos nos desviamos del presupuesto?». Lee el informe USALI del hotel, de un mes o del acumulado, con sus indicadores y las cuentas que se desvían.
@@ -43,6 +58,16 @@ No hay migración: la base de datos no cambia.
 
 ### Corregido
 - ADR 0123 y guía de Power BI: el acceso directo a la base se quita en la v1.13.2, no en la v1.13.0 (AF-159).
+
+## [1.13.1] - 2026-12-27
+### Añadido
+- **Informe de Power BI del hotel, que lee de Microsoft Fabric** (carpeta `powerbi/`, ADR 0125): Resumen, Pérdidas y ganancias, Balance, Ratios y Cuadre.
+  - **La página Cuadre** calcula cada línea por su cuenta y la compara con la del Mini ERP, a cualquier fin de mes. La diferencia tiene que ser cero.
+  - También comprueba que cada saldo sale de sumar sus apuntes.
+- Guía paso a paso (`docs/fabric/GUIA-INFORME.md`). La dirección del Lakehouse es un parámetro y no está en el repositorio.
+- Pruebas del informe (`powerbi/pruebas/`) en la integración continua, sin abrir Power BI.
+
+La web y la base de datos no cambian: no hay migración.
 
 ## [1.13.0] - 2026-12-27
 ### Añadido

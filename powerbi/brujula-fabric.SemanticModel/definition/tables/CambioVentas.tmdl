@@ -1,0 +1,23 @@
+/// Simulador: cuánto cambian las ventas.
+table CambioVentas
+	lineageTag: 04de05e4-1055-5989-8235-18fd98535da5
+
+	column Etiqueta
+		dataType: string
+		lineageTag: 04a2625e-bdc0-5408-8b83-c419d94134bc
+		summarizeBy: none
+		sourceColumn: Etiqueta
+		sortByColumn: Paso
+
+	column Paso
+		dataType: int64
+		formatString: 0
+		lineageTag: 580e8184-d033-52d8-90c6-b4ec79266eb7
+		summarizeBy: none
+		sourceColumn: Paso
+
+	partition CambioVentas = m
+		mode: import
+		source =
+				#table(type table [Etiqueta = text, Paso = Int64.Type], {{"−10 %", -10}, {"−5 %", -5}, {"0 %", 0}, {"+5 %", 5}, {"+10 %", 10}})
+

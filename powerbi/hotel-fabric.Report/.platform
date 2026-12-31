@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "hotel-fabric"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "fd9e9129-378a-5877-9661-24169580c427"
+  }
+}

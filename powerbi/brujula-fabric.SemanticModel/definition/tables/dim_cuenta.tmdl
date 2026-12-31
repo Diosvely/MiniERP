@@ -1,0 +1,52 @@
+/// Subcuentas de cada empresa, con su cuenta y su grupo del PGC.
+table dim_cuenta
+	lineageTag: c6cecef7-1743-51f6-a820-43f9cd98b9c8
+
+	column cuenta_id
+		dataType: string
+		isHidden
+		lineageTag: 9c728924-9f28-5504-9c4a-9772eafab332
+		summarizeBy: none
+		sourceColumn: cuenta_id
+
+	column empresa_id
+		dataType: string
+		isHidden
+		lineageTag: 4d398036-4f40-5cd0-bd3b-173e870b1899
+		summarizeBy: none
+		sourceColumn: empresa_id
+
+	column subcuenta
+		dataType: string
+		lineageTag: 5e19b1a2-3fab-5e16-862f-3f5cac6490a7
+		summarizeBy: none
+		sourceColumn: subcuenta
+
+	column nombre
+		dataType: string
+		lineageTag: 83b93b5c-f361-5a39-b2f0-0f6b1386bca8
+		summarizeBy: none
+		sourceColumn: nombre
+
+	column Cuenta
+		dataType: string
+		lineageTag: c10234b4-e542-5286-9c1c-6bd78670d99f
+		summarizeBy: none
+		sourceColumn: Cuenta
+
+	column nombre_grupo
+		dataType: string
+		lineageTag: 7f71c47c-a2f9-54b9-aee2-237884a5b19d
+		summarizeBy: none
+		sourceColumn: nombre_grupo
+
+	partition dim_cuenta = m
+		mode: import
+		source =
+				let
+				    Origen = Sql.Database(Servidor, Almacen),
+				    Columnas = Table.SelectColumns(Origen{[Schema = "oro", Item = "dim_cuenta"]}[Data], {"cuenta_id", "empresa_id", "subcuenta", "nombre", "nombre_grupo"}),
+				    Tipos = Table.TransformColumnTypes(Columnas, {{"cuenta_id", type text}, {"empresa_id", type text}, {"subcuenta", type text}, {"nombre", type text}, {"nombre_grupo", type text}})
+				in
+				    Table.AddColumn(Tipos, "Cuenta", each [subcuenta] & " " & [nombre], type text)
+

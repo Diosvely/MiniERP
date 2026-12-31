@@ -59,6 +59,8 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" install -q -r fabric/pruebas/requirements.txt
           "$RUNNER_TEMP/venv/bin/python" fabric/pruebas/prueba_cuadernos.py
+      - name: Pruebas del informe de Power BI (sin abrirlo)
+        run: python3 powerbi/pruebas/prueba_informe.py
 
   frontend:
     name: Web (lint y build)   # nombre exigido por la protección de main: no cambiarlo (también ejecuta los tests)

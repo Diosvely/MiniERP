@@ -56,7 +56,7 @@ export const LOSS_RESERVES = ['113', '110', '115', '119', '112']
 // Avisos que solo informan (no impiden contabilizar)
 export const INFO_WARNINGS = ['losses_left', 'losses_before_legal_reserve']
 
-// Reserva legal que toca (art. 274 LSC; SL de menos de 3.000 €: art. 4.2) — la misma regla que erp.equity_legal_reserve
+// Reserva legal que toca (art. 274 LSC; SL de menos de 3.000 €: art. 4.1) — la misma regla que erp.equity_legal_reserve
 export function legalReserve(form, capital, reserve, profit) {
   if (profit <= 0) return 0
   if (form === 'sl' && capital < 3000) return Math.max(0, Math.min(r2(profit * 0.2), 3000 - capital - reserve))

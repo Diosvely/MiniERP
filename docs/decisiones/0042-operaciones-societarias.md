@@ -33,7 +33,7 @@ para los asientos.
        reserva legal, que se dota en todo caso (art. 274.1), y el resto puede compensar pérdidas (validado por auditoría
        fiscal el 15-11-2026, AF-14; v0.60.6);
      - la reserva legal: el 10 % del beneficio hasta el 20 % del capital. En una SL de menos de 3.000 € es al
-       menos el 20 %, hasta que capital y reserva sumen 3.000 (art. 4.2);
+       menos el 20 %, hasta que capital y reserva sumen 3.000 (art. 4.1);
      - después el dividendo (526), con lo pagado a cuenta (557) incluido;
      - y el resto, a reservas voluntarias (113).
      - Si queda una pérdida, va a la 121.

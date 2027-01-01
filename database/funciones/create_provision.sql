@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.create_provision · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0045_provisions   →   la vigente es la de 0045_provisions
+-- Definida en: 0045_provisions 0156_solid_base   →   la vigente es la de 0156_solid_base
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.create_provision(p jsonb)
@@ -44,9 +44,7 @@ begin
   select 'PRV-' || lpad((count(*) + 1)::text, 4, '0') into v_code from erp.provisions x where x.company_id = v_company;
   insert into erp.provisions (company_id, code, kind, term, description, provision_account_id, expense_account_id, excess_account_id)
   values (v_company, v_code, v_kind, v_term, v_desc, erp.provision_account(v_company, v_kind, v_term), v_exp.id,
-          erp.adjust_account(v_company, case v_kind when 'taxes' then '7952' when 'liabilities' then '7953' else '7954' end,
-            case v_kind when 'taxes' then 'Exceso de provisión para impuestos' when 'liabilities' then 'Exceso de provisión para otras responsabilidades'
-                        else 'Exceso de provisión por operaciones comerciales' end))
+          erp.provision_excess_account(v_company, v_kind))
   returning * into v_prov;
   v_entry := erp.provision_post(v_company, v_date, 'Provisión ' || v_code || ' · ' || v_desc, jsonb_build_array(
     jsonb_build_object('account_id', v_exp.id, 'debit', v_amount, 'text', 'Dotación'),

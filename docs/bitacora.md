@@ -2414,6 +2414,16 @@ portada; el glosario, el README y once ADR.
   y si van dos seguidos, uno hacia cada lado. La regla está en `flowLabels` (nomina.js), con su prueba.
 - **Lo aprendido:** un umbral en % no basta en el móvil: 9 % de una barra de 340 px son 30 px, menos que «574,41».
 
+## 2027-01-01 · v1.21.1 · Base sólida
+- **Por qué:** una auditoría externa del Glosario, hecha con otra IA, daba datos preocupantes. Antes de que Lopi lea
+  estos conceptos hacía falta saber qué había de cierto. Se contrastaron sus 36 hallazgos con el código y con el BOE:
+  casi todos eran ciertos, en todo o en parte, y dos afectaban a los asientos, no solo a un texto.
+- **Qué se hizo:** la migración 0156, con las cuentas de las provisiones, las normas y los textos; cuatro avisos en
+  pantalla; y la fase 138, que toma las cuentas del cuadro del PGC.
+- **Lo aprendido:** la prueba de la fase 40 llevaba escritas las mismas cuentas equivocadas que el código, así que
+  pasaba con el error dentro. Una prueba tiene que salir de la norma, no del programa. Y la página del BOE de una ley
+  autonómica puede no avisar de que está derogada: hay que buscar también la norma que la sustituye.
+
 ## 2027-01-01 · v1.21.0 · Cada concepto, con su norma
 - **Por qué:** Diosvely quiere que Lopi recorra la ontología del ERP. Al mirarla, 44 de 70 conceptos y 20 de 25 comprobaciones no llegaban a ninguna norma. Eligió completar primero los datos y dejar a Lopi como está hasta que acabe su examen.
 - **Qué se hizo:** la tabla `concept_sources` (0155), 12 conceptos nuevos, 4 fuentes, sinónimos y el botón 📘 en el Glosario (ADR 0131).

@@ -1,6 +1,6 @@
 # Funciones del esquema erp (versión vigente)
 
-Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0155`.
+Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0156`.
 No se edita a mano: el código fuente son las migraciones. Esto es para **estudiar** cada función en su forma
 actual sin rastrear sus redefiniciones.
 
@@ -9,7 +9,7 @@ actual sin rastrear sus redefiniciones.
 - **Tipo:** *invoker* (se ejecuta con los permisos de quien llama: manda la RLS), *security definer* (con los del
   dueño: comprueba ella misma los permisos) o *trigger*.
 
-975 funciones.
+977 funciones.
 
 | Función | Versiones | Vigente en | Tipo |
 |---|---|---|---|
@@ -292,7 +292,7 @@ actual sin rastrear sus redefiniciones.
 | [`create_fixed_asset`](create_fixed_asset.sql) | 1 | 0041_fixed_assets | security definer |
 | [`create_partner`](create_partner.sql) | 2 | 0134_construction_case | invoker |
 | [`create_posting_account`](create_posting_account.sql) | 1 | 0002_chart_of_accounts | invoker |
-| [`create_provision`](create_provision.sql) | 1 | 0045_provisions | security definer |
+| [`create_provision`](create_provision.sql) | 2 | 0156_solid_base | security definer |
 | [`create_synthetic_company`](create_synthetic_company.sql) | 2 | 0087_synthetic_batches | invoker |
 | [`cycle_accounts`](cycle_accounts.sql) | 1 | 0109_horizontal_cycle_nof | security definer |
 | [`daily_close`](daily_close.sql) | 1 | 0143_hotel_bookings_daily_close | security definer |
@@ -358,7 +358,7 @@ actual sin rastrear sus redefiniciones.
 | [`equity_distribution_preview`](equity_distribution_preview.sql) | 3 | 0145_ric_replacement_reserve | security definer |
 | [`equity_dividend_payment`](equity_dividend_payment.sql) | 1 | 0060_equity_operations | security definer |
 | [`equity_entry`](equity_entry.sql) | 1 | 0060_equity_operations | security definer |
-| [`equity_incorporation`](equity_incorporation.sql) | 1 | 0060_equity_operations | security definer |
+| [`equity_incorporation`](equity_incorporation.sql) | 2 | 0156_solid_base | security definer |
 | [`equity_interim_dividend`](equity_interim_dividend.sql) | 1 | 0060_equity_operations | security definer |
 | [`equity_interim_preview`](equity_interim_preview.sql) | 2 | 0095_equity_and_company_rules | security definer |
 | [`equity_legal_reserve`](equity_legal_reserve.sql) | 1 | 0060_equity_operations | invoker |
@@ -685,11 +685,13 @@ actual sin rastrear sus redefiniciones.
 | [`production_reports_month`](production_reports_month.sql) | 1 | 0138_daily_flash | security definer |
 | [`productivity_bonus`](productivity_bonus.sql) | 1 | 0139_workforce_capacity | security definer |
 | [`proposed_tax_code`](proposed_tax_code.sql) | 1 | 0144_hotel_allotments_virtual_card | security definer |
-| [`provision_account`](provision_account.sql) | 1 | 0045_provisions | security definer |
+| [`provision_account`](provision_account.sql) | 2 | 0156_solid_base | security definer |
 | [`provision_add_movement`](provision_add_movement.sql) | 1 | 0045_provisions | security definer |
 | [`provision_balance`](provision_balance.sql) | 1 | 0045_provisions | invoker |
+| [`provision_excess_account`](provision_excess_account.sql) | 1 | 0156_solid_base | security definer |
 | [`provision_post`](provision_post.sql) | 1 | 0045_provisions | security definer |
-| [`provision_prefix`](provision_prefix.sql) | 1 | 0045_provisions | invoker |
+| [`provision_prefix`](provision_prefix.sql) | 2 | 0156_solid_base | invoker |
+| [`provision_subaccount`](provision_subaccount.sql) | 1 | 0156_solid_base | security definer |
 | [`purge_company_step`](purge_company_step.sql) | 9 | 0152_delete_company_time_limit | security definer |
 | [`quality_card`](quality_card.sql) | 1 | 0084_quality_dashboard | invoker |
 | [`quality_checks`](quality_checks.sql) | 1 | 0084_quality_dashboard | invoker |
@@ -758,7 +760,7 @@ actual sin rastrear sus redefiniciones.
 | [`ric_limit`](ric_limit.sql) | 1 | 0145_ric_replacement_reserve | security definer |
 | [`ric_regularize`](ric_regularize.sql) | 1 | 0145_ric_replacement_reserve | security definer |
 | [`ric_status`](ric_status.sql) | 2 | 0149_ric_breach_year_rate | security definer |
-| [`run_audit_checks`](run_audit_checks.sql) | 24 | 0143_hotel_bookings_daily_close | security definer |
+| [`run_audit_checks`](run_audit_checks.sql) | 25 | 0156_solid_base | security definer |
 | [`run_payroll`](run_payroll.sql) | 5 | 0146_seasonal_payroll | security definer |
 | [`run_recurring`](run_recurring.sql) | 2 | 0144_hotel_allotments_virtual_card | security definer |
 | [`save_abc_activities`](save_abc_activities.sql) | 1 | 0122_activity_based_costing | security definer |

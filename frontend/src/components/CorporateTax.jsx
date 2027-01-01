@@ -5,7 +5,7 @@ import { money, shortDate } from '../format'
 import { companyPath } from '../router'
 import { workYear } from '../workDate'
 import { downloadXlsx, fileName } from '../exportXlsx'
-import { REGIMES, breakdown, entriesPreview, expense, period, sign } from '../corporateTax'
+import { REGIMES, breakdown, deferredAsset, entriesPreview, expense, period, sign } from '../corporateTax'
 import Link from './Link'
 import DateField from './DateField'
 import Sources from './Sources'
@@ -79,6 +79,7 @@ export default function CorporateTax({ company, readOnly }) {
   const editable = canWrite && draft
   const hint = calc?.hint
   const preview = entriesPreview(calc)
+  const futureSaving = deferredAsset(calc)
   const per = period(calc)
 
   function excel() {
@@ -160,6 +161,7 @@ export default function CorporateTax({ company, readOnly }) {
           <section className="tarjeta">
             <h3>{t('ct.adjTitle')}</h3>
             <p className="ayuda">{t('ct.adjHelp')}</p>
+            <p className="ayuda">{t('ct.debtorsNote')}</p>
             {calc.adjustments.length === 0 ? <p className="ayuda">{t('ct.adjNone')}</p> : (
               <div className="tabla-ancha" tabIndex={0} role="region" aria-label={t('ct.adjTitle')}>
                 <table className="casillas">
@@ -225,6 +227,7 @@ export default function CorporateTax({ company, readOnly }) {
               </table>
             </div>
             <p className={`resultado-modelo ${calc.outcome}`}>{t(`ct.outcome.${calc.outcome}`).replace('{m}', m(Math.abs(calc.differential)))}</p>
+            <p className="ayuda">{t('ct.creditsNote')}</p>
             <h3>{t('ct.expenseTitle')}</h3>
             <div className="tabla-ancha" tabIndex={0} role="region" aria-label={t('ct.expenseTitle')}>
               <table className="casillas">
@@ -233,9 +236,10 @@ export default function CorporateTax({ company, readOnly }) {
               </table>
             </div>
             <p className="ayuda">{t('ct.expenseHelp').replace('{r}', pct(calc.deferred_rate))}</p>
-            {calc.warnings?.length > 0 && (
+            {(calc.warnings?.length > 0 || futureSaving > 0) && (
               <ul className="comprobaciones">
-                {calc.warnings.map((w, i) => (
+                {futureSaving > 0 && <li className="warning"><span className="icono">⚠</span> {t('ct.deferredWarn').replace('{m}', m(futureSaving))}</li>}
+                {calc.warnings?.map((w, i) => (
                   <li key={i} className="warning"><span className="icono">⚠</span> {t(`ct.warn.${w.code}`).replace('{r}', w.suggested ? t(`ct.regime.${w.suggested}`) : '')
                     .replace('{m}', m(w.turnover ?? w.amount ?? 0))}</li>))}
               </ul>

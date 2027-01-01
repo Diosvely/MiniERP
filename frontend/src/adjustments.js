@@ -75,14 +75,15 @@ export function adjustmentTotals(accruals, impairments) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// PROVISIONES (v0.37.0, 0045): cuenta según el tipo y el plazo, y la vista previa de la revisión
+// PROVISIONES (v0.37.0, 0045): cuenta según el tipo y el plazo, y la vista previa de la revisión.
+// v1.21.1 (ADR 0132): los números del cuadro de cuentas del PGC. Hasta entonces las de corto plazo y los excesos iban una cuenta por delante
 export const PROVISION_KINDS = ['liabilities', 'taxes', 'commercial']
 export function provisionPrefix(kind, term) {
   if (kind === 'commercial') return '4999'
-  if (kind === 'taxes') return term === 'short' ? '5292' : '141'
-  return term === 'short' ? '5293' : '142'
+  if (kind === 'taxes') return term === 'short' ? '5291' : '141'
+  return term === 'short' ? '5292' : '142'
 }
-export const excessPrefix = (kind) => ({ taxes: '7952', liabilities: '7953', commercial: '7954' })[kind]
+export const excessPrefix = (kind) => ({ taxes: '7951', liabilities: '7952', commercial: '7954' })[kind]
 
 // Revisión: si sube, gasto D / provisión H; si baja, provisión D / exceso H. Las comerciales (499), según el PGC,
 // revierten toda la anterior (7954) y dotan la nueva (6959): no se contabiliza la diferencia neta.

@@ -14,8 +14,10 @@ import Glossary from '../src/components/Glossary'
 vi.mock('../src/i18n', () => ({ useI18n: () => ({ language: 'es', t: (k) => k.split('.').reduce((o, x) => o?.[x], es) ?? k }) }))
 
 const dir = fileURLToPath(new URL('../../database/migrations', import.meta.url))
-const file = fs.existsSync(dir) && fs.readdirSync(dir).find((f) => f.startsWith('0155_'))
-const sql = file ? fs.readFileSync(`${dir}/${file}`, 'utf8').replace(/\r\n/g, '\n') : ''
+const read = (f) => fs.readFileSync(`${dir}/${f}`, 'utf8').replace(/\r\n/g, '\n')
+// Cada bloque (enlaces, sinónimos, marcas) vale en la última migración que lo escribe: desde la 0156, los enlaces
+const files = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith('.sql')).sort() : []
+const last = (mark) => read(files.filter((f) => read(f).includes(mark)).at(-1))
 
 describe('ontología (v1.21.0, ADR 0131)', () => {
   it('cada concepto tiene su norma o la marca de «sin norma», nunca las dos cosas', () => {
@@ -56,7 +58,16 @@ describe('ontología (v1.21.0, ADR 0131)', () => {
     expect(html.match(/Sin norma:/g)).toHaveLength(NO_NORM.length)
     expect(html.match(/pendiente de validar por Diosvely/g)).toHaveLength(PENDING.length)
   })
-  it.skipIf(!file)('la migración 0155 dice lo mismo que src/ontology.js', () => {
-    for (const block of [linksValues(CONCEPT_SOURCES), aliasValues(ALIASES), `no_norm = key in (${keyList(NO_NORM)})`, `pending = key in (${keyList(PENDING)})`]) expect(sql.includes(block), block.slice(0, 80)).toBe(true)
+  it.skipIf(!files.length)('la base de datos dice lo mismo que src/ontology.js', () => {
+    for (const [mark, block] of [['insert into erp.concept_sources', linksValues(CONCEPT_SOURCES)], ['update erp.concepts c set aliases', aliasValues(ALIASES)],
+      ['update erp.concepts set no_norm', `no_norm = key in (${keyList(NO_NORM)})`], ['update erp.concepts set pending', `pending = key in (${keyList(PENDING)})`]]) expect(last(mark).includes(block), mark).toBe(true)
+  })
+  // v1.21.1 (ADR 0132): la página del BOE de la Ley 4/2012 no avisa de que sus arts. 50 a 61 están derogados
+  it('ninguna fuente ni concepto cita una norma derogada', () => {
+    expect(SOURCES.ley4_2012).toBeUndefined()
+    expect(CONCEPT_SOURCES.igic.map(([s]) => s)).toEqual(['ley20_1991', 'dl1_2025'])
+  })
+  it('dos conceptos distintos no se llaman igual', () => {
+    for (const l of ['es', 'en']) { const t = Object.values(GLOSSARY).map((g) => g[l].term); expect(t.filter((x, i) => t.indexOf(x) !== i)).toEqual([]) }
   })
 })

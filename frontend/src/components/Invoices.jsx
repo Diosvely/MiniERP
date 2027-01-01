@@ -107,13 +107,14 @@ export default function Invoices({ company, readOnly }) {
 // Estado de la factura: cobrada / pagada, parcial o pendiente (con vencimiento); enlace a Cobros y pagos
 function InvoiceStatus({ item, type, company, t, language }) {
   const paid = item.status === 'paid'
+  const credit = item.status === 'credit'   // v1.21.5: rectificada después de pagarla, falta que devuelvan el dinero
   const label = t(`invStatus.${item.status}.${type}`)
   return (
     <span className={`estado-factura ${item.status}`}>
       <span className="insignia">{label}</span>
-      {!paid && <> {t('pay.pending')}: <strong>{money(item.pending, language)}</strong> · {t('invStatus.due')} {shortDate(item.due_date)}
+      {!paid && <> {t(credit ? 'rfd.left' : 'pay.pending')}: <strong>{money(Math.abs(item.pending), language)}</strong>{!credit && <> · {t('invStatus.due')} {shortDate(item.due_date)}</>}
         {item.days_overdue > 0 && <span className="vencida"> · {t('pay.overdue').replace('{d}', item.days_overdue)}</span>}
-        {' · '}<Link to={companyPath(company.id, 'payments')} className="enlace">{t(type === 'purchase' ? 'invStatus.toPay' : 'invStatus.toCollect')} →</Link></>}
+        {' · '}<Link to={companyPath(company.id, 'payments')} className="enlace">{t(credit ? 'rfd.go' : type === 'purchase' ? 'invStatus.toPay' : 'invStatus.toCollect')} →</Link></>}
     </span>
   )
 }

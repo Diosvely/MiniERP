@@ -83,6 +83,10 @@ La lista completa de funciones, por áreas. Antes estaba en el README. Volver al
   si la venta ya estaba en la 4309.
 - **Anticipos** (v1.21.4): no se descuenta más de lo que queda, ni un cobro posterior a la operación. Si el anticipo no consta
   cobrado, avisa.
+- **Rectificativas** (v1.21.5): la de un anticipo solo toca lo que queda sin descontar, y la de una factura final puede devolver
+  su anticipo. Avisa si supera lo que le queda a la factura.
+- **Dinero devuelto** (v1.21.5): después de una rectificativa, en Cobros y pagos se registra lo que devuelve un proveedor o lo
+  que se devuelve a un cliente.
 - **Casos especiales:**
   - retenciones IRPF (modelos 111 / 115 / 190);
   - operaciones exentas, exportaciones e intracomunitarias;

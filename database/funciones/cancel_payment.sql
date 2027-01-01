@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.cancel_payment · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0035_payments 0103_treasury_accounts_transfers_advances 0106_bills_portfolio   →   la vigente es la de 0106_bills_portfolio
+-- Definida en: 0035_payments 0103_treasury_accounts_transfers_advances 0106_bills_portfolio 0160_refunds_and_locks   →   la vigente es la de 0160_refunds_and_locks
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.cancel_payment(p_payment uuid, p_date date DEFAULT NULL::date, p_reason text DEFAULT NULL::text)
@@ -14,7 +14,7 @@ declare
   v_p   erp.payments;
   v_no  int;
 begin
-  select * into v_p from erp.payments where id = p_payment;
+  select * into v_p from erp.payments where id = p_payment for update;   -- 0160: dos anulaciones a la vez, no
   if not found or not erp.can_write(v_p.company_id) then raise exception 'Payment not found (or no permission)'; end if;
   if v_p.cancel_entry_id is not null or v_p.cancelled_on is not null then raise exception 'This payment is already cancelled'; end if;
   -- 0106 · la aceptación de un efecto se deshace en la Cartera de efectos (si no, el efecto seguiría vivo)

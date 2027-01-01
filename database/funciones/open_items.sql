@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.open_items · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0035_payments 0103_treasury_accounts_transfers_advances 0130_foreign_currency 0134_construction_case 0135_advisory_case   →   la vigente es la de 0135_advisory_case
+-- Definida en: 0035_payments 0103_treasury_accounts_transfers_advances 0130_foreign_currency 0134_construction_case 0135_advisory_case 0160_refunds_and_locks   →   la vigente es la de 0160_refunds_and_locks
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.open_items(p_company uuid, p_date date DEFAULT NULL::date)
@@ -35,7 +35,8 @@ AS $function$
   select id, invoice_type, invoice_no, external_document_no, partner_id, name, account_no,
          invoice_date, posting_date, due,
          due_amount, credited, paid, due_amount + credited - paid,
-         case when due_amount + credited - paid <= 0 then 'paid'
+         case when due_amount + credited - paid < 0 then 'credit'   -- 0160: dinero que falta por devolver
+              when due_amount + credited - paid = 0 then 'paid'
               when paid > 0 or credited <> 0 then 'partial' else 'pending' end,
          case when due_amount + credited - paid > 0 then greatest(at - due, 0) end
   from base;

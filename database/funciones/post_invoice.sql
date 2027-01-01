@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.post_invoice · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0011_invoices 0018_withholding_exempt 0019_reverse_charge_surcharge 0020_pro_rata 0103_treasury_accounts_transfers_advances 0105_bank_reconciliation 0120_stock_kardex 0125_management_forecast 0130_foreign_currency 0134_construction_case 0135_advisory_case 0137_errors_estimates_related 0158_operation_date 0159_advances_numbering   →   la vigente es la de 0159_advances_numbering
+-- Definida en: 0011_invoices 0018_withholding_exempt 0019_reverse_charge_surcharge 0020_pro_rata 0103_treasury_accounts_transfers_advances 0105_bank_reconciliation 0120_stock_kardex 0125_management_forecast 0130_foreign_currency 0134_construction_case 0135_advisory_case 0137_errors_estimates_related 0158_operation_date 0159_advances_numbering 0160_refunds_and_locks   →   la vigente es la de 0160_refunds_and_locks
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.post_invoice(p jsonb)
@@ -104,7 +104,9 @@ begin
   -- 0159: cada anticipo que se descuenta queda reservado hasta acabar. Dos facturas a la vez no pueden gastar el mismo saldo
   perform pg_advisory_xact_lock(hashtext('advance/' || q.id)) from (
     select distinct x->>'advance_invoice_id' as id from jsonb_array_elements(coalesce(p->'lines', '[]'::jsonb)) x
-    where nullif(x->>'advance_invoice_id', '') is not null order by 1) q;
+    where nullif(x->>'advance_invoice_id', '') is not null
+    union select v_corr::text where v_corr is not null   -- 0160: y el que se rectifica
+    order by 1) q;
 
   -- Cálculo (valida líneas, cuentas, tipos y regla del lado)
   select jsonb_agg(to_jsonb(e)) into v_lines from erp.invoice_entry_lines(p) e;

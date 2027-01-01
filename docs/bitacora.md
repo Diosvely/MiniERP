@@ -2414,6 +2414,15 @@ portada; el glosario, el README y once ADR.
   y si van dos seguidos, uno hacia cada lado. La regla está en `flowLabels` (nomina.js), con su prueba.
 - **Lo aprendido:** un umbral en % no basta en el móvil: 9 % de una barra de 340 px son 30 px, menos que «574,41».
 
+## 2027-01-01 · v1.21.5 · Anticipos gastados, pagos a la vez y dinero devuelto
+- **Por qué:** la auditoría externa 03B siguió una compra hasta el pago. El ciclo cuadraba, pero tres de sus dudas eran fallos
+  reales al reproducirlas.
+- **Qué se hizo:** la migración 0160, la fase 142, la devolución de dinero en Cobros y pagos y dos avisos en la factura.
+- **Lo aprendido:** un límite puede impedir una corrección obligatoria. Antes de cerrar un camino hay que comprobar que queda
+  otro: por eso la rectificativa de la factura final puede devolver su anticipo. Y una regla que vale para siete formas de pagar
+  va en la tabla.
+- **Pendiente:** preguntar la causa de una rectificativa recibida para elegir el periodo del impuesto.
+
 ## 2027-01-01 · v1.21.4 · Anticipos, numeración y ventas sin facturar
 - **Por qué:** la tercera auditoría externa siguió una venta de la prestación al cobro. Los asientos salían bien, pero sus
   cuatro dudas eran fallos reales al reproducirlas.

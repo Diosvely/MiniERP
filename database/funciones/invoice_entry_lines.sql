@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.invoice_entry_lines · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0011_invoices 0018_withholding_exempt 0019_reverse_charge_surcharge 0020_pro_rata 0041_fixed_assets 0061_equity_integration 0063_financing_integration 0103_treasury_accounts_transfers_advances 0105_bank_reconciliation 0133_online_store_case 0134_construction_case 0135_advisory_case 0137_errors_estimates_related 0159_advances_numbering   →   la vigente es la de 0159_advances_numbering
+-- Definida en: 0011_invoices 0018_withholding_exempt 0019_reverse_charge_surcharge 0020_pro_rata 0041_fixed_assets 0061_equity_integration 0063_financing_integration 0103_treasury_accounts_transfers_advances 0105_bank_reconciliation 0133_online_store_case 0134_construction_case 0135_advisory_case 0137_errors_estimates_related 0159_advances_numbering 0160_refunds_and_locks   →   la vigente es la de 0160_refunds_and_locks
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.invoice_entry_lines(p jsonb)
@@ -134,6 +134,15 @@ begin
       if r.adv is not null then
         raise exception 'Line %: an advance invoice cannot deduct another advance', r.n;
       end if;
+      if v_kind = 'credit_memo' and r.n = 1 then   -- 0160: solo se rectifica lo que queda sin descontar
+        perform erp.check_advance_credit(nullif(p->>'corrected_invoice_id', '')::uuid,
+                                         (select coalesce(sum(round(nullif(x->>'amount', '')::numeric, 2)), 0) from jsonb_array_elements(p->'lines') x));
+      end if;
+    elsif r.adv is not null and v_kind = 'credit_memo' then
+      -- 0160: la rectificativa de la factura final devuelve el anticipo que esa factura descontó
+      perform erp.check_advance_return(nullif(p->>'corrected_invoice_id', '')::uuid, r.adv, a.account_no, r.code,
+                                       (select coalesce(sum(round(nullif(x->>'amount', '')::numeric, 2)), 0) from jsonb_array_elements(p->'lines') x
+                                        where nullif(x->>'advance_invoice_id', '')::uuid = r.adv), r.n);
     elsif r.adv is not null then
       -- 0159: se mira la suma de todas las líneas de ese anticipo, no cada una suelta
       perform erp.check_advance_line(v_company, v_type, v_partner.id, r.adv, a.account_no, r.code,
@@ -222,6 +231,7 @@ begin
 
     -- Regla del lado: reducen las cuentas 606/608/609 · 706/708/709 y todas las líneas de una rectificativa
     v_sign := case when r.rel <> 0 then r.rel * case when v_kind = 'credit_memo' then -1 else 1 end   -- 0137
+                   when v_kind = 'credit_memo' and r.adv is not null then 1   -- 0160: devolver un anticipo va al revés que descontarlo
                    when v_kind = 'credit_memo'
                      or a.template_account in ('606', '608', '609', '706', '708', '709')
                      or (v_type = 'sale' and a.account_no like '438%' and not erp.invoice_is_advance(p))   -- 0133

@@ -12,6 +12,7 @@ import Link from './Link'
 import Empty from './Empty'
 import ErrorBox from './ErrorBox'
 import Aging from './Aging'
+import Refunds from './Refunds'
 import { fcText, fxPayment, fxPreviewEntry, parseRate, rateText } from '../fx'
 
 // COBROS Y PAGOS (v0.32.0): se paga o se cobra CONTRA EL TERCERO Y SUS FACTURAS, y el ERP hace el asiento.
@@ -87,6 +88,8 @@ export default function Payments({ company, readOnly }) {
   const total = foreign ? (fxCalc?.cash ?? 0) : totalSel   // en euros: lo que entra o sale del banco
   const m = (v) => money(v, language)
   const list = payments.filter((p) => p.payment_type === type)
+  // v1.21.5 · pagado o cobrado y rectificado después: dinero que falta por devolver (ADR 0136)
+  const refunds = items.filter((i) => i.invoice_type === invoiceType && Number(i.pending) < 0 && !fxItems[i.invoice_id])
 
   function changeType(ty) {
     setType(ty); setPartnerId(''); setSelected({}); setLinkMode(false); setMessage(''); setError('')
@@ -325,6 +328,11 @@ export default function Payments({ company, readOnly }) {
         )}
       </section>
 
+      {refunds.length > 0 && (
+        <Refunds key={type} company={company} type={type} items={refunds} payments={payments} cashAccounts={cashAccounts} readOnly={readOnly}
+                 onDone={(text) => { setError(''); setMessage(text); load() }} />
+      )}
+
       <section className="tarjeta">
         <h2>{t(type === 'payment' ? 'pay.historyPayment' : 'pay.historyCollection')} ({list.length})</h2>
         {list.length === 0 && <p className="ayuda">{t('pay.noHistory')}</p>}
@@ -332,7 +340,8 @@ export default function Payments({ company, readOnly }) {
           {list.map((p) => (
             <li key={p.id}>
               <strong>
-                {shortDate(p.payment_date)} · {p.partner_name} · {m(p.amount)}
+                {shortDate(p.payment_date)} · {p.partner_name} · {m(Math.abs(p.amount))}
+                {p.refund && <span className="insignia">{t(type === 'payment' ? 'rfd.badgeVendor' : 'rfd.badgeCustomer')}</span>}
                 {fxPays[p.id] && <span className="insignia divisa">{t('fx.paidIn').replace('{a}', fcText(fxPays[p.id].amount_fc, fxPays[p.id].currency_code, language)).replace('{r}', rateText(fxPays[p.id].fx_rate, language))}</span>}
                 {p.linked && <span className="insignia">{t('pay.linkedBadge')}</span>}
                 {(p.cancel_entry_no || p.cancelled_on) && <span className="insignia">{t('cancelled')}</span>}

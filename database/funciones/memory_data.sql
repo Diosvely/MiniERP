@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.memory_data · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0110_annual_report_notes 0137_errors_estimates_related 0146_seasonal_payroll   →   la vigente es la de 0146_seasonal_payroll
+-- Definida en: 0110_annual_report_notes 0137_errors_estimates_related 0146_seasonal_payroll 0160_refunds_and_locks   →   la vigente es la de 0160_refunds_and_locks
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.memory_data(p_company uuid, p_year integer)
@@ -63,7 +63,7 @@ begin
   from erp.payment_applications a
   join erp.payments p on p.id = a.payment_id
   join erp.invoices i on i.id = a.invoice_id
-  where a.company_id = p_company and i.invoice_type = 'purchase' and a.unapplied_on is null and p.cancelled_on is null
+  where a.company_id = p_company and i.invoice_type = 'purchase' and a.amount > 0 and a.unapplied_on is null and p.cancelled_on is null
     and p.payment_date between v_fy.starting_date and v_fy.ending_date
     and not exists (select 1 from erp.bills bl where bl.payment_id = p.id);
   select coalesce(sum(o.pending), 0), coalesce(sum(o.pending * (v_fy.ending_date - i.invoice_date)), 0)

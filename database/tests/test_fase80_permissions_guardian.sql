@@ -210,7 +210,8 @@ insert into public.mapa (param, tabla) values
   ('p_correction', 'prior_period_adjustments'), ('p_change', 'asset_estimate_changes'), ('p_event', 'subsequent_events'),   -- v0.98.0
   ('p_person', 'workforce_people'), ('p_norm', 'productivity_norms'),   -- v1.0.0
   ('p_recipe', 'recipes'), ('p_request', 'order_requests'),   -- v1.6.0
-  ('p_invoices', 'invoices');   -- v1.21.4
+  ('p_invoices', 'invoices'),   -- v1.21.4
+  ('p_corrected', 'invoices'), ('p_advance', 'invoices');   -- v1.21.5
 -- v0.60.6 (H-079): un justificante de IA de la víctima (erp.ai_refund no debe devolvérselo a otro)
 insert into erp.ai_calls (user_id, used_on) values ('00000000-0000-0000-0000-0000000000b1', current_date);
 update public.mapa m set real = case

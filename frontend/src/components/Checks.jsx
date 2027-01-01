@@ -4,6 +4,7 @@ import { useI18n } from '../i18n'
 import { money, shortDate } from '../format'
 import { workDate } from '../workDate'
 import { companyPath } from '../router'
+import { CHECK_REFS } from '../ontology'
 import { checksSummary } from '../controlled'
 import Link from './Link'
 import Term from './Term'
@@ -172,7 +173,8 @@ export default function Checks({ company, readOnly, onChanged }) {
                 <span className={`insignia-estado ${r.status}`} aria-label={t(`chk.status.${r.status}`)}>{ICONS[r.status]}</span>
                 <strong>{en ? r.title_en : r.title}</strong>
                 {concepts[r.code] && <Term id={concepts[r.code]}>{t('ctl.what')}</Term>}
-                {sources[r.code]?.length > 0 && <Sources ids={sources[r.code]} />}
+                {sources[r.code]?.length > 0 && <Sources ids={sources[r.code]} refs={CHECK_REFS[r.code]} territory={company.tax_territory} />}
+                {sources[r.code]?.length === 0 && <small className="ayuda">{t('checksInternal')}</small>}
               </div>
               {r.status === 'ok' ? <p className="ayuda">{t(`chk.ok.${r.code}`)}</p> : (<>
                 <p>{en ? r.why_en : r.why}</p>

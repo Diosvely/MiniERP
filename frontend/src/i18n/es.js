@@ -3788,6 +3788,7 @@ export default {
   src: {
     button: 'Fuentes', title: 'Fuentes oficiales',
     checked: 'Comprobada el {d}', stale: 'Revisar: comprobada el {d}, hace más de un año',
+    updated: 'Última actualización del texto oficial: {d}',
     note: 'Los enlaces abren la página oficial en otra pestaña. Si la norma ha cambiado, manda la fuente oficial.',
   },
   // v0.40.0 · Practicar: supuestos autocorregidos
@@ -5643,6 +5644,9 @@ export default {
   glossaryIntro: 'Los términos clave de la contabilidad española, con sus cuentas del PGC y el concepto que usan los ERP profesionales. En las pantallas, pulsa ⓘ junto a un término para ver su explicación.',
   glossarySearch: 'Buscar un término (debe, prorrata, 472…)',
   glossaryCount: '{n} de {m} términos',
+  glossaryNoNorm: 'Sin norma: es una técnica contable o de gestión, un estándar del sector o algo propio de este ERP.',
+  glossaryPending: 'Texto pendiente de validar por Diosvely.',
+  checksInternal: 'Control interno: no lo exige una norma.',
   glossaryBack: 'Volver',
   glossaryAll: 'Ver todo el glosario',
   glossaryWhatIs: 'Qué es',

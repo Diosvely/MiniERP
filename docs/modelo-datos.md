@@ -99,7 +99,7 @@ Todo lo demás (inmovilizado, nóminas, préstamos, liquidaciones, cierre…) ge
 | `ratio_defs` | Ratios con su fórmula y su zona de referencia | 0023 |
 | `valuation_rules` | Normas de valoración que usan las reglas | 0025 |
 | `control_rules` / `audit_checks` | Cuentas controladas y comprobaciones del auditor | 0036 · 0037 |
-| `concepts` / `sources` | Glosario y fuentes oficiales (la ontología) | 0038 · 0053 |
+| `concepts` / `sources` / `concept_sources` | La ontología: el glosario, las fuentes oficiales y qué artículo hay detrás de cada concepto (v1.21.0, ADR 0131) | 0038 · 0053 · 0155 |
 | `operations` / `exercises` / `exercise_attempts` | Catálogo de operaciones y supuestos autocorregidos | 0054 |
 | `cases` / `case_expected` / `case_steps` / `case_entries` | Casos completos («Taller Atlántico SL») y sus 97 cifras | 0066 · 0067 |
 | `pgc_groups` / `pgc_subgroups` / `pgc_accounts` / `pgc_cards` / `pgc_valuation_rules` / `pgc_principles` | PGC de estudio | 0071 |

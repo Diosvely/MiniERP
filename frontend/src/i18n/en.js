@@ -3789,6 +3789,7 @@ export default {
   src: {
     button: 'Sources', title: 'Official sources',
     checked: 'Checked on {d}', stale: 'Review: checked on {d}, over a year ago',
+    updated: 'Official text last updated on {d}',
     note: 'Links open the official page in a new tab. If the rule has changed, the official source prevails.',
   },
   // v0.40.0 · Practise: self-graded exercises
@@ -5643,6 +5644,9 @@ export default {
   glossaryIntro: 'Key terms of Spanish accounting, with their PGC accounts and the concept professional ERPs use. On any screen, press ⓘ next to a term to see its explanation.',
   glossarySearch: 'Search a term (debit, pro rata, 472…)',
   glossaryCount: '{n} of {m} terms',
+  glossaryNoNorm: 'No rule: it is an accounting or management technique, an industry standard or specific to this ERP.',
+  glossaryPending: 'Text not yet validated by Diosvely.',
+  checksInternal: 'Internal control: no rule requires it.',
   glossaryBack: 'Back',
   glossaryAll: 'See the whole glossary',
   glossaryWhatIs: 'What is',

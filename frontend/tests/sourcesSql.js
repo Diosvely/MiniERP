@@ -4,9 +4,9 @@
 //   node -e "import('./tests/sourcesSql.js').then(async m => console.log(m.sourcesValues((await import('./src/sources.js')).SOURCES)))"
 const q = (v) => (v == null ? 'null' : `'${String(v).replace(/'/g, "''")}'`)
 
-// Una fila: (key, issuer, url, checked, title, ref, title_en, ref_en)
+// Una fila: (key, issuer, url, checked, title, ref, title_en, ref_en, tax, official_update)
 export function sourceRow(key, s) {
-  return `(${[q(key), q(s.issuer), q(s.url), q(s.checked), q(s.es.title), q(s.es.ref), q(s.en.title), q(s.en.ref)].join(', ')})`
+  return `(${[q(key), q(s.issuer), q(s.url), q(s.checked), q(s.es.title), q(s.es.ref), q(s.en.title), q(s.en.ref), q(s.tax), q(s.updated)].join(', ')})`
 }
 
 export function sourcesValues(sources) {

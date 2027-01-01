@@ -1,19 +1,21 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { useI18n } from '../i18n'
-import { SOURCES, isStale } from '../sources'
+import { SOURCES, isStale, sourcesFor } from '../sources'
 import { shortDate } from '../format'
 import { todayIso } from '../workDate'
 
 // FUENTES OFICIALES (v0.39.0): <Sources ids={['aeat303', 'liva']} /> pinta el botón «📘 Fuentes» y, al pulsarlo,
 // la lista de normas e instrucciones en las que se apoya la pantalla, con su enlace oficial (se abre en otra pestaña),
 // el artículo que se usa y la fecha en que se comprobó. Se cierra con Escape o al tocar fuera.
-export default function Sources({ ids }) {
+// v1.21.0: «refs» cambia el artículo de una fuente ({ lis: { es, en } }); «territory» deja solo las del IVA o solo las del IGIC;
+// «about» dice de qué son, para quien usa un lector de pantalla y tiene muchos botones iguales.
+export default function Sources({ ids, refs, territory, about }) {
   const { t, language } = useI18n()
   const [open, setOpen] = useState(false)
   const wrap = useRef(null)
   const panel = useRef(null)
   const panelId = useId()
-  const list = (ids ?? []).map((id) => [id, SOURCES[id]]).filter(([, s]) => s)
+  const list = sourcesFor(ids, territory).map((id) => [id, SOURCES[id]])
 
   useEffect(() => {
     if (!open) return
@@ -39,7 +41,8 @@ export default function Sources({ ids }) {
   const today = todayIso()
   return (
     <div className="fuentes" ref={wrap}>
-      <button type="button" className="fuentes-boton" aria-expanded={open} aria-controls={panelId} onClick={() => setOpen((o) => !o)}>
+      <button type="button" className="fuentes-boton" aria-expanded={open} aria-controls={panelId}
+              aria-label={about ? `${t('src.button')}: ${about}` : undefined} onClick={() => setOpen((o) => !o)}>
         📘 {t('src.button')}
       </button>
       {open && (
@@ -51,10 +54,11 @@ export default function Sources({ ids }) {
               return (
                 <li key={id}>
                   <a href={s.url} target="_blank" rel="noopener noreferrer">{x.title}</a>
-                  <small>{s.issuer} · {x.ref}</small>
+                  <small>{s.issuer} · {refs?.[id]?.[language] ?? refs?.[id]?.es ?? x.ref}</small>
                   <small className={isStale(s, today) ? 'fuente-revisar' : ''}>
                     {t(isStale(s, today) ? 'src.stale' : 'src.checked').replace('{d}', shortDate(s.checked))}
                   </small>
+                  {s.updated && <small>{t('src.updated').replace('{d}', shortDate(s.updated))}</small>}
                 </li>
               )
             })}

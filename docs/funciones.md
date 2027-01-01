@@ -81,6 +81,8 @@ La lista completa de funciones, por áreas. Antes estaba en el README. Volver al
 - **Fecha de la operación** en las emitidas (v1.21.3): la venta y su impuesto van al día de la entrega o del cobro del
   anticipo, y el número sigue la fecha de la factura. Avisa si la factura es tardía, si ese trimestre ya está liquidado o
   si la venta ya estaba en la 4309.
+- **Anticipos** (v1.21.4): no se descuenta más de lo que queda, ni un cobro posterior a la operación. Si el anticipo no consta
+  cobrado, avisa.
 - **Casos especiales:**
   - retenciones IRPF (modelos 111 / 115 / 190);
   - operaciones exentas, exportaciones e intracomunitarias;

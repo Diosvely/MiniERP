@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.create_accrual · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0043_year_end_adjustments   →   la vigente es la de 0043_year_end_adjustments
+-- Definida en: 0043_year_end_adjustments 0159_advances_numbering   →   la vigente es la de 0159_advances_numbering
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.create_accrual(p jsonb)
@@ -78,7 +78,7 @@ begin
     if v_amount is null or v_amount <= 0 then raise exception 'The amount must be greater than zero'; end if;
   end if;
 
-  select 'PER-' || lpad((count(*) + 1)::text, 4, '0') into v_code from erp.accruals a where a.company_id = v_company;
+  select 'PER-' || erp.seq_no(count(*) + 1, 4) into v_code from erp.accruals a where a.company_id = v_company;
   v_entry := case
     when v_kind in ('prepaid_expense', 'accrued_income')
       then erp.adjust_post(v_company, v_date, 'Periodificación ' || v_code || ' · ' || v_desc, v_inv.invoice_no, v_bal.id, v_pl.id, v_amount)

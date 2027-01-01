@@ -151,6 +151,7 @@ const RULES = [
   [/^The invoice date is required$/, 'invoiceDate'],
   [/^The posting date cannot be earlier than the invoice date$/, 'postingBeforeInvoice'],
   [/^Only an issued invoice has an operation date$/, 'operationOnlyIssued'],
+  [/^Line (\d+): the advance (.+) was collected on (.+), after the operation \((.+)\)$/, 'advanceAfterOperation'],
   [/^A credit memo must identify the invoice it corrects$/, 'creditMemoNeedsInvoice'],
   [/^A received invoice needs a vendor/, 'receivedNeedsVendor', 'partners'],
   [/^An issued invoice needs a customer/, 'issuedNeedsCustomer', 'partners'],

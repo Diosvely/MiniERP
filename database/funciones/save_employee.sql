@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.save_employee · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0049_payroll 0116_payroll_agreement 0117_payroll_irpf   →   la vigente es la de 0117_payroll_irpf
+-- Definida en: 0049_payroll 0116_payroll_agreement 0117_payroll_irpf 0159_advances_numbering   →   la vigente es la de 0159_advances_numbering
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.save_employee(p jsonb)
@@ -25,7 +25,7 @@ begin
   end if;
   if coalesce(v_salary, 0) <= 0 then raise exception 'The monthly salary must be greater than zero'; end if;
   if v_id is null then
-    select 'EMP-' || lpad((count(*) + 1)::text, 4, '0') into v_code from erp.employees where company_id = v_company;
+    select 'EMP-' || erp.seq_no(count(*) + 1, 4) into v_code from erp.employees where company_id = v_company;
     insert into erp.employees (company_id, code, name, contract_type, hire_date, end_date, monthly_salary, extra_payments, extra_prorated,
                                irpf_pct, at_ep_pct, agreement_group, seniority_date, irpf_auto, family_situation, descendants,
                                descendants_under3, descendants_full, ascendants, ascendants_over75, ascendants_full, disability,

@@ -9,6 +9,7 @@ import { accountName, money, shortDate, taxLabel } from '../format'
 import Link from './Link'
 import { companyPath } from '../router'
 import ErrorBox from './ErrorBox'
+import UnbilledSales from './UnbilledSales'
 import { CURRENCIES, fcText, parseRate, rateText } from '../fx'
 import { RELATIONS, amountOf, relatedSplit } from '../restatements'
 
@@ -163,6 +164,15 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
       .then(({ data }) => { if (alive) setDateNotices(data ?? null) })
     return () => { alive = false }
   }, [beforeInvoice, company.id, header.invoice_date, operationDate])
+  // v1.21.4 · anticipos que se descuentan y no constan cobrados (o pagados): se avisa, no se bloquea (ADR 0135)
+  const deducted = lines.map((l) => l.advance_invoice_id).filter(Boolean).join()
+  const [uncollected, setUncollected] = useState([])
+  useEffect(() => {
+    if (!deducted) return undefined
+    let alive = true
+    supabase.rpc('uncollected_advances', { p_company: company.id, p_invoices: deducted.split(',') }).then(({ data }) => { if (alive) setUncollected(data ?? []) })
+    return () => { alive = false }
+  }, [company.id, deducted])
   const reduces = (l) => credit || Boolean(l.advance_invoice_id) || REDUCING.includes(byNo(l.account_no)?.template_account)
 
   // v0.91.0 · en divisa, los importes se escriben en la divisa y el ERP los pasa a euros (importe / tipo)
@@ -342,7 +352,7 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
         )}
       </div>
       {withOperation && <p className="ayuda">{t(header.is_advance ? 'opd.helpAdvance' : 'opd.help')}</p>}
-      {beforeInvoice && <OperationNotices date={operationDate} advance={header.is_advance} notices={dateNotices} tax={company.tax_territory === 'canary_islands' ? 'IGIC' : 'IVA'} t={t} language={language} />}
+      {beforeInvoice && <OperationNotices date={operationDate} advance={header.is_advance} notices={dateNotices} tax={company.tax_territory === 'canary_islands' ? 'IGIC' : 'IVA'} t={t} />}
       <div className="rejilla-cabecera divisa-factura">
         <label>{t('fx.currency')}
           <select value={header.currency_code} onChange={(e) => { setHeader({ ...header, currency_code: e.target.value, fx_rate: '' }); setPreview(null) }}>
@@ -438,6 +448,9 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
       <button type="button" className="secundario" onClick={() => setLines([...lines, { ...emptyLine(), tax_code: proposal }])}>
         + {t('addLine')}
       </button>
+      {uncollected.filter((a) => deducted.includes(a.invoice_id)).map((a) => (
+        <p key={a.invoice_id} className="aviso" role="status">⚠ {t(purchase ? 'adv.unpaid' : 'adv.uncollected').replace('{n}', a.invoice_no).replace('{x}', money(a.pending, language))}</p>
+      ))}
       {withOutlay && (
         <div className="suplidos-factura">
           <p>{t('srv.inv.pending').replace('{a}', money(outlayPending, language))}</p>
@@ -522,14 +535,14 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
 }
 
 // v1.21.3 · qué pasa cuando la operación es anterior a la factura: el trimestre, el plazo, la liquidación y lo que ya está en la 4309
-function OperationNotices({ date, advance, notices, tax, t, language }) {
+function OperationNotices({ date, advance, notices, tax, t }) {
   const { late, settled, unbilled } = notices ?? {}
   return (
     <ul className="avisos-operacion" role="status">
       <li>{t('opd.posted').replace('{d}', shortDate(date)).replace('{t}', tax).replace('{q}', Math.ceil(Number(date.slice(5, 7)) / 3)).replace('{y}', date.slice(0, 4))}</li>
       {late && <li className="alerta">{t('opd.late').replace('{d}', shortDate(late.deadline))}</li>}
       {settled && <li className="alerta">{t('opd.settled').replace('{q}', settled.quarter).replace('{y}', settled.year).replace('{t}', settled.tax_type)}</li>}
-      {!advance && unbilled?.map((u) => <li key={u.account_no} className="alerta">{t('opd.unbilled').replace('{a}', `${u.account_no} ${u.name}`).replace('{x}', money(u.balance, language))}</li>)}
+      {!advance && unbilled && <li className="alerta">{t('opd.unbilled')}<UnbilledSales items={unbilled} steps /></li>}
     </ul>
   )
 }

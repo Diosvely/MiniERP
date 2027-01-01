@@ -2414,6 +2414,15 @@ portada; el glosario, el README y once ADR.
   y si van dos seguidos, uno hacia cada lado. La regla está en `flowLabels` (nomina.js), con su prueba.
 - **Lo aprendido:** un umbral en % no basta en el móvil: 9 % de una barra de 340 px son 30 px, menos que «574,41».
 
+## 2027-01-01 · v1.21.4 · Anticipos, numeración y ventas sin facturar
+- **Por qué:** la tercera auditoría externa siguió una venta de la prestación al cobro. Los asientos salían bien, pero sus
+  cuatro dudas eran fallos reales al reproducirlas.
+- **Qué se hizo:** la migración 0159, la fase 141 con el ciclo completo en IGIC y en IVA, y los avisos en la factura y en la
+  liquidación.
+- **Lo aprendido:** comprobar cada línea no es comprobar la factura, y comprobar antes de bloquear no sirve si hay dos
+  sesiones. Rellenar con ceros también recorta.
+- **Pendiente:** compras, pagos y rectificativas, que es el siguiente bloque de la auditoría.
+
 ## 2027-01-01 · v1.21.3 · La fecha de la operación en las facturas
 - **Por qué:** al contrastar la segunda auditoría salió que el ERP llevaba el impuesto al trimestre de la factura, y la ley
   lo lleva al de la entrega o el cobro del anticipo.

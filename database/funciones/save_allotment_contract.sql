@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.save_allotment_contract · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0144_hotel_allotments_virtual_card   →   la vigente es la de 0144_hotel_allotments_virtual_card
+-- Definida en: 0144_hotel_allotments_virtual_card 0159_advances_numbering   →   la vigente es la de 0159_advances_numbering
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.save_allotment_contract(p jsonb)
@@ -28,7 +28,7 @@ begin
   -- las noches se cuentan por cliente: dos contratos suyos en las mismas fechas las contarían dos veces
   select c.code into v_other from erp.allotment_contracts c where c.company_id = v_company and c.partner_id = v_partner.id and c.id is distinct from v_id and c.start_date <= v_to and c.end_date >= v_from limit 1;
   if v_other is not null then raise exception 'That customer already has the allotment % on those dates', v_other; end if;
-  if v_code is null then select 'C-' || lpad((count(*) + 1)::text, 3, '0') into v_code from erp.allotment_contracts c where c.company_id = v_company; end if;
+  if v_code is null then select 'C-' || erp.seq_no(count(*) + 1, 3) into v_code from erp.allotment_contracts c where c.company_id = v_company; end if;
   if exists (select 1 from erp.allotment_contracts c where c.company_id = v_company and c.code = v_code and c.id is distinct from v_id) then raise exception 'Allotment % already exists', v_code; end if;
   if v_id is null then
     insert into erp.allotment_contracts (company_id, partner_id, code, start_date, end_date, rooms, release_days, note)

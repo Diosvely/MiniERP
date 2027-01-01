@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.grant_create · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0064_grants   →   la vigente es la de 0064_grants
+-- Definida en: 0064_grants 0159_advances_numbering   →   la vigente es la de 0159_advances_numbering
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.grant_create(p jsonb)
@@ -51,7 +51,7 @@ begin
                    then erp.adjust_account(v_company, '522', 'Deudas a corto plazo transformables en subvenciones')
                    else erp.adjust_account(v_company, '172', 'Deudas a largo plazo transformables en subvenciones') end;
   end if;
-  select 'SUB-' || lpad((count(*) + 1)::text, 4, '0') into v_code from erp.grants where company_id = v_company;
+  select 'SUB-' || erp.seq_no(count(*) + 1, 4) into v_code from erp.grants where company_id = v_company;
   insert into erp.grants (company_id, code, kind, description, grantor, amount, grant_date, refundable, condition_due, tax_rate, asset_id,
                           equity_account_id, income_account_id, transfer_account_id, result_account_id, tax_account_id, deferred_account_id,
                           receivable_account_id, debt_account_id)

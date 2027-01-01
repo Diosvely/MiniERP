@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.prior_adjust_core · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0137_errors_estimates_related   →   la vigente es la de 0137_errors_estimates_related
+-- Definida en: 0137_errors_estimates_related 0159_advances_numbering   →   la vigente es la de 0159_advances_numbering
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.prior_adjust_core(p jsonb, p_lines jsonb)
@@ -57,7 +57,7 @@ begin
         when '4709' then 'Hacienda Pública, deudora por devolución de impuestos' else 'Activos por diferencias temporarias deducibles' end);
     end if;
   end if;
-  select 'AJR-' || lpad((count(*) + 1)::text, 4, '0') into v_code from erp.prior_period_adjustments a where a.company_id = v_co;
+  select 'AJR-' || erp.seq_no(count(*) + 1, 4) into v_code from erp.prior_period_adjustments a where a.company_id = v_co;
 
   if exists (select 1 from jsonb_array_elements(p_lines) x where (x->>'amount')::numeric <> 0) then
     insert into erp.journal_entries (company_id, fiscal_year_id, posting_date, description, document_no)

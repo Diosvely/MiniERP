@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.loan_create · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0062_loans 0063_financing_integration 0129_fixed_assets_leasing   →   la vigente es la de 0129_fixed_assets_leasing
+-- Definida en: 0062_loans 0063_financing_integration 0129_fixed_assets_leasing 0159_advances_numbering   →   la vigente es la de 0159_advances_numbering
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.loan_create(p jsonb)
@@ -46,7 +46,7 @@ begin
              case v_type when 'bank' then 'Intereses de deudas con entidades de crédito' else 'Intereses de deudas con otras empresas' end, '^662');
   a_acc := erp.adjust_account(v_company, case v_type when 'bank' then '527' else '528' end,
              case v_type when 'bank' then 'Intereses a corto plazo de deudas con entidades de crédito' else 'Intereses a corto plazo de deudas' end);
-  select 'FIN-' || lpad((count(*) + 1)::text, 4, '0') into v_code from erp.loans where company_id = v_company;
+  select 'FIN-' || erp.seq_no(count(*) + 1, 4) into v_code from erp.loans where company_id = v_company;
   insert into erp.loans (company_id, code, kind, description, lender, lender_type, start_date, first_due_date, frequency, periods,
                          nominal_rate, principal, costs, net_amount, instalment, purchase_option, fair_value, present_value,
                          effective_rate, effective_rate_year, long_account_id, short_account_id, interest_account_id,

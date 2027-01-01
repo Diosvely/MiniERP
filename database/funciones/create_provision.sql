@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.create_provision · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0045_provisions 0156_solid_base   →   la vigente es la de 0156_solid_base
+-- Definida en: 0045_provisions 0156_solid_base 0159_advances_numbering   →   la vigente es la de 0159_advances_numbering
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.create_provision(p jsonb)
@@ -41,7 +41,7 @@ begin
     end if;
   end if;
 
-  select 'PRV-' || lpad((count(*) + 1)::text, 4, '0') into v_code from erp.provisions x where x.company_id = v_company;
+  select 'PRV-' || erp.seq_no(count(*) + 1, 4) into v_code from erp.provisions x where x.company_id = v_company;
   insert into erp.provisions (company_id, code, kind, term, description, provision_account_id, expense_account_id, excess_account_id)
   values (v_company, v_code, v_kind, v_term, v_desc, erp.provision_account(v_company, v_kind, v_term), v_exp.id,
           erp.provision_excess_account(v_company, v_kind))

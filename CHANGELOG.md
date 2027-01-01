@@ -2,6 +2,22 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [1.21.4] - 2027-01-01
+### Corregido
+- **Un anticipo ya no se puede descontar dos veces** (ADR 0135), ni en varias líneas de una factura ni en dos facturas a la vez. Pasaba en ventas y en compras.
+- **Un cobro posterior a la operación no es un anticipo.** El ERP lo rechaza y explica cómo arreglarlo. Antes llevaba parte del impuesto al trimestre siguiente.
+- **La factura 10.000 del año ya se puede registrar.** Los números se recortaban a cuatro cifras, también en devoluciones, anulaciones y códigos internos.
+
+### Añadido
+- El aviso de la 4309 enseña cada periodificación, si está revertida y qué hacer con ella.
+- El borrador de la liquidación avisa si hay ventas sin facturar al acabar el trimestre.
+- Aviso al descontar un anticipo que no consta cobrado o pagado.
+
+### Cambiado
+- La ficha 4309 pide comprobar el cliente, la operación y la reversión antes de anular un apunte. El examen de Lopi no se reinicia: esta batería aún no se ha pasado.
+
+**Migración 0159**: ejecutar en Supabase antes de fusionar y pasar el diagnóstico.
+
 ## [1.21.3] - 2027-01-01
 ### Añadido
 - **Fecha de la operación en las facturas emitidas** (ADR 0134). La venta y su IVA o IGIC se contabilizan el día en que se entregó el bien o terminó el servicio, no el de la factura. En los anticipos es la «Fecha del cobro».

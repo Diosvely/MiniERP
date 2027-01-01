@@ -456,6 +456,9 @@ a.enlace:hover { text-decoration: underline; }
 .avisos-operacion { list-style: none; margin: 6px 0 10px; padding: 8px 12px; border: 1px solid var(--borde); border-radius: 8px; display: grid; gap: 6px; font-size: .9rem; }
 .avisos-operacion li { display: block; margin: 0; padding: 0; border: 0; }
 .avisos-operacion .alerta { color: var(--aviso); }
+.avisos-operacion p { margin: 0; }
+.lista-sin-facturar { margin: 4px 0 0; padding-left: 18px; list-style: disc; display: grid; gap: 2px; }
+.avisos-operacion .lista-sin-facturar li { display: list-item; color: var(--texto); }
 .avisos-operacion .alerta::before { content: '⚠ '; }
 
 /* --- v0.26.0: errores en lenguaje claro --- */

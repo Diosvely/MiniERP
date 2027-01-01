@@ -18,6 +18,8 @@ export default defineConfig([
       parserOptions: { ecmaFeatures: { jsx: true } },
     },
     rules: {
+      // v1.21.3: usar un estado antes de declararlo rompe la pantalla al pintar (pasó al abrir las facturas emitidas)
+      'no-use-before-define': ['error', { functions: false, classes: false, variables: false }],
       // Regla nueva de React 19: nada de setState síncrono dentro de un efecto. v0.88.0: 0 avisos (leer y enseñar por
       // separado, estado derivado al pintar); «npm run lint» falla con cualquier aviso (--max-warnings 0)
       'react-hooks/set-state-in-effect': 'warn',

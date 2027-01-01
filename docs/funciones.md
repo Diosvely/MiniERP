@@ -78,6 +78,9 @@ La lista completa de funciones, por áreas. Antes estaba en el README. Volver al
 - **Registro de facturas** recibidas y emitidas, normales y **rectificativas**, con asiento automático, vista
   previa y libro registro. La **regla del lado** aplica a devoluciones (608/708), rappels (609/709) y pronto pago
   (606/706).
+- **Fecha de la operación** en las emitidas (v1.21.3): la venta y su impuesto van al día de la entrega o del cobro del
+  anticipo, y el número sigue la fecha de la factura. Avisa si la factura es tardía, si ese trimestre ya está liquidado o
+  si la venta ya estaba en la 4309.
 - **Casos especiales:**
   - retenciones IRPF (modelos 111 / 115 / 190);
   - operaciones exentas, exportaciones e intracomunitarias;

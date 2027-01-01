@@ -5,7 +5,7 @@ import { useI18n } from '../i18n'
 import { useNotice } from '../notice'
 import { workDate } from '../workDate'
 import DateField from './DateField'
-import { accountName, money, taxLabel } from '../format'
+import { accountName, money, shortDate, taxLabel } from '../format'
 import Link from './Link'
 import { companyPath } from '../router'
 import ErrorBox from './ErrorBox'
@@ -27,6 +27,7 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
     currency_code: 'EUR', fx_rate: '',   // v0.91.0 · moneda extranjera (ADR 0102)
     retention_pct: '', retention_due_date: '', contract_id: '',   // v0.95.0 · retención de garantía (ADR 0106)
     related_party: false, relation: 'shareholder_company', fair_value: '',   // v0.98.0 · parte vinculada (ADR 0109)
+    operation_date: '',   // v1.21.3 · cuándo se entregó o se cobró el anticipo (ADR 0134); vacía = la de la factura
   })
   const [header, setHeader] = useState(emptyHeader())
   const [lines, setLines] = useState([emptyLine()])
@@ -39,6 +40,7 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
   const [outlays, setOutlays] = useState([])       // v0.96.0: suplidos pagados por clientes y aún sin pedir (ADR 0107)
   const [outlay, setOutlay] = useState('')
   const [relatedParties, setRelatedParties] = useState([])   // v0.98.0: quién está marcado como parte vinculada
+  const [proposal, setProposal] = useState('')   // v1.8.0: el impuesto propuesto a quien es de fuera (va aquí: se vacía al cambiar de tipo de factura)
   const [preview, setPreview] = useState(null)
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
@@ -94,7 +96,6 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
       .then(({ data }) => setAdvances(data ?? []))
   }, [header.partner_id, company.id, invoiceType])
   // v1.8.0 · el impuesto que se propone al comprar a alguien de fuera de Canarias (ADR 0119). Solo rellena las líneas sin tipo: se puede cambiar
-  const [proposal, setProposal] = useState('')
   useEffect(() => {
     if (!purchase || !header.partner_id) return undefined
     let alive = true
@@ -150,6 +151,18 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
   const byNo = (no) => allAccounts.find((a) => a.account_no === no.trim())
   const rate = (code) => Number(taxes.find((x) => x.tax_code === code)?.rate_pct ?? 0)
   const credit = header.document_kind === 'credit_memo'
+  // v1.21.3 · una emitida se contabiliza en la fecha de la operación. Las recibidas y las rectificativas siguen con la de registro
+  const withOperation = !purchase && !credit
+  const operationDate = header.operation_date || header.invoice_date
+  const beforeInvoice = withOperation && operationDate < header.invoice_date
+  const [dateNotices, setDateNotices] = useState(null)
+  useEffect(() => {
+    if (!beforeInvoice) return undefined
+    let alive = true
+    supabase.rpc('invoice_date_notices', { p_company: company.id, p_invoice_date: header.invoice_date, p_operation_date: operationDate })
+      .then(({ data }) => { if (alive) setDateNotices(data ?? null) })
+    return () => { alive = false }
+  }, [beforeInvoice, company.id, header.invoice_date, operationDate])
   const reduces = (l) => credit || Boolean(l.advance_invoice_id) || REDUCING.includes(byNo(l.account_no)?.template_account)
 
   // v0.91.0 · en divisa, los importes se escriben en la divisa y el ERP los pasa a euros (importe / tipo)
@@ -204,7 +217,8 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
       retention_pct: retentionPct || null,
       retention_due_date: retentionPct ? header.retention_due_date || null : null,
       contract_id: (purchase && header.contract_id) || null,
-      posting_date: header.posting_date || header.invoice_date,
+      posting_date: withOperation ? operationDate : header.posting_date || header.invoice_date,
+      operation_date: withOperation ? operationDate : null,
       lines: [...usedLines.map((l) => ({ ...l, amount: cents(l.amount) / 100 })), ...(outlayCents > 0 ? [{ outlay: true, amount: outlayCents / 100, description: 'Suplidos' }] : [])],
       currency_code: header.currency_code,
       fx_rate: foreign ? fxRate : 1,
@@ -312,14 +326,23 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
           </label>
         )}
         <label>{t('invoiceDate')}
-          <DateField value={header.invoice_date} company={company} id="factura-fecha"
+          <DateField value={header.invoice_date} company={company} id="factura-fecha" monthHint={!withOperation}
                      onChange={(d) => { setHeader((h) => ({ ...h, invoice_date: d })); setPreview(null) }} />
         </label>
-        <label>{t('registrationDate')}
-          <DateField value={header.posting_date || header.invoice_date} company={company} id="factura-registro"
-                     onChange={(d) => { setHeader((h) => ({ ...h, posting_date: d })); setPreview(null) }} />
-        </label>
+        {withOperation ? (
+          <label>{t(header.is_advance ? 'opd.collected' : 'opd.date')}
+            <DateField value={operationDate} company={company} id="factura-operacion"
+                       onChange={(d) => { setHeader((h) => ({ ...h, operation_date: d })); setPreview(null) }} />
+          </label>
+        ) : (
+          <label>{t('registrationDate')}
+            <DateField value={header.posting_date || header.invoice_date} company={company} id="factura-registro"
+                       onChange={(d) => { setHeader((h) => ({ ...h, posting_date: d })); setPreview(null) }} />
+          </label>
+        )}
       </div>
+      {withOperation && <p className="ayuda">{t(header.is_advance ? 'opd.helpAdvance' : 'opd.help')}</p>}
+      {beforeInvoice && <OperationNotices date={operationDate} advance={header.is_advance} notices={dateNotices} tax={company.tax_territory === 'canary_islands' ? 'IGIC' : 'IVA'} t={t} language={language} />}
       <div className="rejilla-cabecera divisa-factura">
         <label>{t('fx.currency')}
           <select value={header.currency_code} onChange={(e) => { setHeader({ ...header, currency_code: e.target.value, fx_rate: '' }); setPreview(null) }}>
@@ -495,5 +518,18 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
         </p>
       )}
     </section>
+  )
+}
+
+// v1.21.3 · qué pasa cuando la operación es anterior a la factura: el trimestre, el plazo, la liquidación y lo que ya está en la 4309
+function OperationNotices({ date, advance, notices, tax, t, language }) {
+  const { late, settled, unbilled } = notices ?? {}
+  return (
+    <ul className="avisos-operacion" role="status">
+      <li>{t('opd.posted').replace('{d}', shortDate(date)).replace('{t}', tax).replace('{q}', Math.ceil(Number(date.slice(5, 7)) / 3)).replace('{y}', date.slice(0, 4))}</li>
+      {late && <li className="alerta">{t('opd.late').replace('{d}', shortDate(late.deadline))}</li>}
+      {settled && <li className="alerta">{t('opd.settled').replace('{q}', settled.quarter).replace('{y}', settled.year).replace('{t}', settled.tax_type)}</li>}
+      {!advance && unbilled?.map((u) => <li key={u.account_no} className="alerta">{t('opd.unbilled').replace('{a}', `${u.account_no} ${u.name}`).replace('{x}', money(u.balance, language))}</li>)}
+    </ul>
   )
 }

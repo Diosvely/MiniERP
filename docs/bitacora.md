@@ -2414,6 +2414,15 @@ portada; el glosario, el README y once ADR.
   y si van dos seguidos, uno hacia cada lado. La regla está en `flowLabels` (nomina.js), con su prueba.
 - **Lo aprendido:** un umbral en % no basta en el móvil: 9 % de una barra de 340 px son 30 px, menos que «574,41».
 
+## 2027-01-01 · v1.21.3 · La fecha de la operación en las facturas
+- **Por qué:** al contrastar la segunda auditoría salió que el ERP llevaba el impuesto al trimestre de la factura, y la ley
+  lo lleva al de la entrega o el cobro del anticipo.
+- **Qué se hizo:** la migración 0158 con la fecha de la operación, los avisos, la fase 140 y el campo en la factura emitida.
+- **Lo aprendido:** todo lo fiscal ya miraba la fecha contable. Bastaba con contabilizar en el día correcto, sin tocar
+  la liquidación. Lo delicado era el número: sigue la fecha de la factura, aunque el asiento sea del año anterior.
+- **Encontrado al hacer las capturas:** el formulario de facturas emitidas se rompía al abrirlo desde la v1.8.0. Las pruebas no
+  pintan esa pantalla. Ahora `npm run lint` rechaza usar un estado antes de declararlo.
+
 ## 2027-01-01 · v1.21.2 · Las fichas del PGC
 - **Por qué:** la segunda auditoría externa revisó las fichas que lee Lopi. Diosvely decidió corregir primero las bases y
   repetir el examen de Lopi desde cero cuando acaben las auditorías.

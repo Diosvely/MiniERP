@@ -2,6 +2,22 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [1.21.3] - 2027-01-01
+### Añadido
+- **Fecha de la operación en las facturas emitidas** (ADR 0134). La venta y su IVA o IGIC se contabilizan el día en que se entregó el bien o terminó el servicio, no el de la factura. En los anticipos es la «Fecha del cobro».
+- **Avisos** cuando la operación es anterior a la factura: factura tardía, trimestre ya liquidado y venta que ya está en la 4309.
+
+### Corregido
+- **Un servicio de un trimestre facturado en el siguiente ya va al suyo.** Del 30 de junio facturado el 3 de julio, los 70 € de IGIC son del segundo trimestre; antes salían en el tercero.
+- Una venta de diciembre facturada en enero lleva número del año nuevo, y su ingreso y su impuesto son del anterior.
+- Las fichas 477 y 4309 dejan de avisar de ese límite.
+- **El formulario de facturas emitidas vuelve a abrirse.** Desde la v1.8.0 se rompía al pulsar «Facturas emitidas»: usaba un dato antes de declararlo. Una regla nueva de `npm run lint` lo impide en toda la web.
+
+### Sin cambios
+- Las facturas ya registradas, las recibidas, las rectificativas y las que crean los casos.
+
+**Migración 0158**: ejecutar en Supabase antes de fusionar y pasar el diagnóstico.
+
 ## [1.21.2] - 2027-01-01
 ### Corregido
 - **Las fichas del plan contable dicen lo que dice la norma** (ADR 0133): 29 textos corregidos. Los más importantes: el IGIC nace con la entrega o el servicio, no con la factura; la 400 también es para los servicios de la producción, y la 4751 no va «siempre al Haber».

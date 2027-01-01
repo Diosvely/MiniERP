@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.forecast_accuracy_calc · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0126_forecast_accuracy   →   la vigente es la de 0126_forecast_accuracy
+-- Definida en: 0126_forecast_accuracy 0158_operation_date   →   la vigente es la de 0158_operation_date
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.forecast_accuracy_calc(p_run uuid)
@@ -36,13 +36,13 @@ begin
            coalesce((select round(sum(l.amount), 4) from erp.cost_variable_lines(r.company_id, r.year) l where l.product_id = p.id), 0) as vc
     from erp.cost_products p where p.company_id = r.company_id),
   inv as (
-    select il.product_id, i.invoice_date <= v_cut as before,
+    select il.product_id, coalesce(i.operation_date, i.invoice_date) <= v_cut as before,
            sum(il.sign * coalesce(il.quantity, 0) * case when i.document_kind = 'credit_memo' then -1 else 1 end) as boxes,
            sum(il.sign * il.amount * case when i.document_kind = 'credit_memo' then -1 else 1 end) as amount
     from erp.invoice_lines il join erp.invoices i on i.id = il.invoice_id
     where il.company_id = r.company_id and il.product_id is not null and i.invoice_type = 'sale'
-      and i.invoice_date between v_start and v_end
-    group by il.product_id, i.invoice_date <= v_cut),
+      and coalesce(i.operation_date, i.invoice_date) between v_start and v_end
+    group by il.product_id, coalesce(i.operation_date, i.invoice_date) <= v_cut),
   ord as (
     select o.product_id, sum(o.boxes) as boxes, sum(round(o.boxes * o.price, 2)) as amount
     from erp.customer_orders o

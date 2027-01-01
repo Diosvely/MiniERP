@@ -1,6 +1,6 @@
 # Funciones del esquema erp (versión vigente)
 
-Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0157`.
+Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0158`.
 No se edita a mano: el código fuente son las migraciones. Esto es para **estudiar** cada función en su forma
 actual sin rastrear sus redefiniciones.
 
@@ -9,7 +9,7 @@ actual sin rastrear sus redefiniciones.
 - **Tipo:** *invoker* (se ejecuta con los permisos de quien llama: manda la RLS), *security definer* (con los del
   dueño: comprueba ella misma los permisos) o *trigger*.
 
-977 funciones.
+979 funciones.
 
 | Función | Versiones | Vigente en | Tipo |
 |---|---|---|---|
@@ -442,11 +442,11 @@ actual sin rastrear sus redefiniciones.
 | [`flash_settings_of`](flash_settings_of.sql) | 1 | 0138_daily_flash | security definer |
 | [`flash_status`](flash_status.sql) | 1 | 0138_daily_flash | security definer |
 | [`flash_variance`](flash_variance.sql) | 1 | 0138_daily_flash | invoker |
-| [`forecast_accuracy_calc`](forecast_accuracy_calc.sql) | 1 | 0126_forecast_accuracy | security definer |
+| [`forecast_accuracy_calc`](forecast_accuracy_calc.sql) | 2 | 0158_operation_date | security definer |
 | [`forecast_case_salsas`](forecast_case_salsas.sql) | 3 | 0128_financial_assets | security definer |
 | [`forecast_close_case_salsas`](forecast_close_case_salsas.sql) | 1 | 0126_forecast_accuracy | security definer |
 | [`forecast_depreciation`](forecast_depreciation.sql) | 1 | 0125_management_forecast | security definer |
-| [`forecast_month`](forecast_month.sql) | 1 | 0125_management_forecast | security definer |
+| [`forecast_month`](forecast_month.sql) | 2 | 0158_operation_date | security definer |
 | [`forecast_month_state`](forecast_month_state.sql) | 1 | 0126_forecast_accuracy | security definer |
 | [`forecast_scenario_apply`](forecast_scenario_apply.sql) | 1 | 0126_forecast_accuracy | invoker |
 | [`forecast_scenario_params`](forecast_scenario_params.sql) | 1 | 0126_forecast_accuracy | invoker |
@@ -454,7 +454,7 @@ actual sin rastrear sus redefiniciones.
 | [`forecast_snapshots`](forecast_snapshots.sql) | 2 | 0126_forecast_accuracy | security definer |
 | [`forecast_split`](forecast_split.sql) | 1 | 0104_treasury_forecast | security definer |
 | [`forecast_to_operations`](forecast_to_operations.sql) | 1 | 0143_hotel_bookings_daily_close | security definer |
-| [`forecast_zoom`](forecast_zoom.sql) | 1 | 0125_management_forecast | security definer |
+| [`forecast_zoom`](forecast_zoom.sql) | 2 | 0158_operation_date | security definer |
 | [`form_347`](form_347.sql) | 3 | 0133_online_store_case | invoker |
 | [`form_349`](form_349.sql) | 1 | 0052_forms_347_349 | invoker |
 | [`form_349_period`](form_349_period.sql) | 1 | 0052_forms_347_349 | invoker |
@@ -545,6 +545,7 @@ actual sin rastrear sus redefiniciones.
 | [`inventory_method_change`](inventory_method_change.sql) | 1 | 0137_errors_estimates_related | security definer |
 | [`inventory_method_preview`](inventory_method_preview.sql) | 1 | 0137_errors_estimates_related | security definer |
 | [`inventory_preview`](inventory_preview.sql) | 1 | 0047_inventory_closing | invoker |
+| [`invoice_date_notices`](invoice_date_notices.sql) | 1 | 0158_operation_date | invoker |
 | [`invoice_entry_lines`](invoice_entry_lines.sql) | 13 | 0137_errors_estimates_related | invoker |
 | [`invoice_fx_history`](invoice_fx_history.sql) | 1 | 0130_foreign_currency | invoker |
 | [`invoice_is_advance`](invoice_is_advance.sql) | 1 | 0103_treasury_accounts_transfers_advances | invoker |
@@ -590,7 +591,7 @@ actual sin rastrear sus redefiniciones.
 | [`loan_status`](loan_status.sql) | 2 | 0129_fixed_assets_leasing | security definer |
 | [`loan_year_end`](loan_year_end.sql) | 1 | 0062_loans | security definer |
 | [`loan_year_end_preview`](loan_year_end_preview.sql) | 1 | 0062_loans | security definer |
-| [`management_close`](management_close.sql) | 1 | 0126_forecast_accuracy | security definer |
+| [`management_close`](management_close.sql) | 2 | 0158_operation_date | security definer |
 | [`match_lines`](match_lines.sql) | 1 | 0105_bank_reconciliation | security definer |
 | [`measure_forecast`](measure_forecast.sql) | 1 | 0126_forecast_accuracy | security definer |
 | [`memory_data`](memory_data.sql) | 3 | 0146_seasonal_payroll | security definer |
@@ -618,6 +619,7 @@ actual sin rastrear sus redefiniciones.
 | [`open_year_of`](open_year_of.sql) | 1 | 0132_hotel_case | security definer |
 | [`opening_only`](opening_only.sql) | 1 | 0108_opening_balance | invoker |
 | [`operation_for_lines`](operation_for_lines.sql) | 1 | 0054_operations_exercises | invoker |
+| [`operation_invoice_payload`](operation_invoice_payload.sql) | 1 | 0158_operation_date | invoker |
 | [`order_activity_months`](order_activity_months.sql) | 1 | 0121_job_order_costing | security definer |
 | [`order_case_tabaiba`](order_case_tabaiba.sql) | 2 | 0122_activity_based_costing | security definer |
 | [`order_check_move`](order_check_move.sql) | 1 | 0121_job_order_costing | security definer |
@@ -662,7 +664,7 @@ actual sin rastrear sus redefiniciones.
 | [`post_goods_count`](post_goods_count.sql) | 1 | 0131_retail_case | security definer |
 | [`post_internal_consumption`](post_internal_consumption.sql) | 1 | 0132_hotel_case | security definer |
 | [`post_inventory`](post_inventory.sql) | 2 | 0121_job_order_costing | security definer |
-| [`post_invoice`](post_invoice.sql) | 12 | 0137_errors_estimates_related | invoker |
+| [`post_invoice`](post_invoice.sql) | 13 | 0158_operation_date | invoker |
 | [`post_order_hours`](post_order_hours.sql) | 1 | 0121_job_order_costing | security definer |
 | [`post_outlay`](post_outlay.sql) | 1 | 0135_advisory_case | security definer |
 | [`post_payment`](post_payment.sql) | 4 | 0141_shorter_case_loads | security definer |
@@ -674,7 +676,7 @@ actual sin rastrear sus redefiniciones.
 | [`post_termination`](post_termination.sql) | 2 | 0119_labour_variance | security definer |
 | [`pre_tax_result`](pre_tax_result.sql) | 1 | 0057_corporate_tax | invoker |
 | [`prepaid_compare`](prepaid_compare.sql) | 1 | 0144_hotel_allotments_virtual_card | invoker |
-| [`preview_invoice`](preview_invoice.sql) | 3 | 0137_errors_estimates_related | invoker |
+| [`preview_invoice`](preview_invoice.sql) | 4 | 0158_operation_date | invoker |
 | [`prior_adjust_core`](prior_adjust_core.sql) | 1 | 0137_errors_estimates_related | security definer |
 | [`prior_adjust_json`](prior_adjust_json.sql) | 1 | 0137_errors_estimates_related | security definer |
 | [`prior_period_adjustment`](prior_period_adjustment.sql) | 1 | 0137_errors_estimates_related | security definer |

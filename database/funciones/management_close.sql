@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.management_close · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0126_forecast_accuracy   →   la vigente es la de 0126_forecast_accuracy
+-- Definida en: 0126_forecast_accuracy 0158_operation_date   →   la vigente es la de 0158_operation_date
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.management_close(p_company uuid, p_month date)
@@ -33,7 +33,7 @@ begin
            sum(il.sign * il.amount * case when i.document_kind = 'credit_memo' then -1 else 1 end) as amount
     from erp.invoice_lines il join erp.invoices i on i.id = il.invoice_id
     where il.company_id = p_company and il.product_id is not null and i.invoice_type = 'sale'
-      and i.invoice_date between v_start and v_end
+      and coalesce(i.operation_date, i.invoice_date) between v_start and v_end
     group by il.product_id)
   select jsonb_agg(jsonb_build_object('product', prod.code, 'name', prod.name, 'name_en', prod.name_en, 'boxes', inv.boxes,
            'sales', inv.amount, 'variable_cost', prod.vc, 'variable', round(inv.boxes * prod.vc, 2)) order by prod.sort, prod.code)

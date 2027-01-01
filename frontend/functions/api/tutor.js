@@ -11,6 +11,7 @@
 // =====================================================================
 
 import { API_HEADERS, isUuid, json, logError, readBody } from '../_shared/http.js'
+import { isQuotaError } from '../_shared/providers/workersAi.js'
 export { API_HEADERS, isUuid, readBody }
 
 // Para razonar asientos hace falta un modelo más potente que para comentar ratios: gpt-oss-120b (OpenAI, open source).
@@ -249,12 +250,12 @@ export async function onRequestPost({ request, env }) {
       if (!responseText(out).trim() && model !== FALLBACK_MODEL) { model = FALLBACK_MODEL; out = await runModel(env, model, messages) }
     } catch (e) {
       let failure = e
-      const quota = /limit|quota|neuron|429/i.test(String(e?.message ?? e))
+      const quota = isQuotaError(e)
       if (!quota && model !== FALLBACK_MODEL) {
         try { model = FALLBACK_MODEL; out = await runModel(env, model, messages) } catch (e2) { failure = e2 }
       }
       if (!out) {
-        const q = /limit|quota|neuron|429/i.test(String(failure?.message ?? failure))
+        const q = isQuotaError(failure)
         logError(`modelo ${model}`, failure?.message ?? failure)
         await giveBack()
         return json({ error: q ? 'ai_quota' : 'ai_failed' }, q ? 429 : 502)

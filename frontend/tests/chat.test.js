@@ -5,7 +5,7 @@ import { TOOLS, findTool, pickYear, readArgs } from '../functions/_shared/chatTo
 import { isScreen, openScreen, SCREEN_NAMES } from '../functions/_shared/chatScreens.js'
 import { MODELS } from '../functions/_shared/chatModels.js'
 import { figures, isTax, lineBrake, numbersIn, unknownFigures } from '../functions/_shared/taxBrake.js'
-import { runTurn } from '../functions/_shared/providers/workersAi.js'
+import { isBusyError, isQuotaError, runTurn } from '../functions/_shared/providers/workersAi.js'
 
 const UUID = '11111111-2222-4333-8444-555555555555'
 const SECRET = '¿cuánto tengo en el banco de Güímar?'
@@ -145,6 +145,14 @@ describe('/api/chat · la conversación', () => {
     const env = model(new Error('you have used up your daily free allocation of 10,000 neurons'))
     expect((await read(await onRequest({ request: post(question()), env }))).at(-1).data).toEqual({ code: 'ai_quota' })
     expect([env.AI.run.mock.calls.length, count('ai_refund')]).toEqual([1, 1])
+  })
+  it('el modelo saturado no es la cuota del día: se insiste una vez y se dice con su número (v1.20.1)', async () => {
+    supabase()
+    const busy = () => new Error('3040: Capacity temporarily exceeded, please try again. (429)')
+    const env = model(busy(), busy())
+    expect((await read(await onRequest({ request: post(question()), env }))).at(-1).data).toEqual({ code: 'ai_busy', number: 3040 })
+    expect([env.AI.run.mock.calls.length, count('ai_refund')]).toEqual([2, 1])
+    expect(['3036: you have used up your daily free allocation', '4006: 429', '429 Too Many Requests', 'Worker exceeded CPU time limit'].map((m) => [isQuotaError(m), isBusyError(m)])).toEqual([[true, false], [true, false], [false, true], [false, false]])
   })
   it('una respuesta vacía es un fallo', async () => {
     supabase()
@@ -307,7 +315,7 @@ describe('el modelo de Lopi (v1.19.0, ADR 0129)', () => {
   it('un modelo retirado: se dice, se devuelve la consulta y no se insiste', async () => {
     supabase()
     const env = model(new Error('5028: This model has been deprecated'))
-    expect(await read(await onRequest({ request: post(question({ model: 'glm' })), env }))).toEqual([{ event: 'error', data: { code: 'ai_model_gone' } }])
+    expect(await read(await onRequest({ request: post(question({ model: 'glm' })), env }))).toEqual([{ event: 'error', data: { code: 'ai_model_gone', number: 5028 } }])
     expect([env.AI.run.mock.calls.length, count('ai_refund')]).toEqual([1, 1])
   })
 })

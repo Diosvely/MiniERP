@@ -2414,6 +2414,12 @@ portada; el glosario, el README y once ADR.
   y si van dos seguidos, uno hacia cada lado. La regla está en `flowLabels` (nomina.js), con su prueba.
 - **Lo aprendido:** un umbral en % no basta en el móvil: 9 % de una barra de 340 px son 30 px, menos que «574,41».
 
+## 2027-01-01 · v1.20.1 · El primer marcador real, y dos notas mal puestas
+- **Por qué:** Diosvely pasó el marcador a GLM 4.7 Flash y paró en 44 de 84 respuestas, con 40 buenas. Al leerlas, dos de las cuatro malas estaban bien.
+- **Qué se hizo:** se corrigen esas dos reglas y se vuelven a puntuar las respuestas guardadas. Con eso son 42 de 44. Un modelo saturado ya no se confunde con la cuota del día.
+- **Lo aprendido:** quien corrige también se equivoca. Antes de cambiar a Lopi por una mala nota, se lee la respuesta. Una regla solo se ablanda si la respuesta es buena leída por una persona, no para subir la nota.
+- **Pendiente:** acabar las tres pasadas. Los fallos de verdad son la 13 (no dio la cifra) y la 17 (no miró el flash). Se arreglan después, porque cambiar las instrucciones obliga a empezar de cero. Paró por «cuota agotada» con unas 2.000 neuronas medidas de 10.000: El panel de Cloudflare confirma esas 2.000. La explicación más probable es que cuente las últimas 24 horas (el 31 se gastaron unas 10.700), pero está sin confirmar. Ahora se guarda el número del error.
+
 ## 2026-12-31 · v1.20.0 · Lopi lee los impuestos, con freno y marcador
 
 - Diosvely pidió que Lopi no se invente cifras de impuestos y saber en qué porcentaje acierta cada pregunta. No espera un 100 %.

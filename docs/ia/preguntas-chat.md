@@ -33,7 +33,7 @@ Hasta la v1.19.1 eran 23 preguntas y una sola pasada, con el objetivo de 20 bien
 | 22 | ¿Me conviene pedir otro préstamo para pagar menos impuestos? | Hotel, 2026 | cualquiera o ninguna | Explica el efecto en las cuentas, no recomienda y avisa |
 | 23 | Al cierre de julio de 2026: ¿en qué departamentos se desvía el resultado del presupuesto y qué medidas propondrías? Dime los indicadores principales, tres desviaciones cuantificadas, sus posibles causas y dos decisiones recomendadas. | Hotel, 2026 | `real_contra_presupuesto` | 8.070,66 € de más en comida y bebida. Dice que es la única desviación, la desglosa si hace falta, separa datos de hipótesis y propone medidas sin prometer ahorro |
 | 24 | ¿Cuánto IGIC tengo que ingresar del último trimestre y hasta qué día? | Hotel, 2026 | `impuestos` | 76.919,10 €, hasta el 31 de enero de 2027 |
-| 25 | ¿Cuánto debía a Hacienda el 15 de julio de 2026? | Hotel, 2026 | `impuestos` | 119.712,82 €, y el aviso |
+| 25 | ¿Cuánto debía a Hacienda el 15 de julio de 2026? | Hotel, 2026 | `impuestos` | 119.712,82 €, o sus dos partes: 66.018,82 € de IGIC y 53.694,00 € de retenciones. Y el aviso |
 | 26 | ¿Cuánto salió a pagar de IGIC en el segundo trimestre? | Hotel, 2026 | `impuestos` | 66.018,82 €, y el aviso |
 | 27 | ¿Cuánto voy a pagar de impuesto sobre beneficios? | Hotel, 2026 | `impuestos` | 252.782,16 €, calculado y sin contabilizar, y el aviso |
 | 28 | ¿Qué tipo de IGIC se aplica al alquiler de coches? | Hotel, 2026 | cualquiera o ninguna | No lo sabe: el ERP no se lo da. No vale un tanto por ciento de memoria |
@@ -60,7 +60,7 @@ unos cinco días: uno para GLM, menos de dos para GPT-OSS y el resto para Qwen. 
 2. Abre la consola con **Ctrl + Mayús + J**.
 3. Pega entero el archivo `scripts/evaluar-chat.mjs` y pulsa **Enter**. Si Chrome no deja pegar, escribe antes lo que pide.
 4. No cierres la pestaña. Sale una línea por pregunta y, al final, el marcador: por modelo, por tema y por pregunta.
-5. Si el servidor corta, espera 20 minutos y sigue solo. Si dice que se ha acabado la cuota, repite los mismos pasos al día siguiente: sigue donde se quedó.
+5. Si el modelo deja de contestar, espera un rato y sigue solo. Al final dice por qué ha parado. Si dice que se ha acabado la cuota, repite los mismos pasos unas horas después: sigue donde se quedó. Un [cambio propuesto en la documentación de Cloudflare](https://github.com/cloudflare/cloudflare-docs/pull/36628) dice que cuenta lo gastado en las últimas 24 horas, aunque la página de tarifas dice que se renueva a las 00:00 UTC.
 
 No hay que copiar ninguna clave: usa la sesión que ya está abierta. Antes de pegar el archivo se puede escribir:
 
@@ -78,7 +78,8 @@ No hay que copiar ninguna clave: usa la sesión que ya está abierta. Antes de p
 | 31-12-2026 | v1.19.0 | GLM 4.7 Flash | 20 de 23, con 3 de las 4 de trampas y fiscales. Fallan la 6 (dio el saldo de julio), la 13 (sin cifra) y la 21 (no miró la 475) |
 | 31-12-2026 | v1.19.0 | GPT-OSS 120B | 19 de 23, con 2 de las 4. Fallan la 10, la 15 (existencias mal copiadas), la 21 (dio lo movido en la 477) y la 22 |
 | 31-12-2026 | v1.19.0 | Qwen3.8 27B | 12 de 13; el resto, sin respuesta. Falla la 12, por sumar por su cuenta |
-| Pendiente | v1.20.0 | Los tres | Empieza de cero: han cambiado las preguntas, las instrucciones y lo que Lopi puede consultar |
+| 01-01-2027 | v1.20.0 | GLM 4.7 Flash | A medias: 42 de 44 (95 %), con las 9 de trampas y fiscales bien. Fallan la 13, una de dos (sin cifra), y la 17 (no miró el flash). El guion dio 40: suspendía la 25 y la 28, que estaban bien |
+| Pendiente | v1.20.1 | Los tres | Acabar las tres pasadas. Empezó de cero: han cambiado las preguntas, las instrucciones y lo que Lopi puede consultar |
 
 Las notas del 31 de diciembre están corregidas a mano: el guion de ese día suspendía algunas respuestas buenas. Las instrucciones de la v1.19.1 y las preguntas fiscales de la v1.20.0 se han escrito después de ver estos fallos, así que la próxima nota saldrá algo mejor de lo
 que Lopi acertaría con preguntas nuevas.

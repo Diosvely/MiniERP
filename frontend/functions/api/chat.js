@@ -18,9 +18,10 @@ import { DEFAULT_MODEL, findModel } from '../_shared/chatModels.js'
 import { isScreen, openScreen } from '../_shared/chatScreens.js'
 import { TOOLS, findTool, pickYear, readArgs, toolLabel } from '../_shared/chatTools.js'
 import { isTax, lineBrake, numbersIn, unknownFigures } from '../_shared/taxBrake.js'
-import { isGoneError, isQuotaError, runTurn } from '../_shared/providers/workersAi.js'
+import { errorNumber, isBusyError, isGoneError, isQuotaError, runTurn } from '../_shared/providers/workersAi.js'
 
 export const MAX_ROUNDS = 4
+const BUSY_WAIT = 1500           // si el modelo está saturado, un respiro antes de insistir
 const MAX_BODY = 48 * 1024
 const MAX_MESSAGES = 20
 const MAX_CONTENT = 2000
@@ -247,6 +248,7 @@ async function converse({ env, auth, ask, context, send, signal, log }) {
     let out
     try { out = await turn() } catch (e) {
       if (retried || signal.aborted || (!hold && answer.started()) || isQuotaError(e) || isGoneError(e)) throw e
+      if (isBusyError(e)) await new Promise((r) => setTimeout(r, BUSY_WAIT))
       retried = true                                          // un tropiezo antes de empezar a escribir: se intenta una vez más
       out = await turn()
     }
@@ -328,13 +330,14 @@ export async function onRequest({ request, env }) {
         send('done', { used: quota.body?.used ?? null, limit: quota.body?.limit ?? null, model: ask.model.key, tokens: log.tokens })
       } catch (e) {
         if (!stopper.signal.aborted) {
-          log.error = isQuotaError(e) ? 'ai_quota' : isGoneError(e) ? 'ai_model_gone' : 'ai_failed'
+          log.error = isQuotaError(e) ? 'ai_quota' : isGoneError(e) ? 'ai_model_gone' : isBusyError(e) ? 'ai_busy' : 'ai_failed'
           // el modelo no ha contestado: la consulta se devuelve. Si es el usuario quien para, no
           if (quota.body?.call_id) await rpc(env, auth, 'ai_refund', { p_call: quota.body.call_id }).catch(() => null)
-          send('error', { code: log.error })
+          log.number = errorNumber(e)
+          send('error', { code: log.error, number: log.number })
         }
       }
-      console.log('[api] chat', JSON.stringify({ model: ask.model.key, tokens: log.tokens ?? undefined, tools: log.tools, rounds: log.rounds, brake: log.brake ?? undefined, ms: Date.now() - started, error: log.error ?? undefined, failed: log.failed.length ? log.failed : undefined, stopped: stopper.signal.aborted || undefined }))
+      console.log('[api] chat', JSON.stringify({ model: ask.model.key, tokens: log.tokens ?? undefined, tools: log.tools, rounds: log.rounds, brake: log.brake ?? undefined, ms: Date.now() - started, error: log.error ?? undefined, number: log.number, failed: log.failed.length ? log.failed : undefined, stopped: stopper.signal.aborted || undefined }))
       try { controller.close() } catch { /* ya se había ido */ }
     },
     cancel() { stopper.abort() },

@@ -2970,8 +2970,9 @@ export default {
   aiError: {
     not_signed_in: 'You need to sign in.',
     context_denied: 'You are not allowed to analyse this company with AI.',
+    ai_busy: 'The model has too many requests right now. Wait a minute or choose another one in “Model”.',
     ai_model_gone: 'Cloudflare has retired this model. Choose another one in “Model”.',
-    ai_quota: 'Today\'s free AI allowance is used up. Try again tomorrow (it resets at 00:00 UTC).',
+    ai_quota: 'The daily AI limit of Cloudflare is used up. Try again in a few hours: it may count what was spent in the last 24 hours.',
     ai_failed: 'The AI model did not respond.',
     ai_not_configured: 'The Workers AI "AI" binding is missing in Cloudflare.',
     supabase_not_configured: 'The Supabase variables are missing in Cloudflare.',

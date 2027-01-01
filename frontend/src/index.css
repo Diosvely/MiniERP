@@ -818,6 +818,8 @@ input.propuesto::placeholder { color: var(--primario); opacity: .75; font-style:
 .glosario-termino { padding: 10px 0; border-bottom: 1px solid var(--borde); }
 .glosario-termino dt { font-weight: 600; }
 .glosario-termino dd { margin: 2px 0 0; line-height: 1.45; }
+.glosario-norma { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 6px; }
+.glosario-norma small { color: var(--suave); }
 .oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (max-width: 480px) { .enlace-glosario { font-size: 0; } .enlace-glosario::first-letter { font-size: 1.2rem; } }
 /* --- v0.27.0: colores de estado con versión oscura (contraste ≥ 4,5:1) y foco visible común --- */

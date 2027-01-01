@@ -2,6 +2,20 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [1.21.0] - 2027-01-01
+### Añadido
+- **Cada término del Glosario enseña su norma** (ADR 0131): el botón 📘 Fuentes da el artículo, el enlace oficial y la fecha en que se comprobó. Los que no tienen norma lo dicen. Antes, 44 de los 70 no llegaban a ninguna.
+- **12 términos nuevos:** EBITDA, margen, presupuesto, desviación, punto de equilibrio, escandallo, USALI, ADR y RevPAR, Reserva para inversiones en Canarias, fijo discontinuo, factoring y moneda extranjera. Sus textos están pendientes de validar por Diosvely.
+- **14 comprobaciones del auditor enseñan su fuente.** Las otras 6 dicen que son un control interno.
+- **El Glosario se busca con otras palabras:** «abogado» encuentra la retención, e «impago», el deterioro de clientes.
+- Cuatro fuentes nuevas: Código de Comercio, Ley 4/2012 de Canarias, Ley 19/1994 y Estatuto de los Trabajadores.
+
+### Cambiado
+- En Comprobaciones, una empresa de Canarias solo ve normas del IGIC, y una de la Península o Baleares, solo las del IVA.
+- Cada ley dice cuándo se actualizó su texto oficial. Se han vuelto a comprobar las seis que cambiaron en noviembre de 2026.
+
+**Migración 0155**: ejecutar en Supabase antes de fusionar y pasar el diagnóstico.
+
 ## [1.20.1] - 2027-01-01
 ### Corregido
 - **El marcador suspendía dos respuestas buenas de Lopi:** dar la deuda desglosada por impuesto, con todos sus importes, y decir «no lo puedo saber». Las respuestas ya guardadas se vuelven a puntuar sin repetir la pregunta.

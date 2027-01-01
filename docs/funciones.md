@@ -48,6 +48,7 @@ La lista completa de funciones, por áreas. Antes estaba en el README. Volver al
 - **Pantalla de entrada** con la demo destacada, y acceso y registro accesibles.
 - **Glosario dentro de la app:** un ⓘ junto a cada pantalla y a los términos clave explica el concepto, con su nombre
   en Business Central y SAP. Hay también una página de glosario con buscador.
+  Cada término enseña la norma en la que se apoya, con su artículo y su enlace oficial, o dice que no tiene (v1.21.0, ADR 0131).
 - **Accesible:** sin fallos con axe-core (WCAG 2 A/AA) en modo claro y oscuro, todo se usa con el teclado, el idioma
   de la página sigue al elegido y los colores tienen contraste suficiente.
 

@@ -2414,6 +2414,13 @@ portada; el glosario, el README y once ADR.
   y si van dos seguidos, uno hacia cada lado. La regla está en `flowLabels` (nomina.js), con su prueba.
 - **Lo aprendido:** un umbral en % no basta en el móvil: 9 % de una barra de 340 px son 30 px, menos que «574,41».
 
+## 2027-01-01 · v1.21.0 · Cada concepto, con su norma
+- **Por qué:** Diosvely quiere que Lopi recorra la ontología del ERP. Al mirarla, 44 de 70 conceptos y 20 de 25 comprobaciones no llegaban a ninguna norma. Eligió completar primero los datos y dejar a Lopi como está hasta que acabe su examen.
+- **Qué se hizo:** la tabla `concept_sources` (0155), 12 conceptos nuevos, 4 fuentes, sinónimos y el botón 📘 en el Glosario (ADR 0131).
+- **Lo aprendido:** una fuente comprobada puede caducar en un mes. Seis leyes cambiaron en noviembre de 2026, después de la última comprobación, y el aviso del año no lo habría visto. Ahora se guarda la fecha del texto oficial y una prueba falla si es posterior a la comprobación.
+- **Qué había cambiado en lo que usa el ERP:** el art. 91 de la Ley del IVA (ahora incluye los pisos turísticos en el tipo reducido) y el art. 85 del Reglamento del IRPF, con una rebaja de la retención para sueldos bajos desde el 1 de enero de 2027. Ninguno toca las cifras de 2026.
+- **Pendiente:** los parámetros de IRPF de 2027 (AF-87; sin ellos el ERP no calcula la retención de ese año), que Diosvely valide los 12 textos y la v1.22.0, en la que Lopi leerá todo esto.
+
 ## 2027-01-01 · v1.20.1 · El primer marcador real, y dos notas mal puestas
 - **Por qué:** Diosvely pasó el marcador a GLM 4.7 Flash y paró en 44 de 84 respuestas, con 40 buenas. Al leerlas, dos de las cuatro malas estaban bien.
 - **Qué se hizo:** se corrigen esas dos reglas y se vuelven a puntuar las respuestas guardadas. Con eso son 42 de 44. Un modelo saturado ya no se confunde con la cuota del día.

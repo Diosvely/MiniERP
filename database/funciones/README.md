@@ -1,6 +1,6 @@
 # Funciones del esquema erp (versión vigente)
 
-Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0154`.
+Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0155`.
 No se edita a mano: el código fuente son las migraciones. Esto es para **estudiar** cada función en su forma
 actual sin rastrear sus redefiniciones.
 
@@ -9,7 +9,7 @@ actual sin rastrear sus redefiniciones.
 - **Tipo:** *invoker* (se ejecuta con los permisos de quien llama: manda la RLS), *security definer* (con los del
   dueño: comprueba ella misma los permisos) o *trigger*.
 
-974 funciones.
+975 funciones.
 
 | Función | Versiones | Vigente en | Tipo |
 |---|---|---|---|
@@ -225,6 +225,7 @@ actual sin rastrear sus redefiniciones.
 | [`company_access`](company_access.sql) | 2 | 0085_permissions_ownership | security definer |
 | [`company_fingerprint`](company_fingerprint.sql) | 1 | 0086_synthetic_companies | invoker |
 | [`company_tax_type`](company_tax_type.sql) | 1 | 0082_tax_dashboard | invoker |
+| [`concept_norms`](concept_norms.sql) | 1 | 0155_ontology | invoker |
 | [`concepts_for_account`](concepts_for_account.sql) | 1 | 0038_concepts | invoker |
 | [`construction_case_data`](construction_case_data.sql) | 1 | 0134_construction_case | invoker |
 | [`construction_case_jable`](construction_case_jable.sql) | 2 | 0135_advisory_case | security definer |

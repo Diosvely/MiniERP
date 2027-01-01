@@ -1010,6 +1010,7 @@ td.num { white-space: nowrap; }
 .partidas li { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto 8.5em; gap: 4px 12px; align-items: center; }
 .partidas li.marcada { background: color-mix(in srgb, var(--primario) 7%, transparent); }
 .partidas input[type=checkbox] { width: 18px; height: 18px; margin: 0; }
+.devoluciones .partidas li { grid-template-columns: minmax(0, 1fr) auto auto; }
 .partida-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .partida-info strong { display: flex; flex-direction: row; flex-wrap: wrap; gap: 6px; align-items: center; }
 .partida-info .insignia { flex: none; width: auto; }

@@ -126,7 +126,7 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
     setPreview(null)
   }
   const partnerAdvances = header.partner_id ? advances.filter((a) => !a.partner_id || a.partner_id === header.partner_id) : []
-  const advanceOf = (id) => advances.find((a) => a.invoice_id === id)
+  const advanceOf = (id) => advances.find((a) => a.invoice_id === id) ?? creditState?.advances.find((a) => a.invoice_id === id)
   const set = (field) => (e) => { setHeader({ ...header, [field]: e.target.value }); setPreview(null) }
   // Al elegir el tercero de una factura recibida, su retención por defecto (la ficha manda, como en los ERP)
   const choosePartner = (e) => {
@@ -148,7 +148,9 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
   // v0.62.2 (AF-51): el anticipo de una compra de inmovilizado, a la 239 (material) o la 209 (intangible)
   const advancePrefix = purchase ? '407' : '438'
   const advanceRe = purchase ? /^(407|239|209)/ : /^438/
-  const accounts = allAccounts.filter((a) => (header.is_advance ? advanceRe.test(a.account_no) : a.normal))
+  // v1.21.5 · la rectificativa de un anticipo también va a su cuenta
+  const correctsAdvance = header.document_kind === 'credit_memo' && Boolean(invoices.find((i) => i.id === header.corrected_invoice_id)?.is_advance)
+  const accounts = allAccounts.filter((a) => (header.is_advance || correctsAdvance ? advanceRe.test(a.account_no) : a.normal))
   const byNo = (no) => allAccounts.find((a) => a.account_no === no.trim())
   const rate = (code) => Number(taxes.find((x) => x.tax_code === code)?.rate_pct ?? 0)
   const credit = header.document_kind === 'credit_memo'
@@ -173,7 +175,26 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
     supabase.rpc('uncollected_advances', { p_company: company.id, p_invoices: deducted.split(',') }).then(({ data }) => { if (alive) setUncollected(data ?? []) })
     return () => { alive = false }
   }, [company.id, deducted])
-  const reduces = (l) => credit || Boolean(l.advance_invoice_id) || REDUCING.includes(byNo(l.account_no)?.template_account)
+  // v1.21.5 · rectificativa: cuánto le queda a la factura y qué anticipos descontó, que puede devolver (ADR 0136)
+  const corrected = credit ? header.corrected_invoice_id : ''
+  const [creditState, setCreditState] = useState(null)
+  useEffect(() => {
+    if (!corrected) return undefined
+    let alive = true
+    supabase.rpc('invoice_credit_state', { p_invoice: corrected }).then(({ data }) => { if (alive) setCreditState(data ? { ...data, id: corrected } : null) })
+    return () => { alive = false }
+  }, [corrected, message])
+  const creditNow = corrected && creditState?.id === corrected ? creditState : null
+  // v1.21.5 · compras apuntadas sin factura (4009) a la fecha de registro: con la factura, el gasto saldría dos veces
+  const receivedOn = purchase && !credit && !header.is_advance ? header.posting_date || header.invoice_date : ''
+  const [unreceived, setUnreceived] = useState(null)
+  useEffect(() => {
+    if (!receivedOn) return undefined
+    let alive = true
+    supabase.rpc('unreceived_purchases', { p_company: company.id, p_date: receivedOn }).then(({ data }) => { if (alive) setUnreceived(data ?? null) })
+    return () => { alive = false }
+  }, [receivedOn, company.id])
+  const reduces = (l) => (credit && !l.advance_invoice_id) || (!credit && Boolean(l.advance_invoice_id)) || (!l.advance_invoice_id && REDUCING.includes(byNo(l.account_no)?.template_account))
 
   // v0.91.0 · en divisa, los importes se escriben en la divisa y el ERP los pasa a euros (importe / tipo)
   const foreign = header.currency_code !== 'EUR'
@@ -328,6 +349,16 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
           </label>
         </div>
       )}
+      {creditNow?.advances.length > 0 && (
+        <div className="aviso anticipos">
+          {t('rfd.advances')}
+          {creditNow.advances.map((a) => (
+            <button key={a.invoice_id} type="button" className="enlace" disabled={lines.some((l) => l.advance_invoice_id === a.invoice_id)} onClick={() => deductAdvance(a)}>
+              {' '}{t('rfd.giveBack').replace('{n}', a.invoice_no).replace('{x}', money(a.pending, language))}
+            </button>
+          ))}
+        </div>
+      )}
 
       <div className="rejilla-cabecera">
         {purchase && (
@@ -353,6 +384,9 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
       </div>
       {withOperation && <p className="ayuda">{t(header.is_advance ? 'opd.helpAdvance' : 'opd.help')}</p>}
       {beforeInvoice && <OperationNotices date={operationDate} advance={header.is_advance} notices={dateNotices} tax={company.tax_territory === 'canary_islands' ? 'IGIC' : 'IVA'} t={t} />}
+      {receivedOn && unreceived && (
+        <div className="avisos-operacion" role="note"><p>⚠ {t('rfd.unreceived')}</p><UnbilledSales items={unreceived} steps purchase /></div>
+      )}
       <div className="rejilla-cabecera divisa-factura">
         <label>{t('fx.currency')}
           <select value={header.currency_code} onChange={(e) => { setHeader({ ...header, currency_code: e.target.value, fx_rate: '' }); setPreview(null) }}>
@@ -428,7 +462,7 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
               <span className="nombre-cuenta">
                 {account ? accountName(account, language) : l.account_no.trim() ? t('accountNotFound') : ''}
                 {account && reduces(l) && <strong className="reduce"> · {t('reduces')}</strong>}
-                {l.advance_invoice_id && <em className="linea-anticipo"> · {t('adv.line').replace('{n}', advanceOf(l.advance_invoice_id)?.external_document_no || advanceOf(l.advance_invoice_id)?.invoice_no || '')}</em>}
+                {l.advance_invoice_id && <em className="linea-anticipo"> · {t(credit ? 'rfd.advanceLine' : 'adv.line').replace('{n}', advanceOf(l.advance_invoice_id)?.external_document_no || advanceOf(l.advance_invoice_id)?.invoice_no || '')}</em>}
               </span>
             </div>
             <input placeholder={t('baseAmount')} aria-label={t('baseAmount')} inputMode="decimal" value={l.amount}
@@ -448,9 +482,12 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
       <button type="button" className="secundario" onClick={() => setLines([...lines, { ...emptyLine(), tax_code: proposal }])}>
         + {t('addLine')}
       </button>
-      {uncollected.filter((a) => deducted.includes(a.invoice_id)).map((a) => (
+      {!credit && uncollected.filter((a) => deducted.includes(a.invoice_id)).map((a) => (
         <p key={a.invoice_id} className="aviso" role="status">⚠ {t(purchase ? 'adv.unpaid' : 'adv.uncollected').replace('{n}', a.invoice_no).replace('{x}', money(a.pending, language))}</p>
       ))}
+      {creditNow && !correctsAdvance && -base > cents(creditNow.left) && (
+        <p className="aviso" role="status">⚠ {t('rfd.excess').replace('{x}', money(creditNow.left, language)).replace('{b}', money(-base / 100, language))}</p>
+      )}
       {withOutlay && (
         <div className="suplidos-factura">
           <p>{t('srv.inv.pending').replace('{a}', money(outlayPending, language))}</p>

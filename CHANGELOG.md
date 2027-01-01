@@ -2,6 +2,23 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [1.21.5] - 2027-01-01
+### Corregido
+- **Rectificar un anticipo solo toca lo que queda sin descontar** (ADR 0136). Antes se podía rectificar lo ya gastado y su cuenta quedaba al revés. Pasaba en ventas y en compras.
+- **Dos pagos o cobros a la vez ya no pasan de lo que se debe.** La factura queda reservada y el saldo se vuelve a mirar al guardar, en todas las formas de pagar y cobrar.
+- **La previsión de tesorería no cuenta dos veces** el dinero que devuelve un proveedor.
+
+### Añadido
+- **Dinero que se devuelve**, en Cobros y pagos: el proveedor te devuelve, o devuelves a un cliente, después de una rectificativa. El ERP hace el asiento, o une a la factura uno que ya hiciste a mano.
+- La factura rectificada después de pagarla dice «Falta que te devuelvan» o «Falta devolver», en vez de «Pagada» o «Cobrada».
+- La rectificativa de una factura final puede devolver el anticipo que descontó.
+- Avisos en la factura: compras apuntadas en la 4009, y rectificativa mayor que lo que le queda a su factura.
+
+### Límites
+- Las devoluciones son en euros. El ERP no pregunta la causa de una rectificativa: su impuesto va al periodo en que se registra.
+
+**Migración 0160**: ejecutar en Supabase antes de fusionar y pasar el diagnóstico.
+
 ## [1.21.4] - 2027-01-01
 ### Corregido
 - **Un anticipo ya no se puede descontar dos veces** (ADR 0135), ni en varias líneas de una factura ni en dos facturas a la vez. Pasaba en ventas y en compras.

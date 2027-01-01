@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.partner_statement · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0144_hotel_allotments_virtual_card   →   la vigente es la de 0144_hotel_allotments_virtual_card
+-- Definida en: 0144_hotel_allotments_virtual_card 0160_refunds_and_locks   →   la vigente es la de 0160_refunds_and_locks
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.partner_statement(p_company uuid, p_partner uuid, p_date date DEFAULT NULL::date)
@@ -24,7 +24,7 @@ begin
     where i.company_id = p_company and i.partner_id = p_partner and i.document_kind = 'credit_memo' and i.corrected_invoice_id is not null and i.posting_date <= d
     union all
     -- cada cobro con las facturas que paga: el parcial se reconoce porque su factura sigue abierta
-    select p.payment_date, 3, string_agg(i.invoice_no, ', ' order by i.invoice_no), 'payment', null, null, 0, sum(ap.amount)
+    select p.payment_date, 3, string_agg(i.invoice_no, ', ' order by i.invoice_no), case when sum(ap.amount) < 0 then 'refund' else 'payment' end, null, null, greatest(-sum(ap.amount), 0), greatest(sum(ap.amount), 0)
     from erp.payments p join erp.payment_applications ap on ap.payment_id = p.id join erp.invoices i on i.id = ap.invoice_id
     where p.company_id = p_company and p.partner_id = p_partner and p.payment_date <= d and (ap.unapplied_on is null or ap.unapplied_on > d)
       and (p.cancel_entry_id is null or (select ce.posting_date from erp.journal_entries ce where ce.id = p.cancel_entry_id) > d)

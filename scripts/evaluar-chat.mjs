@@ -171,7 +171,7 @@ async function run() {
     // lo que el ERP le ha dado en esta pregunta también es del ERP, aunque sea de otra fecha
     if (!got.error) got.known = [...facts, ...(await Promise.all(used.filter((x) => x.args).map((x) => call('rpc/chat_tool', { p_company: companies[item.company], p_year: x.year, p_tool: x.name, p_args: x.args }).catch(() => null)))).flatMap(numbers)]
     const mark = grade(item, got)
-    return { n: item.n, tipo: item.kind, bien: mark.ok, frenada: got.braked, herramientas: got.tools.join(', '), motivo: mark.why, segundos: Math.round((Date.now() - started) / 100) / 10, tokens: got.tokens, respuesta: got.answer, dia: new Date().toISOString().slice(0, 10), error: got.error, numero: got.number }
+    return { n: item.n, tipo: item.kind, bien: mark.ok, frenada: got.braked, herramientas: got.tools.join(', '), motivo: mark.why, segundos: Math.round((Date.now() - started) / 100) / 10, tokens: got.tokens, respuesta: got.answer, cuando: Date.now(), error: got.error, numero: got.number }
   }
 
   const done = cfg.load()
@@ -213,7 +213,7 @@ async function run() {
         }
         cuts += ['cortada', 'ai_busy'].includes(r.error)
         out = ['ai_quota', 'ai_user_limit'].includes(r.error)
-        if (out) stop = r.error === 'ai_quota' ? `Cloudflare dice que se ha acabado la cuota de hoy${r.numero ? ` (error ${r.numero})` : ''}. ${spentToday(done)}` : 'has llegado a tu límite de consultas de hoy'
+        if (out) stop = r.error === 'ai_quota' ? `Cloudflare dice que se ha acabado la cuota${r.numero ? ` (error ${r.numero})` : ''}. ${spentToday(done)}` : 'has llegado a tu límite de consultas de hoy'
         if (out || r.error === 'ai_model_gone') break
         if (++failures === 3) {
           if (cuts < 3 || rests === 3) break
@@ -232,7 +232,7 @@ async function run() {
       }
       await wait(2000)
     }
-    if (out) { console.log(`\nParo: ${stop}. Lo hecho está guardado: mañana pega otra vez este archivo y sigue solo.`); break }
+    if (out) { console.log(`\nParo: ${stop}. Lo hecho está guardado: pega otra vez este archivo dentro de unas horas y sigue solo. Cloudflare puede contar lo gastado en las últimas 24 horas.`); break }
     if (failures === 3 && cuts === 3) { stop = 'el modelo deja de contestar'; console.log('\nEl modelo sigue sin contestar. Lo hecho está guardado: pega otra vez este archivo dentro de unas horas.'); break }
     if (failures === 3) stop = `${m.name} ha fallado tres veces seguidas`
     if (failures === 3) console.log(`${m.name} ha fallado tres veces seguidas: se deja para otro día y se pasa al siguiente.`)
@@ -245,9 +245,9 @@ async function run() {
 // Lo gastado según los tokens que da el modelo: no cuenta las respuestas cortadas ni lo que gasten el Tutor y el Analista
 const neurons = (m, x) => (x.tokens[0] * m.neurons[0] + x.tokens[1] * m.neurons[1]) / 1e6
 function spentToday(done) {
-  const today = new Date().toISOString().slice(0, 10)          // la cuota se renueva a las 00:00 UTC
-  const list = MODELS.flatMap((m) => Object.values(done[m.key] ?? {}).flat().filter((x) => x.dia === today && x.tokens).map((x) => neurons(m, x)))
-  return `Medido hoy con este archivo: ${list.length} respuestas y ${Math.round(list.reduce((a, b) => a + b, 0))} neuronas de 10000`
+  const since = Date.now() - 24 * 3600_000                     // la cuota puede ser de las últimas 24 horas, no del día (v1.20.1)
+  const list = MODELS.flatMap((m) => Object.values(done[m.key] ?? {}).flat().filter((x) => x.cuando > since && x.tokens).map((x) => neurons(m, x)))
+  return `Medido con este archivo en las últimas 24 horas, sin contar lo guardado por versiones anteriores: ${list.length} respuestas y ${Math.round(list.reduce((a, b) => a + b, 0))} neuronas de 10000`
 }
 
 // El marcador, en tablas para copiar: por modelo, por tema y por pregunta

@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 - **El marcador suspendía dos respuestas buenas de Lopi:** dar la deuda desglosada por impuesto, con todos sus importes, y decir «no lo puedo saber». Las respuestas ya guardadas se vuelven a puntuar sin repetir la pregunta.
 - **Un modelo saturado se tomaba por la cuota del día.** Cloudflare avisa de las dos cosas de forma parecida. Ahora Lopi insiste una vez y, si sigue igual, dice que esperes un minuto. El Tutor prueba con su otro modelo.
 - La batería ya no lo deja para el día siguiente al primer aviso: espera 10 minutos, prueba otra vez y dice por qué ha parado.
+- El aviso de cuota agotada ya no promete que se renueva a las 00:00 UTC: Cloudflare puede contar las últimas 24 horas.
 
 No hay migración: la base de datos no cambia.
 

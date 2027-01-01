@@ -165,7 +165,7 @@ export async function onRequestPost({ request, env }) {
       temperature: 0.2,
     })
   } catch (e) {
-    // Límite diario gratuito agotado (se reinicia a las 00:00 UTC) u otro fallo del modelo
+    // Límite diario gratuito agotado (puede contar las últimas 24 horas) u otro fallo del modelo
     const quota = isQuotaError(e)
     logError(`modelo ${model}`, e?.message ?? e)
     await refund(env, auth, callId)   // v0.60.6 (H-079): si el modelo falla, la consulta se devuelve

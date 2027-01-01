@@ -60,7 +60,7 @@ unos cinco días: uno para GLM, menos de dos para GPT-OSS y el resto para Qwen. 
 2. Abre la consola con **Ctrl + Mayús + J**.
 3. Pega entero el archivo `scripts/evaluar-chat.mjs` y pulsa **Enter**. Si Chrome no deja pegar, escribe antes lo que pide.
 4. No cierres la pestaña. Sale una línea por pregunta y, al final, el marcador: por modelo, por tema y por pregunta.
-5. Si el modelo deja de contestar, espera un rato y sigue solo. Al final dice por qué ha parado. Si dice que se ha acabado la cuota, repite los mismos pasos al día siguiente: sigue donde se quedó.
+5. Si el modelo deja de contestar, espera un rato y sigue solo. Al final dice por qué ha parado. Si dice que se ha acabado la cuota, repite los mismos pasos unas horas después: sigue donde se quedó. Un [cambio propuesto en la documentación de Cloudflare](https://github.com/cloudflare/cloudflare-docs/pull/36628) dice que cuenta lo gastado en las últimas 24 horas, aunque la página de tarifas dice que se renueva a las 00:00 UTC.
 
 No hay que copiar ninguna clave: usa la sesión que ya está abierta. Antes de pegar el archivo se puede escribir:
 

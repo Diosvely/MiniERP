@@ -118,7 +118,7 @@ describe('la batería en varios días', () => {
       await vi.waitFor(() => expect(window.resultadoChat ?? log.find((x) => x.startsWith('✗ Falta'))).toBeTruthy(), 5000)
       return log.join('\n')
     }
-    expect(await day()).toMatch(/Espero 10 minutos y pruebo otra vez[\s\S]*Paro: Cloudflare dice que se ha acabado la cuota de hoy\. Medido hoy con este archivo: 30 respuestas y 3 neuronas de 10000.*mañana pega otra vez/)
+    expect(await day()).toMatch(/Espero 10 minutos y pruebo otra vez[\s\S]*Paro: Cloudflare dice que se ha acabado la cuota\. Medido con este archivo en las últimas 24 horas.*: 30 respuestas y 3 neuronas de 10000.*pega otra vez este archivo dentro de unas horas/)
     expect(asked).toHaveLength(30)
     expect(asked.slice(28)).toEqual(asked.slice(0, 2))          // la segunda pasada empieza cuando acaba la primera
     left = 1000

@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.save_stay · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0132_hotel_case 0133_online_store_case 0143_hotel_bookings_daily_close 0144_hotel_allotments_virtual_card   →   la vigente es la de 0144_hotel_allotments_virtual_card
+-- Definida en: 0132_hotel_case 0133_online_store_case 0143_hotel_bookings_daily_close 0144_hotel_allotments_virtual_card 0159_advances_numbering   →   la vigente es la de 0159_advances_numbering
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.save_stay(p jsonb)
@@ -55,7 +55,7 @@ begin
   if v_booked > v_dep_date then raise exception 'The booking date cannot be after the deposit'; end if;
   perform pg_advisory_xact_lock(hashtext('stays/' || v_company));
   if v_code is null then
-    select 'E-' || lpad((count(*) + 1)::text, 4, '0') into v_code from erp.stays where company_id = v_company;
+    select 'E-' || erp.seq_no(count(*) + 1, 4) into v_code from erp.stays where company_id = v_company;
   end if;
   if exists (select 1 from erp.stays where company_id = v_company and code = v_code) then raise exception 'Stay % already exists', v_code; end if;
   if v_dep > 0 and v_dep_date is not null then

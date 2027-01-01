@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.equity_start · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0060_equity_operations   →   la vigente es la de 0060_equity_operations
+-- Definida en: 0060_equity_operations 0159_advances_numbering   →   la vigente es la de 0159_advances_numbering
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.equity_start(p_company uuid, p_date date)
@@ -18,7 +18,7 @@ begin
   if not found then raise exception 'No fiscal year for date %: create it first', p_date; end if;
   if v_fy.status = 'closed' then raise exception 'Fiscal year % is closed', v_fy.year; end if;
   perform pg_advisory_xact_lock(hashtext('equity/' || p_company));
-  select 'SOC-' || lpad((count(*) + 1)::text, 4, '0') into v_code from erp.equity_operations where company_id = p_company;
+  select 'SOC-' || erp.seq_no(count(*) + 1, 4) into v_code from erp.equity_operations where company_id = p_company;
   return v_code;
 end $function$
 ;

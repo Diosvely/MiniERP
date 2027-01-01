@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.impair_receivable · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0043_year_end_adjustments   →   la vigente es la de 0043_year_end_adjustments
+-- Definida en: 0043_year_end_adjustments 0159_advances_numbering   →   la vigente es la de 0159_advances_numbering
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.impair_receivable(p jsonb)
@@ -43,7 +43,7 @@ begin
                                            'deductible_from', (v_oi.due_date + interval '6 months')::date);
   end if;
 
-  select 'DET-' || lpad((count(*) + 1)::text, 4, '0') into v_code from erp.receivable_impairments i where i.company_id = v_inv.company_id;
+  select 'DET-' || erp.seq_no(count(*) + 1, 4) into v_code from erp.receivable_impairments i where i.company_id = v_inv.company_id;
   v_entry := erp.adjust_post(v_inv.company_id, v_date,
     'Deterioro ' || v_code || ' · factura ' || v_inv.invoice_no || ' · ' || v_oi.partner_name, v_inv.invoice_no,
     erp.adjust_account(v_inv.company_id, '694', 'Pérdidas por deterioro de créditos por operaciones comerciales'),

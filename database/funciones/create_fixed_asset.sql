@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.create_fixed_asset · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0041_fixed_assets   →   la vigente es la de 0041_fixed_assets
+-- Definida en: 0041_fixed_assets 0159_advances_numbering   →   la vigente es la de 0159_advances_numbering
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.create_fixed_asset(p jsonb)
@@ -58,7 +58,7 @@ begin
     end if;
   end if;
 
-  select 'INM-' || lpad((count(*) + 1)::text, 4, '0') into v_code from erp.fixed_assets where company_id = v_company;
+  select 'INM-' || erp.seq_no(count(*) + 1, 4) into v_code from erp.fixed_assets where company_id = v_company;
   insert into erp.fixed_assets (company_id, code, name, class_code, asset_account_id, depreciation_account_id, expense_account_id,
                                 acquisition_date, start_date, cost, residual_value, useful_life_months, invoice_id)
   values (v_company, v_code, btrim(p->>'name'), p->>'class_code', v_acc.id,

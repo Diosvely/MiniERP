@@ -134,6 +134,8 @@ export default {
   sourcePayment: 'Payment / collection',
   adv: {
     isAdvance: 'It is an advance (paid or collected on account before delivery)',
+    uncollected: 'Advance {n} has €{x} not collected. The tax on an advance arises when it is collected: if you have not collected it, it is not an advance.',
+    unpaid: 'Advance {n} has €{x} not paid. The tax on an advance arises when it is paid: if you have not paid it, it is not an advance.',
     helpSale: 'A customer advance carries its VAT or IGIC and goes to 438 (Customer advances), not to sales. When you issue the final invoice, deduct it there.',
     helpPurchase: 'An advance to a vendor carries its VAT or IGIC and goes to 407 (Advances to vendors) or, if you buy fixed assets, to 239 (PP&E) or 209 (intangibles); not to purchases. When you register the final invoice, deduct it there.',
     createAccount: 'Create subaccount {a} in Accounts',
@@ -2545,6 +2547,14 @@ export default {
   vendorInvoiceNo: 'Vendor invoice no.',
   invoiceDate: 'Invoice date',
   registrationDate: 'Posting date',
+  // v1.21.4 · ventas sin facturar, apunte a apunte (ADR 0135)
+  ubl: {
+    reversed: 'reversed on {d}',
+    stepActive: 'if it is this sale, press “Undo” in Year-end adjustments',
+    stepReversed: 'if it is this sale, press “Undo” twice in Year-end adjustments: first it removes the reversal, then it cancels the entry',
+    other: 'not from an accrual (construction, hotel or hours): do not cancel it',
+    settlement: 'At the end of the quarter there are sales recorded without an invoice (4309), and their tax is not in this draft. If the work was finished, invoice it before settling, with its operation date. If it is still in progress, there is nothing to do.',
+  },
   // v1.21.3 · la fecha de la operación en las facturas emitidas (ADR 0134)
   opd: {
     date: 'Operation date',
@@ -2554,7 +2564,7 @@ export default {
     posted: 'Posted on {d}: its {t} belongs to Q{q} {y}. The number follows the invoice date.',
     late: 'Late invoice: a business customer had to be invoiced by {d} at the latest. You can still post it.',
     settled: '{t} is settled up to Q{q} {y}: if the invoice has tax, the ERP will not post it. Do not change the date to make it fit: cancel that settlement. A real company would have to correct the return it filed.',
-    unbilled: 'Account {a} has €{x} of sales recorded without an invoice at the end of that month. If this sale is one of them, first cancel its accrual in Year-end adjustments. Otherwise the income will be counted twice.',
+    unbilled: 'At the end of that month account 4309 has sales recorded without an invoice. Check whether one of them is this sale (same customer and same work): if you do not cancel its entry, the income will be counted twice.',
     line: 'operation on {d}',
   },
   invoiceDescription: 'Description (optional)',
@@ -5168,6 +5178,7 @@ export default {
     invoiceDate: { title: 'The invoice date is missing', hint: '' },
     postingBeforeInvoice: { title: 'The posting date cannot be earlier than the invoice date', hint: 'An invoice is posted on the day it is received or later.' },
     operationOnlyIssued: { title: 'Only issued invoices have an operation date', hint: 'Received invoices and credit memos are posted on their posting date.' },
+    advanceAfterOperation: { title: 'That collection came after the operation: it is not an advance', hint: 'Invoice {2} was collected on {3} and the operation is dated {4}. The tax had already arisen. Cancel that collection, issue a credit memo for the advance invoice, post this one without deducting it and apply the collection to it.' },
     creditMemoNeedsInvoice: { title: 'The credit memo must say which invoice it corrects', hint: 'Choose the original invoice.' },
     receivedNeedsVendor: { title: 'A received invoice is from a supplier (400) or creditor (410)', hint: 'Choose a partner of that type.' },
     issuedNeedsCustomer: { title: 'An issued invoice is to a customer (430) or debtor (440)', hint: 'Choose a partner of that type.' },

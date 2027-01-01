@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.post_invoice · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0011_invoices 0018_withholding_exempt 0019_reverse_charge_surcharge 0020_pro_rata 0103_treasury_accounts_transfers_advances 0105_bank_reconciliation 0120_stock_kardex 0125_management_forecast 0130_foreign_currency 0134_construction_case 0135_advisory_case 0137_errors_estimates_related 0158_operation_date   →   la vigente es la de 0158_operation_date
+-- Definida en: 0011_invoices 0018_withholding_exempt 0019_reverse_charge_surcharge 0020_pro_rata 0103_treasury_accounts_transfers_advances 0105_bank_reconciliation 0120_stock_kardex 0125_management_forecast 0130_foreign_currency 0134_construction_case 0135_advisory_case 0137_errors_estimates_related 0158_operation_date 0159_advances_numbering   →   la vigente es la de 0159_advances_numbering
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.post_invoice(p jsonb)
@@ -101,6 +101,11 @@ begin
     perform erp.retention_account(v_partner.id, (p->>'retention_long')::boolean);
   end if;
 
+  -- 0159: cada anticipo que se descuenta queda reservado hasta acabar. Dos facturas a la vez no pueden gastar el mismo saldo
+  perform pg_advisory_xact_lock(hashtext('advance/' || q.id)) from (
+    select distinct x->>'advance_invoice_id' as id from jsonb_array_elements(coalesce(p->'lines', '[]'::jsonb)) x
+    where nullif(x->>'advance_invoice_id', '') is not null order by 1) q;
+
   -- Cálculo (valida líneas, cuentas, tipos y regla del lado)
   select jsonb_agg(to_jsonb(e)) into v_lines from erp.invoice_entry_lines(p) e;
   select e.tax_base, case when v_type = 'purchase' then e.credit - e.debit else e.debit - e.credit end
@@ -125,7 +130,7 @@ begin
   select coalesce(max(split_part(i.invoice_no, '-', 3)::int), 0) + 1 into v_seq
   from erp.invoices i
   where i.company_id = v_company and i.invoice_type = v_type and i.invoice_no like v_prefix || '-' || v_no_year || '-%';
-  v_no := v_prefix || '-' || v_no_year || '-' || lpad(v_seq::text, 4, '0');
+  v_no := v_prefix || '-' || v_no_year || '-' || erp.seq_no(v_seq, 4);
 
   -- Asiento
   insert into erp.journal_entries (company_id, fiscal_year_id, posting_date, description, document_no)
@@ -226,6 +231,6 @@ begin
   return query select v_inv, v_no, v_entry_no;
 exception
   when unique_violation then
-    raise exception 'Invoice % of % is already registered', v_ext, v_partner.name;
+    raise exception 'Invoice % of % is already registered', coalesce(v_ext, v_no), v_partner.name;
 end $function$
 ;

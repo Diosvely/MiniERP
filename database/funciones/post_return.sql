@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.post_return · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0133_online_store_case   →   la vigente es la de 0133_online_store_case
+-- Definida en: 0133_online_store_case 0159_advances_numbering   →   la vigente es la de 0159_advances_numbering
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.post_return(p jsonb)
@@ -62,7 +62,7 @@ begin
   perform pg_advisory_xact_lock(hashtext('invoice/' || v_company || '/R/' || v_fy.year));
   select coalesce(max(split_part(iv.invoice_no, '-', 3)::int), 0) + 1 into v_seq from erp.invoices iv
   where iv.company_id = v_company and iv.invoice_type = 'sale' and iv.invoice_no like 'R-' || v_fy.year || '-%';
-  v_inv_no := 'R-' || v_fy.year || '-' || lpad(v_seq::text, 4, '0');
+  v_inv_no := 'R-' || v_fy.year || '-' || erp.seq_no(v_seq, 4);
   insert into erp.journal_entries (company_id, fiscal_year_id, posting_date, description, document_no)
   values (v_company, v_fy.id, v_date, 'Devolución de clientes · ' || f.name, v_inv_no) returning id into v_entry;
   insert into erp.journal_lines (entry_id, company_id, line_no, gl_account_id, debit, credit, partner_id, description)

@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.impair_receivables_global · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0043_year_end_adjustments   →   la vigente es la de 0043_year_end_adjustments
+-- Definida en: 0043_year_end_adjustments 0159_advances_numbering   →   la vigente es la de 0159_advances_numbering
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.impair_receivables_global(p jsonb)
@@ -38,7 +38,7 @@ begin
   -- LIS art. 13.1: la estimación global no es deducible; art. 104: salvo empresas de reducida dimensión, hasta el 1 %
   v_warn := jsonb_build_array(jsonb_build_object('code', 'global_not_deductible', 'erd_limit', round(v_basis * 0.01, 2)));
 
-  select 'DET-' || lpad((count(*) + 1)::text, 4, '0') into v_code from erp.receivable_impairments i where i.company_id = v_company;
+  select 'DET-' || erp.seq_no(count(*) + 1, 4) into v_code from erp.receivable_impairments i where i.company_id = v_company;
   v_entry := erp.adjust_post(v_company, v_date, 'Deterioro global ' || v_code || ' de clientes al ' || to_char(v_date, 'DD/MM/YYYY'), null,
     erp.adjust_account(v_company, '694', 'Pérdidas por deterioro de créditos por operaciones comerciales'),
     erp.adjust_account(v_company, '490', 'Deterioro de valor de créditos por operaciones comerciales'), v_amt);

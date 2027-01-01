@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.stay_cancel · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0143_hotel_bookings_daily_close   →   la vigente es la de 0143_hotel_bookings_daily_close
+-- Definida en: 0143_hotel_bookings_daily_close 0159_advances_numbering   →   la vigente es la de 0159_advances_numbering
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.stay_cancel(p_stay uuid, p_date date)
@@ -26,7 +26,7 @@ begin
       perform pg_advisory_xact_lock(hashtext('invoice/' || s.company_id || '/R/' || v_fy.year));
       select coalesce(max(split_part(iv.invoice_no, '-', 3)::int), 0) + 1 into v_seq from erp.invoices iv
       where iv.company_id = s.company_id and iv.invoice_type = 'sale' and iv.invoice_no like 'R-' || v_fy.year || '-%';
-      v_inv_no := 'R-' || v_fy.year || '-' || lpad(v_seq::text, 4, '0');
+      v_inv_no := 'R-' || v_fy.year || '-' || erp.seq_no(v_seq, 4);
       select ts.output_account_id into v_tax_acc from erp.tax_setup ts where ts.company_id = s.company_id and ts.tax_code = s.tax_code;
       if v_tax_acc is null then raise exception 'Set up the output account of % first', s.tax_code; end if;
     end if;

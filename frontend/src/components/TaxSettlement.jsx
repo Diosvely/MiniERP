@@ -7,6 +7,7 @@ import Empty from './Empty'
 import Loading from './Loading'
 import { companyPath } from '../router'
 import ErrorBox from './ErrorBox'
+import UnbilledSales from './UnbilledSales'
 
 
 // Liquidación trimestral de IVA (modelo 303) / IGIC (modelo 420)
@@ -22,6 +23,7 @@ export default function TaxSettlement({ company, readOnly }) {
   const [acceptDiff, setAcceptDiff] = useState(false)
   const [calc, setCalc] = useState(null)
   const [history, setHistory] = useState([])
+  const [unbilled, setUnbilled] = useState(null)   // v1.21.4 · ventas sin facturar (4309) al acabar el trimestre
   const [codes, setCodes] = useState({})
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
@@ -68,6 +70,14 @@ export default function TaxSettlement({ company, readOnly }) {
   const [askedBefore, setAskedBefore] = useState(asked)
   if (asked !== askedBefore) { setAskedBefore(asked); setAcceptDiff(false); if (taxType) setError('') }
   useEffect(() => { load() }, [taxType, year, quarter, refund])   // eslint-disable-line react-hooks/exhaustive-deps -- load lee lo elegido en esos cuatro
+
+  const periodEnd = calc && !calc.settled ? calc.period_end : null
+  useEffect(() => {
+    if (!periodEnd) return undefined
+    let alive = true
+    supabase.rpc('unbilled_sales', { p_company: company.id, p_date: periodEnd }).then(({ data }) => { if (alive) setUnbilled(data ?? null) })
+    return () => { alive = false }
+  }, [company.id, periodEnd])
 
   async function post() {
     setError(''); setMessage(''); setBusy(true)
@@ -167,6 +177,10 @@ export default function TaxSettlement({ company, readOnly }) {
               </table>
             </div>
           ))}
+
+          {periodEnd && unbilled && (
+            <div className="avisos-operacion" role="note"><p>⚠ {t('ubl.settlement')}</p><UnbilledSales items={unbilled} /></div>
+          )}
 
           <table className="resultado">
             <tbody>

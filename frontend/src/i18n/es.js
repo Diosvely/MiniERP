@@ -133,6 +133,8 @@ export default {
   sourcePayment: 'Pago / cobro',
   adv: {
     isAdvance: 'Es un anticipo (cobro o pago a cuenta antes de la entrega)',
+    uncollected: 'El anticipo {n} tiene {x} € sin cobrar. El impuesto de un anticipo nace al cobrarlo: si no lo has cobrado, no es un anticipo.',
+    unpaid: 'El anticipo {n} tiene {x} € sin pagar. El impuesto de un anticipo nace al pagarlo: si no lo has pagado, no es un anticipo.',
     helpSale: 'El anticipo de un cliente lleva su IVA o IGIC y va a la 438 (Anticipos de clientes), no a ventas. Cuando hagas la factura final, descuéntalo allí.',
     helpPurchase: 'El anticipo a un proveedor lleva su IVA o IGIC y va a la 407 (Anticipos a proveedores) o, si compras inmovilizado, a la 239 (material) o la 209 (intangible); no a compras. Cuando registres la factura final, descuéntalo allí.',
     createAccount: 'Crea la subcuenta {a} en Cuentas',
@@ -2545,6 +2547,14 @@ export default {
   vendorInvoiceNo: 'Nº de factura del proveedor',
   invoiceDate: 'Fecha de factura',
   registrationDate: 'Fecha de registro',
+  // v1.21.4 · ventas sin facturar, apunte a apunte (ADR 0135)
+  ubl: {
+    reversed: 'revertida el {d}',
+    stepActive: 'si es esta venta, pulsa «Deshacer» en Ajustes de cierre',
+    stepReversed: 'si es esta venta, pulsa «Deshacer» dos veces en Ajustes de cierre: la primera quita la reversión y la segunda anula el apunte',
+    other: 'no viene de una periodificación (obra, hotel u horas): no lo anules',
+    settlement: 'Al acabar el trimestre hay ventas apuntadas sin factura (4309), y su impuesto no está en este borrador. Si el trabajo ya estaba terminado, factúralo antes de liquidar, con su fecha de la operación. Si sigue en curso, no hay que hacer nada.',
+  },
   // v1.21.3 · la fecha de la operación en las facturas emitidas (ADR 0134)
   opd: {
     date: 'Fecha de la operación',
@@ -2554,7 +2564,7 @@ export default {
     posted: 'Se contabiliza el {d}: su {t} es del {q}.º trimestre de {y}. El número sigue la fecha de la factura.',
     late: 'Factura tardía: a una empresa o a un profesional había que facturarle como muy tarde el {d}. Puedes registrarla igual.',
     settled: 'El {t} está liquidado hasta el {q}.º trimestre de {y}: si la factura lleva impuesto, el ERP no dejará registrarla. No cambies la fecha para que entre: deshaz esa liquidación. En una empresa real habría que corregir la declaración presentada.',
-    unbilled: 'La cuenta {a} tiene {x} € de ventas apuntadas sin factura al acabar ese mes. Si esta venta es una de ellas, anula antes su periodificación en Ajustes de cierre. Si no, el ingreso se contará dos veces.',
+    unbilled: 'Al acabar ese mes hay ventas apuntadas sin factura en la 4309. Busca si una es esta venta (mismo cliente y mismo trabajo): si no anulas su apunte, el ingreso se contará dos veces.',
     line: 'operación del {d}',
   },
   invoiceDescription: 'Concepto (opcional)',
@@ -5168,6 +5178,7 @@ export default {
     invoiceDate: { title: 'Falta la fecha de la factura', hint: '' },
     postingBeforeInvoice: { title: 'La fecha de contabilización no puede ser anterior a la de la factura', hint: 'Una factura se contabiliza el día que se recibe o después.' },
     operationOnlyIssued: { title: 'La fecha de la operación es solo para las facturas emitidas', hint: 'Las recibidas y las rectificativas se contabilizan en su fecha de registro.' },
+    advanceAfterOperation: { title: 'Ese cobro es posterior a la operación: no es un anticipo', hint: 'La factura {2} se cobró el {3} y la operación es del {4}. El impuesto ya había nacido. Anula ese cobro, rectifica la factura de anticipo, registra esta sin descontarlo y aplícale el cobro.' },
     creditMemoNeedsInvoice: { title: 'La rectificativa tiene que indicar qué factura corrige', hint: 'Elige la factura original.' },
     receivedNeedsVendor: { title: 'Una factura recibida es de un proveedor (400) o acreedor (410)', hint: 'Elige un tercero de ese tipo.' },
     issuedNeedsCustomer: { title: 'Una factura emitida es a un cliente (430) o deudor (440)', hint: 'Elige un tercero de ese tipo.' },

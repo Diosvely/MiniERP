@@ -1,5 +1,5 @@
 // LA ONTOLOGÍA (v1.21.0, ADR 0131): qué norma hay detrás de cada concepto del glosario y con qué otras palabras se busca.
-// La base de datos tiene una copia (erp.concept_sources, y aliases / no_norm / pending en erp.concepts): la migración 0155 sale de aquí
+// La base de datos tiene una copia (erp.concept_sources, y aliases / no_norm / pending en erp.concepts): las migraciones 0155 y 0156 salen de aquí
 // con tests/ontologySql.js, y tests/ontology.test.js vigila que coincidan. Si cambias algo, añade una migración.
 
 // Concepto → sus fuentes: [clave de src/sources.js, artículo en español, artículo en inglés].
@@ -18,15 +18,15 @@ export const CONCEPT_SOURCES = {
   cashflow: [['ccom', 'Art. 34: cuentas anuales', 'Art. 34: annual accounts'], ['pgcmodelos', 'PGC, tercera parte, 9.ª: estado de flujos de efectivo', 'PGC, part three, 9.ª: statement of cash flows']],
   depreciation: [['pgc'], ['lis']],
   vat: [['liva', 'Arts. 4, 90 y 91: hecho imponible y tipos', 'Arts. 4, 90 and 91: taxable event and rates']],
-  igic: [['ley20_1991', 'Arts. 2 y 4: naturaleza y hecho imponible', 'Arts. 2 and 4: nature and taxable event'], ['ley4_2012', 'Arts. 51 a 61: tipos de gravamen', 'Arts. 51 to 61: rates']],
+  igic: [['ley20_1991', 'Arts. 2 y 4: naturaleza y hecho imponible', 'Arts. 2 and 4: nature and taxable event'], ['dl1_2025', 'Arts. 32 a 41: tipos de gravamen', 'Arts. 32 to 41: rates']],
   inputTax: [['aeat303'], ['atc420']],
   outputTax: [['aeat303'], ['atc420']],
   taxBase: [['liva', 'Art. 78: base imponible', 'Art. 78: taxable amount'], ['ley20_1991', 'Art. 22: base imponible', 'Art. 22: taxable amount']],
-  invoice: [['liva', 'Art. 164: obligación de facturar', 'Art. 164: duty to issue invoices'], ['pgc']],
-  creditMemo: [['liva', 'Art. 80: modificación de la base imponible', 'Art. 80: adjusting the taxable amount'], ['pgc']],
+  invoice: [['liva', 'Art. 164: obligación de facturar', 'Art. 164: duty to issue invoices'], ['rd1619', 'Art. 6: contenido de la factura', 'Art. 6: invoice contents'], ['pgc']],
+  creditMemo: [['liva', 'Art. 80: modificación de la base imponible', 'Art. 80: adjusting the taxable amount'], ['rd1619', 'Art. 15: facturas rectificativas', 'Art. 15: corrective invoices'], ['pgc']],
   settlement: [['aeat303'], ['atc420']],
   prorata: [['liva', 'Arts. 102 a 104: regla de prorrata', 'Arts. 102 to 104: pro rata rule'], ['ley20_1991', 'Arts. 35 a 39: regla de prorrata', 'Arts. 35 to 39: pro rata rule']],
-  reverseCharge: [['liva', 'Art. 84.Uno.2.º: el destinatario como sujeto pasivo', 'Art. 84.Uno.2.º: the customer as the taxable person'], ['ley20_1991', 'Art. 19.1.2.º: el destinatario como sujeto pasivo', 'Art. 19.1.2.º: the customer as the taxable person']],
+  reverseCharge: [['liva', 'Arts. 84.Uno.2.º y 85: el destinatario como sujeto pasivo y las compras a la UE', 'Arts. 84.Uno.2.º and 85: the customer as the taxable person, and EU purchases'], ['ley20_1991', 'Art. 19.1.2.º: el destinatario como sujeto pasivo', 'Art. 19.1.2.º: the customer as the taxable person']],
   surcharge: [['liva', 'Arts. 148, 154 y 156: recargo de equivalencia', 'Arts. 148, 154 and 156: equivalence surcharge']],
   withholding: [['lirpf'], ['rirpf']],
   openItem: [['pgc']],
@@ -57,7 +57,7 @@ export const CONCEPT_SOURCES = {
   capitalGrant: [['pgc']],
   refundableGrant: [['pgc', 'PGC, norma de valoración 18.ª: subvenciones, donaciones y legados', 'PGC, measurement rule 18.ª: grants, donations and legacies']],
   groupsEightNine: [['pgc', 'PGC, norma de valoración 18.ª: subvenciones, donaciones y legados', 'PGC, measurement rule 18.ª: grants, donations and legacies'], ['pgcmodelos', 'PGC, tercera parte, 8.ª: ingresos y gastos reconocidos', 'PGC, part three, 8.ª: recognised income and expense']],
-  equityStatement: [['ccom', 'Art. 34: cuentas anuales', 'Art. 34: annual accounts'], ['pgcmodelos', 'PGC, tercera parte, 8.ª: estado de cambios en el patrimonio neto', 'PGC, part three, 8.ª: statement of changes in equity']],
+  equityStatement: [['ccom', 'Art. 34: cuentas anuales', 'Art. 34: annual accounts'], ['pgcmodelos', 'PGC, tercera parte, 8.ª: estado de cambios en el patrimonio neto', 'PGC, part three, 8.ª: statement of changes in equity'], ['lsc', 'Art. 257.3: cuándo no es obligatorio', 'Art. 257.3: when it is not mandatory']],
   investmentReserve: [['ley19_1994', 'Art. 27: Reserva para inversiones en Canarias', 'Art. 27: Canary Islands investment reserve']],
   seasonalContract: [['et', 'Art. 16: contrato fijo-discontinuo', 'Art. 16: permanent seasonal contract']],
   factoring: [['pgc', 'PGC, norma de valoración 9.ª: instrumentos financieros', 'PGC, measurement rule 9.ª: financial instruments']],

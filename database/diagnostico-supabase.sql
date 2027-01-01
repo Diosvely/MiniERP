@@ -1,5 +1,5 @@
 -- =====================================================================
--- DIAGNÓSTICO DE SUPABASE · migraciones 0001 … 0155 (GENERADO por scripts/generar-diagnostico.sh: no editar)
+-- DIAGNÓSTICO DE SUPABASE · migraciones 0001 … 0156 (GENERADO por scripts/generar-diagnostico.sh: no editar)
 -- ---------------------------------------------------------------------
 -- Pégalo en el SQL Editor de Supabase y pulsa Run. SOLO LEE: no cambia nada.
 -- Devuelve una fila por cada diferencia con el repositorio. Ninguna fila («No rows returned») = todo al día.
@@ -288,7 +288,7 @@ f(sig, hash) as (values
   ('erp.create_fixed_asset(jsonb)', 'fb7864f3f9de13159e7880c40de955c9'),
   ('erp.create_partner(uuid,text,text,text,text,text,text)', '1bcb16867f9aab9c80877d2cc0e88c92'),
   ('erp.create_posting_account(uuid,text,text,text)', '33e3e8b95715a5f133551e4aff7c404b'),
-  ('erp.create_provision(jsonb)', 'c59c3f9112c002fa59cbf90528e1e80a'),
+  ('erp.create_provision(jsonb)', 'adee82bef755e0a11f24f2e958f491de'),
   ('erp.create_synthetic_company(integer,text,integer)', 'b0232ce27a9d2ed7a5c1453990bc3929'),
   ('erp.cycle_accounts(uuid,integer,date)', 'bcdf12df1fde106c72e07bddbb37c300'),
   ('erp.daily_close(uuid,date)', '3dd4772a2a2b227eca1ffefb842d0a14'),
@@ -354,7 +354,7 @@ f(sig, hash) as (values
   ('erp.equity_distribution_preview(jsonb)', '9f6f594bd8fe2e74659630875de8f997'),
   ('erp.equity_dividend_payment(jsonb)', 'eede711876b8a3865fb94cc7df70b453'),
   ('erp.equity_entry(uuid,date,text,text,jsonb)', '3c8ad1388dd459a0c40d6f0d688865b4'),
-  ('erp.equity_incorporation(jsonb)', '5383c79ab0f24e6cb01a9bf33c1ad5be'),
+  ('erp.equity_incorporation(jsonb)', '265d9f919c946f755b9be2266cc39d33'),
   ('erp.equity_interim_dividend(jsonb)', '59b76495e7860482d42d4c901e2eb725'),
   ('erp.equity_interim_preview(jsonb)', '1e5a89efb8fbded39df0fe102b49f615'),
   ('erp.equity_legal_reserve(text,numeric,numeric,numeric)', '203b69507598b7a662fe4649c4a20fb2'),
@@ -681,11 +681,13 @@ f(sig, hash) as (values
   ('erp.production_reports_month(uuid,integer,integer)', 'b03958376c4aeba229a6a6a570c85364'),
   ('erp.productivity_bonus(uuid,date,date)', '850d753e774b232611043bc53fdc0be9'),
   ('erp.proposed_tax_code(uuid,uuid,text)', 'a07e1b51dd43f3a8bf45a57bd7f7da7e'),
-  ('erp.provision_account(uuid,text,text)', '35fe884acbf256e0ff29e614a0367b96'),
+  ('erp.provision_account(uuid,text,text)', 'dcfb36147ab16dfe8cdd564f9d5c6393'),
   ('erp.provision_add_movement(erp.provisions,text,date,numeric,numeric,uuid,numeric,uuid)', '34d9623d70101d425fe89d3d2a947b34'),
   ('erp.provision_balance(uuid)', '13b06e701bbbad321c1a6a60ea4fe649'),
+  ('erp.provision_excess_account(uuid,text)', 'e060a6101847b9853e234031caaeaa40'),
   ('erp.provision_post(uuid,date,text,jsonb)', '23c22e6fbc31863616b4df4b77ce97ef'),
-  ('erp.provision_prefix(text,text)', 'e013d6fd4b8e5e82c8555add1cc12e89'),
+  ('erp.provision_prefix(text,text)', '0e4a8f3911243fd98c7be691e4ce1b9d'),
+  ('erp.provision_subaccount(uuid,text,text)', '282ece21fbde0b516a5afbafd813c8c1'),
   ('erp.purge_company_step(uuid,integer)', 'e0d55fde9e62e65f9f4cf8d6b549d454'),
   ('erp.quality_card(uuid,integer,date,boolean)', '8ace60b5209be51dd8b71a333ef1169c'),
   ('erp.quality_checks(uuid,integer,date,boolean)', '92bf377206d7f0544327df17ee3c387d'),
@@ -754,7 +756,7 @@ f(sig, hash) as (values
   ('erp.ric_limit(uuid,integer,numeric,numeric,numeric,numeric)', '76be235b2243470cd453f4b6fec5887b'),
   ('erp.ric_regularize(uuid,date,numeric)', 'd3296a8d4a65c17cc412b1bd0c0c65cf'),
   ('erp.ric_status(uuid,date,boolean,uuid[],numeric)', '27239fc6c25d659d522eed5171b07ebb'),
-  ('erp.run_audit_checks(uuid,integer,date)', 'f877f0b8b04394060ba6ea197ab840f3'),
+  ('erp.run_audit_checks(uuid,integer,date)', '79de56f0c9718cb7785d18a0ec476dfa'),
   ('erp.run_payroll(jsonb)', '06f9828c9c374821356856e832c6879a'),
   ('erp.run_recurring(uuid,integer,integer)', 'e03c0db04b126631981288a5983639cc'),
   ('erp.save_abc_activities(jsonb)', '7d02b9297d352b05ddfa9c0c3bfa76f7'),
@@ -986,7 +988,7 @@ f(sig, hash) as (values
   ('erp.year_closing_preview(uuid,integer)', '65f903fc5a042e9b05a7dcd2e4511488')),
 c(key) as (values ('debit'), ('credit'), ('doubleEntry'), ('entry'), ('draft'), ('posting'), ('reversal'), ('subaccount'), ('chart'), ('partner'), ('fiscalYear'), ('closing'), ('journal'), ('ledger'), ('trialBalance'), ('inverseBalance'), ('balance'), ('pyg'), ('equity'), ('cashflow'), ('ratio'), ('workingCapital'), ('depreciation'), ('vat'), ('igic'), ('inputTax'), ('outputTax'), ('taxBase'), ('invoice'), ('creditMemo'), ('settlement'), ('prorata'), ('reverseCharge'), ('surcharge'), ('withholding'), ('openItem'), ('aging'), ('controlledAccount'), ('controlMode'), ('auditCheck'), ('fixedAsset'), ('netBookValue'), ('deferral'), ('badDebt'), ('provision'), ('assetImpairment'), ('inventoryChange'), ('accrual'), ('payroll'), ('socialSecurity'), ('taxForm'), ('thirdPartyReturn'), ('exercise'), ('operationCatalog'), ('taxableBase'), ('temporaryDifference'), ('currentTax'), ('deferredTax'), ('legalReserve'), ('interimDividend'), ('sharePremium'), ('uncalledCapital'), ('amortizedCost'), ('effectiveRate'), ('financeLease'), ('debtMaturity'), ('capitalGrant'), ('refundableGrant'), ('groupsEightNine'), ('equityStatement'), ('ebitda'), ('margin'), ('budget'), ('variance'), ('breakEven'), ('costSheet'), ('usali'), ('adrRevpar'), ('investmentReserve'), ('seasonalContract'), ('factoring'), ('foreignCurrency')),
 k(code) as (values ('vat_input'), ('vat_output'), ('tax_forms_settlements'), ('tax_quota'), ('withholdings'), ('partners'), ('form347_missing_vat'), ('anomalies'), ('assets_ledger'), ('assets_pending'), ('adjustments_ledger'), ('accruals_unreversed'), ('impairments_collected'), ('provisions_ledger'), ('provisions_review'), ('inventory_ledger'), ('payroll_ledger'), ('financing_ledger'), ('tax_territory'), ('grants_ledger'), ('advances_ledger'), ('bank_reconciliation'), ('bills_overdue'), ('controlled'), ('sources_review')),
-s(key) as (values ('aeat303'), ('aeat347faq'), ('aeat390'), ('aeat390manual'), ('atc420'), ('atc425'), ('ccom'), ('cotizacion2026'), ('et'), ('ley19_1994'), ('ley20_1991'), ('ley4_2012'), ('lgss'), ('lirpf'), ('lis'), ('liva'), ('lsc'), ('pgc'), ('pgcmodelos'), ('pgcpymes'), ('rd1065'), ('rirpf'), ('riva')),
+s(key) as (values ('aeat303'), ('aeat347faq'), ('aeat390'), ('aeat390manual'), ('atc420'), ('atc425'), ('ccom'), ('cotizacion2026'), ('dl1_2025'), ('et'), ('ley19_1994'), ('ley20_1991'), ('lgss'), ('lirpf'), ('lis'), ('liva'), ('lsc'), ('pgc'), ('pgcmodelos'), ('pgcpymes'), ('rd1065'), ('rd1619'), ('rirpf'), ('riva')),
 rls(name) as (values ('abc_activities'), ('abc_driver_usage'), ('account_departments'), ('account_usali_overrides'), ('accounting_periods'), ('accounts_formulations'), ('accruals'), ('activity_periods'), ('agreement_bonuses'), ('agreement_groups'), ('ai_calls'), ('ai_feedback'), ('ai_usage'), ('allotment_contracts'), ('allotment_lines'), ('api_gateways'), ('app_profiles'), ('asset_depreciations'), ('asset_estimate_changes'), ('asset_events'), ('asset_operations'), ('audit_checks'), ('balance_rules'), ('bank_match_ledger'), ('bank_matches'), ('bank_statement_lines'), ('bank_statements'), ('bill_events'), ('bill_remittances'), ('bills'), ('booking_curves'), ('budget_cash_lines'), ('budget_cash_rules'), ('budget_fixed'), ('budget_model_lines'), ('budget_models'), ('budget_sales'), ('budgets'), ('bundle_parts'), ('bundles'), ('business_facts'), ('business_partners'), ('capacity_settings'), ('case_entries'), ('case_expected'), ('case_loads'), ('case_steps'), ('cases'), ('cash_accounts'), ('cash_forecast_items'), ('cash_transfers'), ('cf_lines'), ('cf_mapping'), ('coa_template'), ('companies'), ('company_users'), ('concept_sources'), ('concepts'), ('contract_months'), ('contract_revisions'), ('contracts'), ('control_rules'), ('corporate_tax_adjustments'), ('corporate_tax_rates'), ('corporate_tax_returns'), ('cost_centers'), ('cost_flows'), ('cost_inputs'), ('cost_months'), ('cost_products'), ('cost_sales'), ('cost_standard_rates'), ('cost_standards'), ('cost_valuations'), ('cost_wip'), ('customer_orders'), ('daily_closes'), ('daily_costs'), ('daily_sales'), ('daily_sales_intermediaries'), ('daily_sales_lines'), ('dash_metrics'), ('dash_widgets'), ('dashboards'), ('departments'), ('depreciation_classes'), ('employees'), ('equity_operations'), ('exercise_attempts'), ('exercises'), ('expense_behaviour'), ('export_contract'), ('export_keys'), ('export_log'), ('export_tombstones'), ('ffe_reserve_rules'), ('financial_asset_events'), ('financial_assets'), ('fiscal_years'), ('fixed_assets'), ('fixed_contracts'), ('flash_settings'), ('forecast_accuracy'), ('forecast_lines'), ('forecast_runs'), ('forecast_settings'), ('fs_lines'), ('fs_mapping'), ('fs_model_lines'), ('fs_model_mapping'), ('fs_models'), ('gl_accounts'), ('goods_count_lines'), ('goods_counts'), ('goods_families'), ('goods_shrinkage'), ('grant_events'), ('grants'), ('guest_history'), ('import_batches'), ('import_lines'), ('in_kind_settings'), ('internal_consumption_lines'), ('internal_consumptions'), ('inventory_count_lines'), ('inventory_counts'), ('invoice_fx_revaluations'), ('invoice_lines'), ('invoice_tax_lines'), ('invoices'), ('irpf_openings'), ('irpf_params'), ('job_bills'), ('job_months'), ('journal_entries'), ('journal_lines'), ('labor_agreements'), ('loan_events'), ('loan_schedule'), ('loans'), ('materials'), ('memory_notes'), ('operating_plan_lines'), ('operation_forecasts'), ('operations'), ('order_adjustments'), ('order_hours'), ('order_month_costs'), ('order_months'), ('order_requests'), ('outlay_bills'), ('outlays'), ('overhead_rates'), ('payment_applications'), ('payment_intermediaries'), ('payments'), ('payroll_hours'), ('payroll_runs'), ('payslip_lines'), ('payslips'), ('pgc_accounts'), ('pgc_cards'), ('pgc_distinct_accounts'), ('pgc_groups'), ('pgc_principles'), ('pgc_subgroups'), ('pgc_valuation_rules'), ('prior_period_adjustments'), ('prior_period_releases'), ('pro_rata'), ('production_reports'), ('productivity_norms'), ('provision_movements'), ('provisions'), ('quality_check_defs'), ('rate_cards'), ('ratio_defs'), ('receivable_impairments'), ('receivable_writeoffs'), ('recipe_lines'), ('recipe_months'), ('recipe_usage'), ('recipes'), ('recurring_invoices'), ('recurring_runs'), ('related_parties'), ('related_party_operations'), ('retention_accounts'), ('retention_moves'), ('retentions'), ('return_months'), ('return_policies'), ('ric_allocations'), ('ric_investments'), ('ric_regularizations'), ('sales_returns'), ('service_jobs'), ('service_staff'), ('settlements'), ('sources'), ('ss_group_bases'), ('ss_limits'), ('ss_rates'), ('stay_accruals'), ('stay_policies'), ('stays'), ('stock_lots'), ('stock_method_changes'), ('stock_methods'), ('stock_months'), ('stock_moves'), ('stock_settings'), ('subsequent_events'), ('synthetic_plan'), ('tax_codes'), ('tax_settlement_setup'), ('tax_settlements'), ('tax_setup'), ('temp_settings'), ('terminations'), ('timesheets'), ('usali_budget_accounts'), ('user_settings'), ('valuation_rules'), ('withholding_codes'), ('withholding_rules'), ('withholding_setup'), ('work_calendars'), ('work_orders'), ('workforce_availability'), ('workforce_people'), ('year_closings')),
 pol(tbl, name, cmd, hash) as (values
   ('abc_activities', 'read', 'SELECT', '0be601e5dd52f8f0685beab3f42f9b07'),

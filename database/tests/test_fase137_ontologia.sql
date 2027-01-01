@@ -25,7 +25,7 @@ create or replace function public.sin_resolver() returns text language sql stabl
 \echo '1. Todo tiene norma o marca'
 do $$ begin
   assert public.sin_resolver() is null, 'sin resolver: ' || public.sin_resolver();
-  assert (select count(*) from erp.concepts) = 82 and (select count(*) from erp.sources) = 23, '82 conceptos y 23 fuentes';
+  assert (select count(*) from erp.concepts) = 82 and (select count(*) from erp.sources) = 24, '82 conceptos y 24 fuentes (23 hasta la 0156)';
   assert (select count(*) from erp.concepts where no_norm) = 26, '18 de los de antes y 8 de los nuevos, sin norma';
   assert (select count(*) from erp.concepts where pending) = 12, 'los 12 nuevos, pendientes de validar';
   assert (select count(*) from erp.audit_checks where no_norm) = 6, 'seis controles internos';

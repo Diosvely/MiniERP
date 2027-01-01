@@ -23,9 +23,12 @@ una de integración.
 
    | Tipo | Largo plazo | Corto plazo | Exceso |
    |---|---|---|---|
-   | Impuestos | 141 | 5292 | 7952 |
-   | Responsabilidades | 142 | 5293 | 7953 |
+   | Impuestos | 141 | 5291 | 7951 |
+   | Responsabilidades | 142 | 5292 | 7952 |
    | Operaciones comerciales | — | 4999 | 7954 |
+
+   *Corregido en la v1.21.1 ([ADR 0132](0132-base-solida.md)): hasta entonces, las de corto plazo y los excesos iban una
+   cuenta por delante (5292 / 5293 y 7952 / 7953).*
 
    - **Dotación** con el gasto por naturaleza (633, 678, 62x…); las comerciales, con la 6959.
    - **Revisión** en cada cierre: si sube, más gasto; si baja, exceso a la 795x. En las comerciales se revierte la
@@ -50,7 +53,7 @@ una de integración.
    - Hay que incluir **todas las cuentas con saldo**, aunque el recuento sea 0. Solo hay un inventario por ejercicio.
    - El **asistente** (`erp.closing_checklist`) devuelve diez pasos en orden. Cada uno está hecho, falta, por revisar
      (lo que el ERP no puede saber, como el valor recuperable o un litigio) o no aplica.
-4. **Cuentas controladas:** las provisiones (141, 142, 5292, 5293 y 499), el deterioro del inmovilizado (290, 291 y 292),
+4. **Cuentas controladas:** las provisiones (141, 142, 5291, 5292 y 499), el deterioro del inmovilizado (290, 291 y 292),
    las existencias (30-36) y su deterioro (39).
 5. **Integración** (migración 0048):
    - **Comprobaciones nuevas:**

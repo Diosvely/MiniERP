@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.equity_incorporation · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0060_equity_operations   →   la vigente es la de 0060_equity_operations
+-- Definida en: 0060_equity_operations 0156_solid_base   →   la vigente es la de 0156_solid_base
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.equity_incorporation(p jsonb)
@@ -21,7 +21,7 @@ begin
      or erp.equity_bal(v_company, '100', v_date) <> 0 then
     raise exception 'The company already has share capital: use a capital increase';
   end if;
-  if v_form = 'sa' and v_cap < 60000 then raise exception 'The share capital of an SA must be at least 60,000 (art. 4.3 LSC)'; end if;
+  if v_form = 'sa' and v_cap < 60000 then raise exception 'The share capital of an SA must be at least 60,000 (art. 4.2 LSC)'; end if;
   if v_cap < 1 then raise exception 'The share capital must be at least 1 euro (art. 4.1 LSC)'; end if;
   if v_form = 'sl' and v_pct <> 100 then raise exception 'In an SL the capital must be fully paid at incorporation (art. 78 LSC)'; end if;
   if v_pct < 25 or v_pct > 100 then raise exception 'At least 25 %% of the capital must be paid at incorporation (art. 79 LSC)'; end if;

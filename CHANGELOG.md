@@ -2,6 +2,23 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [1.21.1] - 2027-01-01
+### Corregido
+- **Las provisiones a corto plazo van a la cuenta que les da el PGC** (ADR 0132). Iban una cuenta por delante: un litigio es la 5292 (antes, la 5293) y un impuesto, la 5291 (antes, la 5292). Sus excesos van a la 7952 y a la 7951. El total del balance y el resultado no cambian, y los asientos ya hechos no se tocan.
+- **El IGIC cita su norma vigente:** el Decreto Legislativo 1/2025, arts. 32 a 41. La que citaba la v1.21.0 está derogada. Los tipos eran correctos.
+- **Reserva legal de una SL de menos de 3.000 €:** es el art. 4.1 de la Ley de Sociedades de Capital, no el 4.2. El cálculo era correcto. El capital mínimo de la SA es el art. 4.2.
+- **33 textos del Glosario** decían más de lo que dice la norma, o se dejaban fuera una excepción importante. Ya no hay dos términos con el mismo nombre.
+- Los contratos con pérdidas tienen sus propias cuentas (4994, 6954 y 79544): la ayuda de Provisiones los mandaba a la 4999.
+
+### Añadido
+- **Cuatro avisos de lo que el ERP no comprueba:** si habrá ganancias para aprovechar un impuesto diferido, las deducciones en la cuota, los deudores públicos, vinculados, en concurso o reclamados, y las reservas que obligan los estatutos antes de un dividendo a cuenta.
+- El Reglamento de facturación, como fuente de la factura y de la rectificativa.
+
+### Cambiado
+- Los 12 términos pendientes de validar: diez se han ampliado, con su fórmula o su límite. Siguen pendientes de Diosvely.
+
+**Migración 0156**: ejecutar en Supabase antes de fusionar y pasar el diagnóstico.
+
 ## [1.21.0] - 2027-01-01
 ### Añadido
 - **Cada término del Glosario enseña su norma** (ADR 0131): el botón 📘 Fuentes da el artículo, el enlace oficial y la fecha en que se comprobó. Los que no tienen norma lo dicen. Antes, 44 de los 70 no llegaban a ninguna.

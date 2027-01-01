@@ -150,7 +150,7 @@ begin
   raise notice 'OK  · S3: reserva legal 2.000 (hasta el 20 %% del capital), 113 18.000, dividendo 30.000; pago con el 19 %% y sin retención con motivo';
 end $$;
 
--- ---------- S3b · SL de capital inferior a 3.000 € (art. 4.2 LSC) ----------
+-- ---------- S3b · SL de capital inferior a 3.000 € (art. 4.1 LSC) ----------
 do $$
 declare e uuid := public.empresa('Un euro SL'); g jsonb;
 begin

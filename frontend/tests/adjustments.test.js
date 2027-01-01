@@ -70,21 +70,21 @@ describe('deterioro de clientes (supuesto de la fase 38)', () => {
 describe('provisiones (supuesto de la fase 40)', () => {
   it('cuenta según tipo y plazo', () => {
     expect([provisionPrefix('liabilities', 'long'), provisionPrefix('liabilities', 'short'), provisionPrefix('taxes', 'long'),
-            provisionPrefix('taxes', 'short'), provisionPrefix('commercial', 'long')]).toEqual(['142', '5293', '141', '5292', '4999'])
-    expect(excessPrefix('liabilities')).toBe('7953')
+            provisionPrefix('taxes', 'short'), provisionPrefix('commercial', 'long')]).toEqual(['142', '5292', '141', '5291', '4999'])
+    expect(['taxes', 'liabilities', 'commercial'].map(excessPrefix)).toEqual(['7951', '7952', '7954'])
   })
   it('revisión: el litigio sube 3.000; las garantías revierten la anterior y dotan la nueva', () => {
-    expect(provisionRevisionLines('liabilities', '14200001', '67800001', '79530001', 12000, 15000)).toEqual([
+    expect(provisionRevisionLines('liabilities', '14200001', '67800001', '79520001', 12000, 15000)).toEqual([
       { account_no: '67800001', debit: 3000, credit: 0 }, { account_no: '14200001', debit: 0, credit: 3000 }])
-    expect(provisionRevisionLines('liabilities', '14200001', '67800001', '79530001', 15000, 14000)).toEqual([
-      { account_no: '14200001', debit: 1000, credit: 0 }, { account_no: '79530001', debit: 0, credit: 1000 }])
+    expect(provisionRevisionLines('liabilities', '14200001', '67800001', '79520001', 15000, 14000)).toEqual([
+      { account_no: '14200001', debit: 1000, credit: 0 }, { account_no: '79520001', debit: 0, credit: 1000 }])
     expect(provisionRevisionLines('commercial', '49990001', '69590001', '79540001', 1000, 1200)).toEqual([
       { account_no: '49990001', debit: 1000, credit: 0 }, { account_no: '79540001', debit: 0, credit: 1000 },
       { account_no: '69590001', debit: 1200, credit: 0 }, { account_no: '49990001', debit: 0, credit: 1200 }])
   })
   it('aplicación: la sentencia de 14.000 sobre 15.000 deja 1.000 de exceso; el acta de 3.200 sobre 3.000, 200 más de gasto', () => {
-    expect(provisionApplicationLines('52930001', '67800001', '79530001', '57200001', 15000, 14000)).toEqual([
-      { account_no: '52930001', debit: 15000, credit: 0 }, { account_no: '57200001', debit: 0, credit: 14000 }, { account_no: '79530001', debit: 0, credit: 1000 }])
+    expect(provisionApplicationLines('52920001', '67800001', '79520001', '57200001', 15000, 14000)).toEqual([
+      { account_no: '52920001', debit: 15000, credit: 0 }, { account_no: '57200001', debit: 0, credit: 14000 }, { account_no: '79520001', debit: 0, credit: 1000 }])
     expect(provisionApplicationLines('52920001', '63300001', '79520001', '57200001', 3000, 3200)).toEqual([
       { account_no: '52920001', debit: 3000, credit: 0 }, { account_no: '63300001', debit: 200, credit: 0 }, { account_no: '57200001', debit: 0, credit: 3200 }])
   })

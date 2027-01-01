@@ -213,6 +213,7 @@ export default function Equity({ company, readOnly }) {
                   <tr><td>{t('eq.i.cash')}</td><td className="num">{m(prev.cash)}</td></tr>
                 </tbody>
               </table>
+              <p className="ayuda">{t('eq.intStatutory')}</p>
             </div>
           )}
           {warnings.length > 0 && (

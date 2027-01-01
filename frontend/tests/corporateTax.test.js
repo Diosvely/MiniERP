@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { balanced, breakdown, entriesPreview, expense, period, sign } from '../src/corporateTax'
+import { balanced, breakdown, deferredAsset, entriesPreview, expense, period, sign } from '../src/corporateTax'
 import { friendlyError } from '../src/errors'
 import es from '../src/i18n/es.js'
 import en from '../src/i18n/en.js'
@@ -113,3 +113,16 @@ describe('Impuesto sobre Sociedades · período impositivo', () => {
   })
 })
 
+// v1.21.1 (ADR 0132): el ahorro futuro de una diferencia temporaria se registra siempre; la pantalla avisa de que la NRV 13.ª pide que sea probable
+describe('aviso del activo por impuesto diferido', () => {
+  const c = { current_tax: 0, withholdings: 0, differential: 0, deferred_rate: 19, temporary_increase: 1000, temporary_decrease: 0, deferred_tax: -190 }
+  it('avisa con el importe que va a la 4740, y no cuando revierte o no hay', () => {
+    expect(deferredAsset(c)).toBe(190)
+    expect(deferredAsset({ ...c, temporary_increase: 0, temporary_decrease: 1000, deferred_tax: 190 })).toBe(0)
+    expect(deferredAsset({ ...c, temporary_increase: 0, deferred_tax: 0 })).toBe(0)
+    expect(deferredAsset(null)).toBe(0)
+  })
+  it('los avisos de la v1.21.1 están en los dos idiomas', () => {
+    for (const l of [es, en]) expect([l.ct.deferredWarn, l.ct.creditsNote, l.ct.debtorsNote, l.eq.intStatutory].every(Boolean) && l.ct.deferredWarn.includes('{m}')).toBe(true)
+  })
+})

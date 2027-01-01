@@ -68,3 +68,6 @@ export function period(c) {
   return { start: c.period_start, end: c.period_end, days, short: days < 365, suggested: c.suggested_start ?? null }
 }
 
+// Ahorro futuro que va a la 4740 por diferencias temporarias (v1.21.1, ADR 0132): la pantalla avisa de que la NRV 13.ª
+// solo lo admite si es probable tener ganancias fiscales. El aviso va aquí y no en el cálculo, que también lee Lopi.
+export const deferredAsset = (c) => entriesPreview(c).deferred.find((l) => l.account === '4740')?.debit ?? 0

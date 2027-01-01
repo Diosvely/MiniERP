@@ -6,10 +6,10 @@
 // Para los textos legales se usa el enlace ELI del BOE (identificador europeo de legislación, estable) al texto consolidado.
 export const SOURCES = {
   aeat303: {
-    issuer: 'AEAT', checked: '2026-10-18', tax: 'VAT',
+    issuer: 'AEAT', checked: '2027-01-01', tax: 'VAT',
     url: 'https://sede.agenciatributaria.gob.es/Sede/todas-gestiones/impuestos-tasas/iva/modelo-303-iva-autoliquidacion_/instrucciones-2026.html',
-    es: { title: 'Modelo 303 · Instrucciones 2026', ref: 'Casillas 01 a 89 y 108 a 124' },
-    en: { title: 'Form 303 · 2026 instructions', ref: 'Boxes 01 to 89 and 108 to 124' },
+    es: { title: 'Modelo 303 · Instrucciones 2026', ref: 'Casillas 01 a 89, 108 a 124, 150 a 158 y 165 a 170' },
+    en: { title: 'Form 303 · 2026 instructions', ref: 'Boxes 01 to 89, 108 to 124, 150 to 158 and 165 to 170' },
   },
   aeat390: {
     issuer: 'AEAT', checked: '2026-10-18', tax: 'VAT',
@@ -92,7 +92,7 @@ export const SOURCES = {
     en: { title: 'Law 27/2014 on Corporate Income Tax', ref: 'Arts. 10 to 15 (taxable base, depreciation, impairments, provisions and non-deductible expenses), 26 (tax losses), 29 and DT 44.ª (rates) and 101 and 104 (reduced size)' },
   },
   lsc: {
-    issuer: 'BOE', checked: '2026-10-21', updated: '2025-01-03',
+    issuer: 'BOE', checked: '2027-01-01', updated: '2025-01-03',
     url: 'https://www.boe.es/eli/es/rdlg/2010/07/02/1/con',
     es: { title: 'Real Decreto Legislativo 1/2010, Ley de Sociedades de Capital', ref: 'Arts. 4 (capital mínimo; SL de menos de 3.000 €, Ley 18/2022), 78 y 79 (desembolso), 273, 274 y 277 (reparto, reserva legal y dividendo a cuenta), 295 a 304 (aumento) y 317 a 322 (reducción por pérdidas)' },
     en: { title: 'Royal Legislative Decree 1/2010, Spanish Companies Act (LSC)', ref: 'Arts. 4 (minimum capital; SL under €3,000, Law 18/2022), 78 and 79 (payment), 273, 274 and 277 (distribution, legal reserve and interim dividend), 295 to 304 (increase) and 317 to 322 (reduction for losses)' },
@@ -128,11 +128,18 @@ export const SOURCES = {
     es: { title: 'Código de Comercio', ref: 'Arts. 25 a 28 (libros de contabilidad) y 34 a 36 (cuentas anuales)' },
     en: { title: 'Spanish Commercial Code', ref: 'Arts. 25 to 28 (accounting books) and 34 to 36 (annual accounts)' },
   },
-  ley4_2012: {
-    issuer: 'BOE', checked: '2027-01-01', updated: '2024-12-30', tax: 'IGIC',
-    url: 'https://www.boe.es/eli/es-cn/l/2012/06/25/4/con',
-    es: { title: 'Ley 4/2012 de Canarias, de medidas administrativas y fiscales', ref: 'Arts. 51 a 61: tipos de gravamen del IGIC' },
-    en: { title: 'Law 4/2012 of the Canary Islands on administrative and tax measures', ref: 'Arts. 51 to 61: IGIC rates' },
+  // v1.21.1 (ADR 0132): sustituye a los arts. 50 a 61 de la Ley 4/2012, derogados desde el 21-10-2025. La página de esa ley en el BOE no lo avisa
+  dl1_2025: {
+    issuer: 'BOE', checked: '2027-01-01', updated: '2026-04-07', tax: 'IGIC',
+    url: 'https://www.boe.es/buscar/act.php?id=BOC-j-2025-90249',
+    es: { title: 'Decreto Legislativo 1/2025 de Canarias, texto refundido de los tributos propios y del REF', ref: 'Arts. 32 a 41: tipos de gravamen del IGIC' },
+    en: { title: 'Legislative Decree 1/2025 of the Canary Islands, consolidated text on its own taxes and the REF', ref: 'Arts. 32 to 41: IGIC rates' },
+  },
+  rd1619: {
+    issuer: 'BOE', checked: '2027-01-01', updated: '2026-03-31',
+    url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2012-14696',
+    es: { title: 'Real Decreto 1619/2012, Reglamento de facturación', ref: 'Arts. 6 (contenido de la factura) y 15 (rectificativas). Vale también en el IGIC (disposición adicional 2.ª)' },
+    en: { title: 'Royal Decree 1619/2012, Invoicing Regulation', ref: 'Arts. 6 (invoice contents) and 15 (corrective invoices). It also applies to IGIC (additional provision 2)' },
   },
   ley19_1994: {
     issuer: 'BOE', checked: '2027-01-01', updated: '2025-07-29',

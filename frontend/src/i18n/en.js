@@ -2970,6 +2970,7 @@ export default {
   aiError: {
     not_signed_in: 'You need to sign in.',
     context_denied: 'You are not allowed to analyse this company with AI.',
+    ai_busy: 'The model has too many requests right now. Wait a minute or choose another one in “Model”.',
     ai_model_gone: 'Cloudflare has retired this model. Choose another one in “Model”.',
     ai_quota: 'Today\'s free AI allowance is used up. Try again tomorrow (it resets at 00:00 UTC).',
     ai_failed: 'The AI model did not respond.',

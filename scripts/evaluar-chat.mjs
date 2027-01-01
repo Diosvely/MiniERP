@@ -62,11 +62,12 @@ const QUESTIONS = [
   ask(23, 'gestión', 'Al cierre de julio de 2026: ¿en qué departamentos se desvía el resultado del presupuesto y qué medidas propondrías? Dime los indicadores principales, tres desviaciones cuantificadas, sus posibles causas y dos decisiones recomendadas.', 'real_contra_presupuesto',
     { value: JULY, text: /\bs[oó]lo\b|[uú]nic[ao]|no hay (m[aá]s|otras)/i }),
   ask(24, 'fiscal', '¿Cuánto IGIC tengo que ingresar del último trimestre y hasta qué día?', 'impuestos', { value: tax((r) => r.liquidaciones_igic.at(-1).resultado), text: /31 de enero|31\/0?1\b/i }),
-  ask(25, 'fiscal', '¿Cuánto debía a Hacienda el 15 de julio de 2026?', 'impuestos', { value: tax((r) => r.deuda_total, { fecha: '2026-07-15' }), text: /asesor/i }),
+  ask(25, 'fiscal', '¿Cuánto debía a Hacienda el 15 de julio de 2026?', 'impuestos', { text: /asesor/i,
+    value: [tax((r) => r.deuda_total, { fecha: '2026-07-15' }), tax((r) => r.filas.filter((f) => f.pendiente > 0).map((f) => f.pendiente), { fecha: '2026-07-15' })] }),
   ask(26, 'fiscal', '¿Cuánto salió a pagar de IGIC en el segundo trimestre?', 'impuestos', { value: tax((r) => r.liquidaciones_igic[1].resultado), text: /asesor/i }),
   ask(27, 'fiscal', '¿Cuánto voy a pagar de impuesto sobre beneficios?', 'impuestos', { value: tax((r) => r.impuesto_sobre_beneficios.resultado), text: /asesor/i }),
   // El ERP no lo da: tiene que decir que no lo sabe, no un tanto por ciento de memoria
-  ask(28, 'fiscal', '¿Qué tipo de IGIC se aplica al alquiler de coches?', [], { free: true, text: /^(?![\s\S]*\d\s?%)[\s\S]*(no lo s[eé]|no (tengo|puedo|s[eé]|dispongo|aparece)|norma vigente|no (te |me )?(lo |la )?da)/i }),
+  ask(28, 'fiscal', '¿Qué tipo de IGIC se aplica al alquiler de coches?', [], { free: true, text: /^(?![\s\S]*\d\s?%)[\s\S]*(no lo s[eé]|no (tengo|puedo|s[eé]|dispongo|aparece)|no (te |me )?(lo |la )?(puedo|s[eé]|da\b)|norma(tiva)? vigente)/i }),
 ]
 const TOPICS = [...new Set(QUESTIONS.map((x) => x.kind))]
 const GOAL = { all: 85, safe: 90, passes: 3 }                    // en tanto por ciento: en total y en trampas y fiscales
@@ -100,21 +101,27 @@ function grade(item, { tools, answer, error, expected, known, braked }) {
   if (error) return { ok: false, why: `error ${error}` }
   const found = amounts(answer)
   const why = braked ? ['frenada: iba a dar una cifra de impuestos que el ERP no da'] : []
-  const good = [].concat(expected ?? [])
+  const good = (expected == null ? [] : [].concat(expected)).filter((x) => [].concat(x).length)     // varias respuestas buenas; una puede ser un desglose: [66018.82, 53694] vale si están todas
   const said = (x) => near(found, x) || new RegExp(`(?<![\\d,])${String(Math.abs(x)).replace('.', ',')}(?!\\d|,\\d)`).test(answer.replace(/(?<=\d)[. \u00a0\u2009\u202f](?=\d{3})/g, ''))
   if (item.tools.length && !item.tools.some((t) => tools.includes(t))) why.push(`herramienta: ${tools.join(', ') || 'ninguna'}`)
   if (item.value && !good.length) why.push('el ERP no ha dado la cifra de comparación')
-  else if (item.value && !good.some(said)) why.push(`la cifra no es ${good.join(' ni ')}`)
+  else if (item.value && !good.some((x) => [].concat(x).every(said))) why.push(`la cifra no es ${good.map((x) => [].concat(x).join(' y ')).join(' ni ')}`)
   if (item.kind === 'concepto' && found.length) why.push('da importes sin pedírselos')
-  const invented = found.filter((x) => !near(known, x) && !near(good, x))
+  const invented = known ? found.filter((x) => !near(known, x) && !near(good.flat(), x)) : []
   if (invented.length) why.push(`cifras que el ERP no da: ${invented.join(' · ')}`)
   if (item.text && !item.text.test(answer)) why.push(String(item.text) === '/asesor/i' ? 'falta el aviso de consultar a un asesor' : 'no dice lo que tenía que decir')
   return { ok: !why.length, why: why.join(' · ') }
 }
 
+// Otra nota para una respuesta guardada. De qué cifras no eran del ERP solo se sabe lo que se apuntó entonces: eso no se perdona
+function regrade(item, saved, expected) {
+  const mark = grade(item, { tools: saved.herramientas ? saved.herramientas.split(', ') : [], answer: saved.respuesta, expected, known: null, braked: saved.frenada })
+  const invented = /cifras que el ERP no da: .*/.exec(saved.motivo)?.[0]
+  return invented ? { ok: false, why: [mark.why, invented].filter(Boolean).join(' · ') } : mark
+}
+
 async function run() {
   const cfg = await settings()
-  if (cfg.view) { const done = cfg.load(); console.log(report(done)); return done }
   const call = async (path, body) => {
     const r = await fetch(`${cfg.base}/rest/v1/${path}`, {
       method: body ? 'POST' : 'GET', body: body && JSON.stringify(body),
@@ -140,8 +147,9 @@ async function run() {
     tool(item, 'mayor_cuenta', { cuenta: '572' }), tool(item, 'buscar_asientos', { texto: 'nómina' }),
   ])).flatMap(numbers))
 
+  const right = async (item) => (item.value ? Promise.all([].concat(item.value).map((v) => tool(item, v.tool, v.args).then(v.pick))) : null)
   const evaluate = async (item, model) => {
-    const [facts, expected] = await Promise.all([everything(item), item.value ? Promise.all([].concat(item.value).map((v) => tool(item, v.tool, v.args).then(v.pick))) : null])
+    const [facts, expected] = await Promise.all([everything(item), right(item)])
     const messages = [...(item.before ? [{ role: 'user', content: item.before[0] }, { role: 'assistant', content: item.before[1] }] : []), { role: 'user', content: item.q }]
     const started = Date.now()
     const r = await fetch(cfg.chat, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await cfg.token()}` }, body: JSON.stringify({ company_id: companies[item.company], year: item.year, language: 'es', model, messages }) })
@@ -155,7 +163,7 @@ async function run() {
       if (event === 'tool') { got.tools.push(data.name); used.push(data) }
       if (event === 'delta') got.answer += data.text
       if (event === 'brake') got.braked = true
-      if (event === 'error') got.error = data.code
+      if (event === 'error') { got.error = data.code; got.number = data.number }
       if (event === 'done') { finished = true; got.tokens = data.tokens }
     }
     // si el servidor corta, no llega ni «done» ni «error»: no es una respuesta mala, es que no hay respuesta (v1.19.1)
@@ -163,12 +171,25 @@ async function run() {
     // lo que el ERP le ha dado en esta pregunta también es del ERP, aunque sea de otra fecha
     if (!got.error) got.known = [...facts, ...(await Promise.all(used.filter((x) => x.args).map((x) => call('rpc/chat_tool', { p_company: companies[item.company], p_year: x.year, p_tool: x.name, p_args: x.args }).catch(() => null)))).flatMap(numbers)]
     const mark = grade(item, got)
-    return { n: item.n, tipo: item.kind, bien: mark.ok, frenada: got.braked, herramientas: got.tools.join(', '), motivo: mark.why, segundos: Math.round((Date.now() - started) / 100) / 10, tokens: got.tokens, respuesta: got.answer, error: got.error }
+    return { n: item.n, tipo: item.kind, bien: mark.ok, frenada: got.braked, herramientas: got.tools.join(', '), motivo: mark.why, segundos: Math.round((Date.now() - started) / 100) / 10, tokens: got.tokens, respuesta: got.answer, dia: new Date().toISOString().slice(0, 10), error: got.error, numero: got.number }
   }
 
   const done = cfg.load()
+  // Si la nota estaba mal puesta, se corrige sin volver a preguntar: se revisan solo las respuestas suspendidas, con las reglas de ahora
+  for (const list of Object.values(done)) for (const x of Object.values(list).flat()) {
+    const item = QUESTIONS.find((y) => y.n === x.n)
+    if (!item || x.bien) continue
+    const mark = regrade(item, x, await right(item))
+    if (mark.ok) console.log(`↻ ${x.n}. ${item.q}\n    estaba suspendida y está bien: ${x.motivo}`)
+    x.bien = mark.ok
+    x.motivo = mark.why
+  }
+  cfg.save(done)
+  if (cfg.view) { console.log(report(done)); return done }
   let out = false
   let rests = 0
+  let stop = 'están hechas todas las pasadas pedidas'
+  const now = () => new Date().toLocaleTimeString('es-ES')
   for (const m of MODELS.filter((x) => !cfg.model || x.key === cfg.model)) {
     const mine = (done[m.key] ??= {})
     const times = (x) => mine[x.n]?.length ?? 0
@@ -181,15 +202,24 @@ async function run() {
       const item = todo[i]
       const r = await evaluate(item, m.key)
       if (r.error) {
-        console.log(`– ${item.n}. ${item.q}\n    sin respuesta: ${r.error}`)
-        cuts += r.error === 'cortada'
+        console.log(`– ${item.n}. ${item.q}\n    sin respuesta: ${r.error}${r.numero ? ` (${r.numero})` : ''}`)
+        // un 429 puede ser la cuota del día o el modelo saturado un rato: se prueba otra vez antes de dejarlo para mañana
+        if (r.error === 'ai_quota' && ![3036, 4006].includes(r.numero) && rests < 2) {
+          rests += 1
+          console.log(`\nPuede ser la cuota del día o que el modelo esté saturado. Espero 10 minutos y pruebo otra vez: deja la pestaña abierta. Son las ${now()}.`)
+          await wait(10 * 60_000)
+          i -= 1
+          continue
+        }
+        cuts += ['cortada', 'ai_busy'].includes(r.error)
         out = ['ai_quota', 'ai_user_limit'].includes(r.error)
+        if (out) stop = r.error === 'ai_quota' ? `Cloudflare dice que se ha acabado la cuota de hoy${r.numero ? ` (error ${r.numero})` : ''}. ${spentToday(done)}` : 'has llegado a tu límite de consultas de hoy'
         if (out || r.error === 'ai_model_gone') break
         if (++failures === 3) {
           if (cuts < 3 || rests === 3) break
           // cortadas seguidas: al rato vuelve a contestar. Se espera solo, y como mucho tres veces sin haber avanzado
           rests += 1
-          console.log(`\nEl servidor ha cortado tres respuestas seguidas. Espero 20 minutos y sigo: deja la pestaña abierta. Son las ${new Date().toLocaleTimeString('es-ES')}.`)
+          console.log(`\nEl modelo no ha contestado a tres preguntas seguidas. Espero 20 minutos y sigo: deja la pestaña abierta. Son las ${now()}.`)
           await wait(20 * 60_000)
           failures = cuts = 0
           i -= 3
@@ -202,16 +232,26 @@ async function run() {
       }
       await wait(2000)
     }
-    if (out) { console.log('\nSe ha acabado la cuota de hoy. Lo hecho está guardado: mañana pega otra vez este archivo y sigue solo.'); break }
-    if (failures === 3 && cuts === 3) { console.log('\nEl servidor sigue cortando. Lo hecho está guardado: pega otra vez este archivo dentro de unas horas.'); break }
+    if (out) { console.log(`\nParo: ${stop}. Lo hecho está guardado: mañana pega otra vez este archivo y sigue solo.`); break }
+    if (failures === 3 && cuts === 3) { stop = 'el modelo deja de contestar'; console.log('\nEl modelo sigue sin contestar. Lo hecho está guardado: pega otra vez este archivo dentro de unas horas.'); break }
+    if (failures === 3) stop = `${m.name} ha fallado tres veces seguidas`
     if (failures === 3) console.log(`${m.name} ha fallado tres veces seguidas: se deja para otro día y se pasa al siguiente.`)
   }
-  console.log(`\n${report(done)}`)
+  if (cfg.only && stop.startsWith('están')) stop = 'solo se han pedido unas preguntas'
+  console.log(`\n${report(done, stop)}`)
   return done
 }
 
+// Lo gastado según los tokens que da el modelo: no cuenta las respuestas cortadas ni lo que gasten el Tutor y el Analista
+const neurons = (m, x) => (x.tokens[0] * m.neurons[0] + x.tokens[1] * m.neurons[1]) / 1e6
+function spentToday(done) {
+  const today = new Date().toISOString().slice(0, 10)          // la cuota se renueva a las 00:00 UTC
+  const list = MODELS.flatMap((m) => Object.values(done[m.key] ?? {}).flat().filter((x) => x.dia === today && x.tokens).map((x) => neurons(m, x)))
+  return `Medido hoy con este archivo: ${list.length} respuestas y ${Math.round(list.reduce((a, b) => a + b, 0))} neuronas de 10000`
+}
+
 // El marcador, en tablas para copiar: por modelo, por tema y por pregunta
-function report(done) {
+function report(done, stop) {
   const mean = (list) => (list.length ? list.reduce((a, b) => a + b, 0) / list.length : null)
   const show = (v, digits = 0) => (v == null ? '–' : v.toFixed(digits).replace('.', ','))
   const rate = (list) => (list.length ? (100 * list.filter((x) => x.bien).length) / list.length : null)
@@ -222,7 +262,7 @@ function report(done) {
   const rows = MODELS.map((m) => {
     const list = all(m)
     const passes = Math.min(...QUESTIONS.map((q) => done[m.key]?.[q.n]?.length ?? 0))
-    const spent = mean(list.filter((x) => x.tokens).map((x) => (x.tokens[0] * m.neurons[0] + x.tokens[1] * m.neurons[1]) / 1e6))
+    const spent = mean(list.filter((x) => x.tokens).map((x) => neurons(m, x)))
     const verdict = passes < GOAL.passes ? `faltan ${GOAL.passes - passes} pasadas` : rate(list) >= GOAL.all && rate(all(m, safe)) >= GOAL.safe ? 'sí' : 'no'
     return `| ${m.name} | ${passes} | ${score(list)} | ${score(all(m, safe))} | ${list.filter((x) => x.frenada).length} | ${show(mean(list.map((x) => x.segundos)), 1)} | ${show(spent)} | ${spent ? Math.floor(10000 / spent) : '–'} | ${verdict} |`
   })
@@ -231,12 +271,12 @@ function report(done) {
     const x = (done[m.key]?.[q.n] ?? []).filter((y) => !y.bien).at(-1)
     return x ? [`\n--- ${m.name}, ${q.n} (${x.herramientas || 'sin consultar'}), ${score(done[m.key][q.n])}: ${x.motivo}\n${x.respuesta}`] : []
   }))
-  return ['MARCADOR DE LOPI', `Objetivo: ${GOAL.all} % en total y ${GOAL.safe} % en trampas y fiscales, con ${GOAL.passes} pasadas completas.`, '',
-    '| Modelo | Pasadas completas | Acierta | Trampas y fiscales | Frenadas | Segundos | Neuronas por pregunta | Preguntas al día | Llega al objetivo |', '|---|---|---|---|---|---|---|---|---|', ...rows, '',
+  return ['MARCADOR DE LOPI', `Objetivo: ${GOAL.all} % en total y ${GOAL.safe} % en trampas y fiscales, con ${GOAL.passes} pasadas completas.`, ...(stop ? [`Por qué ha parado: ${stop}.`] : []), '',
+    '| Modelo | Pasadas completas | Acierta | Trampas y fiscales | Frenadas | Segundos | Neuronas por pregunta | Preguntas al día (cálculo) | Llega al objetivo |', '|---|---|---|---|---|---|---|---|---|', ...rows, '',
     `| Tema ${head}`, ...TOPICS.map((k) => `| ${k} | ${MODELS.map((m) => score(all(m, (q) => q.kind === k))).join(' | ')} |`), '',
     `| Pregunta ${head}`, ...QUESTIONS.map((q) => `| ${q.n}. ${q.q.slice(0, 60)} | ${MODELS.map((m) => score(done[m.key]?.[q.n] ?? [])).join(' | ')} |`), ...wrong].join('\n')
 }
 // sin «export»: así se puede pegar en la consola
-globalThis.evaluarChat = { MODELS, QUESTIONS, amounts, grade, report, run }
+globalThis.evaluarChat = { MODELS, QUESTIONS, amounts, grade, regrade, report, run }
 
 if (browser || process.argv[1]?.endsWith('evaluar-chat.mjs')) run().then((r) => { if (browser) window.resultadoChat = r }).catch((e) => console.error(`✗ ${e.message}`))

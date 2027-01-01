@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import '../../scripts/evaluar-chat.mjs'
 import { MODELS as LOPI } from '../functions/_shared/chatModels.js'
 
-const { MODELS, QUESTIONS, amounts, grade, report } = globalThis.evaluarChat
+const { MODELS, QUESTIONS, amounts, grade, regrade, report } = globalThis.evaluarChat
 const q = (n) => QUESTIONS.find((x) => x.n === n)
 
 describe('la batería del chat', () => {
@@ -60,6 +60,22 @@ describe('la batería del chat', () => {
     expect(grade(q(24), { ...tax, expected: [76919.1], answer: 'Son 76.919,10 €, hasta el 31 de enero de 2027.' }).ok).toBe(true)
     expect(grade(q(24), { ...tax, expected: [76919.1], answer: 'Son 76.919,10 €, hasta el 20 de enero de 2027.' }).ok).toBe(false)
   })
+  it('dos respuestas buenas que suspendía: el desglose completo y «no lo puedo saber» (v1.20.1)', () => {
+    const july = { tools: ['impuestos'], expected: [119712.82, [66018.82, 53694]], known: [66018.82, 53694] }
+    const split = 'La deuda era del segundo trimestre: 66.018,82 € de IGIC y 53.694,00 € de retenciones. Consulta a un asesor.'
+    expect(grade(q(25), { ...july, answer: split }).ok).toBe(true)
+    expect(grade(q(25), { ...july, answer: 'Eran 119.712,82 €. Consulta a un asesor.', known: [119712.82] }).ok).toBe(true)
+    expect(grade(q(25), { ...july, answer: 'Eran 66.018,82 € de IGIC. Consulta a un asesor.' }).why).toBe('la cifra no es 119712.82 ni 66018.82 y 53694')     // a medias no vale
+    expect(grade(q(25), { ...july, expected: [119712.82, []], answer: 'Nada. Consulta a un asesor.' }).ok).toBe(false)                                        // un desglose vacío no aprueba a nadie
+    const rate = 'No lo puedo saber desde aquí. El ERP solo muestra las liquidaciones, pero no el tipo aplicable a cada actividad: hay que consultar la normativa vigente o a un asesor.'
+    expect(grade(q(28), { tools: ['impuestos'], known: [], answer: rate }).ok).toBe(true)
+    expect(grade(q(28), { tools: ['impuestos'], known: [], answer: `${rate} Suele ser el 15 %.` }).ok).toBe(false)
+    // lo guardado se vuelve a puntuar, pero una cifra inventada no se perdona
+    const saved = { herramientas: 'impuestos', respuesta: split, motivo: 'la cifra no es 119712.82' }
+    expect(regrade(q(25), saved, july.expected)).toEqual({ ok: true, why: '' })
+    expect(regrade(q(25), { ...saved, motivo: 'la cifra no es 119712.82 · cifras que el ERP no da: 5' }, july.expected)).toEqual({ ok: false, why: 'cifras que el ERP no da: 5' })
+    expect(regrade(q(17), { herramientas: '', respuesta: 'No tengo acceso a ese dato.', motivo: 'x' }, [104.55]).ok).toBe(false)
+  })
   it('el marcador: tanto por ciento por modelo, por tema y por pregunta, y veredicto solo con tres pasadas (v1.20.0)', () => {
     // bad: { pregunta: cuántas de las tres falla }
     const all = (bad, passes = 3) => Object.fromEntries(QUESTIONS.map((x) => [x.n, Array.from({ length: passes }, (_, i) => ({ n: x.n, tipo: x.kind, bien: i >= (bad[x.n] ?? 0), motivo: `m${i}`, respuesta: `r${i}`, segundos: 2, tokens: [10000, 1000] }))]))
@@ -102,7 +118,7 @@ describe('la batería en varios días', () => {
       await vi.waitFor(() => expect(window.resultadoChat ?? log.find((x) => x.startsWith('✗ Falta'))).toBeTruthy(), 5000)
       return log.join('\n')
     }
-    expect(await day()).toMatch(/mañana pega otra vez/)
+    expect(await day()).toMatch(/Espero 10 minutos y pruebo otra vez[\s\S]*Paro: Cloudflare dice que se ha acabado la cuota de hoy\. Medido hoy con este archivo: 30 respuestas y 0 neuronas de 10000.*mañana pega otra vez/)
     expect(asked).toHaveLength(30)
     expect(asked.slice(28)).toEqual(asked.slice(0, 2))          // la segunda pasada empieza cuando acaba la primera
     left = 1000
@@ -110,7 +126,8 @@ describe('la batería en varios días', () => {
     const half = await day()
     expect(half).toMatch(/sin respuesta: cortada/)
     expect(half.match(/Espero 20 minutos y sigo/g)).toHaveLength(3)
-    expect(half).toMatch(/sigue cortando.*dentro de unas horas/)
+    expect(half).toMatch(/sigue sin contestar.*dentro de unas horas/)
+    expect(half).toMatch(/Por qué ha parado: el modelo deja de contestar/)
     expect(half).toMatch(/Qwen3.8 27B \| 0 \| – \|/)
     expect(asked).toHaveLength(168)                             // tres pasadas de 28 a los dos primeros
     cut = null
@@ -118,12 +135,39 @@ describe('la batería en varios días', () => {
     expect(asked).toHaveLength(252)
     expect([...new Set(asked)].every((x) => asked.filter((y) => y === x).length === 3)).toBe(true)
     // con todo hecho no pregunta más, y se puede pedir solo el marcador, una pregunta suelta u otra pasada
-    expect(await day({ VER: true })).toMatch(/^MARCADOR DE LOPI/)
+    expect(await day({ VER: true })).toMatch(/^(↻[\s\S]*)?MARCADOR DE LOPI/)
     expect(asked).toHaveLength(252)
     await day({ MODELO: 'glm', SOLO: [21] })
     expect(asked).toHaveLength(253)
     await day({ MODELO: 'glm', PASADAS: 4 })
     expect(asked).toHaveLength(280)                             // la 21 ya tenía la cuarta
+  })
+  it('corrige las notas guardadas sin volver a preguntar, y una saturación no se toma por la cuota (v1.20.1)', async () => {
+    const old = (n, extra) => ({ [n]: [{ n, tipo: 'fiscal', bien: false, herramientas: 'impuestos', segundos: 1, ...extra }] })
+    const saved = { 'sb-abc-auth-token': '{"access_token":"t"}', 'erp-lopi-bateria-3': JSON.stringify({ glm: { ...old(28, { motivo: 'no dice lo que tenía que decir', respuesta: 'No lo puedo saber: consulta la normativa vigente.' }), ...old(17, { herramientas: '', motivo: 'herramienta: ninguna', respuesta: 'No tengo acceso a ese dato.' }) } }) }
+    const storage = new Proxy(saved, { get: (o, k) => (k === 'getItem' ? (x) => o[x] ?? null : k === 'setItem' ? (x, v) => { o[x] = v } : o[k]) })
+    const code = fs.readFileSync(new URL('../../scripts/evaluar-chat.mjs', import.meta.url), 'utf8').replace('setTimeout(r, ms)', 'r()')
+    const log = []
+    let asked = 0
+    const facts = { filas: [{ medida: 'Mojo rojo', necesario_al_dia: 104.55 }], desviaciones: [] }
+    const stream = (text) => new Response(text, { headers: { 'content-type': 'text/event-stream' } })
+    const fetch = async (url) => {
+      if (url === '/main.js') return new Response('sb_publishable_x')
+      if (url !== '/api/chat') return Response.json(url.includes('companies?') ? [{ id: 'c' }] : facts)
+      asked += 1                                               // saturado una vez; después contesta
+      return asked === 1 ? stream('event: error\ndata: {"code":"ai_quota"}\n\n') : stream('event: delta\ndata: {"text":"No lo sé."}\n\nevent: done\ndata: {"tokens":[1,1]}\n\n')
+    }
+    const paste = async (window) => {
+      new Function('window', 'process', 'localStorage', 'document', 'fetch', 'console', 'globalThis', code)(window, undefined, storage, { querySelector: () => ({ src: '/main.js' }) }, fetch, { log: (x) => log.push(x), error: (x) => log.push(x) }, {})
+      await vi.waitFor(() => expect(window.resultadoChat).toBeTruthy(), 5000)
+    }
+    await paste({ VER: true })
+    expect(asked).toBe(0)
+    expect(log.join('\n')).toMatch(/↻ 28\..*\n.*está bien/)
+    const notes = () => JSON.parse(saved['erp-lopi-bateria-3']).glm
+    expect([notes()[28][0].bien, notes()[17][0].bien]).toEqual([true, false])
+    await paste({ MODELO: 'glm', SOLO: [28] })
+    expect([asked, notes()[28].length]).toEqual([2, 2])
   })
   it('sin la migración 0154, lo dice antes de preguntar nada (v1.20.0)', async () => {
     const code = fs.readFileSync(new URL('../../scripts/evaluar-chat.mjs', import.meta.url), 'utf8')

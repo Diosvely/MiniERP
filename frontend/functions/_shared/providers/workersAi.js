@@ -111,4 +111,8 @@ export async function runTurn({ env, model = DEFAULT_MODEL, messages, tools = []
 
 // Cloudflare retira modelos: desde ese día contesta 410 con el código 5028
 export const isGoneError = (e) => /\b(5028|410)\b|deprecated/i.test(String(e?.message ?? e))
-export const isQuotaError = (e) => /limit|quota|neuron|429/i.test(String(e?.message ?? e))
+// Los dos llegan como 429 y no son lo mismo: 3036 (o 4006), la cuota del día; 3040, el modelo saturado, que se pasa en un rato (v1.20.1)
+export const isQuotaError = (e) => /\b(3036|4006)\b|daily|allocation|neuron|quota/i.test(String(e?.message ?? e))
+export const isBusyError = (e) => !isQuotaError(e) && /\b(3040|429)\b|capacity|rate.?limit|too many/i.test(String(e?.message ?? e))
+// El número del error de Cloudflare, para saber qué ha pasado. Nunca el texto
+export const errorNumber = (e) => Number(/\b([345]\d{3}|429)\b/.exec(String(e?.message ?? e))?.[1]) || undefined

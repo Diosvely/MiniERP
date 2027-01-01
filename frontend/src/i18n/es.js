@@ -2969,6 +2969,7 @@ export default {
   aiError: {
     not_signed_in: 'Tienes que iniciar sesión.',
     context_denied: 'No tienes permiso para analizar esta empresa con IA.',
+    ai_busy: 'El modelo tiene ahora demasiadas peticiones. Espera un minuto o elige otro en «Modelo».',
     ai_model_gone: 'Cloudflare ha retirado este modelo. Elige otro en «Modelo».',
     ai_quota: 'Se ha agotado el límite gratuito de IA de hoy. Vuelve a intentarlo mañana (se reinicia a las 00:00 UTC).',
     ai_failed: 'El modelo de IA no ha respondido.',

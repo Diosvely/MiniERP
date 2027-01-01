@@ -15,6 +15,7 @@
 // =====================================================================
 
 import { API_HEADERS, isUuid, json, logError, readBody } from '../_shared/http.js'
+import { isQuotaError } from '../_shared/providers/workersAi.js'
 export { API_HEADERS, isUuid, readBody }
 
 // Mistral Small 3.1: buen español, ~190 neuronas por análisis → unos 50 análisis al día gratis
@@ -165,7 +166,7 @@ export async function onRequestPost({ request, env }) {
     })
   } catch (e) {
     // Límite diario gratuito agotado (se reinicia a las 00:00 UTC) u otro fallo del modelo
-    const quota = /limit|quota|neuron|429/i.test(String(e?.message ?? e))
+    const quota = isQuotaError(e)
     logError(`modelo ${model}`, e?.message ?? e)
     await refund(env, auth, callId)   // v0.60.6 (H-079): si el modelo falla, la consulta se devuelve
     return json({ error: quota ? 'ai_quota' : 'ai_failed' }, quota ? 429 : 502)

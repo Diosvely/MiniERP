@@ -2,6 +2,14 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [1.20.1] - 2027-01-01
+### Corregido
+- **El marcador suspendía dos respuestas buenas de Lopi:** dar la deuda desglosada por impuesto, con todos sus importes, y decir «no lo puedo saber». Las respuestas ya guardadas se vuelven a puntuar sin repetir la pregunta.
+- **Un modelo saturado se tomaba por la cuota del día.** Cloudflare avisa de las dos cosas de forma parecida. Ahora Lopi insiste una vez y, si sigue igual, dice que esperes un minuto. El Tutor prueba con su otro modelo.
+- La batería ya no lo deja para el día siguiente al primer aviso: espera 10 minutos, prueba otra vez y dice por qué ha parado.
+
+No hay migración: la base de datos no cambia.
+
 ## [1.20.0] - 2026-12-31
 ### Añadido
 - **Lopi lee los impuestos que ya calcula el ERP** (ADR 0130): cuánto se debe a Hacienda por impuesto y trimestre, hasta qué día, qué está pagado, las liquidaciones del IGIC o del IVA y el impuesto sobre beneficios.

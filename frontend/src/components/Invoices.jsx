@@ -70,7 +70,7 @@ export default function Invoices({ company, readOnly }) {
                 {i.document_kind === 'credit_memo' && <span className="insignia">{t('kind.credit_memo')}</span>}
               </strong>
               <span>
-                {i.invoice_date} · {t('taxBase')} {money(i.total_base, language)} · {t('taxAmount')} {money(i.total_tax, language)}
+                {i.invoice_date}{i.operation_date && i.operation_date !== i.invoice_date && ` · ${t('opd.line').replace('{d}', shortDate(i.operation_date))}`} · {t('taxBase')} {money(i.total_base, language)} · {t('taxAmount')} {money(i.total_tax, language)}
                 {' · '}<strong>{money(i.total_amount, language)}</strong>
                 {i.reverse_charge_sale && ` · ${t('ret.inv.reverseShort')}`}
                 {Number(i.withholding_amount) !== 0 && ` · ${t('withholding')} ${money(i.withholding_amount, language)} · ${invoiceType === 'purchase' ? t('amountToPay') : t('amountToCollect')} ${money(i.amount_due, language)}`}

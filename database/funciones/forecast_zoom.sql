@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.forecast_zoom · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0125_management_forecast   →   la vigente es la de 0125_management_forecast
+-- Definida en: 0125_management_forecast 0158_operation_date   →   la vigente es la de 0158_operation_date
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.forecast_zoom(p jsonb)
@@ -25,7 +25,7 @@ begin
     into r
     from erp.invoice_lines il join erp.invoices i on i.id = il.invoice_id join erp.cost_products cp on cp.id = il.product_id
     left join erp.business_partners bp on bp.id = i.partner_id
-    where il.company_id = v_company and i.invoice_type = 'sale' and i.invoice_date between v_start and v_cut
+    where il.company_id = v_company and i.invoice_type = 'sale' and coalesce(i.operation_date, i.invoice_date) between v_start and v_cut
       and (v_product is null or cp.code = v_product);
   elsif v_section in ('sales', 'variable') and v_kind = 'committed' then
     select coalesce(jsonb_agg(jsonb_build_object('type', 'order', 'date', o.delivery_date, 'document', o.order_no,

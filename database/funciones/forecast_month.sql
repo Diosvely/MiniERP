@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.forecast_month · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0125_management_forecast   →   la vigente es la de 0125_management_forecast
+-- Definida en: 0125_management_forecast 0158_operation_date   →   la vigente es la de 0158_operation_date
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.forecast_month(p_company uuid, p_cutoff date)
@@ -37,7 +37,7 @@ begin
            sum(il.sign * il.amount * case when i.document_kind = 'credit_memo' then -1 else 1 end) as amount
     from erp.invoice_lines il join erp.invoices i on i.id = il.invoice_id
     where il.company_id = p_company and il.product_id is not null and i.invoice_type = 'sale'
-      and i.invoice_date between v_start and p_cutoff
+      and coalesce(i.operation_date, i.invoice_date) between v_start and p_cutoff
     group by il.product_id),
   ord as (
     select o.product_id, sum(o.boxes) as boxes, sum(round(o.boxes * o.price, 2)) as amount

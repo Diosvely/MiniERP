@@ -150,6 +150,7 @@ const RULES = [
   [/^Choose the partner of the invoice$/, 'choosePartner'],
   [/^The invoice date is required$/, 'invoiceDate'],
   [/^The posting date cannot be earlier than the invoice date$/, 'postingBeforeInvoice'],
+  [/^Only an issued invoice has an operation date$/, 'operationOnlyIssued'],
   [/^A credit memo must identify the invoice it corrects$/, 'creditMemoNeedsInvoice'],
   [/^A received invoice needs a vendor/, 'receivedNeedsVendor', 'partners'],
   [/^An issued invoice needs a customer/, 'issuedNeedsCustomer', 'partners'],

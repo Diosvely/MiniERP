@@ -1,5 +1,5 @@
 -- =====================================================================
--- DIAGNÓSTICO DE SUPABASE · migraciones 0001 … 0156 (GENERADO por scripts/generar-diagnostico.sh: no editar)
+-- DIAGNÓSTICO DE SUPABASE · migraciones 0001 … 0157 (GENERADO por scripts/generar-diagnostico.sh: no editar)
 -- ---------------------------------------------------------------------
 -- Pégalo en el SQL Editor de Supabase y pulsa Run. SOLO LEE: no cambia nada.
 -- Devuelve una fila por cada diferencia con el repositorio. Ninguna fila («No rows returned») = todo al día.
@@ -204,7 +204,7 @@ f(sig, hash) as (values
   ('erp.chat_departments(uuid,date,boolean,boolean)', '564c640016f6f1492a88a8c640442442'),
   ('erp.chat_money(numeric,boolean)', 'bf69cde18c82ae492d5c1fdbff0bef3b'),
   ('erp.chat_taxes(uuid,integer,date,boolean)', '3ee2acedf90a2b306d05ad4bfa0d19bc'),
-  ('erp.chat_tool(uuid,integer,text,jsonb)', 'd804b8a868c6a97d452e79fabd324df2'),
+  ('erp.chat_tool(uuid,integer,text,jsonb)', '699ace93ec27fb5c88f976568d56316a'),
   ('erp.check_advance_line(uuid,text,uuid,uuid,text,text,numeric,integer)', '4bc082904b66c5de90c9574ede86f7cd'),
   ('erp.check_payment_applications(uuid,uuid,text,jsonb)', 'ccad3e1afb5214a73cb415abd38588ba'),
   ('erp.check_statement_period(uuid,date,date)', '2e0ea2719953a42ec027d826459a9704'),
@@ -687,7 +687,7 @@ f(sig, hash) as (values
   ('erp.provision_excess_account(uuid,text)', 'e060a6101847b9853e234031caaeaa40'),
   ('erp.provision_post(uuid,date,text,jsonb)', '23c22e6fbc31863616b4df4b77ce97ef'),
   ('erp.provision_prefix(text,text)', '0e4a8f3911243fd98c7be691e4ce1b9d'),
-  ('erp.provision_subaccount(uuid,text,text)', '282ece21fbde0b516a5afbafd813c8c1'),
+  ('erp.provision_subaccount(uuid,text,text)', '9aad1859b07943ece1a4e254a268ee59'),
   ('erp.purge_company_step(uuid,integer)', 'e0d55fde9e62e65f9f4cf8d6b549d454'),
   ('erp.quality_card(uuid,integer,date,boolean)', '8ace60b5209be51dd8b71a333ef1169c'),
   ('erp.quality_checks(uuid,integer,date,boolean)', '92bf377206d7f0544327df17ee3c387d'),

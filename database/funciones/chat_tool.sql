@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.chat_tool · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0151_ask_your_company 0153_chat_departments 0154_chat_taxes   →   la vigente es la de 0154_chat_taxes
+-- Definida en: 0151_ask_your_company 0153_chat_departments 0154_chat_taxes 0157_pgc_cards   →   la vigente es la de 0157_pgc_cards
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.chat_tool(p_company uuid, p_year integer, p_tool text, p_args jsonb DEFAULT '{}'::jsonb)
@@ -72,7 +72,8 @@ begin
       'para_que_sirve', v_card.usage, 'al_debe', v_card.debits, 'al_haber', v_card.credits, 'saldo_normal', v_card.balance, 'ojo', nullif(v_card.warning, ''),
       'en_las_cuentas_anuales', (select jsonb_agg(distinct l) from erp.pgc_accounts g, jsonb_array_elements_text(g.statement_lines) l where g.account like v_cuenta || '%'),
       'validacion', case when v_card.code is not null and not v_card.validated then case when en then 'pending validation' else 'pendiente de validar' end end,
-      'fuente', case when en then 'Chart of accounts card ' else 'Ficha del plan contable, cuenta ' end || v_cuenta, 'pantalla', 'pgc/' || v_cuenta));
+      'fuente', case when en then 'Chart of accounts card ' else 'Ficha del plan contable, cuenta ' end
+        || case when v_card.code <> v_cuenta then v_card.code || case when en then ', the general one for ' else ', la general de la ' end else '' end || v_cuenta, 'pantalla', 'pgc/' || v_cuenta));
     -- los números de norma no salen nunca por el chat
     r := regexp_replace(regexp_replace(r::text, '\s*\([^()]*NRV[^()]*\)', '', 'g'), '(la )?NRV\s*\d+\S*', 'el PGC', 'g')::jsonb;
 

@@ -87,6 +87,7 @@ do $$ declare x uuid := public.e(); p erp.provisions; w uuid; cta jsonb; begin
   insert into public.ctx values ('viejo', p.id);
 end $$;
 \i database/migrations/0156_solid_base.sql
+\i database/migrations/0157_pgc_cards.sql
 set role authenticated;
 do $$ declare d record; n int; begin
   select * into d from public.dota('liabilities', 'short', 1000, '2026-07-31');

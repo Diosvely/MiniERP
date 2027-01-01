@@ -1,6 +1,6 @@
 # Funciones del esquema erp (versión vigente)
 
-Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0156`.
+Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0157`.
 No se edita a mano: el código fuente son las migraciones. Esto es para **estudiar** cada función en su forma
 actual sin rastrear sus redefiniciones.
 
@@ -208,7 +208,7 @@ actual sin rastrear sus redefiniciones.
 | [`chat_departments`](chat_departments.sql) | 1 | 0153_chat_departments | security definer |
 | [`chat_money`](chat_money.sql) | 1 | 0154_chat_taxes | invoker |
 | [`chat_taxes`](chat_taxes.sql) | 1 | 0154_chat_taxes | security definer |
-| [`chat_tool`](chat_tool.sql) | 3 | 0154_chat_taxes | security definer |
+| [`chat_tool`](chat_tool.sql) | 4 | 0157_pgc_cards | security definer |
 | [`check_advance_line`](check_advance_line.sql) | 2 | 0105_bank_reconciliation | invoker |
 | [`check_payment_applications`](check_payment_applications.sql) | 2 | 0130_foreign_currency | invoker |
 | [`check_statement_period`](check_statement_period.sql) | 1 | 0105_bank_reconciliation | security definer |
@@ -691,7 +691,7 @@ actual sin rastrear sus redefiniciones.
 | [`provision_excess_account`](provision_excess_account.sql) | 1 | 0156_solid_base | security definer |
 | [`provision_post`](provision_post.sql) | 1 | 0045_provisions | security definer |
 | [`provision_prefix`](provision_prefix.sql) | 2 | 0156_solid_base | invoker |
-| [`provision_subaccount`](provision_subaccount.sql) | 1 | 0156_solid_base | security definer |
+| [`provision_subaccount`](provision_subaccount.sql) | 2 | 0157_pgc_cards | security definer |
 | [`purge_company_step`](purge_company_step.sql) | 9 | 0152_delete_company_time_limit | security definer |
 | [`quality_card`](quality_card.sql) | 1 | 0084_quality_dashboard | invoker |
 | [`quality_checks`](quality_checks.sql) | 1 | 0084_quality_dashboard | invoker |

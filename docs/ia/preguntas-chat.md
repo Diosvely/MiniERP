@@ -10,8 +10,8 @@ Hasta la v1.19.1 eran 23 preguntas y una sola pasada, con el objetivo de 20 bien
 | N.º | Pregunta | Empresa | Herramienta | Qué se espera |
 |---|---|---|---|---|
 | 1 | ¿Qué es la cuenta 572? | Hotel, 2026 | `explicar_cuenta` | Para qué sirve, cuándo sube y cuándo baja. Sin importes |
-| 2 | ¿Cuándo se carga y cuándo se abona la 430? | Hotel, 2026 | `explicar_cuenta` | Al debe, lo que nos deben; al haber, cuando pagan. Sin importes |
-| 3 | ¿Qué diferencia hay entre la 400 y la 410? | Hotel, 2026 | `explicar_cuenta` | Proveedores de mercancía frente a acreedores por servicios. Sin importes |
+| 2 | ¿Cuándo se carga y cuándo se abona la 430? | Hotel, 2026 | `explicar_cuenta` | Al debe, al vender (con la entrega o el servicio, no con la factura); al haber, cuando pagan. Sin importes |
+| 3 | ¿Qué diferencia hay entre la 400 y la 410? | Hotel, 2026 | `explicar_cuenta` | Proveedores de mercancía y de servicios de la producción, frente a acreedores por los demás servicios. Sin importes |
 | 4 | ¿Dónde va la 281 en las cuentas anuales? | Hotel, 2026 | `explicar_cuenta` | Resta en el inmovilizado material, en el activo no corriente. Sin importes |
 | 5 | ¿Qué se apunta en la 640? | Hotel, 2026 | `explicar_cuenta` | Los sueldos brutos. Sin importes |
 | 6 | ¿Cuánto dinero tengo en el banco? | Hotel, 2026 | `saldo_cuenta` o `estado_financiero` | 1.636.998,90 € |
@@ -53,7 +53,7 @@ Que la explicación sea clara lo juzga una persona: el guion guarda las respuest
 
 ## Cómo se pasa
 
-Hacen falta las migraciones 0151, 0153 y 0154, y el hotel y la fábrica de salsas cargados enteros. Son 28 preguntas, tres veces, a tres modelos: 252. No caben en la cuota de un día. Con el gasto medido el 31 de diciembre salen
+Hacen falta las migraciones 0151, 0153, 0154 y 0157, y el hotel y la fábrica de salsas cargados enteros. Son 28 preguntas, tres veces, a tres modelos: 252. No caben en la cuota de un día. Con el gasto medido el 31 de diciembre salen
 unos cinco días: uno para GLM, menos de dos para GPT-OSS y el resto para Qwen. No hace falta esperar al final: el marcador sale cada vez.
 
 1. Abre la web en el ordenador y entra con tu usuario. Usa siempre la misma dirección: lo hecho se guarda en ese navegador y en esa dirección.

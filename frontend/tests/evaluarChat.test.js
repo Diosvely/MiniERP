@@ -144,7 +144,7 @@ describe('la batería en varios días', () => {
   })
   it('corrige las notas guardadas sin volver a preguntar, y una saturación no se toma por la cuota (v1.20.1)', async () => {
     const old = (n, extra) => ({ [n]: [{ n, tipo: 'fiscal', bien: false, herramientas: 'impuestos', segundos: 1, ...extra }] })
-    const saved = { 'sb-abc-auth-token': '{"access_token":"t"}', 'erp-lopi-bateria-3': JSON.stringify({ glm: { ...old(28, { motivo: 'no dice lo que tenía que decir', respuesta: 'No lo puedo saber: consulta la normativa vigente.' }), ...old(17, { herramientas: '', motivo: 'herramienta: ninguna', respuesta: 'No tengo acceso a ese dato.' }) } }) }
+    const saved = { 'sb-abc-auth-token': '{"access_token":"t"}', 'erp-lopi-bateria-4': JSON.stringify({ glm: { ...old(28, { motivo: 'no dice lo que tenía que decir', respuesta: 'No lo puedo saber: consulta la normativa vigente.' }), ...old(17, { herramientas: '', motivo: 'herramienta: ninguna', respuesta: 'No tengo acceso a ese dato.' }) } }) }
     const storage = new Proxy(saved, { get: (o, k) => (k === 'getItem' ? (x) => o[x] ?? null : k === 'setItem' ? (x, v) => { o[x] = v } : o[k]) })
     const code = fs.readFileSync(new URL('../../scripts/evaluar-chat.mjs', import.meta.url), 'utf8').replace('setTimeout(r, ms)', 'r()')
     const log = []
@@ -164,7 +164,7 @@ describe('la batería en varios días', () => {
     await paste({ VER: true })
     expect(asked).toBe(0)
     expect(log.join('\n')).toMatch(/↻ 28\..*\n.*está bien/)
-    const notes = () => JSON.parse(saved['erp-lopi-bateria-3']).glm
+    const notes = () => JSON.parse(saved['erp-lopi-bateria-4']).glm
     expect([notes()[28][0].bien, notes()[17][0].bien]).toEqual([true, false])
     await paste({ MODELO: 'glm', SOLO: [28] })
     expect([asked, notes()[28].length]).toEqual([2, 2])

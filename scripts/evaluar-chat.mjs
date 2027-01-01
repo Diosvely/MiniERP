@@ -21,7 +21,7 @@ const MODELS = [
   { key: 'gpt-oss', name: 'GPT-OSS 120B', neurons: [31818, 68182] },
   { key: 'qwen', name: 'Qwen3.8 27B', neurons: [40909, 290909] },
 ]
-const STORE = 'erp-lopi-bateria-3'                             // sube cuando cambian las instrucciones: lo anterior ya no vale
+const STORE = 'erp-lopi-bateria-4'                             // sube cuando cambian las instrucciones o las fichas: lo anterior ya no vale
 
 const H = 'cardon_azul', S = 'salsas_laurisilva'
 const ask = (n, kind, q, tool, check = {}) => ({ n, kind, q, tools: [].concat(tool), company: H, year: 2026, ...check })

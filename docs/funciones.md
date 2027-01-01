@@ -284,7 +284,7 @@ La lista completa de funciones, por áreas. Antes estaba en el README. Volver al
   solución, la norma (📘) y **dónde se registra** cada operación. El Tutor de asientos también dice dónde se
   registra, y «Evaluar la IA» le pasa los mismos supuestos para medir cuánto acierta.
 - **PGC de estudio** (📖 PGC en la cabecera): las 712 cuentas del Plan General de Contabilidad con buscador y árbol,
-  70 fichas (para qué sirve, cuándo se carga y se abona, saldo, dónde aparece, norma de valoración, un ejemplo que
+  72 fichas (para qué sirve, cuándo se carga y se abona, saldo, dónde aparece, norma de valoración, un ejemplo que
   cuadra y «Ojo»), las 23 normas de valoración y los 6 principios. En Nuevo asiento, el ⓘ de cada línea (o «?») abre
   la ficha en un panel lateral sin perder el asiento.
 

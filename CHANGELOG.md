@@ -2,6 +2,22 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [1.21.2] - 2027-01-01
+### Corregido
+- **Las fichas del plan contable dicen lo que dice la norma** (ADR 0133): 29 textos corregidos. Los más importantes: el IGIC nace con la entrega o el servicio, no con la factura; la 400 también es para los servicios de la producción, y la 4751 no va «siempre al Haber».
+- **La 4109 y la 4309 tienen ficha propia.** Antes enseñaban a Lopi la de la 410 y la 430, que dicen lo contrario.
+- **Una provisión nueva ya no puede acabar en una cuenta creada para otra cosa.** Si está ocupada, se crea la siguiente.
+- El Glosario explica de qué depende que el IVA o el IGIC se presenten cada mes o cada trimestre, y ya no da por segura una consecuencia en el modelo 347.
+
+### Cambiado
+- Cuando una cuenta no tiene ficha propia, Lopi dice de qué ficha sale su texto.
+- **El examen de Lopi empieza de cero**, porque cambia lo que lee. Las respuestas anteriores no se mezclan.
+
+### Límite conocido
+- El IVA y el IGIC se liquidan por la fecha contable de la factura, no por la de la operación. Las fichas 477 y 4309 lo avisan.
+
+**Migración 0157**: ejecutar en Supabase antes de fusionar y pasar el diagnóstico.
+
 ## [1.21.1] - 2027-01-01
 ### Corregido
 - **Las provisiones a corto plazo van a la cuenta que les da el PGC** (ADR 0132). Iban una cuenta por delante: un litigio es la 5292 (antes, la 5293) y un impuesto, la 5291 (antes, la 5292). Sus excesos van a la 7952 y a la 7951. El total del balance y el resultado no cambian, y los asientos ya hechos no se tocan.

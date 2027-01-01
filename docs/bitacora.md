@@ -2414,6 +2414,15 @@ portada; el glosario, el README y once ADR.
   y si van dos seguidos, uno hacia cada lado. La regla está en `flowLabels` (nomina.js), con su prueba.
 - **Lo aprendido:** un umbral en % no basta en el móvil: 9 % de una barra de 340 px son 30 px, menos que «574,41».
 
+## 2027-01-01 · v1.21.2 · Las fichas del PGC
+- **Por qué:** la segunda auditoría externa revisó las fichas que lee Lopi. Diosvely decidió corregir primero las bases y
+  repetir el examen de Lopi desde cero cuando acaben las auditorías.
+- **Qué se hizo:** la migración 0157, con 29 fichas corregidas, dos nuevas y las cuentas de provisiones; la fase 139; y el
+  guion del examen, a cero.
+- **Lo aprendido:** que una cuenta exista no quiere decir que sea para lo que se busca: hay que mirar quién la usa, no solo su
+  número. Y una ficha heredada de la cuenta general puede decir lo contrario de lo que toca.
+- **Pendiente:** la fecha de la operación en las facturas, para liquidar el impuesto en su periodo.
+
 ## 2027-01-01 · v1.21.1 · Base sólida
 - **Por qué:** una auditoría externa del Glosario, hecha con otra IA, daba datos preocupantes. Antes de que Lopi lea
   estos conceptos hacía falta saber qué había de cierto. Se contrastaron sus 36 hallazgos con el código y con el BOE:

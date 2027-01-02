@@ -2414,6 +2414,11 @@ portada; el glosario, el README y once ADR.
   y si van dos seguidos, uno hacia cada lado. La regla está en `flowLabels` (nomina.js), con su prueba.
 - **Lo aprendido:** un umbral en % no basta en el móvil: 9 % de una barra de 340 px son 30 px, menos que «574,41».
 
+## 2027-01-02 · v1.21.9 · Retenciones en su trimestre y 347 por persona
+- **Por qué:** la auditoría externa 06. El 111 salía por la fecha de la factura, y Lopi daba por vencida una deuda que aún no había nacido.
+- **Qué se hizo:** la migración 0164, la fase 146, una sola función que dice cuándo nace cada retención, el resumen anual para el 190 y el 180, y el 347 por NIF.
+- **Lo aprendido:** una cifra calculada a mano también puede estar mal si parte del mismo supuesto que el programa. Los 90 € del Taller en el cuarto trimestre llevaban meses dando «correcto». Y estar en la cuenta 4751 no es lo mismo que deberse hoy a Hacienda.
+
 ## 2027-01-02 · v1.21.8 · Operaciones con Europa y modelo 349
 - **Por qué:** las auditorías externas 04C y 19A. El 349 no sabía partir el trimestre y la segunda rectificación no restaba la primera.
 - **Qué se hizo:** la migración 0163, la fase 145, los periodos del 349, la fecha y los anticipos de bienes, el bloqueo sin NIF-IVA y el desglose de la partida VII.

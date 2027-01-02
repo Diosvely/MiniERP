@@ -7,7 +7,7 @@ import { companyPath } from '../router'
 import { FORM_SOURCES } from '../sources'
 import { choosePeriod, correctedName, periodName } from '../euTrade'
 import { downloadXlsx, fileName } from '../exportXlsx'
-import { formResult, group349, groupBoxes, totals347 } from '../taxForms'
+import { formResult, group349, groupBoxes, split347, totals347 } from '../taxForms'
 import Link from './Link'
 import Empty from './Empty'
 import Sources from './Sources'
@@ -82,13 +82,14 @@ export default function TaxForms({ company }) {
       title: `${title} · ${company.name}`, subtitle: period, sheet: '347', file: fileName(t('tf.form'), '347', company.name, period),
       columns: [{ header: t('tf.col.key'), key: 'op_key', type: 'text', width: 6 }, { header: t('tf.col.partner'), key: 'partner_name', type: 'text', width: 34 },
         { header: t('tf.col.vat'), key: 'vat_registration_no', type: 'text', width: 14 },
-        ...['q1', 'q2', 'q3', 'q4'].map((k, i) => ({ header: `${i + 1}T`, key: k, type: 'money' })), { header: t('tf.col.total'), key: 'total', type: 'money' }],
-      rows: rows ?? [],
+        ...['q1', 'q2', 'q3', 'q4'].map((k, i) => ({ header: `${i + 1}T`, key: k, type: 'money' })), { header: t('tf.col.total'), key: 'total', type: 'money' }, { header: t('tf.reverse'), key: 'reverse_charge', type: 'money' }],
+      rows: s347?.declared ?? [],
     })
   }
 
   const result = (tab === 'quarter' || tab === 'annual') && rows ? formResult(form, rows) : null
-  const t347 = tab === '347' && rows ? totals347(rows) : null
+  const s347 = tab === '347' && rows ? split347(rows) : null
+  const t347 = s347 ? totals347(s347.declared) : null
   const g349 = tab === '349' && rows ? group349(rows) : null
 
   return (
@@ -98,7 +99,7 @@ export default function TaxForms({ company }) {
         <p className="ayuda">{t('tf.intro')}</p>
         <div className="pestanas" role="group" aria-label={t('tf.title')}>
           {tabs.map((x) => (
-            <button key={x} type="button" className={tab === x ? 'activa' : ''} aria-pressed={tab === x} onClick={() => setTab(x)}>
+            <button key={x} type="button" className={tab === x ? 'activa' : ''} aria-pressed={tab === x} onClick={() => { if (x !== tab) { setRows(null); setTab(x) } }}>
               {x === 'quarter' ? forms.quarter : x === 'annual' ? forms.annual : x}
               <small>{t(`tf.tab.${x}`)}</small>
             </button>
@@ -131,6 +132,7 @@ export default function TaxForms({ company }) {
       <section className="tarjeta">
         <div className="titulo-modelo"><h2>{title} · {period}</h2><Sources ids={FORM_SOURCES[form]} /></div>
         <p className="ayuda">{t(`tf.help.${form}`)}</p>
+        {tab === '347' && igic && <p className="ayuda">{t('tf.canary415')}</p>}
         {rows === null ? null : (tab === 'quarter' || tab === 'annual') ? (
           <>
             {result && (
@@ -161,23 +163,15 @@ export default function TaxForms({ company }) {
                 <div><dt>{t('tf.purchases347')}</dt><dd>{m(t347.purchases)}</dd></div>
                 <div><dt>{t('tf.partners347')}</dt><dd>{t347.count}</dd></div>
               </dl>
-              {t347.missing > 0 && <p className="aviso">⚠ {t('tf.missingVat').replace('{n}', t347.missing)}</p>}
-              <ReportActions info={`${company.name} · ${title} · ${period}`} onExcel={excel347} />
-              <div className="tabla-ancha" tabIndex={0} role="region" aria-label={title}>
-                <table className="casillas">
-                  <thead><tr>
-                    <th scope="col">{t('tf.col.key')}</th><th scope="col">{t('tf.col.partner')}</th><th scope="col">{t('tf.col.vat')}</th>
-                    {[1, 2, 3, 4].map((q) => <th key={q} scope="col" className="num">{q}T</th>)}<th scope="col" className="num">{t('tf.col.total')}</th>
-                  </tr></thead>
-                  <tbody>{rows.map((r) => (
-                    <tr key={`${r.op_key}-${r.partner_id}`}>
-                      <td className="casilla">{r.op_key}</td><td>{r.partner_name}</td>
-                      <td>{r.missing_vat_no ? <span className="vencida">⚠ {t('tf.noVat')}</span> : r.vat_registration_no}</td>
-                      <td className="num">{m(r.q1)}</td><td className="num">{m(r.q2)}</td><td className="num">{m(r.q3)}</td><td className="num">{m(r.q4)}</td>
-                      <td className="num"><strong>{m(r.total)}</strong></td>
-                    </tr>))}</tbody>
-                </table>
-              </div>
+              {s347.declared.length > 0 && <ReportActions info={`${company.name} · ${title} · ${period}`} onExcel={excel347} />}
+              {s347.declared.length > 0 && <Table347 rows={s347.declared} label={title} m={m} t={t} />}
+              {s347.review.length > 0 && (
+                <>
+                  <h3>{t('tf.review347')}</h3>
+                  <p className="aviso">⚠ {t('tf.review347Help')}</p>
+                  <Table347 rows={s347.review} label={t('tf.review347')} m={m} t={t} />
+                </>
+              )}
               <p className="ayuda">{t('tf.keys347')}</p>
             </>
           )
@@ -209,5 +203,30 @@ export default function TaxForms({ company }) {
         )}
       </section>
     </>
+  )
+}
+
+// El 347, tercero a tercero: su operación con inversión del sujeto pasivo se consigna aparte, y dos fichas con el mismo NIF son una persona
+function Table347({ rows, label, m, t }) {
+  return (
+    <div className="tabla-ancha" tabIndex={0} role="region" aria-label={label}>
+      <table className="casillas">
+        <thead><tr>
+          <th scope="col">{t('tf.col.key')}</th><th scope="col">{t('tf.col.partner')}</th><th scope="col">{t('tf.col.vat')}</th>
+          {[1, 2, 3, 4].map((q) => <th key={q} scope="col" className="num">{q}T</th>)}<th scope="col" className="num">{t('tf.col.total')}</th>
+        </tr></thead>
+        <tbody>{rows.map((r) => (
+          <tr key={`${r.op_key}-${r.partner_id}`}>
+            <td className="casilla">{r.op_key}</td>
+            <td>{r.partner_name}
+              {r.cards > 1 && <small className="sublinea"> {t('tf.cards347').replace('{n}', r.cards)}</small>}
+              {Number(r.reverse_charge) !== 0 && r.reverse_charge != null && <small className="sublinea"> {t('tf.reverse')}: {m(r.reverse_charge)}</small>}
+              {r.missing_vat_no && <small className="sublinea"> {t('tf.documents347').replace('{n}', r.documents)}</small>}</td>
+            <td>{r.missing_vat_no ? <span className="vencida">⚠ {t('tf.noVat')}</span> : r.vat_registration_no}</td>
+            <td className="num">{m(r.q1)}</td><td className="num">{m(r.q2)}</td><td className="num">{m(r.q3)}</td><td className="num">{m(r.q4)}</td>
+            <td className="num"><strong>{m(r.total)}</strong></td>
+          </tr>))}</tbody>
+      </table>
+    </div>
   )
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { FORM_SOURCES, SOURCES, isStale } from '../src/sources'
-import { formResult, group349, groupBoxes, totals347 } from '../src/taxForms'
+import { formResult, group349, groupBoxes, split347, totals347 } from '../src/taxForms'
 
 // Las cifras de los supuestos de referencia de la base de datos (fases 46 y 47)
 describe('modelos (supuestos de las fases 46 y 47)', () => {
@@ -22,6 +22,11 @@ describe('modelos (supuestos de las fases 46 y 47)', () => {
     expect(totals347([{ op_key: 'B', total: '3630.00' }, { op_key: 'B', total: 4840, missing_vat_no: true },
                       { op_key: 'A', total: 6050 }, { op_key: 'A', total: '4000' }]))
       .toEqual({ sales: 8470, purchases: 10050, count: 4, missing: 1 })
+  })
+  it('347: lo que no tiene NIF no se suma a lo que se declara', () => {
+    const { declared, review } = split347([{ op_key: 'B', total: 4280 }, { op_key: 'B', total: 1573126.84, missing_vat_no: true }])
+    expect(totals347(declared)).toEqual({ sales: 4280, purchases: 0, count: 1, missing: 0 })
+    expect(review).toHaveLength(1)
   })
   it('349: operaciones por clave y rectificaciones aparte', () => {
     const g = group349([{ section: 'operation', op_key: 'E', amount: 30000 }, { section: 'operation', op_key: 'S', amount: '25000' },

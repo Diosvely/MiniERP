@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.create_fixed_asset · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0041_fixed_assets 0159_advances_numbering   →   la vigente es la de 0159_advances_numbering
+-- Definida en: 0041_fixed_assets 0159_advances_numbering 0165_assets_by_invoice_line   →   la vigente es la de 0165_assets_by_invoice_line
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.create_fixed_asset(p jsonb)
@@ -23,6 +23,8 @@ declare
   v_id      uuid;
   v_warn    jsonb := '[]';
   v_pct     numeric;
+  v_line    int := nullif(p->>'invoice_line_no', '')::int;   -- 0165
+  v_lines   int;
 begin
   if not erp.can_write(v_company) then raise exception 'No permission to register fixed assets in this company'; end if;
   if coalesce(btrim(p->>'name'), '') = '' then raise exception 'The asset needs a name'; end if;
@@ -40,8 +42,14 @@ begin
   if v_start is null then raise exception 'The start date (when the asset is ready for use) is required'; end if;
   if v_start < v_acq then raise exception 'The start date cannot be earlier than the acquisition date'; end if;
   if p->>'invoice_id' is not null and not exists (select 1 from erp.invoices i where i.id = (p->>'invoice_id')::uuid
-       and i.company_id = v_company and i.invoice_type = 'purchase') then
+       and i.company_id = v_company and i.invoice_type = 'purchase' and i.document_kind = 'invoice') then
     raise exception 'The invoice must be a received invoice of this company';
+  end if;
+  -- 0165: el bien sale de una línea de esa factura, en su misma cuenta
+  if p->>'invoice_id' is not null then
+    select count(*), coalesce(v_line, case when count(*) = 1 then min(l.line_no) end) into v_lines, v_line from erp.invoice_lines l
+    where l.invoice_id = (p->>'invoice_id')::uuid and l.gl_account_id = v_acc.id and l.advance_invoice_id is null and (v_line is null or l.line_no = v_line);
+    if v_lines = 0 then raise exception 'That invoice has no line on account %', v_acc.account_no; end if;
   end if;
 
   -- Coeficiente fiscal (LIS art. 12.1.a): el contable puede ser distinto; si supera el máximo o queda por debajo del
@@ -60,10 +68,10 @@ begin
 
   select 'INM-' || erp.seq_no(count(*) + 1, 4) into v_code from erp.fixed_assets where company_id = v_company;
   insert into erp.fixed_assets (company_id, code, name, class_code, asset_account_id, depreciation_account_id, expense_account_id,
-                                acquisition_date, start_date, cost, residual_value, useful_life_months, invoice_id)
+                                acquisition_date, start_date, cost, residual_value, useful_life_months, invoice_id, invoice_line_no)
   values (v_company, v_code, btrim(p->>'name'), p->>'class_code', v_acc.id,
           erp.asset_account_pair(v_company, v_acc.account_no, 'depreciation'), erp.asset_account_pair(v_company, v_acc.account_no, 'expense'),
-          v_acq, v_start, v_cost, v_res, v_life, (p->>'invoice_id')::uuid)
+          v_acq, v_start, v_cost, v_res, v_life, (p->>'invoice_id')::uuid, v_line)
   returning id into v_id;
   asset_id := v_id; code := v_code; warnings := v_warn;
   return next;

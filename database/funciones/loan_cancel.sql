@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.loan_cancel · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0062_loans 0063_financing_integration   →   la vigente es la de 0063_financing_integration
+-- Definida en: 0062_loans 0063_financing_integration 0165_assets_by_invoice_line   →   la vigente es la de 0165_assets_by_invoice_line
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.loan_cancel(p_loan uuid)
@@ -24,6 +24,9 @@ begin
   if ev.invoice_id is not null then
     -- v0.43.0 (0063): la cuota del leasing es una factura; se deshace con su rectificativa completa (mismas líneas)
     select * into inv from erp.invoices where id = ev.invoice_id;
+    -- 0165: el impuesto no deducible vuelve a la cuenta a la que fue: la 631, o la deuda en las cuotas de antes
+    perform set_config('erp.loan_nd_account', coalesce((select jl.gl_account_id::text from erp.journal_lines jl join erp.gl_accounts g on g.id = jl.gl_account_id
+      where jl.entry_id = inv.entry_id and g.account_no like '631%' limit 1), ''), true);
     perform set_config('erp.loan_engine', 'on', true);
     select x.invoice_id into v_cm from erp.post_invoice(jsonb_build_object(
       'company_id', inv.company_id, 'invoice_type', 'purchase', 'document_kind', 'credit_memo', 'partner_id', inv.partner_id,
@@ -33,6 +36,7 @@ begin
                                                     'description', il.description) order by il.line_no)
                 from erp.invoice_lines il join erp.gl_accounts g on g.id = il.gl_account_id where il.invoice_id = inv.id))) x;
     perform set_config('erp.loan_engine', 'off', true);
+    perform set_config('erp.loan_nd_account', '', true);
     update erp.loan_events set status = 'cancelled', cancel_invoice_id = v_cm where id = ev.id;
   else
     if ev.kind = 'start' and l.asset_id is not null then

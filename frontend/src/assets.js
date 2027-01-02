@@ -55,26 +55,41 @@ export function endOfMonth(isoDate) {
 export const isAssetAccount = (no) => /^2[012]/.test(String(no ?? '')) && !/^2[12]0/.test(String(no))
 
 // Líneas de facturas que pueden ser un activo
-//   purchase: las de facturas recibidas a una cuenta 2x que aún no tienen ficha (alta)
+//   purchase: las de facturas recibidas a una cuenta 2x con coste sin ficha (alta)
 //   sale: las de facturas emitidas a la cuenta del activo que aún no se han usado en una baja (venta)
 //   lines: invoice_lines { invoice_id, line_no, amount, sign, gl_account_id } · accounts: { id, account_no, name }
-//   invoices: v_invoices · used: ids de facturas ya usadas
+//   invoices: v_invoices
 // 0162: el impuesto que no se deduce es parte del coste del activo (PGC, NRV 12.ª)
 export function withCosts(lines, costs) {
   const nd = new Map(costs.map((c) => [`${c.invoice_id}/${c.line_no}`, Number(c.nondeductible)]))
   return lines.map((l) => ({ ...l, nondeductible: nd.get(`${l.invoice_id}/${l.line_no}`) ?? 0 }))
 }
 
-export function invoiceAssetLines(lines, accounts, invoices, type, used = new Set(), accountNo = null) {
+// v1.21.10 · lo que queda de cada línea: menos lo abonado y, en una compra, menos el coste de las fichas que ya salieron de ella.
+//   links: [{ invoice_id, line_no, cost }] (fichas dadas de alta, o ventas ya usadas en una baja: sin cost) · credits: { rectificativa: factura que corrige }
+export function invoiceAssetLines(lines, accounts, invoices, type, links = [], accountNo = null, credits = new Map()) {
   const acc = new Map(accounts.map((a) => [a.id, a]))
   const inv = new Map(invoices.filter((i) => i.invoice_type === type && i.document_kind === 'invoice').map((i) => [i.id, i]))
+  const signed = (l) => cents(l.amount) * Number(l.sign ?? 1)
+  const own = (l) => lines.filter((x) => x.invoice_id === l.invoice_id && x.gl_account_id === l.gl_account_id && !x.advance_invoice_id).length === 1
+  const creditsOf = (l) => lines.filter((x) => credits.get(x.invoice_id) === l.invoice_id && x.gl_account_id === l.gl_account_id
+    && (x.corrected_line_no === l.line_no || (x.corrected_line_no == null && own(l))))
+  const linked = (l) => links.filter((x) => x.invoice_id === l.invoice_id && (x.line_no === l.line_no || (x.line_no == null && own(l))))
   return lines
+    .filter((l) => !l.advance_invoice_id)
     .map((l) => ({ l, a: acc.get(l.gl_account_id), i: inv.get(l.invoice_id) }))
-    .filter(({ a, i }) => a && i && isAssetAccount(a.account_no) && !used.has(i.id) && (!accountNo || a.account_no === accountNo))
-    .map(({ l, a, i }) => ({ key: `${i.id}/${l.line_no}`, invoice_id: i.id, invoice_no: i.external_document_no || i.invoice_no,
+    .filter(({ l, a, i }) => a && i && isAssetAccount(a.account_no) && (!accountNo || a.account_no === accountNo) && !linked(l).some((x) => x.cost === undefined))
+    .map(({ l, a, i }) => {
+      const back = creditsOf(l)
+      const nd = cents(l.nondeductible) + back.reduce((s, x) => s + cents(x.nondeductible), 0)
+      const amount = signed(l) + back.reduce((s, x) => s + signed(x), 0)
+      const cost = amount + nd - linked(l).reduce((s, x) => s + cents(x.cost), 0)
+      return { a, i, nd, amount, cost, line_no: l.line_no, description: l.description ?? i.description }
+    })
+    .filter((x) => x.cost > 0)
+    .map(({ a, i, nd, amount, cost, line_no, description }) => ({ key: `${i.id}/${line_no}`, invoice_id: i.id, line_no, invoice_no: i.external_document_no || i.invoice_no,
                              partner_name: i.partner_name, date: i.invoice_date, account_no: a.account_no, account_name: a.name,
-                             amount: Number(l.amount) * Number(l.sign ?? 1),
-                             cost: Math.round((Number(l.amount) * Number(l.sign ?? 1) + Number(l.nondeductible ?? 0)) * 100) / 100, nondeductible: Number(l.nondeductible ?? 0), description: l.description ?? i.description }))
+                             amount: amount / 100, cost: cost / 100, nondeductible: nd / 100, description }))
     .sort((x, y) => (x.date < y.date ? 1 : x.date > y.date ? -1 : x.key.localeCompare(y.key)))
 }
 
@@ -89,4 +104,13 @@ export function assetTotals(assets) {
   const live = assets.filter((a) => a.status === 'active')
   const sum = (k) => live.reduce((s, a) => s + cents(a[k]), 0) / 100
   return { count: live.length, cost: sum('cost'), accumulated: sum('accumulated'), net: sum('net_book_value') }
+}
+
+// v1.21.10 · rectificativa: los bienes de la factura en esa cuenta (credit_asset_options) y lo que se manda al elegir uno.
+// Con un solo bien no se pregunta: la base de datos ya sabe cuál es
+export const creditChoices = (rows, accountNo) => rows.filter((r) => r.account_no === String(accountNo ?? '').trim())
+  .map((r) => ({ ...r, key: `${r.line_no ?? ''}/${r.asset_id ?? ''}` }))
+export function creditTarget(choices, key) {
+  const c = choices.length > 1 ? choices.find((x) => x.key === key) : null
+  return c ? { corrected_line_no: c.line_no, credited_asset: c.asset_id } : {}
 }

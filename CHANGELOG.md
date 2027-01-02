@@ -2,6 +2,27 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [1.21.10] - 2027-01-02
+### Corregido
+- **El impuesto que no se deduce en una cuota de leasing es gasto del año (631)** (ADR 0141). Antes se restaba de la deuda, que acababa al revés.
+- **Un abono anterior a la puesta en uso de un bien se resta una sola vez.** Antes se restaba dos y parte del bien no se amortizaba nunca.
+- **Una rectificativa baja el coste del bien que corrige.** Si la factura tiene varios en la misma cuenta, el ERP pregunta cuál.
+- **En una venta conjunta, cada bien se lleva su línea.** Antes el primero se quedaba con todo el precio.
+- **La factura que descuenta un anticipo del 100 % ya se puede registrar**, en compras y en ventas.
+- La reversión de un deterioro respeta su tope también cuando ha cambiado la vida útil.
+- La comprobación de financiación compara la deuda con el cuadro. Antes se comparaba consigo misma.
+- La lista para dar de alta un activo propone solo el coste que falta, menos lo abonado.
+
+### Añadido
+- La venta y la baja de un bien van en el mismo ejercicio. El mensaje explica qué hacer si entregas en diciembre y facturas en enero.
+- No se puede abonar la venta de un bien sin deshacer antes su baja, ni dar de baja un bien con una venta abonada entera.
+
+### Límites
+- Lo ya registrado no cambia. La próxima amortización de un bien afectado recoge la diferencia en ese año: si es importante y viene de un año cerrado, va por «Corregir otro año».
+- Los gastos de vender un bien van en su propia factura y no entran en el resultado de la baja.
+
+**Migración 0165**: ejecutar en Supabase antes de fusionar y pasar el diagnóstico.
+
 ## [1.21.9] - 2027-01-02
 ### Corregido
 - **Las retenciones se declaran en su trimestre** (ADR 0140). A un profesional o a una persona que alquila, cuando se le paga; la nómina, cuando se paga; a una sociedad que alquila, con la factura, o al pagarla si es antes. Un pago parcial declara su parte, y un pagaré cuenta cuando se atiende.

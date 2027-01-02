@@ -83,6 +83,7 @@ La lista completa de funciones, por áreas. Antes estaba en el README. Volver al
   si la venta ya estaba en la 4309.
 - **Anticipos** (v1.21.4): no se descuenta más de lo que queda, ni un cobro posterior a la operación. Si el anticipo no consta
   cobrado, avisa.
+- **Anticipos del 100 %** (v1.21.10): la factura final puede sumar cero, en compras y en ventas.
 - **Rectificativas** (v1.21.5): la de un anticipo solo toca lo que queda sin descontar, y la de una factura final puede devolver
   su anticipo. Avisa si supera lo que le queda a la factura.
 - **Rectificativa recibida** (v1.21.6): pregunta la causa y el día en que llegó, dice en qué trimestre baja lo deducido y avisa si
@@ -130,6 +131,8 @@ La lista completa de funciones, por áreas. Antes estaba en el README. Volver al
 - **Inmovilizado**: ficha de cada activo (desde la factura recibida), cuadro de amortización lineal, asiento
   68x/28x hasta la fecha que elijas, baja o venta con su factura y resultado en 671/771, y aviso si se supera el
   máximo fiscal de la tabla del Impuesto sobre Sociedades (art. 12.1.a LIS). Las rectificativas de compra ajustan la ficha.
+  Cada bien guarda su línea de compra y de venta (v1.21.10): si una factura tiene varios, el abono pregunta cuál corrige y
+  la venta conjunta se reparte. La venta y la baja van en el mismo ejercicio.
   Desde la v0.90.0, tres operaciones más con su explicación y su diálogo: **leasing** con tres preguntas (¿financiero u
   operativo?) y su tabla de cuotas al tipo del contrato o al implícito; **permuta** que enseña antes de confirmar el
   resultado comercial (671 / 771) y el no comercial (sin resultado, con tope), con sus dos facturas; y **compra de un
@@ -180,7 +183,7 @@ La lista completa de funciones, por áreas. Antes estaba en el README. Volver al
   reducción de capital); los gastos de constitución, contra reservas y deducibles en el impuesto.
 - **Financiación**: préstamos a coste amortizado con el tipo de interés efectivo (las comisiones, dentro de los
   intereses: NRV 9.ª) y arrendamiento financiero (NRV 8.ª) con la ficha del activo en Inmovilizado y cada cuota como
-  factura de la entidad con su IVA / IGIC; deuda a corto y a largo, intereses devengados y reclasificación al cierre.
+  factura de la entidad con su IVA / IGIC (el que no se deduce es gasto, 631); deuda a corto y a largo, intereses devengados y reclasificación al cierre.
 - **Inversiones financieras** (v0.89.0, plan PYMES, NRV 8.ª): tres cajas elegidas al comprar y sin cambio posterior.
   Mantenidos para negociar a valor razonable (763 / 663; la comisión de compra a la 669); coste amortizado con el tipo
   de interés efectivo y su tabla (el cupón devengado a la 546); coste menos deterioro (696 / 296). Dividendos con

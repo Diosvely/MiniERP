@@ -2414,6 +2414,11 @@ portada; el glosario, el README y once ADR.
   y si van dos seguidos, uno hacia cada lado. La regla está en `flowLabels` (nomina.js), con su prueba.
 - **Lo aprendido:** un umbral en % no basta en el móvil: 9 % de una barra de 340 px son 30 px, menos que «574,41».
 
+## 2027-01-02 · v1.21.10 · Cada bien con su factura, y leasing con impuesto no deducible
+- **Por qué:** la auditoría externa 07. La deuda de un leasing acababa al revés, un abono temprano se restaba dos veces y una factura con varios bienes no sabía de cuál hablaba.
+- **Qué se hizo:** la migración 0165, la fase 147, la línea de factura en cada ficha, la pregunta en las rectificativas y las facturas a cero por un anticipo entero.
+- **Lo aprendido:** una comprobación que compara un módulo con sus propios asientos siempre da «correcto». La de financiación decía que sí con 84 € de error por cuota. Y dos reglas que salen bien por separado, el tope del deterioro y el cambio de vida útil, pueden fallar juntas.
+
 ## 2027-01-02 · v1.21.9 · Retenciones en su trimestre y 347 por persona
 - **Por qué:** la auditoría externa 06. El 111 salía por la fecha de la factura, y Lopi daba por vencida una deuda que aún no había nacido.
 - **Qué se hizo:** la migración 0164, la fase 146, una sola función que dice cuándo nace cada retención, el resumen anual para el 190 y el 180, y el 347 por NIF.

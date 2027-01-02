@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.reverse_asset_impairment · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0046_asset_impairment 0129_fixed_assets_leasing   →   la vigente es la de 0129_fixed_assets_leasing
+-- Definida en: 0046_asset_impairment 0129_fixed_assets_leasing 0165_assets_by_invoice_line   →   la vigente es la de 0165_assets_by_invoice_line
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.reverse_asset_impairment(p jsonb)
@@ -34,8 +34,7 @@ begin
   v_nbv := erp.asset_net_value_at(a.id, v_date);
   -- valor neto sin deterioro: coste − la amortización del plan original a esa fecha
   v_max := least(erp.asset_impairment_at(a.id, v_date),
-                 (erp.asset_cost_at(a.id, v_date) - erp.asset_accumulated_at(erp.asset_cost_at(a.id, v_date), a.residual_value,
-                   a.useful_life_months, a.start_date, v_date)) - v_nbv);
+                 (erp.asset_cost_at(a.id, v_date) - erp.asset_depr_calc(a.id, v_date, false)) - v_nbv);   -- 0165: con sus cambios de vida y de coste
   v_amt := least(v_rec - v_nbv, v_max);
   if v_amt <= 0 then raise exception 'No reversal: the recoverable value (%) is not above the net book value (%)', v_rec, v_nbv; end if;
   v_no := (select account_no from erp.gl_accounts where id = a.asset_account_id);

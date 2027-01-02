@@ -495,6 +495,15 @@ const RULES = [
   [/^Asset (\S+) is already depreciated after (.+): cancel that depreciation first$/, 'faDepreciatedAfter'],
   [/^Invoice (.+) has no line on the asset account$/, 'faNoAssetLine', 'invoices'],
   [/^Invoice (.+) is already used for another disposal$/, 'faInvoiceUsed'],
+  [/^Invoice (.+) sells several assets on that account/, 'faSaleLine'],
+  [/^Invoice (.+) has a credit memo that does not say which asset/, 'faSaleCredit'],
+  [/^The sale of this asset in invoice (.+) is fully credited$/, 'faSaleCredited', 'invoices'],
+  [/^Invoice (.+) is posted in another fiscal year \((.+)\)/, 'faSaleYear', 'invoices'],
+  [/^Asset (\S+) was disposed with invoice (.+): undo the disposal/, 'faSaleUsed', 'assets'],
+  [/^Invoice (.+) has several lines on account (\S+): choose which one/, 'faCreditWhich'],
+  [/^Invoice (.+) has no line (\d+) on account (\S+)$/, 'faCreditWhich'],
+  [/^The asset chosen does not come from invoice (.+)$/, 'faCreditWhich'],
+  [/^That invoice has no line on account (\S+)$/, 'faInvoiceAccount'],
   [/^The disposal date cannot be earlier than the start date$/, 'faDisposalDate'],
 
   // Ajustes de cierre (v0.36.0)

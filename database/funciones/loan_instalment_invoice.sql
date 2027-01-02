@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.loan_instalment_invoice · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0063_financing_integration 0165_assets_by_invoice_line   →   la vigente es la de 0165_assets_by_invoice_line
+-- Definida en: 0063_financing_integration 0165_assets_by_invoice_line 0167_currency_and_loans   →   la vigente es la de 0167_currency_and_loans
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.loan_instalment_invoice(p jsonb)
@@ -24,6 +24,7 @@ begin
   v_date := coalesce((p->>'invoice_date')::date, (x->>'due_date')::date);
   v_post := coalesce((p->>'posting_date')::date, v_date);
   perform erp.loan_check(l.company_id, v_post);
+  perform erp.loan_prior_year_guard(l.id, v_post);   -- 0167
   if v_post < (select max(event_date) from erp.loan_events where loan_id = l.id and status = 'posted') then
     raise exception 'The date is earlier than the last posting of this loan';
   end if;

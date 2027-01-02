@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.loan_calc · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0062_loans 0129_fixed_assets_leasing   →   la vigente es la de 0129_fixed_assets_leasing
+-- Definida en: 0062_loans 0129_fixed_assets_leasing 0167_currency_and_loans   →   la vigente es la de 0167_currency_and_loans
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.loan_calc(p jsonb)
@@ -16,6 +16,7 @@ declare
   v_net numeric; v_inst numeric; v_opt numeric := round(coalesce((p->>'purchase_option')::numeric, 0), 2);
   v_fv numeric; v_pv numeric; v_eff numeric; v_rows jsonb;
   -- v0.90.0 (0129): leasing al tipo del contrato (contract) o al tipo implícito (implicit, el de siempre)
+  v_eom boolean;
   v_basis text := coalesce(nullif(p->>'rate_basis', ''), 'implicit');
 begin
   if v_kind not in ('loan', 'leasing') then raise exception 'Invalid kind: %', v_kind; end if;
@@ -28,6 +29,8 @@ begin
   if v_first <= v_start or v_first > v_start + make_interval(months => v_months) then
     raise exception 'The first instalment must fall within the first period after the start date';
   end if;
+  -- 0167: con la primera cuota a fin de mes y el inicio en el día 1, todas vencen a fin de mes (también después de febrero)
+  v_eom := extract(day from v_start) = 1 and extract(day from v_first + 1) = 1;
   if v_kind = 'loan' then
     v_principal := round(coalesce((p->>'principal')::numeric, 0), 2);
     if v_principal <= 0 then raise exception 'The loan amount must be positive'; end if;
@@ -38,6 +41,7 @@ begin
     v_inst := v_pays[1];
   else
     v_fv := round(coalesce((p->>'fair_value')::numeric, 0), 2); v_inst := round(coalesce((p->>'instalment')::numeric, 0), 2);
+    if v_costs <> 0 then raise exception 'A finance lease has no costs field: add them to the fair value of the asset'; end if;   -- 0167
     if v_fv <= 0 or v_inst <= 0 then raise exception 'The fair value and the instalment must be positive'; end if;
     if v_opt < 0 then raise exception 'The purchase option cannot be negative'; end if;
     select array_agg(case when t = v_n then v_inst + v_opt else v_inst end order by t) into v_pays from generate_series(1, v_n) t;
@@ -57,7 +61,7 @@ begin
       v_eff := erp.loan_effective_rate(v_pays, v_net);
     end if;
   end if;
-  select jsonb_agg(jsonb_build_object('n', r.n, 'due_date', (v_first + make_interval(months => v_months * (r.n - 1)))::date,
+  select jsonb_agg(jsonb_build_object('n', r.n, 'due_date', case when v_eom then (v_first + 1 + make_interval(months => v_months * (r.n - 1)))::date - 1 else (v_first + make_interval(months => v_months * (r.n - 1)))::date end,
                                       'payment', r.payment, 'interest', r.interest, 'reduction', r.reduction, 'balance', r.balance) order by r.n)
   into v_rows from erp.loan_rows(v_pays, v_net, v_eff) r;
   return jsonb_build_object(

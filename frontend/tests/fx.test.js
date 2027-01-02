@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bookPart, fcText, fxDifference, fxPayment, fxPreviewEntry, parseRate, rateText, round2, toEur, yearEndDifference } from '../src/fx'
+import { advanceAmount, bookPart, fcText, fxDifference, fxPayment, fxPreviewEntry, fxRefund, parseRate, rateText, round2, toEur, yearEndDifference } from '../src/fx'
 
 // Las cifras del caso «Salsas Laurisilva» (diseño v0.91.0, §3); la fase 114 comprueba las mismas en SQL
 describe('la conversión: divisa / tipo, al céntimo', () => {
@@ -86,5 +86,35 @@ describe('en pantalla', () => {
     expect(rateText(1.0825, 'en')).toBe('1.0825')
     expect(fcText(10000, 'USD')).toBe('10.000,00 USD')
     expect(fcText(4000, 'USD')).toBe('4.000,00 USD')
+  })
+})
+
+// v1.21.12 · ADR 0143: las cifras salen de la norma (ICAC, consulta 2 del BOICAC 108); la fase 149 comprueba las mismas en SQL
+describe('anticipos y devoluciones en divisa', () => {
+  const ant = (share, account_no = '40700001') => [{ invoice_id: 'a', pending_fc: 2000, pending_eur: 1869.16, advance: { account_no, share } }]
+  it('pagar un anticipo de 1,07 a 1,00: del banco salen 2.000 y eso vale', () => {
+    const p = fxPayment('payment', 1, ant(1), { a: 2000 })
+    expect(p).toMatchObject({ book: 1869.16, cash: 2000, gain: 0, loss: 0, advances: [{ account_no: '40700001', amount: 130.84 }] })
+    expect(fxPreviewEntry('payment', '400', '572', p)).toEqual([
+      { account_no: '400', debit: 1869.16, credit: 0 }, { account_no: '572', debit: 0, credit: 2000 }, { account_no: '40700001', debit: 130.84, credit: 0 }])
+  })
+  it('cobrarlo a 1,20: la 438 baja, sin gasto', () => {
+    const p = fxPayment('collection', 1.2, ant(1, '43800001'), { a: 2000 })
+    expect(p).toMatchObject({ cash: 1666.67, gain: 0, loss: 0 })
+    const e = fxPreviewEntry('collection', '430', '572', p)
+    expect(e).toContainEqual({ account_no: '43800001', debit: 202.49, credit: 0 })
+    expect(round2(e.reduce((s, l) => s + l.debit - l.credit, 0))).toBe(0)
+  })
+  it('ya descontado, es una deuda normal: a la 668', () => {
+    expect(fxPayment('payment', 1, ant(0), { a: 2000 })).toMatchObject({ loss: 130.84, advances: [] })
+  })
+  it('devolver: 1.000 USD en libros a 833,33, con el dólar a 1,25', () => {
+    const i = { invoice_id: 'f', pending_fc: -1000, pending_eur: -833.33 }
+    expect(fxRefund(false, 1.25, i, 1000)).toMatchObject({ book: 833.33, cash: 800, gain: 33.33, loss: 0 })
+    expect(fxRefund(true, 1.25, i, 1000)).toMatchObject({ book: 833.33, cash: 800, gain: 0, loss: 33.33 })
+  })
+  it('se descuenta en la divisa, no en euros', () => {
+    expect(advanceAmount({ currency_code: 'USD', pending: 1869.16, pending_fc: 2000 })).toBe(2000)
+    expect(advanceAmount({ pending: 500 })).toBe(500)
   })
 })

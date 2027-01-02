@@ -127,9 +127,10 @@ begin
   -- al cierre de 2027: medio año de la segunda cuota y la reclasificación de la tercera
   x := erp.loan_year_end_preview(e, '2027-12-31')->'loans'->0;
   assert (x->>'accrual')::numeric = round(82260.36 * (power(1.06::numeric, 0.5) - 1), 2) and (x->>'reclassification')::numeric = 18804.02, 'cierre 2027: ' || x::text;
-  -- una cuota vencida y sin pagar no deja cerrar
+  -- v1.21.12 (ADR 0143): una cuota vencida y sin pagar se avisa y devenga sus intereses; ya no impide terminar el año
   perform erp.loan_year_end(e, '2027-12-31');
-  assert public.falla(format('select erp.loan_year_end(%L, %L)', e, '2028-12-31'), 'is not posted'), 'cuota vencida';
+  x := erp.loan_year_end_preview(e, '2028-12-31')->'loans'->0;
+  assert (x->>'overdue')::boolean and (x->'accruals'->0->>'amount')::numeric + 2431.86 = (select interest from erp.loan_schedule where loan_id = l and n = 2), 'cuota vencida: ' || x::text;
   raise notice 'OK  · F1b: intereses devengados con el TIE (2.956,30 a la 527) y la cuota que los salda';
 end $$;
 
@@ -170,7 +171,7 @@ begin
   -- al cierre, aunque la cuota esté sin registrar (vence el mismo 31/12), pasa a corto lo de 2027
   x := erp.loan_year_end_preview(e, '2026-12-31')->'loans'->0;
   assert (x->>'reclassification')::numeric = 11575.37 and (x->>'overdue')::boolean, 'reclasificación del leasing: ' || x::text;
-  assert public.falla(format('select erp.loan_year_end(%L, %L)', e, '2026-12-31'), 'is not posted'), 'sin la factura de la cuota, no se cierra';
+  assert (x->>'accrual')::numeric = 2469.41, 'sin la factura de la cuota, sus intereses se devengan: ' || x::text;
   -- el menor del valor razonable y el valor actual al tipo del contrato (NRV 8.ª)
   c := erp.loan_calc('{"kind": "leasing", "fair_value": 52000, "instalment": 13500, "purchase_option": 2500, "periods": 4, "frequency": 1,
                        "start_date": "2026-01-01", "rate": 5}');

@@ -2,6 +2,7 @@
 
 - **Fecha:** 2026-12-21
 - **Versión:** v0.92.0 (migración 0131, pruebas fase 115; fase 114 ampliada por AF-131)
+- **Nota (v1.21.12):** la regla AF-131, pagar un anticipo en divisa al tipo de su factura, la cambia el ADR 0143
 - **Estado:** aceptada (diseño v0.92.0 «Caso 1 de 5: supermercado» de Diosvely). Los criterios contables y fiscales
   están **pendientes de validar por Diosvely** (abajo).
 

@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.cancel_payment · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0035_payments 0103_treasury_accounts_transfers_advances 0106_bills_portfolio 0160_refunds_and_locks   →   la vigente es la de 0160_refunds_and_locks
+-- Definida en: 0035_payments 0103_treasury_accounts_transfers_advances 0106_bills_portfolio 0160_refunds_and_locks 0167_currency_and_loans   →   la vigente es la de 0167_currency_and_loans
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.cancel_payment(p_payment uuid, p_date date DEFAULT NULL::date, p_reason text DEFAULT NULL::text)
@@ -20,6 +20,15 @@ begin
   -- 0106 · la aceptación de un efecto se deshace en la Cartera de efectos (si no, el efecto seguiría vivo)
   if coalesce(current_setting('erp.bill_engine', true), '') <> 'on' and exists (select 1 from erp.bills b where b.payment_id = v_p.id) then
     raise exception 'This payment is a bill: undo it from the bill portfolio';
+  end if;
+
+  -- 0167: si ese pago ajustó un anticipo y después se descontó o se devolvió, quitarlo dejaría el anticipo descuadrado
+  if exists (select 1 from erp.payment_applications a where a.payment_id = v_p.id and a.unapplied_on is null and a.advance_adjustment <> 0
+             and (select coalesce(sum(l.sign * l.amount), 0) from erp.invoice_lines l join erp.invoices f on f.id = l.invoice_id
+                  where l.advance_invoice_id = a.invoice_id and f.created_at >= v_p.created_at)
+               - (select coalesce(sum(l.amount), 0) from erp.invoice_lines l join erp.invoices c on c.id = l.invoice_id
+                  where c.corrected_invoice_id = a.invoice_id and c.created_at >= v_p.created_at) <> 0) then
+    raise exception 'The advance of this payment is already deducted: give it back first with a credit memo';
   end if;
 
   if v_p.linked then

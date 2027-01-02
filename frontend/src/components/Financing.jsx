@@ -368,7 +368,8 @@ export default function Financing({ company, readOnly }) {
                   <td><span className="codigo">{x.code}</span> {x.description}</td>
                   <td className="num">{Number(x.accrual) ? m(x.accrual) : '—'}</td>
                   <td className="num">{Number(x.reclassification) ? m(x.reclassification) : '—'}</td>
-                  <td>{x.overdue ? <span className="aviso">⚠ {t('fin.y.overdue').replace('{d}', shortDate(x.overdue_due_date))}</span>
+                  <td>{x.later && (Number(x.accrual) || Number(x.reclassification)) ? <span className="aviso">⚠ {t('fin.y.later').replace('{d}', shortDate(x.later))}</span>
+                    : x.overdue ? <span className="aviso">⚠ {t('fin.y.overdue').replace('{d}', shortDate(x.overdue_due_date))}</span>
                     : Number(x.accrual) ? t('fin.y.accrualNote').replace('{d}', x.days) : ''}</td>
                 </tr>))}
                 <tr className="total"><td>{t('fin.y.total')}</td><td className="num">{m(ye.accrual_total)}</td><td className="num">{m(ye.reclassification_total)}</td><td /></tr>
@@ -377,9 +378,9 @@ export default function Financing({ company, readOnly }) {
           </div>
         )}
         {canWrite && ye && ye.loans.length > 0 && (confirming !== 'yearEnd'
-          ? <button type="button" disabled={busy || ye.overdue > 0 || (Number(ye.accrual_total) === 0 && Number(ye.reclassification_total) === 0)} onClick={() => setConfirming('yearEnd')}>{t('fin.yearEnd')}</button>
+          ? <button type="button" disabled={busy || (Number(ye.accrual_total) === 0 && Number(ye.reclassification_total) === 0)} onClick={() => setConfirming('yearEnd')}>{t('fin.yearEnd')}</button>
           : confirmBox('yearEnd', t('fin.confirmYearEnd').replace('{d}', shortDate(yeDate)), yearEnd, t('fin.yearEnd')))}
-        {ye && ye.loans.length > 0 && ye.overdue === 0 && Number(ye.accrual_total) === 0 && Number(ye.reclassification_total) === 0 && <p className="ayuda">✓ {t('fin.yearEndUpToDate')}</p>}
+        {ye && ye.loans.length > 0 && Number(ye.accrual_total) === 0 && Number(ye.reclassification_total) === 0 && <p className="ayuda">✓ {t('fin.yearEndUpToDate')}</p>}
       </section>
     </>
   )

@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.post_payment_fx · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0130_foreign_currency 0131_retail_case   →   la vigente es la de 0131_retail_case
+-- Definida en: 0130_foreign_currency 0131_retail_case 0167_currency_and_loans   →   la vigente es la de 0167_currency_and_loans
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.post_payment_fx(p jsonb)
@@ -38,7 +38,9 @@ declare
   v_loss    numeric := 0;
   v_n       int := 0;
   v_warn    jsonb := '[]'::jsonb;   -- 0131 · AF-131
-  v_r       numeric;
+  v_adj     numeric;   -- 0167: la parte de la diferencia que ajusta el anticipo
+  v_advs    jsonb := '{}'::jsonb;
+  g         record;
 begin
   if not erp.can_write(v_company) then raise exception 'No permission to register payments in this company'; end if;
   if v_type is null or v_type not in ('payment', 'collection') then raise exception 'Invalid payment type: %', v_type; end if;
@@ -86,7 +88,7 @@ begin
     if v_inv.posting_date > v_date then
       raise exception 'Invoice % is dated after the payment', v_inv.invoice_no;
     end if;
-    if exists (select 1 from erp.invoice_fx_revaluations r where r.invoice_id = v_inv.id and r.revaluation_date > v_date) then
+    if exists (select 1 from erp.invoice_fx_revaluations r where r.invoice_id = v_inv.id and r.credit_memo_id is null and r.revaluation_date > v_date) then
       raise exception 'Invoice % was revalued at year end after %: the payment cannot be earlier', v_inv.invoice_no, v_date;
     end if;
     if a.amount_fc is null or a.amount_fc <= 0 then
@@ -97,19 +99,23 @@ begin
       raise exception 'Invoice % only has % % pending (you applied %)', v_inv.invoice_no, x.pending_fc, v_cur, a.amount_fc;
     end if;
     v_bk := erp.fx_book_part(x.pending_eur, x.pending_fc, a.amount_fc);   -- sale de libros, al tipo en libros
-    -- 0131 · v0.92.0 · AF-131: un anticipo es una partida no monetaria. Se paga o se cobra al tipo de su factura (sin
-    -- diferencia de cambio), y si el tipo escrito es otro, se avisa.
-    v_r := v_rate;
-    if v_inv.is_advance and v_inv.fx_rate <> v_rate then
-      v_r := v_inv.fx_rate;
-      v_warn := v_warn || jsonb_build_object('code', 'advance_at_invoice_rate', 'invoice_no', v_inv.invoice_no,
-                                             'rate_given', v_rate, 'invoice_rate', v_inv.fx_rate);
-    end if;
-    v_e  := erp.fx_to_eur(a.amount_fc, v_r);                              -- entra o sale del banco, al tipo de hoy (o al del anticipo)
+    v_e  := erp.fx_to_eur(a.amount_fc, v_rate);                           -- entra o sale del banco, al tipo de hoy
     v_d  := erp.fx_difference(v_type, v_bk, v_e);
+    -- 0167 · un anticipo vale lo que se entregó (ICAC, consulta 2 del BOICAC 108): la diferencia ajusta el anticipo en lo que
+    -- sigue sin descontar. Lo ya descontado, y el impuesto, son una deuda normal: 668 o 768
+    v_adj := 0;
+    if v_inv.is_advance and v_d <> 0 then
+      select f.share, f.account_no into g from erp.fx_advance_shares(v_company) f where f.invoice_id = v_inv.id;
+      v_adj := round((v_e - v_bk) * g.share, 2);
+      if v_adj <> 0 then
+        v_advs := v_advs || jsonb_build_object(g.account_no, coalesce((v_advs->>g.account_no)::numeric, 0) + v_adj);
+        v_d := v_d + case v_type when 'payment' then v_adj else -v_adj end;
+        v_warn := v_warn || jsonb_build_object('code', 'advance_at_bank_rate', 'invoice_no', v_inv.invoice_no, 'rate_given', v_rate, 'invoice_rate', v_inv.fx_rate, 'adjustment', v_adj);
+      end if;
+    end if;
     v_book := v_book + v_bk; v_cash_eur := v_cash_eur + v_e; v_fc := v_fc + a.amount_fc;
     if v_d > 0 then v_gain := v_gain + v_d; else v_loss := v_loss - v_d; end if;
-    v_apps := v_apps || jsonb_build_object('invoice_id', v_inv.id, 'amount', v_bk, 'amount_fc', a.amount_fc, 'fx_difference', v_d);
+    v_apps := v_apps || jsonb_build_object('invoice_id', v_inv.id, 'amount', v_bk, 'amount_fc', a.amount_fc, 'fx_difference', v_d, 'adj', v_adj);
   end loop;
 
   select id into v_fy from erp.fiscal_years where company_id = v_company and v_date between starting_date and ending_date;
@@ -131,6 +137,12 @@ begin
   insert into erp.journal_lines (entry_id, company_id, line_no, gl_account_id, debit, credit, partner_id, description)
   values (v_entry, v_company, v_n, case v_type when 'payment' then v_partner.gl_account_id else v_cash.id end,
           case v_type when 'payment' then v_book else v_cash_eur end, 0, case v_type when 'payment' then v_partner.id end, null);
+  for g in select (select ga.id from erp.gl_accounts ga where ga.company_id = v_company and ga.account_no = k.key) as acc, k.value::numeric as adj from jsonb_each_text(v_advs) k where k.value::numeric <> 0 order by 1 loop   -- 0167
+    v_n := v_n + 1;
+    insert into erp.journal_lines (entry_id, company_id, line_no, gl_account_id, debit, credit, description)
+    values (v_entry, v_company, v_n, g.acc, case when (v_type = 'payment') = (g.adj > 0) then abs(g.adj) else 0 end,
+            case when (v_type = 'payment') = (g.adj > 0) then 0 else abs(g.adj) end, 'Ajuste del anticipo al tipo del banco');
+  end loop;
   if v_loss > 0 then
     v_n := v_n + 1;
     insert into erp.journal_lines (entry_id, company_id, line_no, gl_account_id, debit, credit, description)
@@ -151,11 +163,10 @@ begin
 
   insert into erp.payments (company_id, payment_type, partner_id, payment_date, cash_account_id, amount, description, entry_id,
                             currency_code, fx_rate, amount_fc)
-  values (v_company, v_type, v_partner.id, v_date, v_cash.id, v_cash_eur, v_desc, v_entry, v_cur,
-          case when jsonb_array_length(v_warn) > 0 then v_r else v_rate end, v_fc)
+  values (v_company, v_type, v_partner.id, v_date, v_cash.id, v_cash_eur, v_desc, v_entry, v_cur, v_rate, v_fc)
   returning id into v_pay;
-  insert into erp.payment_applications (payment_id, invoice_id, company_id, amount, amount_fc, fx_difference)
-  select v_pay, (y->>'invoice_id')::uuid, v_company, (y->>'amount')::numeric, (y->>'amount_fc')::numeric, (y->>'fx_difference')::numeric
+  insert into erp.payment_applications (payment_id, invoice_id, company_id, amount, amount_fc, fx_difference, advance_adjustment)
+  select v_pay, (y->>'invoice_id')::uuid, v_company, (y->>'amount')::numeric, (y->>'amount_fc')::numeric, (y->>'fx_difference')::numeric, (y->>'adj')::numeric
   from jsonb_array_elements(v_apps) y;
 
   payment_id := v_pay; entry_no := v_no; warnings := v_warn;

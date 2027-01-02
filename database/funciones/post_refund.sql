@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.post_refund · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0160_refunds_and_locks   →   la vigente es la de 0160_refunds_and_locks
+-- Definida en: 0160_refunds_and_locks 0167_currency_and_loans   →   la vigente es la de 0167_currency_and_loans
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.post_refund(p jsonb)
@@ -31,6 +31,10 @@ declare
   v_no      int;
   v_pay     uuid;
 begin
+  if upper(coalesce(nullif(btrim(p->>'currency_code'), ''), 'EUR')) <> 'EUR' then   -- 0167
+    return query select * from erp.post_refund_fx(p);
+    return;
+  end if;
   if not erp.can_write(v_company) then raise exception 'No permission to register payments in this company'; end if;
   select * into v_partner from erp.business_partners where id = (p->>'partner_id')::uuid and company_id = v_company;
   if not found or v_partner.gl_account_id is null then raise exception 'Choose the partner of the payment'; end if;

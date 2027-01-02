@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.closing_checklist · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0047_inventory_closing 0048_closing_integration 0059_corporate_tax_integration 0063_financing_integration 0065_grants_integration 0122_activity_based_costing 0128_financial_assets 0130_foreign_currency 0166_warehouse_credits   →   la vigente es la de 0166_warehouse_credits
+-- Definida en: 0047_inventory_closing 0048_closing_integration 0059_corporate_tax_integration 0063_financing_integration 0065_grants_integration 0122_activity_based_costing 0128_financial_assets 0130_foreign_currency 0166_warehouse_credits 0167_currency_and_loans   →   la vigente es la de 0167_currency_and_loans
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.closing_checklist(p_company uuid, p_year integer)
@@ -94,18 +94,15 @@ begin
 
   -- 9) v0.43.0 · Financiación: intereses devengados y reclasificación a corto de los préstamos vivos (y ninguna cuota
   --    vencida sin contabilizar)
-  select count(*) into v_m from erp.loans l where l.company_id = p_company and l.status = 'active' and l.start_date <= v_fy.ending_date;
+  --    0167: a la fecha del cierre, aunque hoy estén pagados. Una cuota vencida sin pagar se dice, pero no impide terminar
   step := 9; code := 'financing'; screen := 'financing';
-  if v_m = 0 then
-    status := 'na'; detail := jsonb_build_object('loans', 0);
-  else
-    declare pv jsonb := erp.loan_year_end_preview(p_company, v_fy.ending_date);
-    begin
-      status := case when (pv->>'overdue')::int > 0 or (pv->>'accrual_total')::numeric <> 0 or (pv->>'reclassification_total')::numeric <> 0
-                     then 'pending' else 'done' end;
-      detail := jsonb_build_object('loans', v_m, 'accrual', pv->'accrual_total', 'reclassification', pv->'reclassification_total', 'overdue', pv->'overdue');
-    end;
-  end if;
+  declare pv jsonb := erp.loan_year_end_preview(p_company, v_fy.ending_date);
+  begin
+    v_m := jsonb_array_length(pv->'loans');
+    status := case when v_m = 0 then 'na' when exists (select 1 from jsonb_array_elements(pv->'loans') x where (x->>'accrual')::numeric <> 0 or (x->>'reclassification')::numeric <> 0) then 'pending' else 'done' end;
+    detail := case when v_m = 0 then jsonb_build_object('loans', 0)
+                   else jsonb_build_object('loans', v_m, 'accrual', pv->'accrual_total', 'reclassification', pv->'reclassification_total', 'overdue', pv->'overdue') end;
+  end;
   return next;
 
   -- 10) v0.44.0 · Subvenciones: la imputación del año de las de capital (después de la amortización, paso 3)
@@ -136,9 +133,9 @@ begin
   --     31-12. Pide el tipo de cierre de cada divisa viva; las no monetarias (anticipos 407, inmovilizado) no entran.
   select coalesce(jsonb_agg(distinct x.currency_code), '[]'::jsonb), count(*),
          count(*) filter (where not exists (select 1 from erp.invoice_fx_revaluations r
-                                            where r.invoice_id = x.invoice_id and r.revaluation_date = v_fy.ending_date))
+                                            where r.invoice_id = x.invoice_id and r.revaluation_date = v_fy.ending_date and r.credit_memo_id is null))
     into detail, v_m, v_n
-  from erp.fx_open_items(p_company, v_fy.ending_date) x where x.pending_fc <> 0;
+  from erp.fx_year_end_items(p_company, v_fy.ending_date) x;   -- 0167
   step := 12; code := 'fx_differences'; screen := 'closing';
   status := case when v_m = 0 then 'na' when v_n = 0 then 'done' else 'pending' end;
   detail := jsonb_build_object('currencies', detail, 'invoices', v_m, 'pending', v_n); return next;

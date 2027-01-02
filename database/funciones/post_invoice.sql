@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.post_invoice · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0011_invoices 0018_withholding_exempt 0019_reverse_charge_surcharge 0020_pro_rata 0103_treasury_accounts_transfers_advances 0105_bank_reconciliation 0120_stock_kardex 0125_management_forecast 0130_foreign_currency 0134_construction_case 0135_advisory_case 0137_errors_estimates_related 0158_operation_date 0159_advances_numbering 0160_refunds_and_locks 0161_tax_year_end 0162_pro_rata_cost 0163_intra_eu_periods 0165_assets_by_invoice_line 0166_warehouse_credits   →   la vigente es la de 0166_warehouse_credits
+-- Definida en: 0011_invoices 0018_withholding_exempt 0019_reverse_charge_surcharge 0020_pro_rata 0103_treasury_accounts_transfers_advances 0105_bank_reconciliation 0120_stock_kardex 0125_management_forecast 0130_foreign_currency 0134_construction_case 0135_advisory_case 0137_errors_estimates_related 0158_operation_date 0159_advances_numbering 0160_refunds_and_locks 0161_tax_year_end 0162_pro_rata_cost 0163_intra_eu_periods 0165_assets_by_invoice_line 0166_warehouse_credits 0167_currency_and_loans   →   la vigente es la de 0167_currency_and_loans
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.post_invoice(p jsonb)
@@ -55,6 +55,13 @@ begin
   -- 0137 · v0.98.0: con parte vinculada, las líneas van a valor razonable y la diferencia a reservas (113)
   p := erp.related_invoice_payload(p);
   if p ? 'related_price' then perform erp.related_account(v_company); end if;
+  -- 0159: cada anticipo que se descuenta queda reservado hasta acabar. Dos facturas a la vez no pueden gastar el mismo saldo
+  -- 0167: antes de pasar la divisa a euros, que ya reparte lo que queda del anticipo
+  perform pg_advisory_xact_lock(hashtext('advance/' || q.id)) from (
+    select distinct x->>'advance_invoice_id' as id from jsonb_array_elements(coalesce(p->'lines', '[]'::jsonb)) x
+    where nullif(x->>'advance_invoice_id', '') is not null
+    union select v_corr::text where v_corr is not null   -- 0160: y el que se rectifica
+    order by 1) q;
   p := erp.fx_invoice_payload(p);
   v_cur := p->>'currency_code'; v_rate := (p->>'fx_rate')::numeric;
   if not erp.can_write(v_company) then
@@ -113,13 +120,6 @@ begin
   if nullif(p->>'retention_pct', '') is not null then
     perform erp.retention_account(v_partner.id, (p->>'retention_long')::boolean);
   end if;
-
-  -- 0159: cada anticipo que se descuenta queda reservado hasta acabar. Dos facturas a la vez no pueden gastar el mismo saldo
-  perform pg_advisory_xact_lock(hashtext('advance/' || q.id)) from (
-    select distinct x->>'advance_invoice_id' as id from jsonb_array_elements(coalesce(p->'lines', '[]'::jsonb)) x
-    where nullif(x->>'advance_invoice_id', '') is not null
-    union select v_corr::text where v_corr is not null   -- 0160: y el que se rectifica
-    order by 1) q;
 
   -- Cálculo (valida líneas, cuentas, tipos y regla del lado)
   select jsonb_agg(to_jsonb(e)) into v_lines from erp.invoice_entry_lines(p) e;
@@ -229,7 +229,7 @@ begin
                                         deductible boolean, deductible_amount numeric, advance_cost numeric, moved_base numeric);
 
   insert into erp.invoice_lines (invoice_id, company_id, line_no, gl_account_id, description, amount, tax_code, sign,
-                                 advance_invoice_id, material_id, quantity, product_id, corrected_line_no, credited_asset)   -- 0165
+                                 advance_invoice_id, material_id, quantity, product_id, corrected_line_no, credited_asset, amount_fc)   -- 0165 y 0167
   select v_inv, v_company, e.src_line, e.gl_account_id, e.description, e.amount, e.tax_code, e.sign,
          case when erp.invoice_is_advance(p) then null   -- 0105 · SEG-34: la factura de anticipo no descuenta nada
               else nullif(p->'lines'->(e.src_line - 1)->>'advance_invoice_id', '')::uuid end,   -- 0103: la línea que descuenta un anticipo
@@ -239,7 +239,8 @@ begin
          (select cp.id from erp.cost_products cp where cp.company_id = v_company
            and cp.code = upper(btrim(p->'lines'->(e.src_line - 1)->>'product'))),   -- 0125: producto vendido (cajas)
          case when v_kind = 'credit_memo' then nullif(p->'lines'->(e.src_line - 1)->>'corrected_line_no', '')::int end,   -- 0165: qué línea y qué bien corrige
-         case when v_kind = 'credit_memo' then nullif(p->'lines'->(e.src_line - 1)->>'credited_asset', '')::uuid end
+         case when v_kind = 'credit_memo' then nullif(p->'lines'->(e.src_line - 1)->>'credited_asset', '')::uuid end,
+         case when v_cur <> 'EUR' then nullif(p->'lines'->(e.src_line - 1)->>'amount_fc', '')::numeric end
   from jsonb_to_recordset(v_lines) as e(src_line int, gl_account_id uuid, description text, amount numeric,
                                         tax_code text, sign int, line_role text)
   where e.line_role = 'base';
@@ -256,6 +257,7 @@ begin
   if exists (select 1 from jsonb_array_elements(coalesce(p->'lines', '[]')) x where nullif(btrim(x->>'product'), '') is not null) then
     perform erp.invoice_product_check(v_inv, p);
   end if;
+  if v_kind = 'credit_memo' and v_cur <> 'EUR' then perform erp.fx_credit_difference(v_inv); end if;   -- 0167
   perform set_config('erp.invoice_engine', 'off', true);
 
   return query select v_inv, v_no, v_entry_no;

@@ -110,7 +110,9 @@ La lista completa de funciones, por áreas. Antes estaba en el README. Volver al
   estudia. La factura pasa a euros al tipo del día (el IGIC o el IVA, sobre la base en euros); cada cobro o pago saca de
   libros su parte al tipo en libros y la diferencia va a la 768 o la 668. Al cierre, «Tipos de cambio al 31-12» pone al
   día los clientes y proveedores en divisa con vista previa; el anticipo, el inmovilizado y las existencias se quedan
-  al tipo histórico. La ficha de la factura enseña su tipo inicial, su tipo en libros y cada diferencia.
+  al tipo histórico. La ficha de la factura enseña su tipo inicial, su tipo en libros y cada diferencia. Una factura que
+  descuenta un anticipo va por tramos, un anticipo vale lo que pasó por el banco, el abono va al tipo de su factura y el
+  dinero que se devuelve en divisa se registra (v1.21.12).
 - **Tesorería** (v0.62.0): la ficha de cada caja, banco o póliza (IBAN siempre inventado, límite, abierta o cerrada),
   su saldo y lo disponible, **traspasos** entre cuentas propias y **anticipos con su factura** (438 y 407, con su
   IVA/IGIC) que se descuentan en la factura final. Un pago anulado conserva su fecha y su motivo. **Previsión a 13
@@ -186,6 +188,7 @@ La lista completa de funciones, por áreas. Antes estaba en el README. Volver al
 - **Financiación**: préstamos a coste amortizado con el tipo de interés efectivo (las comisiones, dentro de los
   intereses: NRV 9.ª) y arrendamiento financiero (NRV 8.ª) con la ficha del activo en Inmovilizado y cada cuota como
   factura de la entidad con su IVA / IGIC (el que no se deduce es gasto, 631); deuda a corto y a largo, intereses devengados y reclasificación al cierre.
+  El cierre mira lo que se debía ese día, aunque después se haya pagado, y va antes de la primera cuota del año siguiente (v1.21.12).
 - **Inversiones financieras** (v0.89.0, plan PYMES, NRV 8.ª): tres cajas elegidas al comprar y sin cambio posterior.
   Mantenidos para negociar a valor razonable (763 / 663; la comisión de compra a la 669); coste amortizado con el tipo
   de interés efectivo y su tabla (el cupón devengado a la 546); coste menos deterioro (696 / 296). Dividendos con

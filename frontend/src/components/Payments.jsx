@@ -51,12 +51,14 @@ export default function Payments({ company, readOnly }) {
     fetchAll(() => supabase.from('gl_accounts').select('account_no, name, blocked, cash_accounts(active)')
       .eq('company_id', company.id).eq('account_type', 'posting').like('account_no', '57%').order('account_no')),
     supabase.rpc('fx_open_items', { p_company: company.id, p_date: '9999-12-31' }),
+    supabase.rpc('fx_advance_shares', { p_company: company.id }),
     supabase.from('payments').select('id, currency_code, fx_rate, amount_fc').eq('company_id', company.id).neq('currency_code', 'EUR'),
   ])
-  function show([o, p, c, f, fp]) {
+  function show([o, p, c, f, sh, fp]) {
     const failed = o.error || p.error || c.error
     // v0.91.0 · si la 0130 aún no está en Supabase, todo sigue en euros
-    setFxItems(f.error ? {} : Object.fromEntries((f.data ?? []).map((x) => [x.invoice_id, x])))
+    const shares = Object.fromEntries((sh.data ?? []).map((x) => [x.invoice_id, x]))   // v1.21.12 · qué parte de la diferencia ajusta el anticipo
+    setFxItems(f.error ? {} : Object.fromEntries((f.data ?? []).map((x) => [x.invoice_id, { ...x, advance: shares[x.invoice_id] }])))
     setFxPays(fp.error ? {} : Object.fromEntries((fp.data ?? []).map((x) => [x.id, x])))
     if (failed) return setError(failed.code === 'PGRST202' ? t('pay.dbMissing') : failed.message)
     setItems(o.data ?? [])
@@ -82,14 +84,16 @@ export default function Payments({ company, readOnly }) {
   const foreign = currency !== 'EUR'
   const fxRate = foreign ? parseRate(form.fxRate) : 1
   const fxCalc = foreign && fxRate && !mixed
-    ? fxPayment(type, fxRate, partnerItems.map((i) => ({ invoice_id: i.invoice_id, pending_fc: i.pending, pending_eur: i.pending_eur })),
+    ? fxPayment(type, fxRate, partnerItems.map((i) => ({ invoice_id: i.invoice_id, pending_fc: i.pending, pending_eur: i.pending_eur, advance: fxItems[i.invoice_id]?.advance })),
                 Object.fromEntries(apps.map((a) => [a.invoice_id, a.amount])))
     : null
   const total = foreign ? (fxCalc?.cash ?? 0) : totalSel   // en euros: lo que entra o sale del banco
   const m = (v) => money(v, language)
   const list = payments.filter((p) => p.payment_type === type)
   // v1.21.5 · pagado o cobrado y rectificado después: dinero que falta por devolver (ADR 0136)
-  const refunds = items.filter((i) => i.invoice_type === invoiceType && Number(i.pending) < 0 && !fxItems[i.invoice_id])
+  // v1.21.12 · también en divisa: pending_fc es lo que falta por devolver, en su divisa (ADR 0143)
+  const refunds = items.filter((i) => i.invoice_type === invoiceType && Number(fxItems[i.invoice_id]?.pending_fc ?? i.pending) < 0)
+    .map((i) => (fxItems[i.invoice_id] ? { ...i, currency: fxItems[i.invoice_id].currency_code, pending_fc: fxItems[i.invoice_id].pending_fc, pending_eur: i.pending } : i))
 
   function changeType(ty) {
     setType(ty); setPartnerId(''); setSelected({}); setLinkMode(false); setMessage(''); setError('')
@@ -134,20 +138,11 @@ export default function Payments({ company, readOnly }) {
                   : { applications: apps }) } }).single()
     setBusy(false)
     if (error) return setError(error.message)
-    // v0.92.0 · AF-131: un anticipo en divisa se paga al tipo de su factura (0131). Si la base de datos usó otro tipo,
-    // se avisa y no hay diferencia de cambio
-    if (foreign && data.payment_id) {
-      const { data: row } = await supabase.from('payments').select('fx_rate').eq('id', data.payment_id).maybeSingle()
-      if (row && Number(row.fx_rate) !== Number(String(fxRate).replace(',', '.'))) {
-        setMessage(t(type === 'payment' ? 'pay.postedPayment' : 'pay.postedCollection').replace('{n}', data.entry_no).replace('{a}', m(total))
-          + ' ' + t('fx.advanceRate').replace('{r}', String(row.fx_rate).replace('.', ',')))
-        setSelected({}); setForm({ ...form, description: '', fxRate: '' })
-        return load()
-      }
-    }
+    // v1.21.12 · un anticipo vale lo que salió o entró del banco: la diferencia ajusta su cuenta
+    const advText = (fxCalc?.advances ?? []).map((a) => ` ${t('fx.advAdjusted').replace('{a}', `${a.amount > 0 ? '+' : '−'}${m(Math.abs(a.amount))}`).replace('{c}', a.account_no)}`).join('')
     const diffText = fxCalc && (fxCalc.gain || fxCalc.loss)
       ? ` ${t('fx.postedDiff').replace('{d}', [fxCalc.gain ? `+${m(fxCalc.gain)} (768)` : '', fxCalc.loss ? `−${m(fxCalc.loss)} (668)` : ''].filter(Boolean).join(' · '))}` : ''
-    setMessage(t(type === 'payment' ? 'pay.postedPayment' : 'pay.postedCollection').replace('{n}', data.entry_no).replace('{a}', m(total)) + diffText)
+    setMessage(t(type === 'payment' ? 'pay.postedPayment' : 'pay.postedCollection').replace('{n}', data.entry_no).replace('{a}', m(total)) + diffText + advText)
     setSelected({}); setForm({ ...form, description: '', fxRate: '' })
     load()
   }
@@ -272,9 +267,12 @@ export default function Payments({ company, readOnly }) {
                           <dt>{t('fx.difference')}</dt>
                           <dd>{fxCalc.gain ? `+${m(fxCalc.gain)} · ${t('fx.gain')}` : ''}{fxCalc.gain && fxCalc.loss ? ' · ' : ''}{fxCalc.loss ? `−${m(fxCalc.loss)} · ${t('fx.loss')}` : ''}{!fxCalc.gain && !fxCalc.loss ? t('fx.noDiff') : ''}</dd>
                         </div>
+                        {fxCalc.advances.map((a) => (
+                          <div key={a.account_no}><dt>{t('fx.advAdjust').replace('{c}', a.account_no)}</dt><dd>{a.amount > 0 ? '+' : '−'}{m(Math.abs(a.amount))}</dd></div>
+                        ))}
                       </dl>
                     )}
-                    <p className="ayuda">{t('fx.diffHelp')}</p>
+                    <p className="ayuda">{t(fxCalc?.rows.some((r) => r.account_no) ? 'fx.advHelp' : 'fx.diffHelp')}</p>
                   </div>
                 )}
                 <input placeholder={t('pay.descriptionOptional')} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
@@ -342,7 +340,7 @@ export default function Payments({ company, readOnly }) {
               <strong>
                 {shortDate(p.payment_date)} · {p.partner_name} · {m(Math.abs(p.amount))}
                 {p.refund && <span className="insignia">{t(type === 'payment' ? 'rfd.badgeVendor' : 'rfd.badgeCustomer')}</span>}
-                {fxPays[p.id] && <span className="insignia divisa">{t('fx.paidIn').replace('{a}', fcText(fxPays[p.id].amount_fc, fxPays[p.id].currency_code, language)).replace('{r}', rateText(fxPays[p.id].fx_rate, language))}</span>}
+                {fxPays[p.id] && <span className="insignia divisa">{t('fx.paidIn').replace('{a}', fcText(Math.abs(fxPays[p.id].amount_fc), fxPays[p.id].currency_code, language)).replace('{r}', rateText(fxPays[p.id].fx_rate, language))}</span>}
                 {p.linked && <span className="insignia">{t('pay.linkedBadge')}</span>}
                 {(p.cancel_entry_no || p.cancelled_on) && <span className="insignia">{t('cancelled')}</span>}
               </strong>

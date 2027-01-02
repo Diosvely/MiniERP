@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.post_tax_settlement · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0012_tax_settlement   →   la vigente es la de 0012_tax_settlement
+-- Definida en: 0012_tax_settlement 0161_tax_year_end   →   la vigente es la de 0161_tax_year_end
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.post_tax_settlement(p_company uuid, p_tax_type text, p_year integer, p_quarter integer, p_refund boolean DEFAULT false, p_accept_difference boolean DEFAULT false)
@@ -32,6 +32,11 @@ begin
     raise exception 'The invoice register and the tax accounts differ by %: review manual entries on 472/477 before settling',
       c->>'difference';
   end if;
+  -- 0161: dos desvíos opuestos dejan el neto a cero. También se aceptan a propósito
+  if ((c->>'difference_output')::numeric <> 0 or (c->>'difference_input')::numeric <> 0) and not p_accept_difference then
+    raise exception 'The invoice register and the tax accounts differ on each side, output % and input %: review manual entries on 472/477 before settling',
+      c->>'difference_output', c->>'difference_input';
+  end if;
 
   perform set_config('erp.tax_settlement_engine', 'on', true);
 
@@ -57,10 +62,12 @@ begin
   end if;
 
   insert into erp.tax_settlements (company_id, tax_type, year, quarter, period_start, period_end, output_tax, input_tax,
-                                   carry_applied, final_result, register_difference, outcome, entry_id)
+                                   carry_applied, final_result, register_difference, outcome, entry_id,
+                                   difference_output, difference_input)   -- 0161
   values (p_company, p_tax_type, p_year, p_quarter, (c->>'period_start')::date, (c->>'period_end')::date,
           (c->>'output_tax')::numeric, (c->>'input_tax')::numeric, (c->>'carry_applied')::numeric,
-          (c->>'final_result')::numeric, (c->>'difference')::numeric, c->>'outcome', v_entry)
+          (c->>'final_result')::numeric, (c->>'difference')::numeric, c->>'outcome', v_entry,
+          (c->>'difference_output')::numeric, (c->>'difference_input')::numeric)
   returning id into v_id;
 
   perform set_config('erp.tax_settlement_engine', 'off', true);

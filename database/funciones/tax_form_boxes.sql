@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.tax_form_boxes · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0051_tax_forms 0134_construction_case   →   la vigente es la de 0134_construction_case
+-- Definida en: 0051_tax_forms 0134_construction_case 0161_tax_year_end   →   la vigente es la de 0161_tax_year_end
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.tax_form_boxes(p_company uuid, p_year integer, p_quarter integer DEFAULT NULL::integer)
@@ -14,7 +14,7 @@ declare
   v_type text := (select case c.tax_territory when 'canary_islands' then 'IGIC' else 'VAT' end from erp.companies c where c.id = p_company);
   v_from date; v_to date; v_form text; v_annual boolean := p_quarter is null;
   v_n int := 0;
-  r record; v_slot int; v_dev numeric; v_ded numeric; v_res numeric; v_carry numeric; v_applied numeric; v_set erp.tax_settlements;
+  r record; v_slot int; v_dev numeric; v_ded numeric; v_res numeric; v_carry numeric; v_applied numeric; v_set erp.tax_settlements; v_unused numeric;
   v_x numeric; v_y numeric; v_l jsonb; v_out jsonb := '[]';
 begin
   if v_type is null then return; end if;
@@ -164,18 +164,17 @@ begin
 
   -- ===================== Resultado y compensación =====================
   -- cuotas a compensar de periodos anteriores, como la liquidación (0012)
-  select coalesce(sum(case when s.outcome = 'carry_forward' then -s.final_result else 0 end), 0) - coalesce(sum(s.carry_applied), 0)
-    into v_carry
-  from erp.tax_settlements s
-  where s.company_id = p_company and s.tax_type = v_type and s.status = 'posted' and (s.year, s.quarter) < (p_year, coalesce(p_quarter, 1));
+  -- 0161: sin las que pasan de cuatro años
+  select coalesce(sum(i.pending) filter (where not i.expired), 0) into v_carry from erp.tax_carry_items(p_company, v_type, p_year, coalesce(p_quarter, 1)) i;
   if not v_annual then
     select * into v_set from erp.tax_settlements s where s.company_id = p_company and s.tax_type = v_type and s.year = p_year
       and s.quarter = p_quarter and s.status = 'posted';
     v_applied := case when v_set.id is not null then v_set.carry_applied else least(greatest(v_res, 0), v_carry) end;
+    v_carry := greatest(v_carry, v_applied);
     if v_form = '303' then
       v_out := v_out || jsonb_build_array(erp.tf_row(410, 'resultado', '64', 'Suma de resultados', 'Sum of results', 'amount', v_res), erp.tf_row(411, 'resultado', '65', '% atribuible a la Administración del Estado', '% attributable to the State', 'pct', 100), erp.tf_row(412, 'resultado', '66', 'Atribuible a la Administración del Estado', 'Attributable to the State', 'amount', v_res), erp.tf_row(413, 'resultado', '110', 'Cuotas a compensar pendientes de periodos anteriores', 'Credit pending from previous periods', 'amount', v_carry), erp.tf_row(414, 'resultado', '78', 'Cuotas a compensar aplicadas en este periodo', 'Credit applied in this period', 'amount', v_applied), erp.tf_row(415, 'resultado', '87', 'Cuotas a compensar pendientes para periodos posteriores', 'Credit carried to later periods', 'amount', v_carry - v_applied), erp.tf_row(416, 'resultado', '69', 'Resultado', 'Result', 'amount', v_res - v_applied), erp.tf_row(417, 'resultado', '71', 'Resultado de la liquidación (a ingresar si es positivo; a compensar o devolver si es negativo)', 'Return result (payable if positive; to carry forward or refund if negative)', 'amount', v_res - v_applied));
     else
-      v_out := v_out || jsonb_build_array(erp.tf_row(413, 'resultado', '43', 'Cuotas a compensar de periodos anteriores (aplicadas)', 'Credit from previous periods (applied)', 'amount', v_applied), erp.tf_row(416, 'resultado', '45', 'Resultado de la autoliquidación (a ingresar si es positivo; a compensar o devolver si es negativo)', 'Return result (payable if positive; to carry forward or refund if negative)', 'amount', v_res - v_applied));
+      v_out := v_out || jsonb_build_array(erp.tf_row(413, 'resultado', '43', 'Cuotas a compensar de periodos anteriores', 'Credit from previous periods', 'amount', v_carry), erp.tf_row(416, 'resultado', '45', 'Resultado de la autoliquidación (a ingresar si es positivo; a compensar o devolver si es negativo)', 'Return result (payable if positive; to carry forward or refund if negative)', 'amount', v_res - v_carry));   -- 0161: la 43 lleva todo lo pendiente, no solo lo aplicado
     end if;
     -- información adicional
     for r in select * from (values ('info_eu', '59', '—', 'Entregas intracomunitarias exentas', 'Exempt intra-EU supplies'),
@@ -189,13 +188,27 @@ begin
     end loop;
   else
     -- resumen anual: compensación del ejercicio anterior, resultado y lo ya liquidado en los trimestres
+    -- 0161 · 390: en la 85, solo lo aplicado en el año; en la 662, lo que generó un trimestre anterior al último y nadie usó
+    select coalesce(sum(i.pending) filter (where i.year = p_year and i.quarter < 4), 0) into v_unused from erp.tax_carry_items(p_company, v_type, p_year + 1, 1) i;
+    if v_form = '390' then
+      select coalesce(sum(a.pending - coalesce(b.pending, 0)), 0) into v_carry
+      from erp.tax_carry_items(p_company, v_type, p_year, 1) a left join erp.tax_carry_items(p_company, v_type, p_year + 1, 1) b on b.year = a.year and b.quarter = a.quarter;
+    end if;
     v_out := v_out || jsonb_build_array(erp.tf_row(410, 'resultado', case v_form when '390' then '84' else '113' end, 'Suma de resultados', 'Sum of results', 'amount', v_res), erp.tf_row(411, 'resultado', case v_form when '390' then '85' else '114' end, 'Compensación de cuotas del ejercicio anterior', 'Credit from the previous year', 'amount', v_carry), erp.tf_row(412, 'resultado', case v_form when '390' then '86' else '115' end, 'Resultado de la liquidación anual', 'Annual return result', 'amount', v_res - v_carry));
     select coalesce(sum(s.final_result) filter (where s.outcome = 'payable'), 0),
            coalesce(-sum(s.final_result) filter (where s.quarter = 4 and s.outcome = 'carry_forward'), 0),
            coalesce(-sum(s.final_result) filter (where s.quarter = 4 and s.outcome = 'refund'), 0)
       into v_x, v_y, v_applied
     from erp.tax_settlements s where s.company_id = p_company and s.tax_type = v_type and s.year = p_year and s.status = 'posted';
+    if v_form = '425' then   -- 0161: la 45 del último 420 arrastra lo anterior, y la 118 la copia
+      select coalesce((select sum(i.pending) from erp.tax_carry_items(p_company, v_type, p_year, 4) i where not i.expired), 0) - s.carry_applied - least(s.final_result, 0) into v_y
+      from erp.tax_settlements s where s.company_id = p_company and s.tax_type = v_type and s.year = p_year and s.quarter = 4 and s.status = 'posted' and s.outcome <> 'refund';
+      v_y := greatest(coalesce(v_y, 0), 0);
+    end if;
     v_out := v_out || jsonb_build_array(erp.tf_row(420, 'resultado', case v_form when '390' then '95' else '116' end, 'Total de ingresos de las autoliquidaciones del año', 'Total paid in the year''s returns', 'amount', v_x), erp.tf_row(421, 'resultado', case v_form when '390' then '97' else '118' end, 'A compensar (última autoliquidación)', 'To carry forward (last return)', 'amount', v_y), erp.tf_row(422, 'resultado', case v_form when '390' then '98' else '119' end, 'A devolver (última autoliquidación)', 'To refund (last return)', 'amount', v_applied));
+    if v_form = '390' then
+      v_out := v_out || jsonb_build_array(erp.tf_row(423, 'resultado', '662', 'Cuotas de trimestres anteriores al último, sin aplicar', 'Credit from quarters before the last one, not applied', 'amount', v_unused));
+    end if;
     -- volumen de operaciones
     select coalesce(sum(base) filter (where kind in ('out_rate', 'out_mod')), 0) into v_x from jsonb_to_recordset(v_l) as tf_lines(kind text, rate numeric, base numeric, quota numeric);
     v_out := v_out || jsonb_build_array(erp.tf_row(600, 'volumen', case v_form when '390' then '99' else '120' end, 'Operaciones en régimen general', 'Operations under the general regime', 'base', v_x));

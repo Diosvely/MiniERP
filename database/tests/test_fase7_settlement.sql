@@ -153,7 +153,10 @@ begin
   assert (c->>'difference_output')::numeric = 7 and (c->>'difference_input')::numeric = 7, 'cada lado, sí: ' || c::text;
   raise notice 'OK  · AF-46: dos desvíos opuestos de 7 dejan el neto a 0, pero el devengado y el deducible avisan';
   assert (c->>'can_refund')::boolean and c->>'outcome' = 'carry_forward';
-  select * into r from erp.post_tax_settlement(e, 'IGIC', 2026, 4, true);
+  -- v1.21.6 (0161): los dos desvíos opuestos también se aceptan a propósito
+  perform public.debe_fallar(format('select * from erp.post_tax_settlement(%L, %L, 2026, 4, true)', e, 'IGIC'),
+        'differ on each side', 'desvíos opuestos sin aceptar');
+  select * into r from erp.post_tax_settlement(e, 'IGIC', 2026, 4, true, true);
   assert r.outcome = 'refund' and r.final_result = -210;
   raise notice 'OK  · 4T negativo: se puede pedir la devolución (210 en la 4700)';
 

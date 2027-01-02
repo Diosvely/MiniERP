@@ -84,6 +84,7 @@ export default function Invoices({ company, readOnly }) {
                 {i.contract_code && ` · ${t('ret.inv.contract')} ${i.contract_code}`}
                 {' · '}{t('entry')} <Link to={companyPath(company.id, `asiento/${i.fiscal_year}/${i.entry_no}`)} className="num-asiento">{i.entry_no}</Link>
                 {i.document_kind === 'credit_memo' && ` · ${t('corrects')} ${i.corrected_reference ?? i.corrected_invoice_no ?? '—'}`}
+                {i.correction_cause && ` · ${t(`txe.causes.${i.correction_cause}`)} · ${t('txe.receivedLine').replace('{d}', shortDate(i.received_on ?? i.invoice_date))}`}
               </span>
               {open[i.id] && <InvoiceStatus item={open[i.id]} type={invoiceType} company={company} t={t} language={language} />}
               {fx[i.id] && (

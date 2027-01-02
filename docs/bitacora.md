@@ -2414,6 +2414,14 @@ portada; el glosario, el README y once ADR.
   y si van dos seguidos, uno hacia cada lado. La regla está en `flowLabels` (nomina.js), con su prueba.
 - **Lo aprendido:** un umbral en % no basta en el móvil: 9 % de una barra de 340 px son 30 px, menos que «574,41».
 
+## 2027-01-02 · v1.21.6 · Cierre de IVA e IGIC
+- **Por qué:** la auditoría externa 04A vio que la devolución de fin de año pedía solo lo del último trimestre y dejaba
+  usar otra vez el saldo anterior.
+- **Qué se hizo:** la migración 0161, la fase 143, la causa y la recepción de las rectificativas recibidas, y las casillas
+  de los modelos 390, 420 y 425.
+- **Lo aprendido:** la contabilidad cuadraba (315 en la 4700) y aun así lo pedido estaba mal. El error solo se veía en el
+  trimestre siguiente, así que la prueba tiene que llegar hasta allí.
+
 ## 2027-01-01 · v1.21.5 · Anticipos gastados, pagos a la vez y dinero devuelto
 - **Por qué:** la auditoría externa 03B siguió una compra hasta el pago. El ciclo cuadraba, pero tres de sus dudas eran fallos
   reales al reproducirlas.

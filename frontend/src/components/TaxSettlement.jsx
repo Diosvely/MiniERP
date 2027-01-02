@@ -189,27 +189,33 @@ export default function TaxSettlement({ company, readOnly }) {
                 <tr><td>{t('carryAvailable')}</td><td className="num">{m(calc.carry_available)}</td></tr>
               )}
               {Number(calc.carry_applied) > 0 && (
-                <tr><td>{t('carryApplied')}</td><td className="num">− {m(calc.carry_applied)}</td></tr>
+                <tr><td>{t(calc.outcome === 'refund' ? 'txe.included' : 'carryApplied')}</td><td className="num">− {m(calc.carry_applied)}</td></tr>
               )}
               <tr className={`total resultado-${calc.outcome}`}>
                 <td>{t(`outcome.${calc.outcome}`)}</td><td className="num">{m(Math.abs(final))}</td>
               </tr>
             </tbody>
           </table>
+          {Number(calc.carry_expired) > 0 && (
+            <p className="aviso-reves" role="note">
+              ⚠ {t('txe.expired').replace('{m}', m(calc.carry_expired)).replace('{q}', calc.carry_items.filter((c) => c.expired).map((c) => `${c.quarter}T ${c.year}`).join(', '))}
+            </p>
+          )}
 
           {calc.can_refund && !calc.settled && (
             <label className="opcion">
               <input type="checkbox" checked={refund} onChange={(e) => setRefund(e.target.checked)} />
-              {t('requestRefund')}
+              {t('requestRefund').replace('{m}', m(calc.refundable))}
             </label>
           )}
+          {calc.outcome === 'refund' && <p className="ayuda">{t('txe.refundHelp')}</p>}
 
           {/* Cuadre del auditor: lo declarado (libro registro) frente a lo contabilizado (472/477) */}
-          <div className={diff === 0 ? 'cuadre ok' : 'cuadre descuadre'}>
+          <div className={diff === 0 && !sideDiff ? 'cuadre ok' : 'cuadre descuadre'}>
             <span>{t('registerVsAccounts')}</span>
             <span>{t('accountsLabel')}: {m(Number(calc.output_tax) - Number(calc.input_tax))}</span>
             <span>{t('registerLabel')}: {m(Number(calc.register_output) - Number(calc.register_input))}</span>
-            <strong>{diff === 0 ? `✓ ${t('balanced')}` : `${t('difference')}: ${m(diff)}`}</strong>
+            <strong>{diff === 0 ? (sideDiff ? t('txe.netOnly') : `✓ ${t('balanced')}`) : `${t('difference')}: ${m(diff)}`}</strong>
           </div>
           {diff !== 0 && <p className="ayuda">{t('differenceHelp')}</p>}
           {sideDiff && (
@@ -218,7 +224,7 @@ export default function TaxSettlement({ company, readOnly }) {
               {diff === 0 && <> {t('differenceSidesNet')}</>}
             </p>
           )}
-          {diff !== 0 && !calc.settled && !readOnly && (
+          {(diff !== 0 || sideDiff) && !calc.settled && !readOnly && (
             <label className="opcion">
               <input type="checkbox" checked={acceptDiff} onChange={(e) => setAcceptDiff(e.target.checked)} />
               {t('acceptDifference')}
@@ -247,7 +253,7 @@ export default function TaxSettlement({ company, readOnly }) {
               <button type="button" className="secundario" disabled={busy} onClick={cancel}>{t('cancelSettlement')}</button>
             </div>
           ) : (
-            <button type="button" disabled={busy || (diff !== 0 && !acceptDiff)} onClick={post}>
+            <button type="button" disabled={busy || ((diff !== 0 || sideDiff) && !acceptDiff)} onClick={post}>
               {t('postSettlement')}
             </button>
           ))}
@@ -264,7 +270,9 @@ export default function TaxSettlement({ company, readOnly }) {
               <span>
                 {t(`outcome.${s.outcome}`)} {m(Math.abs(s.final_result))} · {t('entry')} {s.entry_no ?? '—'}
                 {s.status === 'cancelled' && ` · ${t('cancelled')}`}
-                {Number(s.register_difference) !== 0 && ` · ⚠ ${t('difference')} ${m(s.register_difference)}`}
+                {s.outcome === 'refund' && Number(s.carry_applied) > 0 && ` · ${t('txe.includedLine').replace('{m}', m(s.carry_applied))}`}
+                {s.difference_output == null ? Number(s.register_difference) !== 0 && ` · ⚠ ${t('difference')} ${m(s.register_difference)}`
+                  : (Number(s.difference_output) !== 0 || Number(s.difference_input) !== 0) && ` · ⚠ ${t('txe.sides').replace('{o}', m(s.difference_output)).replace('{i}', m(s.difference_input))}`}
               </span>
             </li>
           ))}

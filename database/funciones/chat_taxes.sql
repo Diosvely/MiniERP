@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.chat_taxes · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0154_chat_taxes   →   la vigente es la de 0154_chat_taxes
+-- Definida en: 0154_chat_taxes 0161_tax_year_end   →   la vigente es la de 0161_tax_year_end
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.chat_taxes(p_company uuid, p_year integer, p_date date, p_en boolean)
@@ -14,6 +14,7 @@ declare
   v_type text := erp.company_tax_type(p_company); v_vat text; v_first int; v_end date;
   v_rows jsonb; v_total numeric; v_n int; v_late numeric; v_parts text; v_set jsonb; v_open jsonb; v_missing jsonb := '[]'::jsonb; v_favour jsonb; v_corp jsonb; v_c jsonb;
   v_q int; v_out numeric; v_in numeric; v_start date; v_phrase text; v_day text := to_char(p_date, 'DD/MM/YYYY');
+  v_refund numeric; v_kept numeric; v_expired numeric; v_4700 numeric;   -- 0161
 begin
   v_vat := case when v_type = 'IGIC' then 'IGIC' when p_en then 'IVA (VAT)' else 'IVA' end;
   select min(y.year)::int, max(y.ending_date) filter (where y.year = p_year) into v_first, v_end from erp.fiscal_years y where y.company_id = p_company;
@@ -58,13 +59,32 @@ begin
     into v_total, v_n, v_late, v_rows, v_parts from o;
 
   -- ----- A favor de la empresa -----
+  -- 0161: en la 4700 están juntos lo que se ha pedido en devolución y no consta cobrado, lo que se puede compensar y lo que pasa de cuatro años
+  select coalesce(sum(i.pending), 0), coalesce(sum(i.pending) filter (where i.expired), 0) into v_kept, v_expired
+  from erp.tax_carry_items(p_company, v_type, extract(year from p_date + 1)::int, extract(quarter from p_date + 1)::int) i;
+  -- el saldo, como el de la 475: de todos los ejercicios, para que no falte nada si el anterior está sin cerrar
+  select coalesce(sum(x.debit - x.credit), 0) into v_4700
+  from erp.gl_accounts g join erp.journal_lines x on x.gl_account_id = g.id and x.company_id = p_company
+  join erp.journal_entries e on e.id = x.entry_id and e.status = 'posted' and e.posting_date <= p_date and e.entry_type <> 'closing'
+  join erp.fiscal_years y on y.id = e.fiscal_year_id
+  where g.company_id = p_company and g.account_no like '4700%' and not (e.entry_type = 'opening' and y.year > v_first);
+  select least(coalesce(-sum(t.final_result), 0), greatest(v_4700 - v_kept, 0)) into v_refund from erp.tax_settlements t
+  where t.company_id = p_company and t.tax_type = v_type and t.status = 'posted' and t.outcome = 'refund' and t.period_end <= p_date;
+  v_expired := least(v_expired, greatest(v_4700 - v_refund, 0));
   select jsonb_agg(jsonb_build_object('cuenta', q.acc, 'concepto', case q.acc when '4700' then case when p_en then v_vat || ' to offset' else v_vat || ' a compensar' end
              when '4709' then case when p_en then 'refunds due' else 'devoluciones de impuestos' end else case when p_en then 'withholdings and payments on account' else 'retenciones y pagos a cuenta' end end, 'importe', q.a) order by q.acc) into v_favour
-  from (select left(b.account_no, case when b.account_no like '473%' then 3 else 4 end) as acc, sum(b.debit_balance - b.credit_balance) as a from erp.trial_balance(p_company, p_year, null, p_date) b
-        where b.account_no ~ '^(4700|4709|473)' group by 1 having sum(b.debit_balance - b.credit_balance) > 0) q;
+  from (select '4700' as acc, v_4700 - v_refund - v_expired as a union all select left(b.account_no, case when b.account_no like '473%' then 3 else 4 end) as acc, sum(b.debit_balance - b.credit_balance) as a from erp.trial_balance(p_company, p_year, null, p_date) b
+        where b.account_no ~ '^(4709|473)' group by 1 having sum(b.debit_balance - b.credit_balance) > 0) q where q.a > 0;
+  if v_refund > 0 then
+    v_favour := coalesce(v_favour, '[]'::jsonb) || jsonb_build_object('cuenta', '4700', 'concepto', format(case when p_en then '%s requested as a refund and not collected yet: it can no longer be offset' else '%s pedido en devolución y aún sin cobrar: ya no se puede compensar' end, v_vat), 'importe', v_refund);
+  end if;
+  if v_expired > 0 then
+    v_favour := coalesce(v_favour, '[]'::jsonb) || jsonb_build_object('cuenta', '4700', 'concepto', format(case when p_en then '%s from more than four years ago: it can no longer be offset' else '%s de hace más de cuatro años: ya no se puede compensar' end, v_vat), 'importe', v_expired);
+  end if;
 
   -- ----- El IGIC o el IVA, trimestre a trimestre: lo liquidado, lo que falta por liquidar y el que va por la mitad -----
-  select jsonb_agg(jsonb_build_object('trimestre', format(case when p_en then 'Q%s %s' else '%sT %s' end, t.quarter, t.year), 'repercutido', t.output_tax, 'soportado', t.input_tax, 'compensado', t.carry_applied, 'resultado', t.final_result,
+  select jsonb_agg(jsonb_build_object('trimestre', format(case when p_en then 'Q%s %s' else '%sT %s' end, t.quarter, t.year), 'repercutido', t.output_tax, 'soportado', t.input_tax, 'compensado', case when t.outcome = 'refund' then 0 else t.carry_applied end,
+             'saldo_anterior_incluido', case when t.outcome = 'refund' and t.carry_applied > 0 then t.carry_applied end, 'resultado', t.final_result,   -- 0161
              'sale', case t.outcome when 'payable' then case when p_en then 'to pay' else 'a pagar' end when 'carry_forward' then case when p_en then 'to offset later' else 'a compensar' end when 'refund' then case when p_en then 'to be refunded' else 'a devolver' end
                        else case when p_en then 'zero' else 'cero' end end) order by t.quarter) into v_set
   from erp.tax_settlements t where t.company_id = p_company and t.tax_type = v_type and t.year = p_year and t.status = 'posted' and t.period_end <= p_date;
@@ -99,6 +119,7 @@ begin
 
   v_phrase := case when v_total > 0 then format(case when p_en then 'At %s, %s is owed to the tax office: %s.' else 'A %s se deben a Hacienda %s: %s.' end, v_day, erp.chat_money(v_total, p_en), v_parts)
                    else format(case when p_en then 'At %s there is no debt with the tax office in the accounts.' else 'A %s no hay deuda con Hacienda en la contabilidad.' end, v_day) end
+    || case when v_refund > 0 then format(case when p_en then ' A refund of %s of %s has been requested and is not recorded as collected.' else ' Hay pedida una devolución de %s de %s que no consta cobrada.' end, erp.chat_money(v_refund, p_en), v_vat) else '' end
     || case when v_corp is not null and (v_corp ->> 'resultado')::numeric > 0 and v_c ->> 'status' <> 'posted' then format(case when p_en then ' The income tax of %s, calculated but not posted, comes to %s.' else ' Aparte, el impuesto sobre beneficios de %s está calculado y sin contabilizar: %s.' end, p_year, erp.chat_money((v_corp ->> 'resultado')::numeric, p_en)) else '' end
     || case when jsonb_array_length(v_missing) > 0 then format(case when p_en then ' Still to be settled, %s: %s.' else ' Falta por liquidar, de %s: %s.' end, v_vat,
          (select string_agg(format(case (x ->> 'resultado')::numeric > 0 when true then case when p_en then '%s, %s to pay until %s' else '%s, %s a pagar hasta el %s' end else case when p_en then '%s, %s to offset' else '%s, %s a compensar' end end,

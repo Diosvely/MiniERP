@@ -2,6 +2,25 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [1.21.6] - 2027-01-02
+### Corregido
+- **La devolución del cuarto trimestre pide todo el saldo a favor a 31 de diciembre** (ADR 0137). Antes pedía solo lo del trimestre y dejaba compensar otra vez el saldo anterior. Pasaba con IVA y con IGIC.
+- También se puede pedir con el cuarto trimestre sin actividad, o positivo y menor que el saldo.
+- **Al reabrir una liquidación se ve lo que se decidió**, no lo que se calcularía hoy.
+- **Lo que tiene más de cuatro años ya no se compensa.** Se avisa y sigue en la 4700.
+- **Casillas:** 43 y 45 del 420, 118 del 425, y 85 y 662 del 390.
+- Lopi distingue lo pedido en devolución y sin cobrar de lo que aún se puede compensar.
+
+### Añadido
+- Las diferencias opuestas de la 472 y la 477, que daban neto cero, hay que aceptarlas y quedan en el historial.
+- La rectificativa recibida pregunta la causa y el día en que llegó, y avisa si se registra en un trimestre que no le toca.
+
+### Límites
+- Los cuatro años se cuentan de trimestre a trimestre: el ERP no sabe el día en que se presentó cada modelo.
+- Falta confirmar las casillas del 420 y del 425 en el programa de ayuda de la Agencia Tributaria Canaria.
+
+**Migración 0161**: ejecutar en Supabase antes de fusionar y pasar el diagnóstico.
+
 ## [1.21.5] - 2027-01-01
 ### Corregido
 - **Rectificar un anticipo solo toca lo que queda sin descontar** (ADR 0136). Antes se podía rectificar lo ya gastado y su cuenta quedaba al revés. Pasaba en ventas y en compras.

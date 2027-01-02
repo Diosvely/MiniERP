@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.hotel_prepaid_case · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0144_hotel_allotments_virtual_card   →   la vigente es la de 0144_hotel_allotments_virtual_card
+-- Definida en: 0144_hotel_allotments_virtual_card 0161_tax_year_end   →   la vigente es la de 0161_tax_year_end
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.hotel_prepaid_case(p_company uuid)
@@ -18,10 +18,10 @@ begin
   if erp.hotel_prepaid_state(p_company) = 'done' then raise exception 'The prepaid stay is already in this company'; end if;
   perform erp.open_month_of(p_company, date '2026-07-28');
   -- el IGIC de julio ya está liquidado: se deshacen el tercer trimestre y los siguientes, y al acabar se vuelven a liquidar
-  for r in select s.id, s.year, s.quarter, s.final_result, s.register_difference, s.outcome from erp.tax_settlements s
+  for r in select s.id, s.year, s.quarter, s.final_result, s.register_difference, s.difference_output, s.difference_input, s.outcome from erp.tax_settlements s
            where s.company_id = p_company and s.tax_type = 'IGIC' and s.status = 'posted' and (s.year, s.quarter) >= (2026, 3) order by s.year desc, s.quarter desc loop
     if r.year = 2026 and r.quarter = 3 then v_old := r.final_result; end if;
-    v_set := jsonb_build_array(jsonb_build_object('y', r.year, 'q', r.quarter, 'refund', r.outcome = 'refund', 'accept', r.register_difference <> 0)) || v_set;
+    v_set := jsonb_build_array(jsonb_build_object('y', r.year, 'q', r.quarter, 'refund', r.outcome = 'refund', 'accept', r.register_difference <> 0 or coalesce(r.difference_output, 1) <> 0 or coalesce(r.difference_input, 1) <> 0)) || v_set;
     perform erp.cancel_tax_settlement(r.id);
   end loop;
   select b.id into v_agency from erp.business_partners b where b.company_id = p_company and b.partner_type = 'customer' and b.vat_registration_no = 'B38221016';

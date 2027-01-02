@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.hotel_case_month · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0132_hotel_case 0143_hotel_bookings_daily_close 0144_hotel_allotments_virtual_card   →   la vigente es la de 0144_hotel_allotments_virtual_card
+-- Definida en: 0132_hotel_case 0143_hotel_bookings_daily_close 0144_hotel_allotments_virtual_card 0167_currency_and_loans   →   la vigente es la de 0167_currency_and_loans
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.hotel_case_month(e uuid, m integer, p_mode text)
@@ -199,7 +199,7 @@ begin
   v_mk := erp.retail_case_mark(e, case when m = 7 then 16 else 13 end, v_mk);
   -- 14. Amortización e intereses (por debajo del GOP)
   perform erp.case_entry(e, v_to, 'Amortización de ' || to_char(v_to, 'MM/YYYY'), '[["68100001", 40000, 0], ["28110001", 0, 10000], ["28150001", 0, 30000]]');
-  perform erp.case_entry(e, v_to, 'Intereses del préstamo de ' || to_char(v_to, 'MM/YYYY'), '[["66230001", 8000, 0], ["57200001", 0, 8000]]');
+  perform erp.case_entry(e, v_to, 'Intereses del préstamo de ' || to_char(v_to, 'MM/YYYY') || ' (el principal se devuelve entero al vencimiento)', '[["66230001", 8000, 0], ["57200001", 0, 8000]]');
   v_mk := erp.retail_case_mark(e, 14, v_mk);
   if m in (3, 6, 9) or (m = 12 and p_mode = 'full') then   -- en «hasta el cierre», el IGIC del 4.º trimestre también es tuyo
     perform erp.post_tax_settlement(e, 'IGIC', 2026, m / 3);

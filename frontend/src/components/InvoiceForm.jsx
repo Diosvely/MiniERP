@@ -15,7 +15,7 @@ import { byReception } from '../creditMemo'
 import { creditChoices, creditTarget } from '../assets'
 import { materialChoices, materialMissing, materialTarget, purchaseAccountOf } from '../stock'
 import { nameOf, quantity as qtyText } from '../costs'
-import { CURRENCIES, fcText, parseRate, rateText } from '../fx'
+import { CURRENCIES, advanceAmount, fcText, parseRate, rateText } from '../fx'
 import { RELATIONS, amountOf, relatedSplit } from '../restatements'
 import { euNature, euNotices, euSupplyDate, isEu, proposedFor } from '../euTrade'
 
@@ -137,8 +137,11 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
   }, [company.id, message])
   const outlayPending = purchase ? 0 : outlays.filter((r) => r.partner_id === header.partner_id).reduce((s, r) => s + cents(r.pending), 0) / 100
   // Descontar un anticipo: una línea a su cuenta, con su impuesto y lo que queda pendiente (se puede bajar)
+  // v1.21.12 · en la divisa del anticipo: 2.000 USD son 2.000, no sus 1.869,16 € (ADR 0143)
   const deductAdvance = (a) => {
-    const line = { account_no: a.account_no ?? '', amount: String(a.pending), tax_code: a.tax_code ?? '', description: '', advance_invoice_id: a.invoice_id }
+    const currency = a.currency_code ?? 'EUR'
+    if (currency !== header.currency_code) setHeader((h) => ({ ...h, currency_code: currency, fx_rate: '' }))
+    const line = { account_no: a.account_no ?? '', amount: String(advanceAmount(a)).replace('.', language === 'en' ? '.' : ','), tax_code: a.tax_code ?? '', description: '', advance_invoice_id: a.invoice_id }
     setLines((prev) => [...prev.filter((l) => l.account_no.trim() || l.amount), line])
     setPreview(null)
   }
@@ -209,9 +212,14 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
   useEffect(() => {
     if (!corrected) return undefined
     let alive = true
-    supabase.rpc('invoice_credit_state', { p_invoice: corrected }).then(({ data }) => { if (alive) setCreditState(data ? { ...data, id: corrected } : null) })
+    supabase.rpc('invoice_credit_state', { p_invoice: corrected }).then(({ data }) => {
+      if (!alive) return
+      setCreditState(data ? { ...data, id: corrected } : null)
+      // v1.21.12 · el abono va en la divisa y al tipo de su factura
+      if (data?.currency_code) setHeader((h) => ({ ...h, currency_code: data.currency_code, fx_rate: data.currency_code === 'EUR' ? '' : String(Number(data.fx_rate)).replace('.', language === 'en' ? '.' : ',') }))
+    })
     return () => { alive = false }
-  }, [corrected, message])
+  }, [corrected, message])   // eslint-disable-line react-hooks/exhaustive-deps -- el idioma solo cambia la coma del tipo
   const creditNow = corrected && creditState?.id === corrected ? creditState : null
   // v1.21.10 · los bienes de esa factura: si hay varios en la cuenta, se pregunta cuál corrige la línea (ADR 0141)
   const [assetOptions, setAssetOptions] = useState({ id: '', rows: [] })
@@ -354,6 +362,9 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
     onPosted?.()
   }
 
+  const otherCurrency = (a) => (a.currency_code ?? 'EUR') !== header.currency_code
+  const advanceText = (a, key, fxKey) => t((a.currency_code ?? 'EUR') === 'EUR' ? key : fxKey).replace('{n}', a.external_document_no || a.invoice_no)
+    .replace('{x}', (a.currency_code ?? 'EUR') === 'EUR' ? money(a.pending, language) : fcText(advanceAmount(a), a.currency_code, language))
   const partnerInvoices = invoices.filter((i) => i.partner_id === header.partner_id && i.document_kind === 'invoice')
   const listId = `cuentas-factura-${invoiceType}`
   const previewRows = preview?.filter((r) => r.line_role !== 'tax_exempt') ?? []
@@ -397,9 +408,9 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
         <div className="aviso anticipos">
           {t('adv.pending')}
           {partnerAdvances.map((a) => (
-            <button key={a.invoice_id} type="button" className="enlace" disabled={lines.some((l) => l.advance_invoice_id === a.invoice_id)}
+            <button key={a.invoice_id} type="button" className="enlace" disabled={lines.some((l) => l.advance_invoice_id === a.invoice_id) || (otherCurrency(a) && usedLines.length > 0)}
                     onClick={() => deductAdvance(a)}>
-              {' '}{t('adv.deduct').replace('{n}', a.external_document_no || a.invoice_no).replace('{x}', money(a.pending, language))}
+              {' '}{otherCurrency(a) && usedLines.length > 0 ? t('fx.advOther').replace('{n}', a.external_document_no || a.invoice_no).replace('{c}', a.currency_code ?? 'EUR') : advanceText(a, 'adv.deduct', 'fx.advDeduct')}
             </button>
           ))}
         </div>
@@ -431,8 +442,8 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
         <div className="aviso anticipos">
           {t('rfd.advances')}
           {creditNow.advances.map((a) => (
-            <button key={a.invoice_id} type="button" className="enlace" disabled={lines.some((l) => l.advance_invoice_id === a.invoice_id)} onClick={() => deductAdvance(a)}>
-              {' '}{t('rfd.giveBack').replace('{n}', a.invoice_no).replace('{x}', money(a.pending, language))}
+            <button key={a.invoice_id} type="button" className="enlace" disabled={lines.some((l) => l.advance_invoice_id === a.invoice_id)} onClick={() => deductAdvance({ ...a, currency_code: creditNow.currency_code })}>
+              {' '}{advanceText({ ...a, currency_code: creditNow.currency_code }, 'rfd.giveBack', 'fx.advGiveBack')}
             </button>
           ))}
         </div>
@@ -472,18 +483,19 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
       )}
       <div className="rejilla-cabecera divisa-factura">
         <label>{t('fx.currency')}
-          <select value={header.currency_code} onChange={(e) => { setHeader({ ...header, currency_code: e.target.value, fx_rate: '' }); setPreview(null) }}>
+          <select value={header.currency_code} disabled={Boolean(creditNow?.currency_code)} onChange={(e) => { setHeader({ ...header, currency_code: e.target.value, fx_rate: '' }); setPreview(null) }}>
             {CURRENCIES.map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
         </label>
         {foreign && (
           <label>{t('fx.rate')}
-            <input inputMode="decimal" placeholder={t('fx.ratePlaceholder')} value={header.fx_rate} onChange={set('fx_rate')}
+            <input inputMode="decimal" placeholder={t('fx.ratePlaceholder')} value={header.fx_rate} onChange={set('fx_rate')} readOnly={Boolean(creditNow?.currency_code)}
                    aria-describedby="ayuda-tipo" className={header.fx_rate && !fxRate ? 'invalido' : ''} />
           </label>
         )}
       </div>
-      {foreign && <p className="ayuda" id="ayuda-tipo">💱 {t('fx.rateHelp').replaceAll('{c}', header.currency_code)}</p>}
+      {foreign && <p className="ayuda" id="ayuda-tipo">💱 {creditNow?.currency_code ? t('fx.creditRate') : t('fx.rateHelp').replaceAll('{c}', header.currency_code)}</p>}
+      {foreign && !credit && lines.some((l) => l.advance_invoice_id) && <p className="ayuda">{t('fx.advTranches')}</p>}
       {foreign && <p className="ayuda">{t('fx.linesInCurrency').replace('{c}', header.currency_code)}</p>}
       <input placeholder={t('invoiceDescription')} value={header.description} onChange={set('description')} />
       {withholdings.length > 0 && (

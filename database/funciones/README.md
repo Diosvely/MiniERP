@@ -1,6 +1,6 @@
 # Funciones del esquema erp (versión vigente)
 
-Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0166`.
+Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0167`.
 No se edita a mano: el código fuente son las migraciones. Esto es para **estudiar** cada función en su forma
 actual sin rastrear sus redefiniciones.
 
@@ -9,7 +9,7 @@ actual sin rastrear sus redefiniciones.
 - **Tipo:** *invoker* (se ejecuta con los permisos de quien llama: manda la RLS), *security definer* (con los del
   dueño: comprueba ella misma los permisos) o *trigger*.
 
-1022 funciones.
+1030 funciones.
 
 | Función | Versiones | Vigente en | Tipo |
 |---|---|---|---|
@@ -31,8 +31,9 @@ actual sin rastrear sus redefiniciones.
 | [`adjust_post`](adjust_post.sql) | 1 | 0043_year_end_adjustments | security definer |
 | [`adjust_reverse`](adjust_reverse.sql) | 1 | 0043_year_end_adjustments | security definer |
 | [`advance_account_ok`](advance_account_ok.sql) | 1 | 0105_bank_reconciliation | invoker |
-| [`advance_nondeductible`](advance_nondeductible.sql) | 1 | 0162_pro_rata_cost | invoker |
-| [`advance_pending`](advance_pending.sql) | 4 | 0160_refunds_and_locks | invoker |
+| [`advance_nondeductible`](advance_nondeductible.sql) | 2 | 0167_currency_and_loans | invoker |
+| [`advance_pending`](advance_pending.sql) | 5 | 0167_currency_and_loans | invoker |
+| [`advance_pending_fc`](advance_pending_fc.sql) | 1 | 0167_currency_and_loans | invoker |
 | [`advisory_case_data`](advisory_case_data.sql) | 1 | 0135_advisory_case | invoker |
 | [`advisory_case_hours`](advisory_case_hours.sql) | 1 | 0135_advisory_case | security definer |
 | [`advisory_case_mareta`](advisory_case_mareta.sql) | 2 | 0141_shorter_case_loads | security definer |
@@ -156,7 +157,7 @@ actual sin rastrear sus redefiniciones.
 | [`cancel_disposal`](cancel_disposal.sql) | 4 | 0165_assets_by_invoice_line | security definer |
 | [`cancel_impairment`](cancel_impairment.sql) | 2 | 0137_errors_estimates_related | security definer |
 | [`cancel_inventory`](cancel_inventory.sql) | 1 | 0047_inventory_closing | security definer |
-| [`cancel_payment`](cancel_payment.sql) | 4 | 0160_refunds_and_locks | security definer |
+| [`cancel_payment`](cancel_payment.sql) | 5 | 0167_currency_and_loans | security definer |
 | [`cancel_payroll`](cancel_payroll.sql) | 2 | 0118_payroll_termination | security definer |
 | [`cancel_pro_rata_regularization`](cancel_pro_rata_regularization.sql) | 1 | 0020_pro_rata | invoker |
 | [`cancel_provision_movement`](cancel_provision_movement.sql) | 1 | 0045_provisions | security definer |
@@ -223,7 +224,7 @@ actual sin rastrear sus redefiniciones.
 | [`close_fiscal_year`](close_fiscal_year.sql) | 3 | 0097_closing_ecpn_and_fixes | invoker |
 | [`close_month`](close_month.sql) | 1 | 0069_monthly_accounting | security definer |
 | [`close_reconciliation`](close_reconciliation.sql) | 1 | 0105_bank_reconciliation | security definer |
-| [`closing_checklist`](closing_checklist.sql) | 9 | 0166_warehouse_credits | invoker |
+| [`closing_checklist`](closing_checklist.sql) | 10 | 0167_currency_and_loans | invoker |
 | [`closing_equity_name`](closing_equity_name.sql) | 1 | 0097_closing_ecpn_and_fixes | invoker |
 | [`closing_equity_target`](closing_equity_target.sql) | 1 | 0097_closing_ecpn_and_fixes | invoker |
 | [`collection_days`](collection_days.sql) | 1 | 0144_hotel_allotments_virtual_card | invoker |
@@ -489,15 +490,20 @@ actual sin rastrear sus redefiniciones.
 | [`fs_model_line_set`](fs_model_line_set.sql) | 1 | 0089_balance_models | invoker |
 | [`fs_multi_year`](fs_multi_year.sql) | 1 | 0109_horizontal_cycle_nof | invoker |
 | [`fs_opening`](fs_opening.sql) | 1 | 0108_opening_balance | invoker |
+| [`fx_advance_shares`](fx_advance_shares.sql) | 1 | 0167_currency_and_loans | invoker |
 | [`fx_book_part`](fx_book_part.sql) | 1 | 0130_foreign_currency | invoker |
 | [`fx_case_salsas`](fx_case_salsas.sql) | 2 | 0166_warehouse_credits | security definer |
+| [`fx_credit_difference`](fx_credit_difference.sql) | 1 | 0167_currency_and_loans | security definer |
+| [`fx_credit_redo`](fx_credit_redo.sql) | 1 | 0167_currency_and_loans | security definer |
 | [`fx_difference`](fx_difference.sql) | 1 | 0130_foreign_currency | invoker |
-| [`fx_invoice_payload`](fx_invoice_payload.sql) | 1 | 0130_foreign_currency | invoker |
-| [`fx_open_items`](fx_open_items.sql) | 1 | 0130_foreign_currency | invoker |
+| [`fx_invoice_payload`](fx_invoice_payload.sql) | 2 | 0167_currency_and_loans | invoker |
+| [`fx_open_items`](fx_open_items.sql) | 2 | 0167_currency_and_loans | invoker |
+| [`fx_text`](fx_text.sql) | 1 | 0167_currency_and_loans | invoker |
 | [`fx_to_eur`](fx_to_eur.sql) | 1 | 0130_foreign_currency | invoker |
-| [`fx_year_end`](fx_year_end.sql) | 1 | 0130_foreign_currency | security definer |
-| [`fx_year_end_preview`](fx_year_end_preview.sql) | 1 | 0130_foreign_currency | invoker |
-| [`fx_year_end_undo`](fx_year_end_undo.sql) | 1 | 0130_foreign_currency | security definer |
+| [`fx_year_end`](fx_year_end.sql) | 2 | 0167_currency_and_loans | security definer |
+| [`fx_year_end_items`](fx_year_end_items.sql) | 1 | 0167_currency_and_loans | invoker |
+| [`fx_year_end_preview`](fx_year_end_preview.sql) | 2 | 0167_currency_and_loans | invoker |
+| [`fx_year_end_undo`](fx_year_end_undo.sql) | 2 | 0167_currency_and_loans | security definer |
 | [`gateway_fee`](gateway_fee.sql) | 1 | 0133_online_store_case | invoker |
 | [`general_ledger`](general_ledger.sql) | 3 | 0077_large_companies | security definer |
 | [`generate_practice_statement`](generate_practice_statement.sql) | 2 | 0140_delete_with_condition | security definer |
@@ -525,7 +531,7 @@ actual sin rastrear sus redefiniciones.
 | [`hotel_case_bookings`](hotel_case_bookings.sql) | 2 | 0144_hotel_allotments_virtual_card | security definer |
 | [`hotel_case_cardon`](hotel_case_cardon.sql) | 2 | 0144_hotel_allotments_virtual_card | security definer |
 | [`hotel_case_data`](hotel_case_data.sql) | 1 | 0132_hotel_case | invoker |
-| [`hotel_case_month`](hotel_case_month.sql) | 3 | 0144_hotel_allotments_virtual_card | security definer |
+| [`hotel_case_month`](hotel_case_month.sql) | 4 | 0167_currency_and_loans | security definer |
 | [`hotel_case_nights`](hotel_case_nights.sql) | 1 | 0132_hotel_case | invoker |
 | [`hotel_front_case`](hotel_front_case.sql) | 1 | 0143_hotel_bookings_daily_close | security definer |
 | [`hotel_front_state`](hotel_front_state.sql) | 2 | 0145_ric_replacement_reserve | security definer |
@@ -560,10 +566,10 @@ actual sin rastrear sus redefiniciones.
 | [`inventory_method_preview`](inventory_method_preview.sql) | 1 | 0137_errors_estimates_related | security definer |
 | [`inventory_preview`](inventory_preview.sql) | 1 | 0047_inventory_closing | invoker |
 | [`invoice_advance_for`](invoice_advance_for.sql) | 1 | 0163_intra_eu_periods | invoker |
-| [`invoice_credit_state`](invoice_credit_state.sql) | 1 | 0160_refunds_and_locks | invoker |
+| [`invoice_credit_state`](invoice_credit_state.sql) | 2 | 0167_currency_and_loans | invoker |
 | [`invoice_date_notices`](invoice_date_notices.sql) | 2 | 0159_advances_numbering | invoker |
 | [`invoice_entry_lines`](invoice_entry_lines.sql) | 18 | 0165_assets_by_invoice_line | invoker |
-| [`invoice_fx_history`](invoice_fx_history.sql) | 1 | 0130_foreign_currency | invoker |
+| [`invoice_fx_history`](invoice_fx_history.sql) | 2 | 0167_currency_and_loans | invoker |
 | [`invoice_is_advance`](invoice_is_advance.sql) | 1 | 0103_treasury_accounts_transfers_advances | invoker |
 | [`invoice_pending`](invoice_pending.sql) | 2 | 0135_advisory_case | invoker |
 | [`invoice_product_check`](invoice_product_check.sql) | 1 | 0125_management_forecast | invoker |
@@ -589,24 +595,25 @@ actual sin rastrear sus redefiniciones.
 | [`link_payment`](link_payment.sql) | 3 | 0160_refunds_and_locks | security definer |
 | [`load_case`](load_case.sql) | 10 | 0137_errors_estimates_related | invoker |
 | [`loan_account`](loan_account.sql) | 1 | 0062_loans | security definer |
-| [`loan_accrual_amount`](loan_accrual_amount.sql) | 1 | 0062_loans | security definer |
-| [`loan_calc`](loan_calc.sql) | 2 | 0129_fixed_assets_leasing | invoker |
+| [`loan_accrual_rows`](loan_accrual_rows.sql) | 1 | 0167_currency_and_loans | security definer |
+| [`loan_calc`](loan_calc.sql) | 3 | 0167_currency_and_loans | invoker |
 | [`loan_cancel`](loan_cancel.sql) | 3 | 0165_assets_by_invoice_line | security definer |
 | [`loan_check`](loan_check.sql) | 1 | 0062_loans | security definer |
 | [`loan_create`](loan_create.sql) | 4 | 0159_advances_numbering | security definer |
 | [`loan_days360`](loan_days360.sql) | 1 | 0062_loans | invoker |
-| [`loan_effective_rate`](loan_effective_rate.sql) | 1 | 0062_loans | invoker |
+| [`loan_effective_rate`](loan_effective_rate.sql) | 2 | 0167_currency_and_loans | invoker |
 | [`loan_french_payments`](loan_french_payments.sql) | 1 | 0062_loans | invoker |
-| [`loan_instalment_invoice`](loan_instalment_invoice.sql) | 2 | 0165_assets_by_invoice_line | security definer |
+| [`loan_instalment_invoice`](loan_instalment_invoice.sql) | 3 | 0167_currency_and_loans | security definer |
 | [`loan_next_instalment`](loan_next_instalment.sql) | 1 | 0062_loans | security definer |
-| [`loan_payment`](loan_payment.sql) | 1 | 0062_loans | security definer |
-| [`loan_position`](loan_position.sql) | 1 | 0062_loans | security definer |
+| [`loan_payment`](loan_payment.sql) | 2 | 0167_currency_and_loans | security definer |
+| [`loan_position`](loan_position.sql) | 2 | 0167_currency_and_loans | security definer |
 | [`loan_present_value`](loan_present_value.sql) | 1 | 0062_loans | invoker |
+| [`loan_prior_year_guard`](loan_prior_year_guard.sql) | 1 | 0167_currency_and_loans | security definer |
 | [`loan_rows`](loan_rows.sql) | 1 | 0062_loans | invoker |
-| [`loan_short_target`](loan_short_target.sql) | 1 | 0062_loans | security definer |
+| [`loan_short_target`](loan_short_target.sql) | 2 | 0167_currency_and_loans | security definer |
 | [`loan_status`](loan_status.sql) | 2 | 0129_fixed_assets_leasing | security definer |
-| [`loan_year_end`](loan_year_end.sql) | 1 | 0062_loans | security definer |
-| [`loan_year_end_preview`](loan_year_end_preview.sql) | 1 | 0062_loans | security definer |
+| [`loan_year_end`](loan_year_end.sql) | 2 | 0167_currency_and_loans | security definer |
+| [`loan_year_end_preview`](loan_year_end_preview.sql) | 2 | 0167_currency_and_loans | security definer |
 | [`management_close`](management_close.sql) | 2 | 0158_operation_date | security definer |
 | [`match_lines`](match_lines.sql) | 1 | 0105_bank_reconciliation | security definer |
 | [`measure_forecast`](measure_forecast.sql) | 1 | 0126_forecast_accuracy | security definer |
@@ -668,7 +675,7 @@ actual sin rastrear sus redefiniciones.
 | [`payslip_calc`](payslip_calc.sql) | 3 | 0117_payroll_irpf | invoker |
 | [`payslip_core`](payslip_core.sql) | 3 | 0146_seasonal_payroll | invoker |
 | [`pct_text`](pct_text.sql) | 1 | 0051_tax_forms | invoker |
-| [`pending_advances`](pending_advances.sql) | 1 | 0103_treasury_accounts_transfers_advances | invoker |
+| [`pending_advances`](pending_advances.sql) | 2 | 0167_currency_and_loans | invoker |
 | [`personnel_drilldown`](personnel_drilldown.sql) | 2 | 0118_payroll_termination | security definer |
 | [`pgc_account_problem`](pgc_account_problem.sql) | 1 | 0056_grader_fixes | invoker |
 | [`plan_nights`](plan_nights.sql) | 1 | 0143_hotel_bookings_daily_close | security definer |
@@ -682,13 +689,14 @@ actual sin rastrear sus redefiniciones.
 | [`post_goods_count`](post_goods_count.sql) | 1 | 0131_retail_case | security definer |
 | [`post_internal_consumption`](post_internal_consumption.sql) | 1 | 0132_hotel_case | security definer |
 | [`post_inventory`](post_inventory.sql) | 3 | 0166_warehouse_credits | security definer |
-| [`post_invoice`](post_invoice.sql) | 20 | 0166_warehouse_credits | invoker |
+| [`post_invoice`](post_invoice.sql) | 21 | 0167_currency_and_loans | invoker |
 | [`post_order_hours`](post_order_hours.sql) | 1 | 0121_job_order_costing | security definer |
 | [`post_outlay`](post_outlay.sql) | 1 | 0135_advisory_case | security definer |
 | [`post_payment`](post_payment.sql) | 4 | 0141_shorter_case_loads | security definer |
-| [`post_payment_fx`](post_payment_fx.sql) | 2 | 0131_retail_case | security definer |
+| [`post_payment_fx`](post_payment_fx.sql) | 3 | 0167_currency_and_loans | security definer |
 | [`post_pro_rata_regularization`](post_pro_rata_regularization.sql) | 2 | 0162_pro_rata_cost | invoker |
-| [`post_refund`](post_refund.sql) | 1 | 0160_refunds_and_locks | security definer |
+| [`post_refund`](post_refund.sql) | 2 | 0167_currency_and_loans | security definer |
+| [`post_refund_fx`](post_refund_fx.sql) | 1 | 0167_currency_and_loans | security definer |
 | [`post_return`](post_return.sql) | 2 | 0159_advances_numbering | security definer |
 | [`post_settlement`](post_settlement.sql) | 1 | 0133_online_store_case | security definer |
 | [`post_tax_settlement`](post_tax_settlement.sql) | 3 | 0162_pro_rata_cost | invoker |
@@ -782,7 +790,7 @@ actual sin rastrear sus redefiniciones.
 | [`ric_limit`](ric_limit.sql) | 1 | 0145_ric_replacement_reserve | security definer |
 | [`ric_regularize`](ric_regularize.sql) | 1 | 0145_ric_replacement_reserve | security definer |
 | [`ric_status`](ric_status.sql) | 2 | 0149_ric_breach_year_rate | security definer |
-| [`run_audit_checks`](run_audit_checks.sql) | 27 | 0166_warehouse_credits | security definer |
+| [`run_audit_checks`](run_audit_checks.sql) | 28 | 0167_currency_and_loans | security definer |
 | [`run_payroll`](run_payroll.sql) | 5 | 0146_seasonal_payroll | security definer |
 | [`run_recurring`](run_recurring.sql) | 2 | 0144_hotel_allotments_virtual_card | security definer |
 | [`sale_line_left`](sale_line_left.sql) | 1 | 0165_assets_by_invoice_line | invoker |
@@ -1034,4 +1042,4 @@ actual sin rastrear sus redefiniciones.
 | [`work_period`](work_period.sql) | 1 | 0069_monthly_accounting | security definer |
 | [`write_off_receivable`](write_off_receivable.sql) | 1 | 0043_year_end_adjustments | security definer |
 | [`year_account_balances`](year_account_balances.sql) | 1 | 0017_year_closing | invoker |
-| [`year_closing_preview`](year_closing_preview.sql) | 11 | 0166_warehouse_credits | invoker |
+| [`year_closing_preview`](year_closing_preview.sql) | 12 | 0167_currency_and_loans | invoker |

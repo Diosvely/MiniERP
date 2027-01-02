@@ -2,6 +2,27 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [1.21.12] - 2027-01-02
+### Corregido
+- **Una factura en divisa que descuenta un anticipo se valora por tramos** (ADR 0143). Lo anticipado conserva sus euros y solo el resto va al tipo de la factura, en compras y en ventas.
+- **Al pagar o cobrar un anticipo en divisa manda el banco.** La diferencia ajusta el valor del anticipo, no el resultado. Un anticipo sin pagar ya no da diferencias de cambio al cierre.
+- **Un abono en divisa va al tipo de su factura** y no deja euros pendientes con cero divisa.
+- **Los préstamos y el leasing se miran a la fecha del cierre.** Antes, pagar en el año siguiente borraba el aviso y los intereses del año anterior se perdían.
+- Una cuota vencida sin pagar devenga sus intereses y ya no impide terminar el año.
+- El tipo efectivo no se queda en el 100 %, los vencimientos de fin de mes se mantienen después de febrero y una primera cuota corta reparte bien su interés.
+- Los gastos de un leasing ya no se ignoran: el ERP pide sumarlos al valor del bien.
+
+### Añadido
+- **Devolver dinero en divisa**, a un cliente o de un proveedor, con su diferencia de cambio.
+- El formulario de factura ofrece el anticipo en su divisa, y la rectificativa toma sola la divisa y el tipo de su factura.
+- Un aviso de cuotas vencidas sin pagar en el cierre del ejercicio.
+
+### Límites
+- Lo ya registrado no cambia.
+- Siguen fuera los anticipos a más de un año con intereses, otros sistemas de amortización, las renegociaciones y los intereses de demora.
+
+**Migración 0167**: ejecutar en Supabase antes de fusionar y pasar el diagnóstico.
+
 ## [1.21.11] - 2027-01-02
 ### Corregido
 - **Un abono del proveedor entra en el almacén** (ADR 0142). Si devuelves material, sale del kárdex. Si es una rebaja o un rappel, baja su valor. Lo que corresponde a material ya gastado baja el consumo.

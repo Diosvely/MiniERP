@@ -2414,6 +2414,11 @@ portada; el glosario, el README y once ADR.
   y si van dos seguidos, uno hacia cada lado. La regla está en `flowLabels` (nomina.js), con su prueba.
 - **Lo aprendido:** un umbral en % no basta en el móvil: 9 % de una barra de 340 px son 30 px, menos que «574,41».
 
+## 2027-01-02 · v1.21.12 · Anticipos en divisa y préstamos a la fecha del cierre
+- **Por qué:** la auditoría externa 09. Una compra en dólares con anticipo salía 269,16 € más barata de lo que costó, y pagar un préstamo en enero borraba los intereses de diciembre.
+- **Qué se hizo:** la migración 0167, la fase 149, la valoración por tramos, las devoluciones en divisa y la foto de los préstamos a una fecha.
+- **Lo aprendido:** «hecho» y «no aplica» se calculaban mirando el préstamo de hoy, no el del 31 de diciembre. Una comprobación de cierre tiene que preguntar por su fecha. Y una decisión antigua, pagar el anticipo al tipo de su factura, era cómoda pero no coincidía con el extracto del banco.
+
 ## 2027-01-02 · v1.21.11 · Abonos de proveedor en el almacén
 - **Por qué:** la auditoría externa 08. Un abono en la 608 dejaba el almacén con el valor de antes, y el cierre decía que cuadraba.
 - **Qué se hizo:** la migración 0166, la fase 148, las devoluciones y rebajas en el kárdex, el cuadre por cuenta, el deterioro de materias primas y el material en la factura recibida.

@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.fx_open_items · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0130_foreign_currency   →   la vigente es la de 0130_foreign_currency
+-- Definida en: 0130_foreign_currency 0167_currency_and_loans   →   la vigente es la de 0167_currency_and_loans
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.fx_open_items(p_company uuid, p_date date DEFAULT NULL::date)
@@ -12,10 +12,10 @@ AS $function$
   with d as (select coalesce(p_date, current_date) as d)
   select i.id, i.invoice_type, i.invoice_no, i.external_document_no, i.partner_id, o.partner_name, i.invoice_date, i.is_advance,
          i.currency_code, i.fx_rate,
-         coalesce((select r.new_rate from erp.invoice_fx_revaluations r where r.invoice_id = i.id and r.revaluation_date <= d.d
+         coalesce((select r.new_rate from erp.invoice_fx_revaluations r where r.invoice_id = i.id and r.credit_memo_id is null and r.revaluation_date <= d.d   -- 0167
                    order by r.revaluation_date desc limit 1), i.fx_rate),
          i.total_amount_fc, fc.paid, i.total_amount_fc + fc.credited - fc.paid, o.pending,
-         (select max(r.revaluation_date) from erp.invoice_fx_revaluations r where r.invoice_id = i.id and r.revaluation_date <= d.d)
+         (select max(r.revaluation_date) from erp.invoice_fx_revaluations r where r.invoice_id = i.id and r.credit_memo_id is null and r.revaluation_date <= d.d)
   from erp.invoices i
   cross join d
   join erp.open_items(p_company, (select d from d)) o on o.invoice_id = i.id

@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.loan_payment · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0062_loans   →   la vigente es la de 0062_loans
+-- Definida en: 0062_loans 0167_currency_and_loans   →   la vigente es la de 0167_currency_and_loans
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.loan_payment(p jsonb)
@@ -19,6 +19,7 @@ begin
   x := erp.loan_next_instalment(l.id);
   v_date := coalesce((p->>'date')::date, (x->>'due_date')::date);
   perform erp.loan_check(l.company_id, v_date);
+  perform erp.loan_prior_year_guard(l.id, v_date);   -- 0167
   if v_date < (select max(event_date) from erp.loan_events where loan_id = l.id and status = 'posted') then
     raise exception 'The date is earlier than the last posting of this loan';
   end if;

@@ -2,6 +2,7 @@
 
 - **Fecha:** 2026-12-21
 - **Versión:** v0.93.0 (migración 0132, pruebas fase 116; fase 115 ampliada por AF-134; fase 80 con los parámetros nuevos)
+- **Nota (v1.21.12):** el préstamo del caso devuelve el principal entero al vencimiento, y el texto de sus intereses ya lo dice (ADR 0143)
 - **Estado:** aceptada (diseño v0.93.0 «Caso 2 de 5: Hotel Cardón Azul» de Diosvely). Los criterios contables y fiscales
   del §2 del diseño están **pendientes de validar por Diosvely** (abajo).
 

@@ -109,9 +109,11 @@ begin
   f := public.cuota(l, 'N1');
   assert public.saldo('527', '2026-01-01', '2027-12-31') = 0 and public.saldo('631', '2026-01-01', '2027-12-31') = 336, 'IVA 840 al 60 %: 336 de gasto · ' || public.asi(f);
   assert public.saldo('524', '2026-01-01', '2027-12-31') + public.saldo('174', '2026-01-01', '2027-12-31') = -(select balance from erp.loan_schedule where loan_id = l and n = 1), 'la deuda es la del cuadro';
-  -- sin reclasificar, la cuota sale de la deuda a largo
+  -- la segunda, ya reclasificada, sale de la deuda a corto
+  -- v1.21.12: antes de la cuota de 2028 va el ajuste de 2027
+  perform erp.loan_year_end(public.v('e'), '2027-12-31');
   f := public.cuota(l, 'N2');
-  assert public.asi(f) like '%174%' and public.saldo('524', '2026-01-01', '2028-12-31') + public.saldo('174', '2026-01-01', '2028-12-31') = -(select balance from erp.loan_schedule where loan_id = l and n = 2), 'y también a largo · ' || public.asi(f);
+  assert public.asi(f) not like '%174%' and public.saldo('524', '2026-01-01', '2028-12-31') + public.saldo('174', '2026-01-01', '2028-12-31') = -(select balance from erp.loan_schedule where loan_id = l and n = 2), 'y también la segunda · ' || public.asi(f);
   raise notice 'OK 1 · leasing con impuesto no deducible';
 end $$;
 

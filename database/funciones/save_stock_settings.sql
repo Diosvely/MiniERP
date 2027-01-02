@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.save_stock_settings · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0120_stock_kardex   →   la vigente es la de 0120_stock_kardex
+-- Definida en: 0120_stock_kardex 0166_warehouse_credits   →   la vigente es la de 0166_warehouse_credits
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.save_stock_settings(p jsonb)
@@ -36,6 +36,6 @@ begin
     insert into erp.stock_methods (company_id, year, method) values (v_company, v_year, v_method)
     on conflict (company_id, year) do update set method = excluded.method;
   end if;
-  return jsonb_build_object('start_date', v_start, 'year', v_year, 'method', erp.stock_method(v_company, coalesce(v_year, extract(year from v_start)::int)));
+  return jsonb_build_object('previous_balance', erp.stock_previous_balance(v_company), 'start_date', v_start, 'year', v_year, 'method', erp.stock_method(v_company, coalesce(v_year, extract(year from v_start)::int)));
 end $function$
 ;

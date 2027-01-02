@@ -136,13 +136,13 @@ export default function YearClosing({ company, readOnly }) {
                 <span className={`insignia-estado ${WIZ_CLASS[x.status]}`} aria-label={t(`wiz.status.${x.status}`)}>{WIZ_ICON[x.status]}</span>
                 <span className="paso-texto">
                   <strong>{t(`wiz.step.${x.code}.title`).replace('{tax}', x.detail?.tax === 'IGIC' ? 'IGIC' : 'IVA')}</strong>
-                  <small>{t(`wiz.step.${x.code}.${x.status}`)
+                  <small>{t(x.detail?.open_months ? 'wiz.step.inventory.openMonths' : `wiz.step.${x.code}.${x.status}`).replace('{m}', x.detail?.open_months ?? '')
                     .replace('{n}', x.detail?.pending ?? x.detail?.not_reviewed ?? x.detail?.overdue_6m ?? x.detail?.open ?? '')
                     .replace('{s}', x.detail?.settled ?? '').replace('{tax}', x.detail?.tax === 'IGIC' ? 'IGIC' : 'IVA')
                     .replace('{c}', x.detail?.collected ?? '')}</small>
                 </span>
                 {x.status !== 'done' && x.status !== 'na' && x.code !== 'close' && x.screen !== 'closing' && (
-                  <Link to={companyPath(company.id, x.screen)} className="enlace">{t('err.goTo')} {t(`nav.${x.screen}.label`).replace('{tax}', x.detail?.tax === 'IGIC' ? 'IGIC' : 'IVA')} →</Link>)}
+                  <Link to={companyPath(company.id, x.detail?.open_months ? 'stock' : x.screen)} className="enlace">{t('err.goTo')} {t(`nav.${x.detail?.open_months ? 'stock' : x.screen}.label`).replace('{tax}', x.detail?.tax === 'IGIC' ? 'IGIC' : 'IVA')} →</Link>)}
               </li>))}
           </ol>
         </section>

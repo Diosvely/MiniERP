@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.cost_month_inputs · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0119_labour_variance 0120_stock_kardex   →   la vigente es la de 0120_stock_kardex
+-- Definida en: 0119_labour_variance 0120_stock_kardex 0166_warehouse_credits   →   la vigente es la de 0166_warehouse_credits
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.cost_month_inputs(p_month uuid)
@@ -15,7 +15,8 @@ AS $function$
   sv as (   -- 0120: los vales y los recuentos del mes
     select sm.center_id, ma.purchase_account as acc,
            sum(case sm.kind when 'issue' then sm.amount when 'return' then -sm.amount else 0 end) as consumption,
-           sum(case when sm.kind = 'count' and sm.qty < 0 then sm.amount when sm.kind = 'count' then -sm.amount else 0 end) as diff
+           sum(case when sm.kind = 'count' and sm.qty < 0 then sm.amount when sm.kind = 'count' then -sm.amount else 0 end) as diff,
+           sum(case when sm.kind in ('vendor_return', 'price') then -coalesce(sm.spent_amount, 0) else 0 end) as spent   -- 0166
     from m join erp.stock_moves sm on sm.company_id = m.company_id and sm.move_date between m.d0 and m.d1
     join erp.materials ma on ma.id = sm.material_id
     where m.stock group by sm.center_id, ma.purchase_account),
@@ -33,6 +34,10 @@ AS $function$
   select null, m.id, m.company_id, outc.id, null, sv.acc, 'other', 'Diferencias de inventario (gasto del periodo)', null, null,
          sum(sv.diff), (850 + row_number() over (order by sv.acc))::int, null, 'stock_difference'
   from m join sv on true join outc on true group by m.id, m.company_id, outc.id, sv.acc having sum(sv.diff) <> 0
+  union all   -- 0166: la parte de los abonos del proveedor que corresponde a material ya gastado
+  select null, m.id, m.company_id, outc.id, null, sv.acc, 'other', 'Abonos del proveedor de material ya gastado', null, null,
+         sum(sv.spent), (870 + row_number() over (order by sv.acc))::int, null, 'stock_credit'
+  from m join sv on true join outc on true group by m.id, m.company_id, outc.id, sv.acc having sum(sv.spent) <> 0
   union all
   select null, m.id, m.company_id, pl.center_id, null, '64', 'labour', 'Mano de obra de la nómina', pl.hours, null, pl.amount,
          (900 + row_number() over (order by c.sort, c.code))::int, 'fixed', 'payroll'

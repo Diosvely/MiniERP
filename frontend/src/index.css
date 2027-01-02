@@ -267,6 +267,9 @@ button.pequeno { align-self: flex-start; padding: 6px 10px; font-size: .85rem; m
 
 /* --- J5: retenciones y operaciones sin cuota --- */
 .linea-factura .bien-linea { grid-column: 1 / -1; font-size: .85rem; }
+.linea-factura .material-linea { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: end; font-size: .85rem; }
+.linea-factura .material-linea label { flex: 1 1 180px; }
+.linea-factura .material-linea .ayuda { flex: 1 1 100%; margin: 0; }
 .linea-factura .causa-exencion { grid-column: 1 / -1; font-size: .8rem; color: var(--suave); }
 .retencion { margin-top: 8px; max-width: 420px; }
 
@@ -3885,3 +3888,7 @@ button.importe-tipo { position: relative; }
   .usali-detalle .codigo { display: block; font-size: .68rem; }
   .usali-indicadores { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* v1.21.11 · Inventario del cierre: la confirmación del deterioro de materias primas, casilla y texto juntos */
+.casilla-inventario { display: flex; flex-direction: row; align-items: flex-start; gap: 8px; margin: 10px 0; }
+.casilla-inventario input[type="checkbox"] { width: auto; flex: none; margin-top: 3px; }

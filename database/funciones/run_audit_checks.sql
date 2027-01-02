@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.run_audit_checks · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0037_audit_checks 0039_review_fixes 0042_assets_integration 0044_adjustments_integration 0046_asset_impairment 0048_closing_integration 0050_payroll_integration 0053_forms_integration 0061_equity_integration 0063_financing_integration 0065_grants_integration 0077_large_companies 0078_company_isolation 0079_checks_relevant_lines 0095_equity_and_company_rules 0103_treasury_accounts_transfers_advances 0105_bank_reconciliation 0107_bills_discount_factoring 0132_hotel_case 0133_online_store_case 0134_construction_case 0135_advisory_case 0137_errors_estimates_related 0143_hotel_bookings_daily_close 0156_solid_base 0165_assets_by_invoice_line   →   la vigente es la de 0165_assets_by_invoice_line
+-- Definida en: 0037_audit_checks 0039_review_fixes 0042_assets_integration 0044_adjustments_integration 0046_asset_impairment 0048_closing_integration 0050_payroll_integration 0053_forms_integration 0061_equity_integration 0063_financing_integration 0065_grants_integration 0077_large_companies 0078_company_isolation 0079_checks_relevant_lines 0095_equity_and_company_rules 0103_treasury_accounts_transfers_advances 0105_bank_reconciliation 0107_bills_discount_factoring 0132_hotel_case 0133_online_store_case 0134_construction_case 0135_advisory_case 0137_errors_estimates_related 0143_hotel_bookings_daily_close 0156_solid_base 0165_assets_by_invoice_line 0166_warehouse_credits   →   la vigente es la de 0166_warehouse_credits
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.run_audit_checks(p_company uuid, p_year integer, p_to_date date DEFAULT NULL::date)
@@ -404,6 +404,11 @@ begin
                  from erp.loan_events lv join erp.loans lo on lo.id = lv.loan_id where lv.entry_id = e.id and lv.status = 'posted' and lv.kind = 'payment' and g.id in (lo.short_account_id, lo.long_account_id)) end as plan,
                bool_or(exists (select 1 from erp.provision_movements pm where pm.entry_id = e.id)
                        or exists (select 1 from erp.inventory_counts ic where ic.entry_id = e.id and ic.status = 'posted')
+                       -- 0166: los cierres de almacén, costes y pedidos, y el consumo interno de cocina
+                       or exists (select 1 from erp.stock_months sm where sm.entry_id = e.id)
+                       or exists (select 1 from erp.cost_months cm where e.id in (cm.close_entry_id, cm.wip_entry_id))
+                       or exists (select 1 from erp.order_months om where om.entry_id = e.id)
+                       or exists (select 1 from erp.internal_consumptions ic2 where ic2.entry_id = e.id)
                        -- v0.38.0: la nómina y sus pagos
                        or exists (select 1 from erp.payroll_runs pr where e.id in (pr.entry_id, pr.net_payment_entry_id, pr.ss_payment_entry_id))
                        -- v0.43.0: los préstamos y el leasing (también la factura de la cuota)
@@ -442,7 +447,10 @@ begin
           and not (e.reversal_of is not null or e.reversed_by is not null)
         group by g.id, e.id
       ), x as (
-        select acc, coalesce(sum(coalesce(plan, amount)) filter (where module), 0) as book, sum(amount) as ledger from lm group by acc
+        select coalesce(lm.acc, k.acc) as acc, coalesce(k.book, lm.book, 0) as book, coalesce(lm.ledger, 0) as ledger
+        from (select acc, coalesce(sum(coalesce(plan, amount)) filter (where module), 0) as book, sum(amount) as ledger from lm group by acc) lm
+        -- 0166: con el almacén activo, la 31 y la 32 se comparan con el valor del kárdex al último mes cerrado
+        full join (select b.acc, b.book from erp.stock_kardex_balance(p_company, v_to) b where r.code = 'inventory_ledger') k on k.acc = lm.acc
       ), n as (
         select g.account_no, g.name, x.book, x.ledger, row_number() over (order by g.account_no) as rn
         from x join erp.gl_accounts g on g.id = x.acc where x.book <> x.ledger

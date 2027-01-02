@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.year_closing_preview · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0017_year_closing 0042_assets_integration 0044_adjustments_integration 0046_asset_impairment 0048_closing_integration 0059_corporate_tax_integration 0061_equity_integration 0065_grants_integration 0097_closing_ecpn_and_fixes 0127_closing_cleanup   →   la vigente es la de 0127_closing_cleanup
+-- Definida en: 0017_year_closing 0042_assets_integration 0044_adjustments_integration 0046_asset_impairment 0048_closing_integration 0059_corporate_tax_integration 0061_equity_integration 0065_grants_integration 0097_closing_ecpn_and_fixes 0127_closing_cleanup 0166_warehouse_credits   →   la vigente es la de 0166_warehouse_credits
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.year_closing_preview(p_company uuid, p_year integer)
@@ -83,6 +83,13 @@ begin
      -- (solo si la empresa tiene cuentas de existencias: una de servicios con alguna compra suelta no tiene almacén)
      and exists (select 1 from erp.gl_accounts g where g.company_id = p_company and g.account_type = 'posting' and g.account_no ~ '^3[0-6]') then
     v_checks := v_checks || jsonb_build_object('code', 'inventory_not_counted', 'severity', 'warning', 'detail', p_year);
+  end if;
+  -- 0166 · meses de almacén abiertos: su material seguiría como gasto y la 31 y la 32, sin su saldo
+  if v_fy.status = 'open' then
+    v_txt := erp.stock_open_months(p_company, p_year);
+    if v_txt is not null then
+      v_checks := v_checks || jsonb_build_object('code', 'stock_months_open', 'severity', 'error', 'detail', v_txt);
+    end if;
   end if;
   select string_agg(pv.code, ', ' order by pv.code) into v_txt
   from erp.provisions pv

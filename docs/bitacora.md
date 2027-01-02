@@ -2414,6 +2414,11 @@ portada; el glosario, el README y once ADR.
   y si van dos seguidos, uno hacia cada lado. La regla está en `flowLabels` (nomina.js), con su prueba.
 - **Lo aprendido:** un umbral en % no basta en el móvil: 9 % de una barra de 340 px son 30 px, menos que «574,41».
 
+## 2027-01-02 · v1.21.11 · Abonos de proveedor en el almacén
+- **Por qué:** la auditoría externa 08. Un abono en la 608 dejaba el almacén con el valor de antes, y el cierre decía que cuadraba.
+- **Qué se hizo:** la migración 0166, la fase 148, las devoluciones y rebajas en el kárdex, el cuadre por cuenta, el deterioro de materias primas y el material en la factura recibida.
+- **Lo aprendido:** un total que cuadra puede esconder dos errores que se compensan. Y al abrir la pantalla apareció algo que ninguna prueba decía: el formulario de facturas no tenía dónde poner el material. El kárdex llevaba desde la v0.81.0 funcionando solo con los casos.
+
 ## 2027-01-02 · v1.21.10 · Cada bien con su factura, y leasing con impuesto no deducible
 - **Por qué:** la auditoría externa 07. La deuda de un leasing acababa al revés, un abono temprano se restaba dos veces y una factura con varios bienes no sabía de cuál hablaba.
 - **Qué se hizo:** la migración 0165, la fase 147, la línea de factura en cada ficha, la pregunta en las rectificativas y las facturas a cero por un anticipo entero.

@@ -119,20 +119,33 @@ const invPrefix = (no, kind) => {
 export function inventoryLines(rows, counts, digits = 8) {
   const out = []
   let variation = 0
+  const seen = new Set()   // v1.21.11: dos cuentas 300 comparten la 390; su deterioro anterior se revierte una vez
   for (const r of rows) {
     const c = counts[r.account_no] ?? {}
     const init = cents(r.initial_value) / 100, fin = cents(c.final) / 100, imp = cents(c.impairment) / 100, prev = cents(r.prev_impairment) / 100
     const v = defaultSubaccount(r.variation_account_no, digits)
-    if (init) out.push({ account_no: v, debit: Math.max(init, 0), credit: Math.max(-init, 0) }, { account_no: r.account_no, debit: Math.max(-init, 0), credit: Math.max(init, 0) })
-    if (fin) out.push({ account_no: r.account_no, debit: fin, credit: 0 }, { account_no: v, debit: 0, credit: fin })
-    if (prev) out.push({ account_no: defaultSubaccount(invPrefix(r.account_no, 'allowance'), digits), debit: prev, credit: 0 },
+    const allowance = defaultSubaccount(invPrefix(r.account_no, 'allowance'), digits)
+    if (init && !r.fixed) out.push({ account_no: v, debit: Math.max(init, 0), credit: Math.max(-init, 0) }, { account_no: r.account_no, debit: Math.max(-init, 0), credit: Math.max(init, 0) })
+    if (fin && !r.fixed) out.push({ account_no: r.account_no, debit: fin, credit: 0 }, { account_no: v, debit: 0, credit: fin })
+    if (prev && !seen.has(allowance)) out.push({ account_no: allowance, debit: prev, credit: 0 },
                        { account_no: defaultSubaccount(invPrefix(r.account_no, 'reversal'), digits), debit: 0, credit: prev })
     if (imp) out.push({ account_no: defaultSubaccount(invPrefix(r.account_no, 'expense'), digits), debit: imp, credit: 0 },
                       { account_no: defaultSubaccount(invPrefix(r.account_no, 'allowance'), digits), debit: 0, credit: imp })
-    variation += cents(fin) - cents(init)
+    seen.add(allowance)
+    if (!r.fixed) variation += cents(fin) - cents(init)
   }
   return { lines: out, variation: variation / 100 }
 }
+
+// ---------------------------------------------------------------------------------------------------------------
+// v1.21.11 · Con el almacén activo (stockStart), la 31 y la 32 traen su recuento del kárdex: solo se escribe su deterioro
+export const inventoryRows = (rows, stockStart, date) => rows.map((r) => (stockStart && stockStart <= date && /^3[12]/.test(r.account_no) ? { ...r, fixed: true } : r))
+// Las líneas que se mandan: la 31 y la 32 del almacén, solo si hay deterioro que registrar o que revertir
+export const inventoryPayload = (rows, counts) => rows.filter((r) => !r.fixed || cents(counts[r.account_no]?.impairment) || cents(r.prev_impairment)).map((r) => ({
+  account_no: r.account_no, final_value: cents(r.fixed ? r.initial_value : counts[r.account_no]?.final) / 100, impairment: cents(counts[r.account_no]?.impairment) / 100,
+  ...(asksBelowCost(r, counts) ? { below_cost: Boolean(counts[r.account_no]?.belowCost) } : {}) }))
+// Una materia prima solo se deteriora si el producto en el que entra se venderá por debajo de su coste (NRV 10.ª, 2)
+export const asksBelowCost = (r, counts) => /^3[12]/.test(r.account_no) && cents(counts[r.account_no]?.impairment) > 0
 
 // ---------------------------------------------------------------------------------------------------------------
 // ASISTENTE DE CIERRE (v0.37.0): resumen de los pasos (hechos / faltan / revisar / no aplica)

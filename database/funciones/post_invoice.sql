@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.post_invoice · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0011_invoices 0018_withholding_exempt 0019_reverse_charge_surcharge 0020_pro_rata 0103_treasury_accounts_transfers_advances 0105_bank_reconciliation 0120_stock_kardex 0125_management_forecast 0130_foreign_currency 0134_construction_case 0135_advisory_case 0137_errors_estimates_related 0158_operation_date 0159_advances_numbering 0160_refunds_and_locks 0161_tax_year_end 0162_pro_rata_cost 0163_intra_eu_periods 0165_assets_by_invoice_line   →   la vigente es la de 0165_assets_by_invoice_line
+-- Definida en: 0011_invoices 0018_withholding_exempt 0019_reverse_charge_surcharge 0020_pro_rata 0103_treasury_accounts_transfers_advances 0105_bank_reconciliation 0120_stock_kardex 0125_management_forecast 0130_foreign_currency 0134_construction_case 0135_advisory_case 0137_errors_estimates_related 0158_operation_date 0159_advances_numbering 0160_refunds_and_locks 0161_tax_year_end 0162_pro_rata_cost 0163_intra_eu_periods 0165_assets_by_invoice_line 0166_warehouse_credits   →   la vigente es la de 0166_warehouse_credits
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.post_invoice(p jsonb)
@@ -251,6 +251,7 @@ begin
   if exists (select 1 from jsonb_array_elements(coalesce(p->'lines', '[]')) x where nullif(btrim(x->>'material'), '') is not null) then
     perform erp.stock_invoice_lines(v_inv, p);
   end if;
+  if v_type = 'purchase' and v_kind = 'credit_memo' then perform erp.stock_credit_guard(v_inv); end if;   -- 0166
   -- 0125 · la factura emitida con producto guarda las cajas vendidas (el pronóstico las lee)
   if exists (select 1 from jsonb_array_elements(coalesce(p->'lines', '[]')) x where nullif(btrim(x->>'product'), '') is not null) then
     perform erp.invoice_product_check(v_inv, p);

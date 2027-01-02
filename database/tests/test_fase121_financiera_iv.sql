@@ -186,6 +186,10 @@ end $$;
 
 -- El sentido contrario del almacén: de FIFO a precio medio (y no se guarda)
 begin;
+-- v1.21.11: la pimienta de febrero entra en el almacén; sin sus movimientos el cambio se puede deshacer
+reset role;
+delete from erp.stock_moves where move_date >= '2027-01-01' and company_id = (select v from public.ctx where k = 'E');
+set role authenticated;
 do $$ declare e uuid := (select v from public.ctx where k = 'E'); begin
   perform erp.undo_prior_period_adjustment((select id from erp.prior_period_adjustments where company_id = e and kind = 'policy'));
   assert (erp.stock_overview(e)#>>'{materials,0,balance_value}')::numeric = 1347.86 and public.saldo(e, '310', '2026-01-01', '2027-12-31') = 1347.86, 'deshecho: vuelve a 1.347,86';

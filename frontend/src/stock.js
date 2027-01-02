@@ -10,6 +10,7 @@
 //   Devolución: al coste con el que salió (precio medio: el de esa salida; FIFO: a sus lotes, del último hacia atrás).
 //   Recuento: lo contado sustituye a lo teórico; si falta, sale como una salida; si sobra, entra al precio medio
 //     (FIFO: al coste del lote más reciente).
+//   v1.21.11 (ADR 0142): las salidas y las devoluciones reparten el VALOR que queda: un vale devuelto entero deja el consumo en cero.
 
 const r2 = (x) => Math.round((x + Number.EPSILON) * 100) / 100
 const r6 = (x) => Math.round((x + Number.EPSILON) * 1e6) / 1e6
@@ -31,8 +32,8 @@ export function valuate(moves, method = 'average') {
     let used = null
     if (m.kind === 'purchase') {
       q = m.qty; a = m.amount; uc = r6(a / q)
-      if (method === 'average') av = bq <= 0 || av == null ? uc : r6((bq * av + a) / (bq + q))
-      else lots.push({ id: m.id, cost: uc, left: q, qtyIn: q })
+      if (method === 'average') av = bq <= 0 || av == null ? uc : r6((bv + a) / (bq + q))
+      else lots.push({ id: m.id, cost: uc, left: q, qtyIn: q, value: a })
       bq = r3(bq + q); bv = r2(bv + a)
     } else if (m.kind === 'issue' || (m.kind === 'count' && m.counted < bq)) {
       q = m.kind === 'issue' ? m.qty : r3(bq - m.counted)
@@ -40,21 +41,22 @@ export function valuate(moves, method = 'average') {
       let tk
       if (method === 'average') {
         uc = av
-        a = q === bq ? bv : r2(q * av)
-        tk = [{ qty: q, cost: av }]
+        a = q === bq ? bv : r2((bv * q) / bq)
+        tk = [{ qty: q, cost: av, value: a }]
       } else {
         tk = []
         let rem = q
         lots.forEach((l, i) => {
           if (rem <= 0 || l.left <= 0) return
           const t = Math.min(rem, l.left)
-          l.left = r3(l.left - t); rem = r3(rem - t)
-          a = r2(a + r2(t * l.cost))
-          tk.push({ lot: i, qty: t, cost: l.cost })
+          const part = t === l.left ? l.value : r2((l.value * t) / l.left)
+          l.left = r3(l.left - t); l.value = r2(l.value - part); rem = r3(rem - t)
+          a = r2(a + part)
+          tk.push({ lot: i, qty: t, cost: l.cost, value: part })
         })
         if (q === bq) a = bv
         uc = q > 0 ? r6(a / q) : null
-        used = tk.map((x) => ({ ...x }))
+        used = tk.map((x) => ({ lot: x.lot, qty: x.qty, cost: x.cost }))
       }
       if (m.kind === 'issue') taken[m.id] = tk
       bq = r3(bq - q); bv = r2(bv - a); q = -q
@@ -65,17 +67,19 @@ export function valuate(moves, method = 'average') {
       if (q > tk.reduce((s, x) => s + x.qty, 0)) throw new Error('More is returned than what that voucher took')
       if (method === 'average') {
         uc = tk[0].cost
-        a = r2(q * uc)
+        a = q === tk[0].qty ? tk[0].value : r2((tk[0].value * q) / tk[0].qty)
         av = bq <= 0 || av == null ? uc : r6((bq * av + q * uc) / (bq + q))
-        tk[0].qty = r3(tk[0].qty - q)
+        tk[0].qty = r3(tk[0].qty - q); tk[0].value = r2(tk[0].value - a)
       } else {
         used = []
         let rem = q
         for (let i = tk.length - 1; i >= 0 && rem > 0; i--) {
           const t = Math.min(rem, tk[i].qty)
           if (t <= 0) continue
-          lots[tk[i].lot].left = r3(lots[tk[i].lot].left + t)
-          a = r2(a + r2(t * tk[i].cost))
+          const part = t === tk[i].qty ? tk[i].value : r2((tk[i].value * t) / tk[i].qty)
+          const l = lots[tk[i].lot]
+          l.left = r3(l.left + t); l.value = r2(l.value + part); tk[i].value = r2(tk[i].value - part)
+          a = r2(a + part)
           rem = r3(rem - t)
           tk[i].qty = r3(tk[i].qty - t)
           used.push({ lot: tk[i].lot, qty: t, cost: tk[i].cost })
@@ -93,17 +97,48 @@ export function valuate(moves, method = 'average') {
         } else {
           if (!lots.length) throw new Error('There is no cost to value the surplus')
           uc = lots[lots.length - 1].cost
-          lots.push({ id: m.id, cost: uc, left: d, qtyIn: d })
+          lots.push({ id: m.id, cost: uc, left: d, qtyIn: d, value: r2(d * uc) })
         }
-        a = r2(d * uc)
+        a = method === 'average' && bq > 0 ? r2((bv * d) / bq) : r2(d * uc)
         bq = r3(bq + d); bv = r2(bv + a)
       }
     }
     out.push({ ...m, signedQty: q, unitCost: uc, value: a, balanceQty: bq, balanceValue: bv,
       avgCost: method === 'average' ? av : (bq > 0 ? r6(bv / bq) : null), lots: used,
-      openLots: method === 'fifo' ? lots.filter((l) => l.left > 0).map((l) => ({ ...l })) : null })
+      openLots: method === 'fifo' ? lots.filter((l) => l.left > 0).map((l) => ({ id: l.id, cost: l.cost, left: l.left, qtyIn: l.qtyIn })) : null })
   }
   return out
+}
+
+// v1.21.11 · ABONOS DEL PROVEEDOR (ADR 0142). La cuenta de compras a la que pertenece una cuenta: la 6081 y la 6091 son de la 601
+export function purchaseAccountOf(accountNo) {
+  const no = String(accountNo ?? '').trim()
+  if (/^60[12]/.test(no)) return no.slice(0, 3)
+  return /^60[689][12]/.test(no) ? `60${no[3]}` : null
+}
+// Los materiales que puede llevar una línea de factura recibida. En una compra, los de su cuenta; en un abono, los que trajo la
+// factura que se corrige (lines: sus líneas con material), o los de la cuenta si no hay factura concreta (un rappel)
+export function materialChoices({ accountNo, materials, credit, lines }) {
+  const acc = purchaseAccountOf(accountNo)
+  if (!acc || (!credit && !/^60[12]/.test(String(accountNo).trim()))) return []
+  const own = (materials ?? []).filter((m) => m.purchase_account === acc)
+  if (!credit || !lines) return own.map((m) => ({ key: m.code, material: m.code, name: m.name, name_en: m.name_en, unit: m.unit }))
+  return lines.flatMap((l) => own.filter((m) => m.id === l.material_id)
+    .map((m) => ({ key: `${m.code}/${l.line_no}`, material: m.code, name: m.name, name_en: m.name_en, unit: m.unit, line_no: l.line_no, quantity: l.quantity, amount: l.amount })))
+}
+// Lo que se manda al elegir uno: en un abono, con cantidad es una devolución y sin ella, una rebaja de precio
+export function materialTarget(choices, line, credit) {
+  const c = choices.find((x) => x.key === line.material_key)
+  if (!c) return {}
+  const quantity = Number(String(line.quantity ?? '').replace(',', '.')) || 0
+  return { material: c.material, ...(credit && line.credit_mode !== 'return' ? {} : { quantity }), ...(credit && c.line_no ? { corrected_line_no: c.line_no } : {}) }
+}
+// Qué le falta a la línea para registrarla: 'material' (un abono de una factura con material), 'mode' o 'quantity'
+export function materialMissing(choices, line, credit, required = false) {
+  if (!choices.length) return null
+  if (!choices.some((x) => x.key === line.material_key)) return required ? 'material' : null
+  if (credit && !line.credit_mode) return 'mode'
+  return (!credit || line.credit_mode === 'return') && !(Number(String(line.quantity ?? '').replace(',', '.')) > 0) ? 'quantity' : null
 }
 
 // Los totales de un periodo (los movimientos ya valorados): compras, consumo de los vales (vales − devoluciones),
@@ -120,7 +155,7 @@ export function periodTotals(rows) {
 // Los totales de la base de datos (erp.stock_period_totals) con su total
 export function withTotal(t) {
   if (!t) return null
-  return { ...t, total: r2(Number(t.consumption) + Number(t.differences) + Number(t.closing_value)) }
+  return { ...t, total: r2(Number(t.consumption) - Number(t.spent ?? 0) + Number(t.differences) + Number(t.closing_value)) }
 }
 
 // El saldo en cantidad a lo largo del mes, como escalones: [{ day, qty }] desde el día 1 (con la existencia inicial)

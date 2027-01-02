@@ -2,6 +2,28 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [1.21.11] - 2027-01-02
+### Corregido
+- **Un abono del proveedor entra en el almacén** (ADR 0142). Si devuelves material, sale del kárdex. Si es una rebaja o un rappel, baja su valor. Lo que corresponde a material ya gastado baja el consumo.
+- **El almacén cuadra cuenta por cuenta.** Antes bastaba con el total, y un error en la 601 podía taparse con otro en la 602. La 608 y la 609 también cuentan.
+- **Un mes de almacén cerrado ya no admite compras en la 601 ni en la 602**, y el ejercicio no se cierra con meses de almacén abiertos.
+- **Un vale devuelto entero deja el consumo en cero**, sin céntimos sueltos.
+- El auditor reconoce los cierres del propio ERP (almacén, costes, pedidos y otros) y compara la 31 y la 32 con el kárdex.
+- Dos cuentas de existencias que comparten deterioro ya no lo revierten dos veces.
+- En Salsas Laurisilva, las especias y la pimienta entran en el almacén. Sus meses ya se pueden cerrar.
+
+### Añadido
+- **La factura recibida pide el material y la cantidad** cuando la cuenta es de un material del almacén. Antes solo podían hacerlo los casos.
+- **Deterioro de materias primas (31 y 32)** en el inventario del cierre. El ERP pide confirmar que el producto se venderá por debajo de su coste.
+- Un aviso si la 31 o la 32 tenían saldo antes de activar el almacén.
+
+### Límites
+- Lo ya registrado no cambia. Salsas recoge su arreglo al volver a cargar el caso.
+- El transporte facturado aparte sigue como gasto y no sube el coste del material.
+- El kárdex todavía no puede empezar con existencias de antes.
+
+**Migración 0166**: ejecutar en Supabase antes de fusionar y pasar el diagnóstico.
+
 ## [1.21.10] - 2027-01-02
 ### Corregido
 - **El impuesto que no se deduce en una cuota de leasing es gasto del año (631)** (ADR 0141). Antes se restaba de la deuda, que acababa al revés.

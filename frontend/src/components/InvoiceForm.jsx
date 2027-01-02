@@ -13,6 +13,8 @@ import UnbilledSales from './UnbilledSales'
 import CreditMemoPeriod from './CreditMemoPeriod'
 import { byReception } from '../creditMemo'
 import { creditChoices, creditTarget } from '../assets'
+import { materialChoices, materialMissing, materialTarget, purchaseAccountOf } from '../stock'
+import { nameOf, quantity as qtyText } from '../costs'
 import { CURRENCIES, fcText, parseRate, rateText } from '../fx'
 import { RELATIONS, amountOf, relatedSplit } from '../restatements'
 import { euNature, euNotices, euSupplyDate, isEu, proposedFor } from '../euTrade'
@@ -144,7 +146,7 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
   const advanceOf = (id) => advances.find((a) => a.invoice_id === id) ?? creditState?.advances.find((a) => a.invoice_id === id)
   const set = (field) => (e) => {
     setHeader({ ...header, [field]: e.target.value }); setPreview(null)
-    if (field === 'corrected_invoice_id' || field === 'document_kind') setLines((prev) => prev.map((l) => ({ ...l, credited: '' })))   // el bien era de la otra factura
+    if (field === 'corrected_invoice_id' || field === 'document_kind') setLines((prev) => prev.map((l) => ({ ...l, credited: '', material_key: '', quantity: '', credit_mode: '' })))   // el bien y el material eran de la otra factura
   }
   // Al elegir el tercero de una factura recibida, su retención por defecto (la ficha manda, como en los ERP)
   const choosePartner = (e) => {
@@ -161,10 +163,10 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
   const setLine = (i, field, value) => {
     setLines((prev) => prev.map((l, j) => {
       if (j !== i) return l
-      const next = { ...l, [field]: value, ...(field === 'account_no' ? { credited: '' } : {}) }
+      const next = { ...l, [field]: value, ...(field === 'account_no' ? { credited: '', material_key: '' } : {}) }
       return field === 'account_no' ? { ...next, tax_code: proposedFor(next, proposal) } : next
     }))
-    setPreview(null)
+    setPreview(null); setError('')
   }
   // v0.62.0 (ADR 0069): una factura de anticipo va a la 438 (de clientes) o la 407 (a proveedores), no a ventas o compras
   // v0.62.2 (AF-51): el anticipo de una compra de inmovilizado, a la 239 (material) o la 209 (intangible)
@@ -220,6 +222,28 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
     return () => { alive = false }
   }, [corrected, message])
   const assetChoices = (l) => (corrected && assetOptions.id === corrected ? creditChoices(assetOptions.rows, l.account_no) : [])
+  // v1.21.11 · el almacén: qué material trae la línea y cuánto; en un abono, si vuelve al proveedor o es una rebaja (ADR 0142)
+  const [stock, setStock] = useState(null)
+  const [materials, setMaterials] = useState([])
+  useEffect(() => {
+    if (!purchase) return undefined
+    let alive = true
+    supabase.rpc('stock_overview', { p_company: company.id }).then(({ data }) => { if (alive) setStock(data?.settings ? { start: data.settings.start_date } : null) })
+    supabase.from('materials').select('id, code, name, name_en, unit, purchase_account').eq('company_id', company.id).order('sort').order('code')
+      .then(({ data }) => { if (alive) setMaterials(data ?? []) })
+    return () => { alive = false }
+  }, [company.id, purchase, message])
+  const [creditMaterials, setCreditMaterials] = useState({ id: '', rows: [] })
+  useEffect(() => {
+    if (!corrected || !purchase) return undefined
+    let alive = true
+    supabase.from('invoice_lines').select('line_no, material_id, quantity, amount').eq('invoice_id', corrected).not('material_id', 'is', null).order('line_no')
+      .then(({ data }) => { if (alive) setCreditMaterials({ id: corrected, rows: data ?? [] }) })
+    return () => { alive = false }
+  }, [corrected, purchase, message])
+  const inStock = purchase && !header.is_advance && Boolean(stock) && registrationDate >= stock.start
+  const creditRows = corrected ? (creditMaterials.id === corrected ? creditMaterials.rows : []) : null
+  const materialOf = (l) => (inStock && !l.advance_invoice_id ? materialChoices({ accountNo: l.account_no, materials, credit, lines: creditRows }) : [])
   // v1.21.5 · compras apuntadas sin factura (4009) a la fecha de registro: con la factura, el gasto saldría dos veces
   const receivedOn = purchase && !credit && !header.is_advance ? registrationDate : ''
   const [unreceived, setUnreceived] = useState(null)
@@ -301,7 +325,8 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
       correction_cause: (receivedCredit && header.correction_cause) || null,
       received_on: receivedCredit ? creditReceived : null,
       operation_date: withOperation ? operationDate : null,
-      lines: [...usedLines.map(({ credited, ...l }) => ({ ...l, ...creditTarget(assetChoices(l), credited), amount: cents(l.amount) / 100 })), ...(outlayCents > 0 ? [{ outlay: true, amount: outlayCents / 100, description: 'Suplidos' }] : [])],
+      lines: [...usedLines.map(({ credited, material_key, quantity, credit_mode, ...l }) => ({ ...l, ...creditTarget(assetChoices(l), credited),
+        ...materialTarget(materialOf(l), { material_key, quantity, credit_mode }, credit), amount: cents(l.amount) / 100 })), ...(outlayCents > 0 ? [{ outlay: true, amount: outlayCents / 100, description: 'Suplidos' }] : [])],
       currency_code: header.currency_code,
       fx_rate: foreign ? fxRate : 1,
       related_party: related, relation: related ? header.relation : null, fair_value: related ? amountOf(header.fair_value) || null : null,
@@ -310,6 +335,8 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
 
   async function showPreview() {
     setError(''); setMessage('')
+    const miss = usedLines.map((l) => materialMissing(materialOf(l), l, credit, credit)).find(Boolean)
+    if (miss) return setError(t(`stock.inv.miss.${miss}`))
     const { data, error } = await supabase.rpc('preview_invoice', { p: payload() })
     if (error) return setError(error.message)
     setPreview(data)
@@ -538,6 +565,32 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
                   {assetChoices(l).map((c) => <option key={c.key} value={c.key}>{c.asset_code ? `${c.asset_code} · ${c.asset_name}` : `${t('fa.creditLine').replace('{n}', c.line_no)}${c.description ? ` · ${c.description}` : ''}`} · {money(c.amount, language)}</option>)}
                 </select>
               </label>
+            )}
+            {materialOf(l).length > 0 && (
+              <div className="material-linea">
+                <label>{t('stock.inv.material')}
+                  <select value={l.material_key ?? ''} onChange={(e) => setLine(i, 'material_key', e.target.value)}>
+                    <option value="">{t(credit ? 'stock.inv.choose' : 'stock.inv.none')}</option>
+                    {materialOf(l).map((c) => <option key={c.key} value={c.key}>{nameOf(c, language)}{c.line_no ? ` · ${qtyText(c.quantity, language)} ${t(`stock.unit.${c.unit}`)} · ${money(c.amount, language)}` : ''}</option>)}
+                  </select>
+                </label>
+                {credit && l.material_key && (
+                  <label>{t('stock.inv.mode')}
+                    <select value={l.credit_mode ?? ''} onChange={(e) => setLine(i, 'credit_mode', e.target.value)}>
+                      <option value="">{t('stock.inv.choose')}</option>
+                      <option value="return">{t('stock.inv.return')}</option>
+                      <option value="price">{t('stock.inv.price')}</option>
+                    </select>
+                  </label>)}
+                {l.material_key && (!credit || l.credit_mode === 'return') && (
+                  <label>{t('stock.qty').replace('{u}', t(`stock.unit.${materialOf(l).find((c) => c.key === l.material_key)?.unit ?? 'unit'}`))}
+                    <input inputMode="decimal" value={l.quantity ?? ''} onChange={(e) => setLine(i, 'quantity', e.target.value)} />
+                  </label>)}
+                <p className="ayuda">{t(credit ? (l.credit_mode === 'price' ? 'stock.inv.helpPrice' : 'stock.inv.helpReturn') : l.material_key ? 'stock.inv.help' : 'stock.inv.warn')}</p>
+              </div>
+            )}
+            {inStock && credit && creditRows?.length > 0 && !materialOf(l).length && /^60[689]/.test(l.account_no.trim()) && !purchaseAccountOf(l.account_no) && (
+              <p className="aviso bien-linea">⚠ {t('stock.inv.account')}</p>
             )}
             {lineTax?.exemption_key && <span className="causa-exencion">{descr(lineTax)}</span>}
           </div>

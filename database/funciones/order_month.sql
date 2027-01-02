@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.order_month · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0121_job_order_costing   →   la vigente es la de 0121_job_order_costing
+-- Definida en: 0121_job_order_costing 0166_warehouse_credits   →   la vigente es la de 0166_warehouse_credits
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.order_month(p_company uuid, p_year integer, p_month integer)
@@ -106,7 +106,8 @@ begin
     and not exists (select 1 from erp.order_months m where m.company_id = p_company
                     and (e.id in (m.entry_id, m.reverse_entry_id) or e.reversal_of = m.entry_id));
   select coalesce(sum(case m.kind when 'issue' then m.amount when 'return' then -m.amount end) filter (where m.kind in ('issue', 'return')), 0),
-         coalesce(sum(case when m.qty < 0 then m.amount else -m.amount end) filter (where m.kind = 'count'), 0),
+         coalesce(sum(case when m.qty < 0 then m.amount else -m.amount end) filter (where m.kind = 'count'), 0)
+         - coalesce(sum(m.spent_amount) filter (where m.kind in ('vendor_return', 'price')), 0),   -- 0166: los abonos de lo ya gastado
          coalesce(sum(case m.kind when 'issue' then m.amount when 'return' then -m.amount end) filter (where m.kind in ('issue', 'return') and m.order_id is null), 0)
   into v_cons, v_diff, v_noorder
   from erp.stock_moves m where m.company_id = p_company and m.move_date between v_from and v_to;

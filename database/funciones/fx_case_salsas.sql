@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.fx_case_salsas · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0130_foreign_currency   →   la vigente es la de 0130_foreign_currency
+-- Definida en: 0130_foreign_currency 0166_warehouse_credits   →   la vigente es la de 0166_warehouse_credits
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.fx_case_salsas(e uuid)
@@ -34,12 +34,16 @@ begin
     'payment_date', '2026-10-15', 'cash_account_no', '57200001', 'currency_code', 'USD', 'fx_rate', 1.05,
     'applications', jsonb_build_array(jsonb_build_object('invoice_id', f, 'amount_fc', 6000))));
   perform erp.case_mark(e, 51);
-  -- 52. La compra de especias en dólares
+  -- 52. La compra de especias en dólares (0166: con su material, que entra en el almacén y sale entero a la molienda)
+  perform erp.save_material(jsonb_build_object('company_id', e, 'code', 'ESPECIAS', 'name', 'Especias', 'name_en', 'Spices', 'unit', 'kg',
+    'stock_account', '310', 'purchase_account', '601', 'sort', 20));
   select invoice_id into f from erp.post_invoice(jsonb_build_object('company_id', e, 'invoice_type', 'purchase', 'document_kind', 'invoice',
     'partner_id', spice, 'invoice_date', '2026-11-15', 'external_document_no', 'ST-2026-1115',
     'description', 'Especias · 5.000 USD a 1,06 (tipo ficticio)', 'currency_code', 'USD', 'fx_rate', 1.06,
     'lines', jsonb_build_array(jsonb_build_object('account_no', '60100001', 'amount', 5000, 'tax_code', 'IGIC_NS',
-                                                  'description', 'Especias'))));
+                                                  'description', 'Especias · 500 kg', 'material', 'ESPECIAS', 'quantity', 500))));
+  perform erp.stock_post_move(jsonb_build_object('company_id', e, 'material', 'ESPECIAS', 'kind', 'issue', 'date', '2026-11-15', 'qty', 500,
+    'center', '02', 'note', 'Especias a la molienda'));
   perform erp.case_mark(e, 52);
   -- 53. El anticipo de 2.000 USD a otro proveedor: factura de anticipo y su pago el mismo día (sin diferencia)
   perform erp.post_payment(jsonb_build_object('company_id', e, 'payment_type', 'payment', 'partner_id', chili,

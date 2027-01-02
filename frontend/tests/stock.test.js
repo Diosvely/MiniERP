@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { balanceSteps, lotsText, periodTotals, stepPath, valuate, withTotal } from '../src/stock'
+import { balanceSteps, lotsText, periodTotals, stepPath, valuate, withTotal, materialChoices, materialMissing, materialTarget, purchaseAccountOf } from '../src/stock'
 
 // v0.81.0 · El aceite de mayo del diseño (§3): las mismas cifras que la fase 104 en SQL
 const MAY = [
@@ -103,5 +103,34 @@ describe('el gráfico del saldo', () => {
   it('totales de la base con su total y el texto de los lotes', () => {
     expect(withTotal({ consumption: '4325.71', differences: '26.43', closing_value: '1347.86' }).total).toBe(5700)
     expect(lotsText([{ qty: 200, cost: 5 }, { qty: 250, cost: 5.4 }], String, (c) => c.toFixed(2))).toBe('200 × 5.00 + 250 × 5.40')
+  })
+})
+
+// v1.21.11 · ABONOS DEL PROVEEDOR (ADR 0142)
+describe('abonos del proveedor y céntimos', () => {
+  const mats = [{ id: 'a', code: 'M', name: 'Harina', unit: 'kg', purchase_account: '601' }, { id: 'b', code: 'N', name: 'Cajas', unit: 'unit', purchase_account: '602' }]
+  it('la 6081 y la 6091 son de la 601; la 6080, de las mercaderías', () => {
+    expect(['60100001', '60810001', '60910001', '60620001', '60800001', '60000001', ''].map(purchaseAccountOf)).toEqual(['601', '601', '601', '602', null, null, null])
+  })
+  it('en una compra, los materiales de su cuenta; en un abono, los que trajo la factura', () => {
+    expect(materialChoices({ accountNo: '60100001', materials: mats }).map((x) => x.key)).toEqual(['M'])
+    expect(materialChoices({ accountNo: '60810001', materials: mats })).toEqual([])
+    const lines = [{ line_no: 1, material_id: 'a', quantity: 100, amount: 1000 }, { line_no: 2, material_id: 'b', quantity: 5, amount: 50 }]
+    expect(materialChoices({ accountNo: '60810001', materials: mats, credit: true, lines }).map((x) => x.key)).toEqual(['M/1'])
+    expect(materialChoices({ accountNo: '60910001', materials: mats, credit: true, lines: null }).map((x) => x.key)).toEqual(['M'])
+  })
+  it('una devolución lleva cantidad; una rebaja, no; y nada se queda a medias', () => {
+    const c = materialChoices({ accountNo: '60810001', materials: mats, credit: true, lines: [{ line_no: 1, material_id: 'a', quantity: 100, amount: 1000 }] })
+    expect(materialTarget(c, { material_key: 'M/1', credit_mode: 'return', quantity: '2,5' }, true)).toEqual({ material: 'M', quantity: 2.5, corrected_line_no: 1 })
+    expect(materialTarget(c, { material_key: 'M/1', credit_mode: 'price', quantity: '2' }, true)).toEqual({ material: 'M', corrected_line_no: 1 })
+    expect([{}, { material_key: 'M/1' }, { material_key: 'M/1', credit_mode: 'return' }, { material_key: 'M/1', credit_mode: 'price' }].map((l) => materialMissing(c, l, true, true))).toEqual(['material', 'mode', 'quantity', null])
+    expect(materialMissing(materialChoices({ accountNo: '60100001', materials: mats }), { material_key: 'M' }, false)).toBe('quantity')
+  })
+  it('un vale devuelto entero, de uno en uno, deja el consumo en cero', () => {
+    for (const method of ['average', 'fifo']) {
+      const rows = valuate([{ id: 'c', kind: 'purchase', qty: 3, amount: 10 }, { id: 'v', kind: 'issue', qty: 3 }, ...[1, 2, 3].map((i) => ({ id: `d${i}`, kind: 'return', qty: 1, returnOf: 'v' }))], method)
+      expect(rows.at(-1).balanceValue).toBe(10)
+      expect(periodTotals(rows).consumption).toBe(0)
+    }
   })
 })

@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.post_entry · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0004_journal_entries   →   la vigente es la de 0004_journal_entries
+-- Definida en: 0004_journal_entries 0166_warehouse_credits   →   la vigente es la de 0166_warehouse_credits
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.post_entry(p_entry uuid)
@@ -47,6 +47,15 @@ begin
   where fiscal_year_id = v_e.fiscal_year_id and v_e.posting_date between starting_date and ending_date;
   if v_period.status <> 'open' then
     raise exception 'Period % of % is closed', v_period.period_no, v_fy.year;
+  end if;
+
+  -- 0166 · con el almacén del mes cerrado, sus compras ya no cambian
+  if v_e.entry_type = 'normal' and exists (select 1 from erp.stock_months sm where sm.company_id = v_e.company_id and sm.status = 'closed'
+       and sm.year = extract(year from v_e.posting_date)::int and sm.month = extract(month from v_e.posting_date)::int)
+     and exists (select 1 from erp.journal_lines l join erp.gl_accounts g on g.id = l.gl_account_id join erp.materials ma on ma.company_id = v_e.company_id
+                 where l.entry_id = p_entry and ma.purchase_account = erp.stock_purchase_account(g.account_no)) then
+    raise exception 'The warehouse of %/% (or a later month) is closed: reopen it to add moves',
+      lpad(extract(month from v_e.posting_date)::text, 2, '0'), extract(year from v_e.posting_date);
   end if;
 
   select coalesce(max(entry_no), 0) + 1 into v_no

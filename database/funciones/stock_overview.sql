@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.stock_overview · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0120_stock_kardex 0121_job_order_costing 0137_errors_estimates_related   →   la vigente es la de 0137_errors_estimates_related
+-- Definida en: 0120_stock_kardex 0121_job_order_costing 0137_errors_estimates_related 0166_warehouse_credits   →   la vigente es la de 0166_warehouse_credits
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.stock_overview(p_company uuid)
@@ -12,6 +12,7 @@ CREATE OR REPLACE FUNCTION erp.stock_overview(p_company uuid)
 AS $function$
   select case when p_company is null or not erp.can_read(p_company) then null else jsonb_build_object(
     'settings', (select jsonb_build_object('start_date', s.start_date) from erp.stock_settings s where s.company_id = p_company),
+    'previous_balance', erp.stock_previous_balance(p_company),   -- 0166
     'methods', coalesce((select jsonb_agg(jsonb_build_object('year', m.year, 'method', m.method) order by m.year)
                          from erp.stock_methods m where m.company_id = p_company), '[]'),
     'materials', coalesce((select jsonb_agg(jsonb_build_object('code', ma.code, 'name', ma.name, 'name_en', ma.name_en, 'unit', ma.unit,

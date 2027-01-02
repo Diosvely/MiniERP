@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.cost_month_calc · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0111_process_costing 0112_process_costing_wip 0113_standard_costing 0119_labour_variance 0120_stock_kardex   →   la vigente es la de 0120_stock_kardex
+-- Definida en: 0111_process_costing 0112_process_costing_wip 0113_standard_costing 0119_labour_variance 0120_stock_kardex 0166_warehouse_credits   →   la vigente es la de 0166_warehouse_credits
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.cost_month_calc(p_month uuid)
@@ -257,7 +257,9 @@ begin
   ana as (select i.account as code, sum(i.amount) as amount from erp.cost_month_inputs(p_month) i where i.month_id = p_month group by i.account),
   fin_lines as (
     select case when g.account_no ~ '^61[12]' and erp.stock_active(m.company_id, m.year, m.month)
-                then '60' || substr(g.account_no, 3) else g.account_no end as account_no,   -- 0120
+                then '60' || substr(g.account_no, 3)
+                when g.account_no ~ '^60[689][12]' and erp.stock_active(m.company_id, m.year, m.month) then '60' || substr(g.account_no, 4)   -- 0166
+                else g.account_no end as account_no,   -- 0120
            sum(l.debit - l.credit) as amount
     from erp.journal_lines l join erp.journal_entries e on e.id = l.entry_id join erp.gl_accounts g on g.id = l.gl_account_id
     where e.company_id = m.company_id and e.status = 'posted' and e.entry_type = 'normal'

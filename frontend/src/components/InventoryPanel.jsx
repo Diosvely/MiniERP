@@ -3,7 +3,7 @@ import { supabase } from '../supabase'
 import { useI18n } from '../i18n'
 import { money, shortDate } from '../format'
 import { companyPath } from '../router'
-import { inventoryLines } from '../adjustments'
+import { asksBelowCost, inventoryLines, inventoryPayload, inventoryRows } from '../adjustments'
 import Link from './Link'
 import Empty from './Empty'
 import Term from './Term'
@@ -28,10 +28,11 @@ export default function InventoryPanel({ company, readOnly, date }) {
     supabase.rpc('inventory_preview', { p_company: company.id, p_date: date }),
     supabase.from('inventory_counts').select('id, count_date, status, entry_id, fiscal_year_id').eq('company_id', company.id)
       .eq('status', 'posted').order('count_date', { ascending: false }),
+    supabase.from('stock_settings').select('start_date').eq('company_id', company.id),   // v1.21.11
   ])
-  function show([p, c]) {
+  function show([p, c, s]) {
     if (p.error || c.error) return setError((p.error || c.error).code === 'PGRST202' ? t('inv.dbMissing') : (p.error || c.error).message)
-    setRows(p.data ?? [])
+    setRows(inventoryRows(p.data ?? [], s.data?.[0]?.start_date, date))
     setPosted((c.data ?? []).find((x) => x.count_date.slice(0, 4) === date.slice(0, 4)) ?? null)
   }
   const load = () => (date ? read().then(show) : Promise.resolve())
@@ -40,13 +41,15 @@ export default function InventoryPanel({ company, readOnly, date }) {
   const set = (no, k, v) => setCounts((c) => ({ ...c, [no]: { ...c[no], [k]: v } }))
   const { lines, variation } = inventoryLines(rows ?? [], counts, digits)
   const lineText = (l) => `${l.account_no} ${l.debit ? t('adj.debitShort') + ' ' + m(l.debit) : t('adj.creditShort') + ' ' + m(l.credit)}`
-  const missing = (rows ?? []).some((r) => counts[r.account_no]?.final === undefined || counts[r.account_no]?.final === '')
+  const missing = (rows ?? []).some((r) => !r.fixed && (counts[r.account_no]?.final === undefined || counts[r.account_no]?.final === ''))
+
+  const payload = inventoryPayload(rows ?? [], counts)
+  const unconfirmed = (rows ?? []).some((r) => asksBelowCost(r, counts) && !counts[r.account_no]?.belowCost)
 
   async function post() {
     setBusy(true); setError(''); setMessage('')
     const r = await supabase.rpc('post_inventory', { p: { company_id: company.id, count_date: date,
-      lines: (rows ?? []).map((x) => ({ account_no: x.account_no, final_value: String(counts[x.account_no]?.final ?? '0').replace(',', '.'),
-                                       impairment: String(counts[x.account_no]?.impairment || '0').replace(',', '.') })) } })
+      lines: payload } })
     setBusy(false)
     if (r.error) return setError(r.error.message)
     const row = Array.isArray(r.data) ? r.data[0] : r.data
@@ -84,7 +87,7 @@ export default function InventoryPanel({ company, readOnly, date }) {
                 <tr key={r.account_no}>
                   <td>{r.account_no} {r.account_name}</td>
                   <td className="num">{m(r.initial_value)}</td>
-                  <td className="num">{readOnly ? '—' : <input inputMode="decimal" size={8} aria-label={`${t('inv.col.final')} ${r.account_no}`}
+                  <td className="num">{r.fixed ? m(r.initial_value) : readOnly ? '—' : <input inputMode="decimal" size={8} aria-label={`${t('inv.col.final')} ${r.account_no}`}
                     value={counts[r.account_no]?.final ?? ''} onChange={(e) => set(r.account_no, 'final', e.target.value)} />}</td>
                   <td className="num">{readOnly ? '—' : <input inputMode="decimal" size={6} placeholder="0" aria-label={`${t('inv.col.impairment')} ${r.account_no}`}
                     value={counts[r.account_no]?.impairment ?? ''} onChange={(e) => set(r.account_no, 'impairment', e.target.value)} />}</td>
@@ -93,6 +96,13 @@ export default function InventoryPanel({ company, readOnly, date }) {
                 </tr>))}</tbody>
             </table>
           </div>
+          {(rows ?? []).some((r) => r.fixed) && <p className="ayuda">{t('inv.fromStock')}</p>}
+          {!readOnly && (rows ?? []).filter((r) => asksBelowCost(r, counts)).map((r) => (
+            <label key={r.account_no} className="casilla-inventario">
+              <input type="checkbox" checked={Boolean(counts[r.account_no]?.belowCost)} onChange={(e) => set(r.account_no, 'belowCost', e.target.checked)} />
+              <span>{t('inv.belowCost').replace('{a}', `${r.account_no} ${r.account_name}`)}</span>
+            </label>))}
+          {unconfirmed && <p className="aviso" role="status">⚠ {t('inv.belowCostWhy')}</p>}
           {!readOnly && !missing && lines.length > 0 && (
             <p className="vista-asiento" role="status">
               <span>{t('adj.previewEntry')} {lines.map(lineText).join(' · ')}</span>
@@ -100,7 +110,7 @@ export default function InventoryPanel({ company, readOnly, date }) {
             </p>
           )}
           <p className="ayuda">{t('inv.help')}</p>
-          {!readOnly && <button type="button" disabled={busy || missing} onClick={post}>{t('inv.post').replace('{d}', shortDate(date))}</button>}
+          {!readOnly && <button type="button" disabled={busy || missing || unconfirmed || payload.length === 0} onClick={post}>{t('inv.post').replace('{d}', shortDate(date))}</button>}
         </>
       )}
     </section>

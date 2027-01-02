@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { accrualAmount, accrualLines, adjustmentTotals, checklistSummary, deductibleFrom, defaultSubaccount, excessPrefix, globalPreview,
-         impairmentAmount, inventoryLines, isDeductible, nextDay, provisionApplicationLines, provisionPrefix, provisionRevisionLines,
-         tierOf } from '../src/adjustments'
+import { accrualAmount, accrualLines, adjustmentTotals, checklistSummary, deductibleFrom, defaultSubaccount, excessPrefix, globalPreview, impairmentAmount, inventoryLines, isDeductible, nextDay, provisionApplicationLines, provisionPrefix, provisionRevisionLines, tierOf, inventoryRows, inventoryPayload, asksBelowCost } from '../src/adjustments'
 
 // Las cifras del supuesto de referencia de la base de datos (fase 38, Comercial Atlántico SL)
 describe('periodificaciones (supuesto de la fase 38)', () => {
@@ -106,5 +104,24 @@ describe('existencias (supuesto de la fase 42)', () => {
   it('asistente: listo cuando no falta nada', () => {
     expect(checklistSummary([{ status: 'done' }, { status: 'review' }, { status: 'na' }])).toEqual({ done: 1, pending: 0, review: 1, na: 1, ready: true })
     expect(checklistSummary([{ status: 'pending' }]).ready).toBe(false)
+  })
+})
+
+// v1.21.11 · con el almacén activo, la 31 y la 32 solo llevan su deterioro (ADR 0142)
+describe('deterioro de materias primas', () => {
+  const rows = inventoryRows([{ account_no: '31000001', initial_value: 600, prev_impairment: 0, variation_account_no: '611' }, { account_no: '30000001', initial_value: 100, prev_impairment: 20, variation_account_no: '610' },
+    { account_no: '30000002', initial_value: 0, prev_impairment: 20, variation_account_no: '610' }], '2026-01-01', '2026-12-31')
+  it('el recuento de la 31 es el del kárdex y no mueve la variación', () => {
+    expect(rows.map((r) => Boolean(r.fixed))).toEqual([true, false, false])
+    const r = inventoryLines(rows, { 31000001: { impairment: '50' }, 30000001: { final: '100' }, 30000002: { final: '0' } })
+    expect(r.variation).toBe(0)
+    expect(r.lines.filter((l) => l.account_no.startsWith('31'))).toEqual([])
+    expect(r.lines.filter((l) => l.account_no === '39000001')).toEqual([{ account_no: '39000001', debit: 20, credit: 0 }])   // una sola reversión
+  })
+  it('pregunta si el producto se venderá por debajo de su coste, y la 31 solo va si hay deterioro', () => {
+    const c = { 31000001: { impairment: '50' }, 30000001: { final: '100' }, 30000002: { final: '0' } }
+    expect(rows.map((r) => asksBelowCost(r, c))).toEqual([true, false, false])
+    expect(inventoryPayload(rows, c)[0]).toEqual({ account_no: '31000001', final_value: 600, impairment: 50, below_cost: false })
+    expect(inventoryPayload(rows, { 30000001: { final: '100' }, 30000002: { final: '0' } }).map((l) => l.account_no)).toEqual(['30000001', '30000002'])
   })
 })

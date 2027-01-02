@@ -1,6 +1,6 @@
 # Funciones del esquema erp (versión vigente)
 
-Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0165`.
+Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0166`.
 No se edita a mano: el código fuente son las migraciones. Esto es para **estudiar** cada función en su forma
 actual sin rastrear sus redefiniciones.
 
@@ -9,7 +9,7 @@ actual sin rastrear sus redefiniciones.
 - **Tipo:** *invoker* (se ejecuta con los permisos de quien llama: manda la RLS), *security definer* (con los del
   dueño: comprueba ella misma los permisos) o *trigger*.
 
-1016 funciones.
+1022 funciones.
 
 | Función | Versiones | Vigente en | Tipo |
 |---|---|---|---|
@@ -70,8 +70,8 @@ actual sin rastrear sus redefiniciones.
 | [`asset_tranche_at`](asset_tranche_at.sql) | 1 | 0046_asset_impairment | invoker |
 | [`assign_account_department`](assign_account_department.sql) | 1 | 0132_hotel_case | security definer |
 | [`assign_like_sales`](assign_like_sales.sql) | 1 | 0133_online_store_case | security definer |
-| [`audit_lines`](audit_lines.sql) | 19 | 0137_errors_estimates_related | security definer |
-| [`audit_lines_checks`](audit_lines_checks.sql) | 6 | 0137_errors_estimates_related | security definer |
+| [`audit_lines`](audit_lines.sql) | 20 | 0166_warehouse_credits | security definer |
+| [`audit_lines_checks`](audit_lines_checks.sql) | 7 | 0166_warehouse_credits | security definer |
 | [`auto_match`](auto_match.sql) | 1 | 0105_bank_reconciliation | security definer |
 | [`balance_anomalies`](balance_anomalies.sql) | 2 | 0074_report_simulation | invoker |
 | [`balance_nature`](balance_nature.sql) | 1 | 0013_balance_rules | invoker |
@@ -223,7 +223,7 @@ actual sin rastrear sus redefiniciones.
 | [`close_fiscal_year`](close_fiscal_year.sql) | 3 | 0097_closing_ecpn_and_fixes | invoker |
 | [`close_month`](close_month.sql) | 1 | 0069_monthly_accounting | security definer |
 | [`close_reconciliation`](close_reconciliation.sql) | 1 | 0105_bank_reconciliation | security definer |
-| [`closing_checklist`](closing_checklist.sql) | 8 | 0130_foreign_currency | invoker |
+| [`closing_checklist`](closing_checklist.sql) | 9 | 0166_warehouse_credits | invoker |
 | [`closing_equity_name`](closing_equity_name.sql) | 1 | 0097_closing_ecpn_and_fixes | invoker |
 | [`closing_equity_target`](closing_equity_target.sql) | 1 | 0097_closing_ecpn_and_fixes | invoker |
 | [`collection_days`](collection_days.sql) | 1 | 0144_hotel_allotments_virtual_card | invoker |
@@ -276,8 +276,8 @@ actual sin rastrear sus redefiniciones.
 | [`cost_default_behavior`](cost_default_behavior.sql) | 1 | 0113_standard_costing | invoker |
 | [`cost_has_payroll`](cost_has_payroll.sql) | 1 | 0119_labour_variance | security definer |
 | [`cost_margin`](cost_margin.sql) | 2 | 0119_labour_variance | security definer |
-| [`cost_month_calc`](cost_month_calc.sql) | 5 | 0120_stock_kardex | security definer |
-| [`cost_month_inputs`](cost_month_inputs.sql) | 2 | 0120_stock_kardex | security definer |
+| [`cost_month_calc`](cost_month_calc.sql) | 6 | 0166_warehouse_credits | security definer |
+| [`cost_month_inputs`](cost_month_inputs.sql) | 3 | 0166_warehouse_credits | security definer |
 | [`cost_payroll_labour`](cost_payroll_labour.sql) | 1 | 0119_labour_variance | security definer |
 | [`cost_payroll_summary`](cost_payroll_summary.sql) | 1 | 0119_labour_variance | security definer |
 | [`cost_prev_month`](cost_prev_month.sql) | 1 | 0112_process_costing_wip | security definer |
@@ -424,7 +424,7 @@ actual sin rastrear sus redefiniciones.
 | [`factor_invoices`](factor_invoices.sql) | 1 | 0107_bills_discount_factoring | security definer |
 | [`ffe_reserve`](ffe_reserve.sql) | 1 | 0145_ric_replacement_reserve | security definer |
 | [`ffe_transfer`](ffe_transfer.sql) | 1 | 0145_ric_replacement_reserve | security definer |
-| [`fin4_case_stage`](fin4_case_stage.sql) | 2 | 0139_workforce_capacity | security definer |
+| [`fin4_case_stage`](fin4_case_stage.sql) | 3 | 0166_warehouse_credits | security definer |
 | [`fin4_case_start`](fin4_case_start.sql) | 1 | 0137_errors_estimates_related | security definer |
 | [`financial_ratios`](financial_ratios.sql) | 2 | 0074_report_simulation | security definer |
 | [`financial_statement`](financial_statement.sql) | 4 | 0089_balance_models | invoker |
@@ -490,7 +490,7 @@ actual sin rastrear sus redefiniciones.
 | [`fs_multi_year`](fs_multi_year.sql) | 1 | 0109_horizontal_cycle_nof | invoker |
 | [`fs_opening`](fs_opening.sql) | 1 | 0108_opening_balance | invoker |
 | [`fx_book_part`](fx_book_part.sql) | 1 | 0130_foreign_currency | invoker |
-| [`fx_case_salsas`](fx_case_salsas.sql) | 1 | 0130_foreign_currency | security definer |
+| [`fx_case_salsas`](fx_case_salsas.sql) | 2 | 0166_warehouse_credits | security definer |
 | [`fx_difference`](fx_difference.sql) | 1 | 0130_foreign_currency | invoker |
 | [`fx_invoice_payload`](fx_invoice_payload.sql) | 1 | 0130_foreign_currency | invoker |
 | [`fx_open_items`](fx_open_items.sql) | 1 | 0130_foreign_currency | invoker |
@@ -643,7 +643,7 @@ actual sin rastrear sus redefiniciones.
 | [`order_check_move`](order_check_move.sql) | 1 | 0121_job_order_costing | security definer |
 | [`order_cost_to`](order_cost_to.sql) | 1 | 0121_job_order_costing | security definer |
 | [`order_idle_cost`](order_idle_cost.sql) | 1 | 0121_job_order_costing | invoker |
-| [`order_month`](order_month.sql) | 1 | 0121_job_order_costing | security definer |
+| [`order_month`](order_month.sql) | 2 | 0166_warehouse_credits | security definer |
 | [`order_month_close`](order_month_close.sql) | 1 | 0121_job_order_costing | security definer |
 | [`order_month_closed`](order_month_closed.sql) | 1 | 0121_job_order_costing | security definer |
 | [`order_month_lines`](order_month_lines.sql) | 1 | 0121_job_order_costing | security definer |
@@ -678,11 +678,11 @@ actual sin rastrear sus redefiniciones.
 | [`post_daily_sales`](post_daily_sales.sql) | 3 | 0140_delete_with_condition | security definer |
 | [`post_depreciation`](post_depreciation.sql) | 2 | 0046_asset_impairment | security definer |
 | [`post_entries`](post_entries.sql) | 1 | 0070_entries_screen | security definer |
-| [`post_entry`](post_entry.sql) | 1 | 0004_journal_entries | invoker |
+| [`post_entry`](post_entry.sql) | 2 | 0166_warehouse_credits | invoker |
 | [`post_goods_count`](post_goods_count.sql) | 1 | 0131_retail_case | security definer |
 | [`post_internal_consumption`](post_internal_consumption.sql) | 1 | 0132_hotel_case | security definer |
-| [`post_inventory`](post_inventory.sql) | 2 | 0121_job_order_costing | security definer |
-| [`post_invoice`](post_invoice.sql) | 19 | 0165_assets_by_invoice_line | invoker |
+| [`post_inventory`](post_inventory.sql) | 3 | 0166_warehouse_credits | security definer |
+| [`post_invoice`](post_invoice.sql) | 20 | 0166_warehouse_credits | invoker |
 | [`post_order_hours`](post_order_hours.sql) | 1 | 0121_job_order_costing | security definer |
 | [`post_outlay`](post_outlay.sql) | 1 | 0135_advisory_case | security definer |
 | [`post_payment`](post_payment.sql) | 4 | 0141_shorter_case_loads | security definer |
@@ -782,7 +782,7 @@ actual sin rastrear sus redefiniciones.
 | [`ric_limit`](ric_limit.sql) | 1 | 0145_ric_replacement_reserve | security definer |
 | [`ric_regularize`](ric_regularize.sql) | 1 | 0145_ric_replacement_reserve | security definer |
 | [`ric_status`](ric_status.sql) | 2 | 0149_ric_breach_year_rate | security definer |
-| [`run_audit_checks`](run_audit_checks.sql) | 26 | 0165_assets_by_invoice_line | security definer |
+| [`run_audit_checks`](run_audit_checks.sql) | 27 | 0166_warehouse_credits | security definer |
 | [`run_payroll`](run_payroll.sql) | 5 | 0146_seasonal_payroll | security definer |
 | [`run_recurring`](run_recurring.sql) | 2 | 0144_hotel_allotments_virtual_card | security definer |
 | [`sale_line_left`](sale_line_left.sql) | 1 | 0165_assets_by_invoice_line | invoker |
@@ -843,7 +843,7 @@ actual sin rastrear sus redefiniciones.
 | [`save_statement`](save_statement.sql) | 1 | 0105_bank_reconciliation | security definer |
 | [`save_stay`](save_stay.sql) | 5 | 0159_advances_numbering | security definer |
 | [`save_stay_policy`](save_stay_policy.sql) | 1 | 0143_hotel_bookings_daily_close | security definer |
-| [`save_stock_settings`](save_stock_settings.sql) | 1 | 0120_stock_kardex | security definer |
+| [`save_stock_settings`](save_stock_settings.sql) | 2 | 0166_warehouse_credits | security definer |
 | [`save_timesheet`](save_timesheet.sql) | 1 | 0135_advisory_case | security definer |
 | [`save_usali_account`](save_usali_account.sql) | 1 | 0147_usali_statement | security definer |
 | [`save_usali_budget`](save_usali_budget.sql) | 1 | 0147_usali_statement | security definer |
@@ -884,22 +884,28 @@ actual sin rastrear sus redefiniciones.
 | [`stock_active`](stock_active.sql) | 1 | 0120_stock_kardex | security definer |
 | [`stock_case_salsas_may`](stock_case_salsas_may.sql) | 1 | 0120_stock_kardex | security definer |
 | [`stock_check_move`](stock_check_move.sql) | 1 | 0120_stock_kardex | security definer |
-| [`stock_close_month`](stock_close_month.sql) | 1 | 0120_stock_kardex | security definer |
-| [`stock_compare_methods`](stock_compare_methods.sql) | 1 | 0120_stock_kardex | security definer |
+| [`stock_close_month`](stock_close_month.sql) | 2 | 0166_warehouse_credits | security definer |
+| [`stock_compare_methods`](stock_compare_methods.sql) | 2 | 0166_warehouse_credits | security definer |
 | [`stock_count`](stock_count.sql) | 1 | 0120_stock_kardex | security definer |
-| [`stock_invoice_lines`](stock_invoice_lines.sql) | 2 | 0121_job_order_costing | security definer |
+| [`stock_credit_guard`](stock_credit_guard.sql) | 1 | 0166_warehouse_credits | security definer |
+| [`stock_invoice_lines`](stock_invoice_lines.sql) | 3 | 0166_warehouse_credits | security definer |
 | [`stock_kardex`](stock_kardex.sql) | 1 | 0120_stock_kardex | security definer |
+| [`stock_kardex_balance`](stock_kardex_balance.sql) | 1 | 0166_warehouse_credits | security definer |
 | [`stock_line_nondeductible`](stock_line_nondeductible.sql) | 2 | 0162_pro_rata_cost | security definer |
 | [`stock_method`](stock_method.sql) | 1 | 0120_stock_kardex | security definer |
-| [`stock_month`](stock_month.sql) | 1 | 0120_stock_kardex | security definer |
-| [`stock_move_json`](stock_move_json.sql) | 1 | 0120_stock_kardex | security definer |
-| [`stock_overview`](stock_overview.sql) | 3 | 0137_errors_estimates_related | security definer |
-| [`stock_period_totals`](stock_period_totals.sql) | 2 | 0137_errors_estimates_related | invoker |
-| [`stock_post_move`](stock_post_move.sql) | 2 | 0121_job_order_costing | security definer |
+| [`stock_month`](stock_month.sql) | 2 | 0166_warehouse_credits | security definer |
+| [`stock_move_json`](stock_move_json.sql) | 2 | 0166_warehouse_credits | security definer |
+| [`stock_open_months`](stock_open_months.sql) | 1 | 0166_warehouse_credits | security definer |
+| [`stock_overview`](stock_overview.sql) | 4 | 0166_warehouse_credits | security definer |
+| [`stock_period_totals`](stock_period_totals.sql) | 3 | 0166_warehouse_credits | invoker |
+| [`stock_post_move`](stock_post_move.sql) | 3 | 0166_warehouse_credits | security definer |
+| [`stock_previous_balance`](stock_previous_balance.sql) | 1 | 0166_warehouse_credits | security definer |
+| [`stock_purchase_account`](stock_purchase_account.sql) | 1 | 0166_warehouse_credits | invoker |
 | [`stock_reopen_month`](stock_reopen_month.sql) | 1 | 0120_stock_kardex | security definer |
-| [`stock_revalue`](stock_revalue.sql) | 2 | 0137_errors_estimates_related | security definer |
-| [`stock_rows`](stock_rows.sql) | 3 | 0137_errors_estimates_related | security definer |
-| [`stock_valuate`](stock_valuate.sql) | 2 | 0137_errors_estimates_related | security definer |
+| [`stock_revalue`](stock_revalue.sql) | 3 | 0166_warehouse_credits | security definer |
+| [`stock_rows`](stock_rows.sql) | 4 | 0166_warehouse_credits | security definer |
+| [`stock_shares`](stock_shares.sql) | 1 | 0166_warehouse_credits | invoker |
+| [`stock_valuate`](stock_valuate.sql) | 3 | 0166_warehouse_credits | security definer |
 | [`submit_exercise`](submit_exercise.sql) | 2 | 0055_practice_integration | security definer |
 | [`subsequent_events_overview`](subsequent_events_overview.sql) | 1 | 0137_errors_estimates_related | security definer |
 | [`syn_amount`](syn_amount.sql) | 1 | 0086_synthetic_companies | invoker |
@@ -1028,4 +1034,4 @@ actual sin rastrear sus redefiniciones.
 | [`work_period`](work_period.sql) | 1 | 0069_monthly_accounting | security definer |
 | [`write_off_receivable`](write_off_receivable.sql) | 1 | 0043_year_end_adjustments | security definer |
 | [`year_account_balances`](year_account_balances.sql) | 1 | 0017_year_closing | invoker |
-| [`year_closing_preview`](year_closing_preview.sql) | 10 | 0127_closing_cleanup | invoker |
+| [`year_closing_preview`](year_closing_preview.sql) | 11 | 0166_warehouse_credits | invoker |

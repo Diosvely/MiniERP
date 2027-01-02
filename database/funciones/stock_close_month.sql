@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.stock_close_month · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0120_stock_kardex   →   la vigente es la de 0120_stock_kardex
+-- Definida en: 0120_stock_kardex 0166_warehouse_credits   →   la vigente es la de 0166_warehouse_credits
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.stock_close_month(p_company uuid, p_year integer, p_month integer)
@@ -24,6 +24,10 @@ begin
   select * into v_fy from erp.fiscal_years where company_id = p_company and v_date between starting_date and ending_date;
   if not found then raise exception 'No fiscal year for date %', v_date; end if;
   if v_fy.status <> 'open' then raise exception 'Fiscal year % is closed', v_fy.year; end if;
+  if not (s#>>'{check,balanced}')::boolean and (s#>>'{check,difference}')::numeric = 0 then   -- 0166: el total puede cuadrar con dos cuentas mal
+    raise exception 'The warehouse balances in total but not by account: %. Every purchase and credit memo of a material must enter through its invoice.',
+      (select string_agg((y->>'account') || ' ' || (y->>'difference'), ', ') from jsonb_array_elements(s->'purchases_check') y where (y->>'difference')::numeric <> 0);
+  end if;
   if not (s#>>'{check,balanced}')::boolean then
     raise exception 'The warehouse does not balance: purchases % − change in inventories % = % but vouchers and stock differences add up to % (difference %). Every purchase of a material must enter through its invoice.',
       s->>'purchases_financial', s->>'variation', s#>>'{check,left}', s#>>'{check,right}', s#>>'{check,difference}';

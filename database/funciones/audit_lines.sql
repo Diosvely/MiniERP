@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.audit_lines · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0037_audit_checks 0041_fixed_assets 0043_year_end_adjustments 0045_provisions 0046_asset_impairment 0047_inventory_closing 0049_payroll 0058_corporate_tax_posting 0060_equity_operations 0062_loans 0064_grants 0076_performance 0077_large_companies 0078_company_isolation 0103_treasury_accounts_transfers_advances 0133_online_store_case 0134_construction_case 0135_advisory_case 0137_errors_estimates_related   →   la vigente es la de 0137_errors_estimates_related
+-- Definida en: 0037_audit_checks 0041_fixed_assets 0043_year_end_adjustments 0045_provisions 0046_asset_impairment 0047_inventory_closing 0049_payroll 0058_corporate_tax_posting 0060_equity_operations 0062_loans 0064_grants 0076_performance 0077_large_companies 0078_company_isolation 0103_treasury_accounts_transfers_advances 0133_online_store_case 0134_construction_case 0135_advisory_case 0137_errors_estimates_related 0166_warehouse_credits   →   la vigente es la de 0166_warehouse_credits
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.audit_lines(p_company uuid, p_year integer, p_to_date date DEFAULT NULL::date)
@@ -47,6 +47,18 @@ AS $function$
     union all select d.entry_id, 14, 'asset' from erp.asset_depreciations d where d.company_id = p_company
     union all select fa.disposal_entry_id, 14, 'asset' from erp.fixed_assets fa where fa.company_id = p_company
     union all select ae.entry_id, 14, 'asset' from erp.asset_events ae where ae.company_id = p_company
+    -- 0166: los cierres y módulos que entry_is_manual ya conocía y aquí salían como asientos a mano
+    union all select sm.entry_id, 7, 'inventory' from erp.stock_months sm where sm.company_id = p_company
+    union all select x, 7, 'inventory' from erp.cost_months cm, unnest(array[cm.close_entry_id, cm.wip_entry_id]) x where cm.company_id = p_company
+    union all select om.entry_id, 7, 'inventory' from erp.order_months om where om.company_id = p_company
+    union all select ic2.entry_id, 7, 'inventory' from erp.internal_consumptions ic2 where ic2.company_id = p_company
+    union all select x, 14, 'asset' from erp.asset_operations ao, unnest(ao.entry_ids) x where ao.company_id = p_company
+    union all select fx.entry_id, 4, 'accrual' from erp.invoice_fx_revaluations fx where fx.company_id = p_company
+    union all select x, 4, 'accrual' from erp.stay_accruals sa, unnest(array[sa.entry_id, sa.reversal_entry_id]) x where sa.company_id = p_company
+    union all select x, 13, 'payment' from erp.stays st, unnest(array[st.deposit_entry_id, st.no_show_entry_id, st.cancel_entry_id]) x where st.company_id = p_company
+    union all select x, 13, 'payment' from erp.daily_closes dc, unnest(dc.entry_ids) x where dc.company_id = p_company
+    union all select be.entry_id, 13, 'payment' from erp.bill_events be where be.company_id = p_company
+    union all select br.entry_id, 13, 'payment' from erp.bill_remittances br where br.company_id = p_company
   ), src as (
     select d.k, (array_agg(d.s order by d.p))[1] as s from docs d where d.k is not null group by d.k
   )

@@ -76,6 +76,7 @@ export default function Stock({ company, readOnly }) {
             </label>
           </div>
         </div>
+        {(ov.previous_balance ?? []).length > 0 && <p className="aviso" role="status">⚠ {previousText(ov.previous_balance, t, language, ov.settings.start_date)}</p>}
         <div className="pestanas" role="tablist" aria-label={t('stock.title')}>
           {TABS.map((k) => (
             <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? 'activa' : ''} onClick={() => setTab(k)}>
@@ -94,6 +95,10 @@ export default function Stock({ company, readOnly }) {
   )
 }
 
+// v1.21.11 · la 31 y la 32 ya tenían saldo antes del almacén: el kárdex empieza en cero y no lo conoce
+const previousText = (rows, t, language, start) => t('stock.previousBalance').replace('{d}', shortDate(start))
+  .replace('{list}', rows.map((x) => `${x.account}: ${money(x.balance, language)} €`).join(' · '))
+
 function useRpc(fn, args, deps) {
   const [state, setState] = useState({ data: null, error: '' })
   useEffect(() => {
@@ -106,7 +111,7 @@ function useRpc(fn, args, deps) {
 
 // Activar el almacén (si la empresa aún no lo lleva)
 function StockStart({ company, canWrite, onDone }) {
-  const { t } = useI18n()
+  const { t, language } = useI18n()
   const notice = useNotice()
   const [start, setStart] = useState(today().slice(0, 8) + '01')
   const [method, setMethod] = useState('average')
@@ -114,10 +119,10 @@ function StockStart({ company, canWrite, onDone }) {
   const [busy, setBusy] = useState(false)
   async function save() {
     setBusy(true)
-    const { error } = await supabase.rpc('save_stock_settings', { p: { company_id: company.id, start_date: start, method, year: Number(start.slice(0, 4)) } })
+    const { data, error } = await supabase.rpc('save_stock_settings', { p: { company_id: company.id, start_date: start, method, year: Number(start.slice(0, 4)) } })
     setBusy(false); setConfirming(false)
     if (error) return notice.error(error, { company })
-    notice.success({ title: t('stock.startedTitle'), lines: [t('stock.startedHelp')] })
+    notice.success({ title: t('stock.startedTitle'), lines: [t('stock.startedHelp'), ...((data?.previous_balance ?? []).length ? [previousText(data.previous_balance, t, language, start)] : [])] })
     onDone()
   }
   return (
@@ -151,7 +156,7 @@ function StockStart({ company, canWrite, onDone }) {
   )
 }
 
-const KIND_ICON = { purchase: '＋', issue: '−', return: '↩', count: '⚖', method_change: '⇄' }
+const KIND_ICON = { purchase: '＋', issue: '−', return: '↩', count: '⚖', method_change: '⇄', vendor_return: '↪', price: '％' }
 
 // El nombre de un movimiento: «Compra», «Vale al centro 02», «Devolución del centro 02», «Recuento: 255 kg (−5 kg)»
 function moveLabel(x, t, language, unit) {
@@ -159,6 +164,9 @@ function moveLabel(x, t, language, unit) {
   if (x.kind === 'issue') return t('stock.mv.issue').replace('{c}', x.center)
   if (x.kind === 'return') return t('stock.mv.return').replace('{c}', x.center)
   if (x.kind === 'method_change') return t('stock.mv.method_change').replace('{m}', t(`stock.method.${x.method}`))   // v0.98.0
+  if (x.kind === 'vendor_return' || x.kind === 'price') {   // v1.21.11 · abonos del proveedor (ADR 0142)
+    return t(`stock.mv.${x.kind}`).replace('{i}', x.credit_of_ext ?? x.invoice_ext ?? '')
+  }
   if (x.kind === 'count') {
     return t('stock.mv.count').replace('{q}', quantity(x.qty_input, language)).replace('{u}', unit)
       .replace('{d}', `${Number(x.qty) > 0 ? '+' : ''}${quantity(x.qty, language)}`)
@@ -213,7 +221,8 @@ function Kardex({ company, material, mat, year, month, method }) {
             {(data.moves ?? []).map((x) => (
               <tr key={x.id ?? x.date} className={`mov-${x.kind}`}>
                 <td>{shortDate(x.date)}</td>
-                <td><span aria-hidden="true">{KIND_ICON[x.kind]} </span>{moveLabel({ method: data.method, ...x }, t, language, unit)}{x.note ? <small className="ayuda"> · {x.note}</small> : null}</td>
+                <td><span aria-hidden="true">{KIND_ICON[x.kind]} </span>{moveLabel({ method: data.method, ...x }, t, language, unit)}{x.note ? <small className="ayuda"> · {x.note}</small> : null}
+                  {Number(x.spent ?? 0) !== 0 && <small className="ayuda"> · {t('stock.spentPart').replace('{a}', m(x.spent))}</small>}</td>
                 <td className="num">{Number(x.qty) > 0 ? '+' : ''}{quantity(x.qty, language)}</td>
                 <td className="num">{x.unit_cost != null ? unitMoney(x.unit_cost, language, 6) : ''}</td>
                 <td className="num">{m(x.amount)}</td>
@@ -227,6 +236,7 @@ function Kardex({ company, material, mat, year, month, method }) {
       <dl className="cifras-comprobacion totales-costes">
         <div><dt>{t('stock.tot.purchases')}</dt><dd>{m(tot.purchases)} €</dd></div>
         <div><dt>{t('stock.tot.consumption')}</dt><dd>{m(tot.consumption)} €</dd></div>
+        {Number(tot.spent ?? 0) !== 0 && <div><dt>{t('stock.tot.spent')}</dt><dd>{m(-tot.spent)} €</dd></div>}
         <div><dt>{t('stock.tot.differences')}</dt><dd>{m(tot.differences)} €</dd></div>
         <div className="destacado"><dt>{t('stock.tot.closing')}</dt><dd>{m(tot.closing_value)} €</dd></div>
       </dl>
@@ -450,11 +460,22 @@ function Close({ company, canWrite, year, month, refresh }) {
               <tr className="total"><td>= {t('stock.ck.consumed')}</td><td className="num">{m(s.check?.left)}</td></tr>
               <tr><td>{t('stock.ck.vouchers')}</td><td className="num">{m(s.consumption)}</td></tr>
               <tr><td>+ {t('stock.ck.differences')}</td><td className="num">{m(s.differences)}</td></tr>
+              {Number(s.spent_credits ?? 0) !== 0 && <tr><td>− {t('stock.ck.spent')}</td><td className="num">{m(s.spent_credits)}</td></tr>}
               <tr className="total"><td>= {t('stock.ck.kardex')}</td><td className="num">{m(s.check?.right)}</td></tr>
             </tbody>
           </table>
+          {((s.purchases_check ?? []).length > 1 || (s.purchases_check ?? []).some((x) => Number(x.difference) !== 0)) && (
+            <div className="tabla-ancha">
+              <p className="ayuda">{t('stock.byAccount')}</p>
+              <table className="tabla-costes">
+                <thead><tr><th>{t('stock.col.account')}</th><th className="num">{t('stock.col.financial')}</th><th className="num">{t('stock.col.inKardex')}</th><th className="num">{t('stock.col.difference')}</th></tr></thead>
+                <tbody>{s.purchases_check.map((x) => (
+                  <tr key={x.account}><td><span className="codigo">{x.account}</span></td><td className="num">{m(x.financial)}</td><td className="num">{m(x.kardex)}</td>
+                    <td className="num">{m(x.difference)} {Number(x.difference) === 0 ? '✓' : '✕'}</td></tr>))}</tbody>
+              </table>
+            </div>)}
           <p className={`cuadre ${ok ? 'ok' : 'descuadre'}`} role="status">
-            {ok ? <>✓ {t('stock.checkOk').replace('{a}', m(s.check?.left))}</> : <>✕ {t('stock.checkOff').replace('{a}', m(s.check?.difference))}</>}
+            {ok ? <>✓ {t('stock.checkOk').replace('{a}', m(s.check?.left))}</> : <>✕ {Number(s.check?.difference) === 0 ? t('stock.checkOffAccounts') : t('stock.checkOff').replace('{a}', m(s.check?.difference))}</>}
           </p>
           {(s.centers ?? []).length > 0 && (
             <p className="nota-fuente">ⓘ {t('stock.toCosts').replace('{list}', s.centers.map((c) => `${c.center} ${m(c.amount)} €`).join(' · '))}</p>)}
@@ -512,6 +533,7 @@ function Compare({ company, material, mat, year, month, method }) {
             <tbody>
               {Number(a.opening_value) + Number(f.opening_value) !== 0 && row('opening', a.opening_value, f.opening_value)}
               {row('consumption', a.consumption, f.consumption)}
+              {Number(a.spent ?? 0) + Number(f.spent ?? 0) !== 0 && row('spent', -a.spent, -f.spent)}
               {row('differences', a.differences, f.differences)}
               {row('closing', a.closing_value, f.closing_value)}
               {row('total', a.total, f.total)}

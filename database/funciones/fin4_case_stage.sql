@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.fin4_case_stage · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0137_errors_estimates_related 0139_workforce_capacity   →   la vigente es la de 0139_workforce_capacity
+-- Definida en: 0137_errors_estimates_related 0139_workforce_capacity 0166_warehouse_credits   →   la vigente es la de 0166_warehouse_credits
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.fin4_case_stage(e uuid, p_stage integer, p_mode text)
@@ -55,10 +55,14 @@ begin
     perform erp.case_mark(e, 62);
     -- 63. Pimienta comprada a la empresa del socio por 6.000: vale 5.000
     select partner_id into v from erp.create_partner(e, 'vendor', 'Finca El Socio, S.L. (ficticia)', 'B38211090');
+    perform erp.save_material(jsonb_build_object('company_id', e, 'code', 'PIMIENTA', 'name', 'Pimienta', 'name_en', 'Pepper', 'unit', 'kg',   -- 0166
+      'stock_account', '310', 'purchase_account', '601', 'sort', 30));
     perform erp.post_invoice(jsonb_build_object('company_id', e, 'invoice_type', 'purchase', 'document_kind', 'invoice', 'partner_id', v,
       'invoice_date', '2027-02-05', 'external_document_no', 'FES-2027-001', 'description', 'Pimienta · 1.000 kg a la empresa del socio',
       'related_party', true, 'relation', 'shareholder_company', 'fair_value', 5000,
-      'lines', '[{"account_no": "60100001", "amount": 6000, "tax_code": "IGIC7", "description": "Pimienta · 1.000 kg"}]'::jsonb));
+      'lines', '[{"account_no": "60100001", "amount": 6000, "tax_code": "IGIC7", "description": "Pimienta · 1.000 kg", "material": "PIMIENTA", "quantity": 1000}]'::jsonb));
+    perform erp.stock_post_move(jsonb_build_object('company_id', e, 'material', 'PIMIENTA', 'kind', 'issue', 'date', '2027-02-05', 'qty', 1000,
+      'center', '02', 'note', 'Pimienta a la molienda'));
     perform erp.case_mark(e, 63);
     -- 64. El error del seguro, descubierto en abril, y los cuatro meses ya pasados
     v := (erp.prior_period_adjustment(jsonb_build_object('company_id', e, 'kind', 'error', 'affected_year', 2026, 'date', '2027-04-20',

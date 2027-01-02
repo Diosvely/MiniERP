@@ -84,6 +84,8 @@ La lista completa de funciones, por áreas. Antes estaba en el README. Volver al
 - **Anticipos** (v1.21.4): no se descuenta más de lo que queda, ni un cobro posterior a la operación. Si el anticipo no consta
   cobrado, avisa.
 - **Anticipos del 100 %** (v1.21.10): la factura final puede sumar cero, en compras y en ventas.
+- **Material del almacén** (v1.21.11): la línea de una compra dice qué material entra y cuánto. En un abono, si vuelve al proveedor o es
+  una rebaja; lo que corresponde a material ya gastado baja el consumo.
 - **Rectificativas** (v1.21.5): la de un anticipo solo toca lo que queda sin descontar, y la de una factura final puede devolver
   su anticipo. Avisa si supera lo que le queda a la factura.
 - **Rectificativa recibida** (v1.21.6): pregunta la causa y el día en que llegó, dice en qué trimestre baja lo deducido y avisa si

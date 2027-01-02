@@ -55,7 +55,8 @@ do $$ declare r jsonb; e uuid; begin
   assert (select start_date from erp.stock_settings where company_id = e) = '2026-05-01', 'el almacén empieza en mayo';
   assert (select method from erp.stock_methods where company_id = e and year = 2026) = 'average', 'precio medio, el método de la empresa';
   assert (select count(*) from erp.stock_moves m join erp.invoices i on i.id = m.invoice_id
-          where m.company_id = e and m.kind = 'purchase' and i.invoice_type = 'purchase') = 2, 'las dos facturas de aceite crean su entrada';
+          where m.company_id = e and m.kind = 'purchase' and i.invoice_type = 'purchase'
+            and i.external_document_no like 'DA-%') = 2, 'las dos facturas de aceite crean su entrada';
   assert (select m.qty_input from erp.stock_moves m join erp.invoices i on i.id = m.invoice_id
           where m.company_id = e and i.external_document_no = 'DA-6') = 500
      and (select m.amount_input from erp.stock_moves m join erp.invoices i on i.id = m.invoice_id

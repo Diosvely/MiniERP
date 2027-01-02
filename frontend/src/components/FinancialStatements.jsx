@@ -70,6 +70,7 @@ export default function FinancialStatements({ company, statement, params }) {
   const comp = statement === 'balance' && compare === 'comp'
   const opening = statement === 'balance' && compare === 'opening'   // v0.64.2
   const [ratios, setRatios] = useState([])
+  const [result7, setResult7] = useState(null)   // v1.21.8 · la partida VII: del ejercicio y de los anteriores sin aplicar (ADR 0139)
   const [in3d, setIn3d] = useState(from.in3d)   // v1.1.0: el mismo informe explicado en 3D (ADR 0112 y 0113)
   const chooseModel = (code) => { setChosen(code); saveModel(code) }
 
@@ -116,6 +117,8 @@ export default function FinancialStatements({ company, statement, params }) {
       }
     }
     if (statement !== 'balance') return   // solo el Balance lleva el aviso (abajo, «shown»)
+    supabase.rpc('result_breakdown', { p_company: company.id, p_year: Number(year), p_to_date: toDate || null, p_drafts: sim })
+      .then(({ data }) => setResult7(data ?? null))   // sin la 0163, no se desglosa
     supabase.rpc('fs_line_anomalies', {
       p_company: company.id, p_year: Number(year), p_to: toDate || null, p_drafts: sim, p_model: model,
     })
@@ -348,6 +351,13 @@ export default function FinancialStatements({ company, statement, params }) {
                       ? <span title={t('fsStory.big')}>●<span className="oculto"> {t('fsStory.big')}</span></span> : ''}</td>}
                   </>}
                 </tr>
+                {statement === 'balance' && !comp && !opening && r.code === 'PN.A1.VII' && result7 && Number(result7.prior) !== 0 && ['current', 'prior'].map((k) => (
+                  <tr key={`${r.code}-${k}`} className="cuenta-partida">
+                    <td style={{ paddingLeft: `${28 + r.level * 14}px` }}>{t(`fsResult.${k}`)}</td>
+                    <td className="num">{m(result7[k])}</td>
+                    {hasPrev && <><td /><td /><td /></>}
+                  </tr>
+                ))}
                 {open[r.code]?.map((a) => (
                   <tr key={`${r.code}-${a.account_no}`} className="cuenta-partida">
                     <td style={{ paddingLeft: `${28 + r.level * 14}px` }}>
@@ -383,6 +393,7 @@ export default function FinancialStatements({ company, statement, params }) {
           </tbody>
         </table>
       </div>
+      {statement === 'balance' && !comp && !opening && result7 && Number(result7.prior) !== 0 && <p className="ayuda">{t('fsResult.help')}</p>}
       {pygx && <p className="ayuda">{t('fsStory.legend')}</p>}
       {hasPrev && <p className="ayuda">{comp ? t('cmp.help') : opening ? t('opn.help') : t(statement === 'balance' ? 'fsCompareBalance' : 'fsComparePyg')}</p>}
       {pygx && rows.length > 0 && <PygStory rows={rows} year={year} />}

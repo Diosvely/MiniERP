@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.tax_form_boxes · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0051_tax_forms 0134_construction_case 0161_tax_year_end   →   la vigente es la de 0161_tax_year_end
+-- Definida en: 0051_tax_forms 0134_construction_case 0161_tax_year_end 0163_intra_eu_periods   →   la vigente es la de 0163_intra_eu_periods
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.tax_form_boxes(p_company uuid, p_year integer, p_quarter integer DEFAULT NULL::integer)
@@ -177,9 +177,9 @@ begin
       v_out := v_out || jsonb_build_array(erp.tf_row(413, 'resultado', '43', 'Cuotas a compensar de periodos anteriores', 'Credit from previous periods', 'amount', v_carry), erp.tf_row(416, 'resultado', '45', 'Resultado de la autoliquidación (a ingresar si es positivo; a compensar o devolver si es negativo)', 'Return result (payable if positive; to carry forward or refund if negative)', 'amount', v_res - v_carry));   -- 0161: la 43 lleva todo lo pendiente, no solo lo aplicado
     end if;
     -- información adicional
-    for r in select * from (values ('info_eu', '59', '—', 'Entregas intracomunitarias exentas', 'Exempt intra-EU supplies'),
+    for r in select * from (values ('info_eu', '59', '—', 'Entregas intracomunitarias de bienes y servicios', 'Intra-EU supplies of goods and services'),
                                    ('info_exp', '60', '46', 'Exportaciones y operaciones asimiladas', 'Exports and similar operations'),
-                                   ('info_isp', '—', '—', 'Ventas con inversión del sujeto pasivo: las declara el cliente (casilla por comprobar)', 'Sales under the reverse charge: declared by the customer (box to be checked)'),   -- 0134
+                                   ('info_isp', '122', '—', 'Ventas con inversión del sujeto pasivo: el impuesto lo declara el cliente', 'Sales under the reverse charge: the customer declares the tax'),   -- 0134
                                    ('info_ns', '120', '47', 'Operaciones no sujetas por reglas de localización', 'Not subject (place-of-supply rules)')) as x(k, b303, b420, c, ce) loop
       select coalesce(sum(base), 0) into v_x from jsonb_to_recordset(v_l) as tf_lines(kind text, rate numeric, base numeric, quota numeric) where kind = r.k;
       if v_x = 0 or (v_form = '420' and r.b420 = '—' and r.k <> 'info_isp') then continue; end if;
@@ -212,7 +212,7 @@ begin
     -- volumen de operaciones
     select coalesce(sum(base) filter (where kind in ('out_rate', 'out_mod')), 0) into v_x from jsonb_to_recordset(v_l) as tf_lines(kind text, rate numeric, base numeric, quota numeric);
     v_out := v_out || jsonb_build_array(erp.tf_row(600, 'volumen', case v_form when '390' then '99' else '120' end, 'Operaciones en régimen general', 'Operations under the general regime', 'base', v_x));
-    for r in select * from (values ('info_eu', '103', '—', 'Entregas intracomunitarias exentas', 'Exempt intra-EU supplies'),
+    for r in select * from (values ('info_eu', '103', '—', 'Entregas intracomunitarias de bienes y servicios', 'Intra-EU supplies of goods and services'),
                                    ('info_exp', '104', '122', 'Exportaciones y otras operaciones exentas con derecho a deducción', 'Exports and other exempt operations with deduction'),
                                    ('info_exempt', '105', '126', 'Operaciones exentas sin derecho a deducción', 'Exempt operations without deduction'),
                                    ('info_re_retail', '102', '—', 'Operaciones en régimen especial del recargo de equivalencia', 'Operations under the equivalence surcharge regime'),

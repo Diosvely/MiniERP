@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.tax_form_lines · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0051_tax_forms 0134_construction_case 0162_pro_rata_cost   →   la vigente es la de 0162_pro_rata_cost
+-- Definida en: 0051_tax_forms 0134_construction_case 0162_pro_rata_cost 0163_intra_eu_periods   →   la vigente es la de 0163_intra_eu_periods
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.tax_form_lines(p_company uuid, p_tax_type text, p_from date, p_to date)
@@ -9,28 +9,31 @@ CREATE OR REPLACE FUNCTION erp.tax_form_lines(p_company uuid, p_tax_type text, p
  STABLE
 AS $function$
   with t as (   -- cada línea de impuesto de las facturas del periodo
-    select r.*, i.id as inv_id
+    select r.*, i.id as inv_id, r.tax_base + r.moved_base as decl_base   -- 0163: la base que se declara ahora
     from erp.v_invoice_register r join erp.invoices i on i.id = r.invoice_id
-    where r.company_id = p_company and r.tax_type = p_tax_type and r.posting_date between p_from and p_to
+    where r.company_id = p_company and r.tax_type = p_tax_type and case when r.rate_category = 'intra_eu' then erp.eu_supply_date(i.operation_date, i.invoice_date, i.posting_date) else r.posting_date end between p_from and p_to   -- 0163
   ),
   cls as (      -- clase de cada línea de la factura: inversión · servicio · bienes (por su cuenta y su importe)
     select l.invoice_id, l.tax_code,
            case when g.account_no ~ '^2[12]' and l.amount >= 3005.06 then 'inv'
-                when g.account_no ~ '^62' then 'serv' else 'cur' end as cl,
+                when case when t0.code is not null then coalesce(erp.eu_nature(i.invoice_type, g.account_no, coalesce(i.advance_for, a.advance_for)), erp.eu_nature_of(i.id, l.tax_code)) = 'services'
+                          else g.account_no ~ '^62' end then 'serv' else 'cur' end as cl,   -- 0163: también 607 y 20, y los descuentos como lo que corrigen
            sum(l.amount * l.sign) as amt
-    from erp.invoice_lines l join erp.gl_accounts g on g.id = l.gl_account_id
-    where l.company_id = p_company and l.invoice_id in (select inv_id from t)
+    from erp.invoice_lines l join erp.gl_accounts g on g.id = l.gl_account_id join erp.invoices i on i.id = l.invoice_id
+    left join erp.invoices a on a.id = l.advance_invoice_id
+    left join erp.tax_codes t0 on t0.code = l.tax_code and t0.rate_category = 'intra_eu_acquisition'
+    where l.company_id = p_company and l.invoice_id in (select inv_id from t) and not (t0.code is not null and coalesce(a.advance_for, i.advance_for, '') = 'goods')   -- 0163
     group by 1, 2, 3
   ),
   split as (    -- la base de cada clase y su parte de la cuota (la última clase se lleva el redondeo)
     select t.*, c.cl, c.amt,
-           case when t.tax_base = 0 then 0 else round(t.tax_amount * c.amt / t.tax_base, 2) end as q,
-           case when t.tax_base = 0 then 0 else round(t.deductible_amount * c.amt / t.tax_base, 2) end as dq,
+           case when t.decl_base = 0 then 0 else round(t.tax_amount * c.amt / t.decl_base, 2) end as q,
+           case when t.decl_base = 0 then 0 else round(t.deductible_amount * c.amt / t.decl_base, 2) end as dq,
            row_number() over (partition by t.invoice_id, t.tax_code order by c.cl desc) as rn,
            count(*) over (partition by t.invoice_id, t.tax_code) as n,
-           sum(case when t.tax_base = 0 then 0 else round(t.tax_amount * c.amt / t.tax_base, 2) end)
+           sum(case when t.decl_base = 0 then 0 else round(t.tax_amount * c.amt / t.decl_base, 2) end)
              over (partition by t.invoice_id, t.tax_code) as q_sum,
-           sum(case when t.tax_base = 0 then 0 else round(t.deductible_amount * c.amt / t.tax_base, 2) end)
+           sum(case when t.decl_base = 0 then 0 else round(t.deductible_amount * c.amt / t.decl_base, 2) end)
              over (partition by t.invoice_id, t.tax_code) as dq_sum
     from t join cls c on c.invoice_id = t.invoice_id and c.tax_code = t.tax_code
   ),
@@ -47,9 +50,13 @@ AS $function$
   select case when t.document_kind = 'credit_memo' then 'out_re_mod' else 'out_re' end, c.equivalence_surcharge_pct, t.tax_base, t.surcharge_amount
   from t join erp.tax_codes c on c.code = t.tax_code where t.invoice_type = 'sale' and t.surcharge_amount <> 0
   union all
-  select case t.rate_category when 'intra_eu' then 'info_eu' when 'export' then 'info_exp' when 'not_subject' then 'info_ns'
+  select case t.rate_category when 'export' then 'info_exp' when 'not_subject' then 'info_ns'
                               when 'exempt' then 'info_exempt' when 'reverse_charge_sale' then 'info_isp' else 'info_re_retail' end, t.rate_pct, t.tax_base, 0
-  from t where t.invoice_type = 'sale' and t.rate_category in ('intra_eu', 'export', 'not_subject', 'exempt', 'retail_surcharge', 'reverse_charge_sale')
+  from t where t.invoice_type = 'sale' and t.rate_category in ('export', 'not_subject', 'exempt', 'retail_surcharge', 'reverse_charge_sale')
+  union all
+  -- 0163: las entregas intracomunitarias, las mismas del 349 (claves E y S), en el periodo en que nace el impuesto
+  select 'info_eu', 0, sum(x.amount), 0 from erp.intra_eu_lines(p_company) x
+  where p_tax_type = 'VAT' and x.op_key in ('E', 'S') and x.posting_date between p_from and p_to having count(*) > 0
   union all
   -- entregas de bienes de inversión (venta de un activo: la línea a la cuenta 2x), para el volumen de operaciones
   select 'asset_sale', null, sum(l.amount * l.sign), 0

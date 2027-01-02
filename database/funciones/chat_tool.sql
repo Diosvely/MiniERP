@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.chat_tool · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0151_ask_your_company 0153_chat_departments 0154_chat_taxes 0157_pgc_cards   →   la vigente es la de 0157_pgc_cards
+-- Definida en: 0151_ask_your_company 0153_chat_departments 0154_chat_taxes 0157_pgc_cards 0163_intra_eu_periods   →   la vigente es la de 0163_intra_eu_periods
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.chat_tool(p_company uuid, p_year integer, p_tool text, p_args jsonb DEFAULT '{}'::jsonb)
@@ -143,6 +143,10 @@ begin
     r := jsonb_strip_nulls(jsonb_build_object('estado', v_tipo, 'ejercicio', p_year, 'hasta', coalesce(v_d, fy.ending_date), 'modelo', 'PYMES',
       'ejercicio_anterior', case when v_prev then p_year - 1 end,
       'nota', case when not v_prev then case when en then 'There is no previous year in this company.' else 'Esta empresa no tiene ejercicio anterior.' end end,
+      'partida_vii', case when v_tipo = 'balance' then (select case when (q.b ->> 'prior')::numeric <> 0 then jsonb_build_object('total', q.b -> 'total', 'del_ejercicio', q.b -> 'current', 'de_anteriores_sin_aplicar', q.b -> 'prior',
+        'nota', case when en then 'Line VII of equity adds the profit of this year and the profit of previous years that has not been applied yet. The profit of the year is del_ejercicio, the same as in the income statement.'
+                     else 'La partida VII suma el resultado de este ejercicio y el de ejercicios anteriores que aún no se ha aplicado. El resultado del ejercicio es del_ejercicio, el mismo de la cuenta de resultados.' end) end
+        from (select erp.result_breakdown(p_company, p_year, v_d) as b) q) end,   -- 0163
       'filas', f, 'truncated', case when v_n > 40 then true end,
       'fuente', case v_tipo when 'balance' then case when en then 'Balance sheet, ' else 'Balance de situación, ' end else case when en then 'Income statement, ' else 'Cuenta de resultados, ' end end
         || coalesce(to_char(v_d, 'DD/MM/YYYY'), p_year::text),

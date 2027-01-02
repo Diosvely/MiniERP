@@ -12,7 +12,8 @@
 --                            Abogada 4.000 con retención de IRPF → NO (va en el 190)
 --                            Lieferant GmbH (adquisición intracomunitaria) y Kunde GmbH (entregas) → NO (van en el 349)
 --   349 · 1T: Kunde GmbH E 30.000 (mercaderías, 700) y S 25.000 (servicios, 705); Lieferant GmbH A 10.000
---             E + S = 55.000 > 50.000 → presentación mensual
+--             E + S = 55.000 > 50.000, superado en marzo, el tercer mes → se declara el trimestre entero y los cuatro
+--             siguientes van por meses (RD 1624/1992, art. 81; hasta la 0163 esta prueba decía «mensual» también en el 1T)
 --         2T: rectificativa de 2.000 de la entrega del 1T → rectificación del 1T: rectificado 28.000, declarado 30.000
 --             (y el 2T sigue siendo mensual: el 1T, dentro de los cuatro trimestres anteriores, pasó de 50.000)
 --         Comercial Teide SL (IGIC): el 349 no aplica
@@ -82,7 +83,7 @@ begin
   assert (select string_agg(section || ' ' || vat_registration_no || ' ' || op_key || ' ' || amount, ' | ' order by op_key) from erp.form_349(e, 2026, 1))
        = 'operation DE123456789 A 10000.00 | operation DE987654321 E 30000.00 | operation DE987654321 S 25000.00',
          (select string_agg(section || ' ' || vat_registration_no || ' ' || op_key || ' ' || amount, ' | ') from erp.form_349(e, 2026, 1));
-  assert erp.form_349_period(e, 2026, 1) = 'monthly', 'E + S = 55.000 > 50.000';
+  assert erp.form_349_period(e, 2026, 1) = 'quarterly', 'E + S = 55.000 > 50.000 en el tercer mes: el trimestre entero';
   perform public.factura(e, 'sale', ueC, '2026-04-05', '[{"account_no":"70000001","amount":2000,"tax_code":"VAT_EU"}]', 'credit_memo', f);
   select * into r from erp.form_349(e, 2026, 2);
   assert r.section = 'rectification' and r.op_key = 'E' and r.corrected_period = '1T 2026' and r.amount = 28000 and r.previously_declared = 30000, r::text;
@@ -90,7 +91,7 @@ begin
   assert erp.form_349_period(e, 2026, 2) = 'monthly' and erp.form_349_period(e, 2026, 3) = 'monthly' and erp.form_349_period(e, 2027, 2) = 'quarterly',
          'mensual mientras el 1T esté entre los cuatro trimestres anteriores';
   assert not exists (select 1 from erp.form_349(e, 2026, 1) where op_key = 'E' and amount <> 30000), 'el 1T no cambia';
-  raise notice 'OK  · 349 1T: E 30.000, S 25.000, A 10.000 (mensual: E + S = 55.000); 2T: rectificación del 1T, 28.000 frente a 30.000';
+  raise notice 'OK  · 349 1T: E 30.000, S 25.000, A 10.000 (E + S = 55.000: después, mensual); 2T: rectificación del 1T, 28.000 frente a 30.000';
 end $$;
 
 -- ---------- IGIC: el 349 no aplica ----------

@@ -34,13 +34,13 @@ export function groupCompare(rows) {
 }
 
 export function counts(rows) {
-  const c = { total: 0, ok: 0, pending: 0, diff: 0 }
+  const c = { total: 0, ok: 0, pending: 0, diff: 0, missing: 0 }   // missing: la partida no existe (v1.21.8)
   for (const r of rows ?? []) { c.total++; c[r.status] = (c[r.status] ?? 0) + 1 }
   return c
 }
 
 // Estado de un grupo o de toda la comparación: diferencia si hay alguna; si no, pendiente si hay alguna; si no, ok
-export const overall = (c) => (c.diff ? 'diff' : c.pending ? 'pending' : 'ok')
+export const overall = (c) => (c.diff || c.missing ? 'diff' : c.pending ? 'pending' : 'ok')
 
 // Operaciones hechas, y las del año y las del cierre por separado
 export function progress(steps) {

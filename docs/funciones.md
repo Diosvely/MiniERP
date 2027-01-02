@@ -91,7 +91,7 @@ La lista completa de funciones, por áreas. Antes estaba en el README. Volver al
   que se devuelve a un cliente.
 - **Casos especiales:**
   - retenciones IRPF (modelos 111 / 115 / 190);
-  - operaciones exentas, exportaciones e intracomunitarias;
+  - operaciones exentas, exportaciones e intracomunitarias: las entregas de bienes a la UE piden el NIF-IVA, se declaran en su propia fecha y sus anticipos esperan a la entrega (v1.21.8);
   - **inversión del sujeto pasivo**;
   - **recargo de equivalencia**;
   - **prorrata general** con regularización anual: lo que no se deduce se reparte entre las cuentas de cada compra, y el 4T no se liquida sin la regularización al día (v1.21.7).

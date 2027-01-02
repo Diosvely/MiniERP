@@ -2414,6 +2414,11 @@ portada; el glosario, el README y once ADR.
   y si van dos seguidos, uno hacia cada lado. La regla está en `flowLabels` (nomina.js), con su prueba.
 - **Lo aprendido:** un umbral en % no basta en el móvil: 9 % de una barra de 340 px son 30 px, menos que «574,41».
 
+## 2027-01-02 · v1.21.8 · Operaciones con Europa y modelo 349
+- **Por qué:** las auditorías externas 04C y 19A. El 349 no sabía partir el trimestre y la segunda rectificación no restaba la primera.
+- **Qué se hizo:** la migración 0163, la fase 145, los periodos del 349, la fecha y los anticipos de bienes, el bloqueo sin NIF-IVA y el desglose de la partida VII.
+- **Lo aprendido:** una regla general puede romper un caso que tiene la suya: la v1.21.3 llevó todas las ventas a la fecha de la operación, y las entregas a otro país de la UE tienen otra. Y una prueba antigua (la fase 47) daba por bueno el error, porque se escribió mirando el programa y no la norma.
+
 ## 2027-01-02 · v1.21.7 · Prorrata: coste, cierre y modelos
 - **Por qué:** la auditoría externa 04B. El coste de una compra cambiaba según el orden de sus líneas, y el año se podía cerrar sin regularizar la prorrata.
 - **Qué se hizo:** la migración 0162, la fase 144, un solo reparto para la contabilidad, el almacén y los activos, y el bloqueo del 4T.

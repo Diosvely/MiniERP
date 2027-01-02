@@ -5,6 +5,7 @@ import { money } from '../format'
 import { workQuarter, workYear } from '../workDate'
 import { companyPath } from '../router'
 import { FORM_SOURCES } from '../sources'
+import { choosePeriod, correctedName, periodName } from '../euTrade'
 import { downloadXlsx, fileName } from '../exportXlsx'
 import { formResult, group349, groupBoxes, totals347 } from '../taxForms'
 import Link from './Link'
@@ -27,7 +28,8 @@ export default function TaxForms({ company }) {
   const [year, setYear] = useState(() => workYear(company))
   const [quarter, setQuarter] = useState(() => workQuarter(company))
   const [rows, setRows] = useState(null)
-  const [period349, setPeriod349] = useState(null)
+  const [periods, setPeriods] = useState([])   // v1.21.8 · las declaraciones del 349 que tocan en el año (ADR 0139)
+  const [chosen, setChosen] = useState('')
   const [error, setError] = useState('')
   const m = (v) => money(v, language)
   const pct = (v) => `${Number(v).toLocaleString(language === 'en' ? 'en-GB' : 'es-ES', { maximumFractionDigits: 2 })} %`
@@ -47,19 +49,24 @@ export default function TaxForms({ company }) {
     const call = tab === 'quarter' ? supabase.rpc('tax_form_boxes', { p_company: company.id, p_year: y, p_quarter: q })
       : tab === 'annual' ? supabase.rpc('tax_form_boxes', { p_company: company.id, p_year: y, p_quarter: null })
         : tab === '347' ? supabase.rpc('form_347', { p_company: company.id, p_year: y })
-          : supabase.rpc('form_349', { p_company: company.id, p_year: y, p_quarter: q })
-    Promise.all([call, tab === '349' ? supabase.rpc('form_349_period', { p_company: company.id, p_year: y, p_quarter: q }) : null])
-      .then(([r, p]) => {
+          : supabase.rpc('form_349_periods', { p_company: company.id, p_year: y }).then(({ data, error: e }) => {
+            const p = choosePeriod(data ?? [], chosen, q)
+            if (e || !p) return { error: e, data: [] }
+            return supabase.rpc('form_349_at', { p_company: company.id, p_from: p.date_from, p_to: p.date_to }).then((r) => ({ ...r, periods: data }))
+          })
+    Promise.resolve(call)
+      .then((r) => {
         if (!alive) return
-        if (r.error) { setRows([]); return setError(r.error.code === 'PGRST202' ? t('tf.dbMissing') : r.error.message) }
-        setError(''); setRows(r.data ?? []); setPeriod349(p?.data ?? null)
+        if (r.error) { setRows([]); return setError(r.error.code === 'PGRST202' ? t(tab === '349' ? 'tf.db349' : 'tf.dbMissing') : r.error.message) }
+        setError(''); setRows(r.data ?? []); setPeriods(r.periods ?? [])
       })
     return () => { alive = false }
-  }, [company.id, tab, year, quarter])   // eslint-disable-line react-hooks/exhaustive-deps
+  }, [company.id, tab, year, quarter, chosen])   // eslint-disable-line react-hooks/exhaustive-deps
 
   const value = (r) => (r.kind === 'rate' || r.kind === 'pct' ? pct(r.amount) : m(r.amount))
   const concept = (r) => (language === 'en' ? r.concept_en || r.concept : r.concept)
-  const period = tab === 'annual' || tab === '347' ? String(year) : `${quarter}T ${year}`
+  const period349 = tab === '349' ? choosePeriod(periods, chosen, quarter) : null
+  const period = period349 ? `${periodName(period349.period, language)} ${year}` : tab === 'annual' || tab === '347' ? String(year) : `${quarter}T ${year}`
   const title = `${t('tf.form')} ${form} · ${t(`tf.formName.${form}`)}`
 
   function excelBoxes() {
@@ -103,7 +110,14 @@ export default function TaxForms({ company }) {
               {(years.length ? years : [year]).map((y) => <option key={y} value={y}>{y}</option>)}
             </select>
           </label>
-          {(tab === 'quarter' || tab === '349') && (
+          {tab === '349' && periods.length > 0 && (
+            <label>{t('tf.period349')}
+              <select value={period349?.period ?? ''} onChange={(e) => setChosen(e.target.value)}>
+                {periods.map((p) => <option key={p.period} value={p.period}>{periodName(p.period, language)}{p.kind === 'truncated' ? ` · ${t('tf.truncated')}` : ''}</option>)}
+              </select>
+            </label>
+          )}
+          {tab === 'quarter' && (
             <label>{t('quarter')}
               <select value={quarter} onChange={(e) => setQuarter(e.target.value)}>
                 {[1, 2, 3, 4].map((q) => <option key={q} value={q}>{q}T</option>)}
@@ -169,7 +183,7 @@ export default function TaxForms({ company }) {
           )
         ) : (
           <>
-            {period349 && <p className={`aviso-periodo ${period349}`}>{t(`tf.period.${period349}`)}</p>}
+            {period349 && <p className={`aviso-periodo ${period349.kind === 'quarter' ? '' : 'monthly'}`} role="status">{t(`tf.why.${period349.reason}`)}</p>}
             {rows.length === 0 ? <Empty icon="✅" text={t('tf.empty349')} /> : (
               <div className="tabla-ancha" tabIndex={0} role="region" aria-label={title}>
                 <table className="casillas">
@@ -181,13 +195,15 @@ export default function TaxForms({ company }) {
                     {[...g349.operations, ...g349.rectifications].map((r, i) => (
                       <tr key={`${r.section}-${r.partner_id}-${r.op_key}-${i}`}>
                         <td className="casilla" title={t(`tf.key349.${r.op_key}`)}>{r.op_key}</td><td>{r.partner_name}</td><td>{r.vat_registration_no}</td>
-                        <td>{r.section === 'rectification' ? `${t('tf.rectification')} · ${r.corrected_period}` : '—'}</td>
+                        <td>{r.section === 'rectification' ? `${t('tf.rectification')} · ${correctedName(r.corrected_period, language)}` : '—'}
+                          {r.rectified_before != null && <small className="sublinea"> {t('tf.before').replace('{m}', m(r.rectified_before))}</small>}</td>
                         <td className="num">{m(r.amount)}</td><td className="num">{r.previously_declared == null ? '' : m(r.previously_declared)}</td>
                       </tr>))}
                   </tbody>
                 </table>
               </div>
             )}
+            {g349.rectifications.length > 0 && <p className="ayuda">{t('tf.rectifiedHelp')}</p>}
             <p className="ayuda">{t('tf.keys349')}</p>
           </>
         )}

@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.invoice_entry_lines · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0011_invoices 0018_withholding_exempt 0019_reverse_charge_surcharge 0020_pro_rata 0041_fixed_assets 0061_equity_integration 0063_financing_integration 0103_treasury_accounts_transfers_advances 0105_bank_reconciliation 0133_online_store_case 0134_construction_case 0135_advisory_case 0137_errors_estimates_related 0159_advances_numbering 0160_refunds_and_locks 0162_pro_rata_cost   →   la vigente es la de 0162_pro_rata_cost
+-- Definida en: 0011_invoices 0018_withholding_exempt 0019_reverse_charge_surcharge 0020_pro_rata 0041_fixed_assets 0061_equity_integration 0063_financing_integration 0103_treasury_accounts_transfers_advances 0105_bank_reconciliation 0133_online_store_case 0134_construction_case 0135_advisory_case 0137_errors_estimates_related 0159_advances_numbering 0160_refunds_and_locks 0162_pro_rata_cost 0163_intra_eu_periods   →   la vigente es la de 0163_intra_eu_periods
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.invoice_entry_lines(p jsonb)
@@ -40,6 +40,7 @@ declare
   v_adv_nd    numeric;              -- 0162: impuesto no deducible que sale de la cuenta del anticipo
   v_whole     boolean := coalesce(current_setting('erp.loan_engine', true), '') = 'on';   -- 0162: la cuota de un leasing, como antes
   u           record;
+  v_adv_for   text := erp.invoice_advance_for(p);   -- 0163: el anticipo intracomunitario, de bienes o de servicios
   v_con_acc   uuid;                 -- 0134: la 4309 del contrato que se certifica
   v_ret_amt   numeric := 0;         -- 0134: retención de garantía
   v_outlay    numeric := 0;         -- 0135: suplidos
@@ -207,6 +208,11 @@ begin
     if tc.rate_category in ('reverse_charge', 'intra_eu_acquisition') and v_type <> 'purchase' then
       raise exception 'Line %: % (reverse charge) is only for received invoices', r.n, r.code;
     end if;
+    -- 0163: la entrega de bienes solo está exenta si el cliente ha dado su NIF-IVA de otro Estado (Ley 37/1992, art. 25.Uno)
+    if tc.rate_category = 'intra_eu' and v_kind = 'invoice' and not erp.valid_eu_vat(v_partner.vat_registration_no)
+       and erp.eu_nature(v_type, a.account_no, coalesce(v_adv_for, (select i.advance_for from erp.invoices i where i.id = r.adv))) = 'goods' then
+      raise exception 'Line %: an exempt intra-EU supply of goods needs the EU VAT number of the customer, with its country prefix (now: %)', r.n, coalesce(v_partner.vat_registration_no, '—');
+    end if;
     -- 0134: la venta con inversión del sujeto pasivo, solo en facturas emitidas y a un empresario (con su NIF)
     if tc.rate_category = 'reverse_charge_sale' and v_type <> 'sale' then
       raise exception 'Line %: % (sale under the reverse charge) is only for issued invoices', r.n, r.code;
@@ -247,6 +253,7 @@ begin
       'description', r.descr,
       'cat', tc.rate_category, 're_pct', tc.equivalence_surcharge_pct, 'ttype', tc.tax_type,
       'adv', v_type = 'purchase' and r.adv is not null, 'adv_id', r.adv,   -- 0162
+      'waits', erp.eu_line_waits(p, tc.rate_category, r.adv),   -- 0163: se declara con la entrega
       'in_acc', s.input_account_id, 'out_acc', s.output_account_id, 're_acc', s.surcharge_account_id);
   end loop;
 
@@ -279,10 +286,10 @@ begin
   -- 2) Cuotas: una por tipo, sobre la base neta de la factura, redondeada a céntimos
   for t in
     select w.tax_code as code, max(w.rate) as rate, max(w.re_pct) as re_pct, max(w.cat) as cat, max(w.ttype) as ttype,
-           sum(w.sign * w.amount) as base,
+           coalesce(sum(w.sign * w.amount) filter (where not w.waits), 0) as base,   -- 0163
            (array_agg(w.in_acc))[1] as in_acc, (array_agg(w.out_acc))[1] as out_acc, (array_agg(w.re_acc))[1] as re_acc
     from jsonb_to_recordset(v_work) as w(n int, tax_code text, rate numeric, re_pct numeric, cat text, ttype text, sign int,
-                                         amount numeric, in_acc uuid, out_acc uuid, re_acc uuid, gl_account_id uuid)
+                                         amount numeric, in_acc uuid, out_acc uuid, re_acc uuid, gl_account_id uuid, waits boolean)
     group by w.tax_code order by w.tax_code
   loop
     v_signed := round(t.base * t.rate / 100, 2);

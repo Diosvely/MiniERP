@@ -10,8 +10,8 @@ import ErrorBox from './ErrorBox'
 import Loading from './Loading'
 import ReportActions from './ReportActions'
 
-const ICON = { done: '✓', pending: '…', ok: '✓', diff: '✕' }
-const CLASS = { done: 'ok', pending: 'warning', ok: 'ok', diff: 'error' }
+const ICON = { done: '✓', pending: '…', ok: '✓', diff: '✕', missing: '✕' }
+const CLASS = { done: 'ok', pending: 'warning', ok: 'ok', diff: 'error', missing: 'error' }
 const SHOW_CODE = ['pyg', 'balance', 'cf_indirect', 'cf_direct']   // el código de la partida, como en su informe
 
 // CASO COMPLETO (v0.46.0): la empresa del caso, operación a operación, y sus cuentas anuales comparadas al céntimo con
@@ -93,7 +93,7 @@ export default function CaseStudy({ company }) {
           <span className="insignia">{t(`cs.mode.${company.case_mode ?? 'full'}`)}</span>
           <span className={`insignia-estado ${pr.done === pr.total ? 'ok' : 'warning'}`}>
             {t('cs.progress').replace('{d}', pr.done).replace('{n}', pr.total)}</span>
-          {['ok', 'pending', 'diff'].filter((st) => all[st]).map((st) => (
+          {['ok', 'pending', 'diff', 'missing'].filter((st) => all[st]).map((st) => (
             <span key={st} className={`insignia-estado ${CLASS[st] ?? 'warning'}`}>{ICON[st]} {t(`cs.count.${st}`).replace('{n}', all[st])}</span>))}
         </p>
         {company.case_mode === 'until_closing' && pr.done < pr.total && (
@@ -118,6 +118,7 @@ export default function CaseStudy({ company }) {
         </div>
         <p className="ayuda">{t('cs.compareHelp')}</p>
         <ReportActions onExcel={exportExcel} info={`${company.name ?? ''} · ${t('year')} ${year}`} />
+        {rows.length === 0 && <p className="aviso" role="status">{t('cs.noExpected')}</p>}
         {groups.map((g) => {
           const st = overall(g)
           return (
@@ -138,8 +139,8 @@ export default function CaseStudy({ company }) {
                     <tr key={r.code}>
                       <td>{SHOW_CODE.includes(r.kind) && <span className="codigo">{r.code}</span>}{rowLabel(r, t, language, year)}</td>
                       <td className="num">{m(r.expected)}</td>
-                      <td className="num">{m(r.actual)}</td>
-                      <td className="num">{Number(r.difference) === 0 ? '—' : m(r.difference)}</td>
+                      <td className="num">{r.actual == null ? '—' : m(r.actual)}</td>
+                      <td className="num">{!Number(r.difference) ? '—' : m(r.difference)}</td>
                       <td><span className={`insignia-estado ${CLASS[r.status] ?? 'warning'}`}>{ICON[r.status]} {t(`cs.status.${r.status}`)}</span></td>
                     </tr>))}</tbody>
                 </table>

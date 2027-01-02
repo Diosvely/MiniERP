@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../supabase'
 import { useI18n } from '../i18n'
 import { money } from '../format'
+import { validEuVat } from '../euTrade'
 import ErrorBox from './ErrorBox'
 import { allowedWithholdings, canWithhold, legalFormFromTaxId } from '../partnerTax'
 
@@ -96,6 +97,15 @@ export default function Partners({ company, readOnly }) {
     if (error) return setError(error.message)
     load()
   }
+  // v1.21.8 · el NIF-IVA de quien está en otro país de la UE se puede completar en su ficha: sin él no hay entrega exenta (ADR 0139)
+  async function changeVat(p, value) {
+    const vat = value.trim()
+    if (vat === (p.vat_registration_no ?? '')) return
+    setError('')
+    const { error } = await supabase.from('business_partners').update({ vat_registration_no: vat || null }).eq('id', p.id)
+    if (error) return setError(error.message)
+    load()
+  }
   const whLabel = (c) => `${c.code} · ${language === 'en' ? c.description_en : c.description}`
   // Forma jurídica del formulario: la elegida o la que dice el NIF
   const formLegal = form.legalForm || legalFormFromTaxId(form.vat)
@@ -130,6 +140,7 @@ export default function Partners({ company, readOnly }) {
               {TERRITORIES.map((tt) => <option key={tt} value={tt}>{t(`territory.${tt}`)}</option>)}
             </select>
           </div>
+          {form.territory === 'eu' && !validEuVat(form.vat) && <p className="ayuda" role="status">{t('eu.partner')}</p>}
           <input type="email" placeholder={t('emailOptional')} value={form.email} onChange={change('email')} />
           <label className="dias-pago">{t('paymentDays')}
             <input type="number" min="0" max="365" inputMode="numeric" value={form.paymentDays} onChange={change('paymentDays')} />
@@ -206,6 +217,12 @@ export default function Partners({ company, readOnly }) {
                 {' · '}{t('balance')}: {balanceText(p.balance)}
                 {readOnly && Number(p.payment_days) > 0 && <>{' · '}{t('paymentDaysShort').replace('{n}', p.payment_days)}</>}
               </span>
+              {!readOnly && p.tax_territory === 'eu' && (
+                <label className="retencion-tercero">{t('eu.vatLabel')}
+                  <input key={`${p.id}-${p.vat_registration_no}`} defaultValue={p.vat_registration_no ?? ''} placeholder="DE123456789" onBlur={(e) => changeVat(p, e.target.value)} />
+                  {!validEuVat(p.vat_registration_no) && <span className="ayuda"> ⚠ {t('eu.shape')}</span>}
+                </label>
+              )}
               {!readOnly && (
                 <label className="retencion-tercero">{t('paymentDays')}
                   <input key={`${p.id}-${p.payment_days}`} type="number" min="0" max="365" inputMode="numeric" className="dias"

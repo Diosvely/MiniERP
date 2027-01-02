@@ -14,6 +14,7 @@ import CreditMemoPeriod from './CreditMemoPeriod'
 import { byReception } from '../creditMemo'
 import { CURRENCIES, fcText, parseRate, rateText } from '../fx'
 import { RELATIONS, amountOf, relatedSplit } from '../restatements'
+import { euNature, euNotices, euSupplyDate, isEu, proposedFor } from '../euTrade'
 
 const emptyLine = () => ({ account_no: '', amount: '', tax_code: '', description: '' })
 // Cuentas que REDUCEN la factura (regla del lado): devoluciones, rappels y pronto pago
@@ -31,6 +32,7 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
     retention_pct: '', retention_due_date: '', contract_id: '',   // v0.95.0 · retención de garantía (ADR 0106)
     related_party: false, relation: 'shareholder_company', fair_value: '',   // v0.98.0 · parte vinculada (ADR 0109)
     correction_cause: '', received_on: '',   // v1.21.6 · rectificativa recibida (ADR 0137)
+    advance_for: '',   // v1.21.8 · anticipo a otro país de la UE: de bienes o de servicios (ADR 0139)
     operation_date: '',   // v1.21.3 · cuándo se entregó o se cobró el anticipo (ADR 0134); vacía = la de la factura
   })
   const [header, setHeader] = useState(emptyHeader())
@@ -65,7 +67,7 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
     // Compras: cuentas de gastos (6) e inmovilizado (2) · Ventas: ingresos (7)
     const groups = purchase ? ['6', '2'] : ['7']
     Promise.all([
-      supabase.from('v_partners').select('id, name, partner_type, account_no, blocked, tax_territory, equivalence_surcharge, withholding_code')
+      supabase.from('v_partners').select('id, name, partner_type, account_no, blocked, tax_territory, equivalence_surcharge, withholding_code, vat_registration_no')
         .eq('company_id', company.id).in('partner_type', types).order('name'),
       fetchAll(() => supabase.from('gl_accounts').select('id, account_no, name, name_en, template_account')
         .eq('company_id', company.id).eq('account_type', 'posting').order('account_no')),
@@ -99,6 +101,15 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
     supabase.rpc('pending_advances', { p_company: company.id, p_partner: header.partner_id, p_type: invoiceType })
       .then(({ data }) => setAdvances(data ?? []))
   }, [header.partner_id, company.id, invoiceType])
+  // v1.21.8 · los anticipos de bienes a otro país de la UE, que se declaran con la entrega (sin la 0163 en Supabase, ninguno)
+  const [waiting, setWaiting] = useState([])
+  useEffect(() => {
+    if (!header.partner_id) return undefined
+    let alive = true
+    supabase.from('invoices').select('id').eq('company_id', company.id).eq('partner_id', header.partner_id).eq('advance_for', 'goods')
+      .then(({ data }) => { if (alive) setWaiting((data ?? []).map((x) => x.id)) })
+    return () => { alive = false }
+  }, [header.partner_id, company.id, message])
   // v1.8.0 · el impuesto que se propone al comprar a alguien de fuera de Canarias (ADR 0119). Solo rellena las líneas sin tipo: se puede cambiar
   useEffect(() => {
     if (!purchase || !header.partner_id) return undefined
@@ -106,7 +117,7 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
     supabase.rpc('proposed_tax_code', { p_company: company.id, p_partner: header.partner_id, p_type: 'purchase' }).then(({ data }) => {
       if (!alive || !data) return
       setProposal(data)
-      setLines((prev) => prev.map((l) => (l.tax_code || l.advance_invoice_id ? l : { ...l, tax_code: data })))
+      setLines((prev) => prev.map((l) => ({ ...l, tax_code: proposedFor(l, data) })))   // v1.21.8: no para mercancía
     })
     return () => { alive = false }
   }, [header.partner_id, company.id, purchase])
@@ -144,7 +155,11 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
     setPreview(null)
   }
   const setLine = (i, field, value) => {
-    setLines((prev) => prev.map((l, j) => (j === i ? { ...l, [field]: value } : l)))
+    setLines((prev) => prev.map((l, j) => {
+      if (j !== i) return l
+      const next = { ...l, [field]: value }
+      return field === 'account_no' ? { ...next, tax_code: proposedFor(next, proposal) } : next
+    }))
     setPreview(null)
   }
   // v0.62.0 (ADR 0069): una factura de anticipo va a la 438 (de clientes) o la 407 (a proveedores), no a ventas o compras
@@ -211,15 +226,24 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
   // Totales orientativos en pantalla (el cálculo oficial lo hace la base de datos). En divisa, en euros: el impuesto va
   // sobre la base en euros
   const usedLines = lines.filter((l) => l.account_no.trim() && cents(l.amount) > 0)
-  const byTax = {}
-  for (const l of usedLines) byTax[l.tax_code] = (byTax[l.tax_code] ?? 0) + (reduces(l) ? -1 : 1) * (foreign ? eurOf(cents(l.amount)) : cents(l.amount))
+  const byTax = {}, selfBase = {}
+  // v1.21.8 · qué es el anticipo (bienes o servicios) y qué líneas se declaran con la entrega
+  const categoryOf = (code) => taxes.find((x) => x.tax_code === code)?.rate_category
+  const euAdvance = header.is_advance && !credit && usedLines.some((l) => isEu(categoryOf(l.tax_code)))
+  const advanceFor = header.advance_for || (usedLines.some((l) => l.account_no.startsWith('209')) ? 'services' : 'goods')
+  const waits = (l) => isEu(categoryOf(l.tax_code)) && (l.advance_invoice_id ? waiting.includes(l.advance_invoice_id) : correctsAdvance ? waiting.includes(header.corrected_invoice_id) : euAdvance && advanceFor === 'goods')
+  for (const l of usedLines) {
+    const c = (reduces(l) ? -1 : 1) * (foreign ? eurOf(cents(l.amount)) : cents(l.amount))
+    byTax[l.tax_code] = (byTax[l.tax_code] ?? 0) + c
+    if (!waits(l)) selfBase[l.tax_code] = (selfBase[l.tax_code] ?? 0) + c
+  }
   const baseFc = usedLines.reduce((s, l) => s + (reduces(l) ? -1 : 1) * cents(l.amount), 0)
   const base = Object.values(byTax).reduce((s, v) => s + v, 0)
   // En ISP / adquisición intracomunitaria la cuota la declara la empresa (no la cobra el proveedor): no suma al total
   const selfAssessedCode = (code) => ['reverse_charge', 'intra_eu_acquisition'].includes(taxes.find((x) => x.tax_code === code)?.rate_category)
   const tax = Object.entries(byTax).filter(([code]) => !selfAssessedCode(code))
     .reduce((s, [code, b]) => s + Math.round((b * rate(code)) / 100), 0)
-  const selfAssessed = Object.entries(byTax).filter(([code]) => selfAssessedCode(code))
+  const selfAssessed = Object.entries(selfBase).filter(([code]) => selfAssessedCode(code))
     .reduce((s, [code, b]) => s + Math.round((b * rate(code)) / 100), 0)
   // Retención IRPF sobre la base (sin el impuesto): se resta de lo que se paga o se cobra
   const whRate = Number(withholdings.find((w) => w.withholding_code === header.withholding_code)?.rate_pct ?? 0)
@@ -243,6 +267,10 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
   const split = related && amountOf(header.fair_value) > 0 && base !== 0 ? relatedSplit(invoiceType, Math.abs(base) / 100, amountOf(header.fair_value)) : null
   const foreignPartner = partner && partner.tax_territory !== company.tax_territory
   const taxOf = (code) => taxes.find((x) => x.tax_code === code)
+  // v1.21.8 · operaciones con otro país de la UE: NIF-IVA, prueba del transporte, anticipo y fecha en que se declara (ADR 0139)
+  const euLines = usedLines.map((l) => ({ account: l.account_no, category: categoryOf(l.tax_code), advanceFor: l.advance_invoice_id ? (waiting.includes(l.advance_invoice_id) ? 'goods' : 'services') : advanceFor }))
+  const euAlerts = partner ? euNotices({ type: invoiceType, credit, advance: header.is_advance, vat: partner.vat_registration_no, lines: euLines }) : []
+  const euGoods = !purchase && !header.is_advance && euLines.length > 0 && euLines.every((l) => l.category === 'intra_eu' && euNature('sale', l.account, l.advanceFor) !== 'services')
   const descr = (x) => (language === 'en' ? x.description_en || x.description : x.description)
 
   function payload() {
@@ -251,6 +279,7 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
       invoice_type: invoiceType,
       ...header,
       is_advance: header.document_kind === 'invoice' && header.is_advance,
+      advance_for: euAdvance ? advanceFor : null,
       withholding_code: header.withholding_code || null,
       retention_pct: retentionPct || null,
       retention_due_date: retentionPct ? header.retention_due_date || null : null,
@@ -315,7 +344,7 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
       {header.document_kind === 'invoice' && (
         <label className="casilla">
           <input type="checkbox" checked={header.is_advance}
-                 onChange={(e) => { setHeader({ ...header, is_advance: e.target.checked }); setLines([{ ...emptyLine(), tax_code: proposal }]); setPreview(null) }} />
+                 onChange={(e) => { setHeader({ ...header, is_advance: e.target.checked }); setLines([emptyLine()]); setPreview(null) }} />
           {' '}{t('adv.isAdvance')}
         </label>
       )}
@@ -396,8 +425,8 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
                           onCause={(c) => { setHeader((h) => ({ ...h, correction_cause: c })); setPreview(null) }}
                           onReceived={(d) => { setHeader((h) => ({ ...h, received_on: d })); setPreview(null) }} />
       )}
-      {withOperation && <p className="ayuda">{t(header.is_advance ? 'opd.helpAdvance' : 'opd.help')}</p>}
-      {beforeInvoice && <OperationNotices date={operationDate} advance={header.is_advance} notices={dateNotices} tax={company.tax_territory === 'canary_islands' ? 'IGIC' : 'IVA'} t={t} />}
+      {withOperation && <p className="ayuda">{t(euAdvance && advanceFor === 'goods' ? 'eu.advanceDate' : header.is_advance ? 'opd.helpAdvance' : 'opd.help')}</p>}
+      {beforeInvoice && <OperationNotices waits={euAdvance && advanceFor === 'goods'} euDate={euGoods ? euSupplyDate(operationDate, header.invoice_date) : null} date={operationDate} advance={header.is_advance} notices={dateNotices} tax={company.tax_territory === 'canary_islands' ? 'IGIC' : 'IVA'} t={t} />}
       {receivedOn && unreceived && (
         <div className="avisos-operacion" role="note"><p>⚠ {t('rfd.unreceived')}</p><UnbilledSales items={unreceived} steps purchase /></div>
       )}
@@ -493,9 +522,22 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
           </div>
         )
       })}
-      <button type="button" className="secundario" onClick={() => setLines([...lines, { ...emptyLine(), tax_code: proposal }])}>
+      <button type="button" className="secundario" onClick={() => setLines([...lines, emptyLine()])}>
         + {t('addLine')}
       </button>
+      {euAdvance && (
+        <label>{t('eu.advanceFor')}
+          <select value={advanceFor} onChange={set('advance_for')}>
+            <option value="goods">{t('eu.for.goods')}</option>
+            <option value="services">{t('eu.for.services')}</option>
+          </select>
+        </label>
+      )}
+      {euAlerts.length > 0 && (
+        <ul className="avisos-operacion" role="status">
+          {euAlerts.map((k) => <li key={k} className={k === 'block' || k === 'vat' ? 'alerta' : ''}>{t(`eu.${k}`).replace('{n}', partner.vat_registration_no || '—')}</li>)}
+        </ul>
+      )}
       {!credit && uncollected.filter((a) => deducted.includes(a.invoice_id)).map((a) => (
         <p key={a.invoice_id} className="aviso" role="status">⚠ {t(purchase ? 'adv.unpaid' : 'adv.uncollected').replace('{n}', a.invoice_no).replace('{x}', money(a.pending, language))}</p>
       ))}
@@ -586,11 +628,11 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
 }
 
 // v1.21.3 · qué pasa cuando la operación es anterior a la factura: el trimestre, el plazo, la liquidación y lo que ya está en la 4309
-function OperationNotices({ date, advance, notices, tax, t }) {
+function OperationNotices({ waits, euDate, date, advance, notices, tax, t }) {
   const { late, settled, unbilled } = notices ?? {}
   return (
     <ul className="avisos-operacion" role="status">
-      <li>{t('opd.posted').replace('{d}', shortDate(date)).replace('{t}', tax).replace('{q}', Math.ceil(Number(date.slice(5, 7)) / 3)).replace('{y}', date.slice(0, 4))}</li>
+      {euDate ? <li>{t('eu.date').replace('{d}', shortDate(date)).replace('{e}', shortDate(euDate))}</li> : waits ? <li>{t('eu.advancePosted').replace('{d}', shortDate(date))}</li> : <li>{t('opd.posted').replace('{d}', shortDate(date)).replace('{t}', tax).replace('{q}', Math.ceil(Number(date.slice(5, 7)) / 3)).replace('{y}', date.slice(0, 4))}</li>}
       {late && <li className="alerta">{t('opd.late').replace('{d}', shortDate(late.deadline))}</li>}
       {settled && <li className="alerta">{t('opd.settled').replace('{q}', settled.quarter).replace('{y}', settled.year).replace('{t}', settled.tax_type)}</li>}
       {!advance && unbilled && <li className="alerta">{t('opd.unbilled')}<UnbilledSales items={unbilled} steps /></li>}

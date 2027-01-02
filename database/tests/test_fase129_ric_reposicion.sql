@@ -250,7 +250,8 @@ do $$ declare h uuid := public.e('H'); s jsonb; begin
   s := public.ric(h, '2029-12-31', true, array(select i.id from erp.ric_investments i where i.company_id = h and i.kind = 'C'));
   assert (s#>>'{regularize,amount}')::numeric = 60984.73 and (s#>>'{regularize,quota}')::numeric = 12196.95, 'sin las placas, al tipo de 2029, el año en que se incumple (AF-151): 60.984,73 × 20 %, y no el 23 % de 2026: ' || (s->'regularize')::text;
   assert erp.hotel_kpis(h, 2026, 12) = (select k from kpi_antes), 'la ficha de diciembre no cambia con el cierre';
-  -- «invoice_partner» ya saltaba antes de la RIC: los 365 tiques diarios del bar van en el asiento de la caja, sin línea de cliente
+  -- hasta la 0163, «invoice_partner» saltaba en falso con los 365 tiques diarios del bar, que se cobran en el acto
+  assert (select c.status from erp.integrity_checks(h, 2026) c where c.code = 'invoice_partner') = 'ok', 'los tiques del bar cuadran';
   assert not exists (select 1 from erp.integrity_checks(h, 2026) c where c.status not in ('ok', 'n/a') and not exists (select 1 from checks_antes a where a.code = c.code and a.actual = c.actual)), 'el cierre no rompe ningún invariante';
   assert public.falla(format('select erp.hotel_front_case(%L)', h), 'is closed') and public.falla(format('select erp.hotel_prepaid_case(%L)', h), 'is closed') and erp.hotel_prepaid_state(h) = 'closed' and erp.booking_screen(h)->>'case' = 'closed', 'con 2026 cerrado, los otros pasos ya no se ofrecen';
   assert (erp.ffe_reserve(h, '2026-12-01')->>'reserve')::numeric = 194383.40, 'el cierre no toca la reserva de reposición';

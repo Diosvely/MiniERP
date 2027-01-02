@@ -28,12 +28,13 @@ export default function Assets({ company, readOnly }) {
   const [accounts, setAccounts] = useState([])
   const [lines, setLines] = useState([])
   const [invoices, setInvoices] = useState([])
+  const [credits, setCredits] = useState(new Map())            // v1.21.10 · rectificativa → factura que corrige
   const [last, setLast] = useState(null)                       // última amortización { entry_id, period_end }
   const [selectedId, setSelectedId] = useState('')
   const [schedule, setSchedule] = useState([])
   const [form, setForm] = useState(() => emptyForm(workDate(company)))
   const [deprDate, setDeprDate] = useState(() => endOfMonth(workDate(company)))
-  const [disposal, setDisposal] = useState(null)               // { mode: sale | retire, date, invoice_id }
+  const [disposal, setDisposal] = useState(null)               // { mode: sale | retire, date, lineKey }
   const [impair, setImpair] = useState(null)                   // v0.37.0 · { mode: impair | reverse, date, value }
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
@@ -49,19 +50,21 @@ export default function Assets({ company, readOnly }) {
     supabase.from('depreciation_classes').select('*').order('sort'),
     fetchAll(() => supabase.from('gl_accounts').select('id, account_no, name, name_en').eq('company_id', company.id)
       .eq('account_type', 'posting').like('account_no', '2%').order('account_no')),
-    fetchAll(() => supabase.from('invoice_lines').select('invoice_id, line_no, amount, sign, gl_account_id, description')
-      .eq('company_id', company.id)),
+    fetchAll(() => supabase.from('invoice_lines').select('invoice_id, line_no, amount, sign, gl_account_id, description, advance_invoice_id, corrected_line_no')
+      .eq('company_id', company.id).order('invoice_id').order('line_no')),
     fetchAll(() => supabase.from('v_invoice_line_costs').select('invoice_id, line_no, nondeductible').eq('company_id', company.id)
       .order('invoice_id').order('line_no')),
     supabase.from('v_invoices').select('id, invoice_type, document_kind, invoice_no, external_document_no, partner_name, invoice_date, description, entry_no, fiscal_year')
       .eq('company_id', company.id),
     supabase.from('asset_depreciations').select('entry_id, period_end').eq('company_id', company.id)
       .order('period_end', { ascending: false }).limit(1),
+    fetchAll(() => supabase.from('invoices').select('id, corrected_invoice_id').eq('company_id', company.id).eq('document_kind', 'credit_memo').order('id')),
   ])
-  function show([a, c, g, l, k, i, d]) {
-    const failed = a.error || c.error || g.error || l.error || k.error || i.error || d.error
+  function show([a, c, g, l, k, i, d, r]) {
+    const failed = a.error || c.error || g.error || l.error || k.error || i.error || d.error || r.error
     if (failed) return setError(failed.code === 'PGRST205' || failed.code === '42P01' ? t('fa.dbMissing') : failed.message)
     setAssets(a.data ?? []); setClasses(c.data ?? []); setAccounts(g.data ?? []); setLines(withCosts(l.data ?? [], k.data ?? []))
+    setCredits(new Map((r.data ?? []).map((x) => [x.id, x.corrected_invoice_id])))
     setInvoices(i.data ?? []); setLast(d.data?.[0] ?? null)
   }
   const load = () => read().then(show)
@@ -78,8 +81,8 @@ export default function Assets({ company, readOnly }) {
   }, [selectedId, assets])
 
   const tot = assetTotals(assets)
-  const usedPurchase = new Set(assets.map((a) => a.invoice_id).filter(Boolean))
-  const candidates = invoiceAssetLines(lines, accounts, invoices, 'purchase', usedPurchase)
+  const candidates = invoiceAssetLines(lines, accounts, invoices, 'purchase',
+    assets.filter((a) => a.invoice_id).map((a) => ({ invoice_id: a.invoice_id, line_no: a.invoice_line_no, cost: a.cost })), null, credits)
   const chosen = candidates.find((c) => c.key === form.lineKey)
   const assetAccounts = accounts.filter((a) => isAssetAccount(a.account_no))
   const life = (Number(form.years) || 0) * 12 + (Number(form.months) || 0)
@@ -115,7 +118,7 @@ export default function Assets({ company, readOnly }) {
       company_id: company.id, name: form.name, asset_account_no: form.account_no, class_code: form.class_code || null,
       cost: form.cost.replace(',', '.'), residual_value: (form.residual || '0').replace(',', '.'),
       acquisition_date: form.acquisition_date, start_date: form.start_date, useful_life_months: life,
-      invoice_id: line?.invoice_id ?? null } }), (d) => {
+      invoice_id: line?.invoice_id ?? null, invoice_line_no: line?.line_no ?? null } }), (d) => {
       const row = Array.isArray(d) ? d[0] : d
       setWarnings(row?.warnings ?? []); setForm(emptyForm(workDate(company))); setSelectedId(row?.asset_id ?? '')
       return t('fa.created').replace('{c}', row?.code ?? '')
@@ -126,8 +129,12 @@ export default function Assets({ company, readOnly }) {
     return t('fa.depreciated').replace('{n}', row?.entry_no).replace('{a}', row?.assets).replace('{m}', m(row?.amount))
   })
   const undoDepreciation = () => run(() => supabase.rpc('cancel_depreciation', { p_entry: last.entry_id }), (n) => t('fa.undone').replace('{n}', n))
+  // v1.21.10 · cada bien se vende con su línea: una factura puede vender varios
+  const saleLines = selected ? invoiceAssetLines(lines, accounts, invoices, 'sale',
+    assets.filter((a) => a.disposal_invoice_id).map((a) => ({ invoice_id: a.disposal_invoice_id, line_no: a.disposal_line_no })), selected.asset_account_no, credits) : []
+  const saleLine = saleLines.find((l) => l.key === disposal?.lineKey)
   const dispose = () => run(() => supabase.rpc('dispose_asset', { p: { asset_id: selected.id, disposal_date: disposal.date,
-    invoice_id: disposal.mode === 'sale' ? disposal.invoice_id || null : null } }), (d) => {
+    invoice_id: disposal.mode === 'sale' ? saleLine?.invoice_id ?? null : null, invoice_line_no: disposal.mode === 'sale' ? saleLine?.line_no ?? null : null } }), (d) => {
     const row = Array.isArray(d) ? d[0] : d
     setDisposal(null)
     return t(Number(row?.result) < 0 ? 'fa.disposedLoss' : 'fa.disposedGain').replace('{n}', row?.entry_no)
@@ -145,7 +152,6 @@ export default function Assets({ company, readOnly }) {
   const undoImpairment = () => run(() => supabase.rpc('cancel_asset_impairment', { p_asset: selected.id }), (n) => t('fa.impairmentUndone').replace('{n}', n))
   const undoDisposal = () => run(() => supabase.rpc('cancel_disposal', { p_asset: selected.id }), (n) => t('fa.disposalUndone').replace('{n}', n))
 
-  const saleLines = selected ? invoiceAssetLines(lines, accounts, invoices, 'sale', new Set(), selected.asset_account_no) : []
   const entryLink = (year, no) => (no ? <Link to={companyPath(company.id, `asiento/${year}/${no}`)} className="num-asiento">{no}</Link> : null)
 
   return (
@@ -280,21 +286,21 @@ export default function Assets({ company, readOnly }) {
                     <Link to={companyPath(company.id, 'invoices')} className="enlace">{t('pay.goInvoices')} →</Link></p>
                 : (
                   <label>{t('fa.saleInvoice')}
-                    <select value={disposal.invoice_id} onChange={(e) => setDisposal({ ...disposal, invoice_id: e.target.value })}>
+                    <select value={disposal.lineKey} onChange={(e) => setDisposal({ ...disposal, lineKey: e.target.value })}>
                       <option value="">—</option>
-                      {saleLines.map((l) => <option key={l.key} value={l.invoice_id}>{l.invoice_no} · {l.partner_name} · {shortDate(l.date)} · {m(l.amount)}</option>)}
+                      {saleLines.map((l) => <option key={l.key} value={l.key}>{l.invoice_no} · {l.partner_name} · {shortDate(l.date)} · {l.description ? `${l.description} · ` : ''}{m(l.amount)}</option>)}
                     </select>
                   </label>
                 ))}
               <p className="ayuda">{t('fa.disposeHelp')}</p>
               <div className="fila">
                 <button type="button" className="secundario" onClick={() => setDisposal(null)}>{t('cancel')}</button>
-                <button type="button" disabled={busy || !disposal.date || (disposal.mode === 'sale' && !disposal.invoice_id)} onClick={dispose}>
+                <button type="button" disabled={busy || !disposal.date || (disposal.mode === 'sale' && !saleLine)} onClick={dispose}>
                   {t(`fa.mode.${disposal.mode}`)}</button>
               </div>
             </div>
           ) : (
-            <button type="button" className="secundario" onClick={() => setDisposal({ mode: 'sale', date: workDate(company), invoice_id: '' })}>
+            <button type="button" className="secundario" onClick={() => setDisposal({ mode: 'sale', date: workDate(company), lineKey: '' })}>
               {t('fa.disposeButton')}</button>
           ))}
         </section>
@@ -308,7 +314,7 @@ export default function Assets({ company, readOnly }) {
             <label>{t('fa.fromInvoice')}
               <select value={form.lineKey} onChange={(e) => chooseLine(e.target.value)}>
                 <option value="">{t('fa.manualOption')}</option>
-                {candidates.map((c) => <option key={c.key} value={c.key}>{c.invoice_no} · {c.partner_name} · {shortDate(c.date)} · {c.account_no} · {m(c.amount)}</option>)}
+                {candidates.map((c) => <option key={c.key} value={c.key}>{c.invoice_no} · {c.partner_name} · {shortDate(c.date)} · {c.account_no} · {c.description ? `${c.description} · ` : ''}{m(c.cost)}</option>)}
               </select>
             </label>
           )}

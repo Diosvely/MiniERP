@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.run_audit_checks · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0037_audit_checks 0039_review_fixes 0042_assets_integration 0044_adjustments_integration 0046_asset_impairment 0048_closing_integration 0050_payroll_integration 0053_forms_integration 0061_equity_integration 0063_financing_integration 0065_grants_integration 0077_large_companies 0078_company_isolation 0079_checks_relevant_lines 0095_equity_and_company_rules 0103_treasury_accounts_transfers_advances 0105_bank_reconciliation 0107_bills_discount_factoring 0132_hotel_case 0133_online_store_case 0134_construction_case 0135_advisory_case 0137_errors_estimates_related 0143_hotel_bookings_daily_close 0156_solid_base   →   la vigente es la de 0156_solid_base
+-- Definida en: 0037_audit_checks 0039_review_fixes 0042_assets_integration 0044_adjustments_integration 0046_asset_impairment 0048_closing_integration 0050_payroll_integration 0053_forms_integration 0061_equity_integration 0063_financing_integration 0065_grants_integration 0077_large_companies 0078_company_isolation 0079_checks_relevant_lines 0095_equity_and_company_rules 0103_treasury_accounts_transfers_advances 0105_bank_reconciliation 0107_bills_discount_factoring 0132_hotel_case 0133_online_store_case 0134_construction_case 0135_advisory_case 0137_errors_estimates_related 0143_hotel_bookings_daily_close 0156_solid_base 0165_assets_by_invoice_line   →   la vigente es la de 0165_assets_by_invoice_line
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.run_audit_checks(p_company uuid, p_year integer, p_to_date date DEFAULT NULL::date)
@@ -399,6 +399,9 @@ begin
       --   que han contabilizado sus módulos: la diferencia es un asiento manual o un saldo importado sin su ficha
       with lm as (
         select g.id as acc, sum(jl.debit - jl.credit) as amount,
+               -- 0165: en una cuota, la deuda que devuelve es la del cuadro, diga lo que diga el asiento
+               case when r.code = 'financing_ledger' then (select sum(case when g.id = lo.short_account_id then lv.short_part else 0 end + case when g.id = lo.long_account_id then lv.long_part else 0 end)
+                 from erp.loan_events lv join erp.loans lo on lo.id = lv.loan_id where lv.entry_id = e.id and lv.status = 'posted' and lv.kind = 'payment' and g.id in (lo.short_account_id, lo.long_account_id)) end as plan,
                bool_or(exists (select 1 from erp.provision_movements pm where pm.entry_id = e.id)
                        or exists (select 1 from erp.inventory_counts ic where ic.entry_id = e.id and ic.status = 'posted')
                        -- v0.38.0: la nómina y sus pagos
@@ -439,7 +442,7 @@ begin
           and not (e.reversal_of is not null or e.reversed_by is not null)
         group by g.id, e.id
       ), x as (
-        select acc, coalesce(sum(amount) filter (where module), 0) as book, sum(amount) as ledger from lm group by acc
+        select acc, coalesce(sum(coalesce(plan, amount)) filter (where module), 0) as book, sum(amount) as ledger from lm group by acc
       ), n as (
         select g.account_no, g.name, x.book, x.ledger, row_number() over (order by g.account_no) as rn
         from x join erp.gl_accounts g on g.id = x.acc where x.book <> x.ledger

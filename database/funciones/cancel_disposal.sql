@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.cancel_disposal · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0041_fixed_assets 0065_grants_integration 0129_fixed_assets_leasing   →   la vigente es la de 0129_fixed_assets_leasing
+-- Definida en: 0041_fixed_assets 0065_grants_integration 0129_fixed_assets_leasing 0165_assets_by_invoice_line   →   la vigente es la de 0165_assets_by_invoice_line
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.cancel_disposal(p_asset uuid, p_date date DEFAULT NULL::date)
@@ -29,7 +29,7 @@ begin
   perform set_config('erp.asset_engine', 'off', true);
   delete from erp.asset_depreciations where entry_id = a.disposal_entry_id;
   update erp.fixed_assets set status = 'active', disposal_date = null, disposal_price = null,
-                              disposal_invoice_id = null, disposal_entry_id = null
+                              disposal_invoice_id = null, disposal_line_no = null, disposal_entry_id = null
   where id = a.id;
   return v_no;
 end $function$

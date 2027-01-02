@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.dispose_asset · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0041_fixed_assets 0046_asset_impairment 0065_grants_integration   →   la vigente es la de 0065_grants_integration
+-- Definida en: 0041_fixed_assets 0046_asset_impairment 0065_grants_integration 0165_assets_by_invoice_line   →   la vigente es la de 0165_assets_by_invoice_line
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.dispose_asset(p jsonb)
@@ -25,6 +25,8 @@ declare
   v_no     int;
   v_line   int := 0;
   v_imp    numeric;
+  v_sline  int := nullif(p->>'invoice_line_no', '')::int;   -- 0165
+  v_slines int;
 begin
   select * into a from erp.fixed_assets where id = (p->>'asset_id')::uuid;
   if not found then raise exception 'Asset not found'; end if;
@@ -45,11 +47,22 @@ begin
   if p->>'invoice_id' is not null then
     select * into v_inv from erp.invoices i where i.id = (p->>'invoice_id')::uuid and i.company_id = a.company_id;
     if not found or v_inv.invoice_type <> 'sale' then raise exception 'The sale must be an issued invoice of this company'; end if;
-    select coalesce(sum(l.amount * l.sign), 0) into v_price from erp.invoice_lines l
-    where l.invoice_id = v_inv.id and l.gl_account_id = a.asset_account_id;
-    if v_price <= 0 then raise exception 'Invoice % has no line on the asset account', v_inv.invoice_no; end if;
-    if exists (select 1 from erp.fixed_assets x where x.disposal_invoice_id = v_inv.id) then
+    -- 0165: el precio es el de la línea de este bien, menos lo que se haya abonado
+    select count(*), coalesce(v_sline, min(l.line_no)) into v_slines, v_sline from erp.invoice_lines l
+    where l.invoice_id = v_inv.id and l.gl_account_id = a.asset_account_id and l.advance_invoice_id is null and (v_sline is null or l.line_no = v_sline);
+    if v_slines = 0 then raise exception 'Invoice % has no line on the asset account', v_inv.invoice_no; end if;
+    if v_slines > 1 then raise exception 'Invoice % sells several assets on that account: choose the line of this one', v_inv.invoice_no; end if;
+    if exists (select 1 from erp.fixed_assets x where x.disposal_invoice_id = v_inv.id and coalesce(x.disposal_line_no, v_sline) = v_sline and x.asset_account_id = a.asset_account_id) then
       raise exception 'Invoice % is already used for another disposal', v_inv.invoice_no;
+    end if;
+    if exists (select 1 from erp.invoice_lines k join erp.invoices c on c.id = k.invoice_id where c.corrected_invoice_id = v_inv.id and k.gl_account_id = a.asset_account_id and k.corrected_line_no is null)
+       and (select count(*) from erp.invoice_lines l where l.invoice_id = v_inv.id and l.gl_account_id = a.asset_account_id) > 1 then
+      raise exception 'Invoice % has a credit memo that does not say which asset it corrects', v_inv.invoice_no;
+    end if;
+    v_price := erp.sale_line_left(v_inv.id, v_sline);
+    if v_price <= 0 then raise exception 'The sale of this asset in invoice % is fully credited', v_inv.invoice_no; end if;
+    if v_inv.fiscal_year_id <> v_fy then
+      raise exception 'Invoice % is posted in another fiscal year (%): the sale and the disposal go together', v_inv.invoice_no, to_char(v_inv.posting_date, 'DD/MM/YYYY');
     end if;
   end if;
 
@@ -101,7 +114,7 @@ begin
   perform set_config('erp.asset_engine', 'off', true);
 
   update erp.fixed_assets set status = 'disposed', disposal_date = v_date, disposal_price = v_price,
-                              disposal_invoice_id = v_inv.id, disposal_entry_id = v_entry
+                              disposal_invoice_id = v_inv.id, disposal_line_no = v_sline, disposal_entry_id = v_entry
   where id = a.id;
   entry_no := v_no; net_book_value := v_nbv; result := v_res;
   -- v0.44.0: lo que queda de sus subvenciones de capital, a resultados (NRV 18.ª)

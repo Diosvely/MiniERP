@@ -12,6 +12,7 @@ import ErrorBox from './ErrorBox'
 import UnbilledSales from './UnbilledSales'
 import CreditMemoPeriod from './CreditMemoPeriod'
 import { byReception } from '../creditMemo'
+import { creditChoices, creditTarget } from '../assets'
 import { CURRENCIES, fcText, parseRate, rateText } from '../fx'
 import { RELATIONS, amountOf, relatedSplit } from '../restatements'
 import { euNature, euNotices, euSupplyDate, isEu, proposedFor } from '../euTrade'
@@ -141,7 +142,10 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
   }
   const partnerAdvances = header.partner_id ? advances.filter((a) => !a.partner_id || a.partner_id === header.partner_id) : []
   const advanceOf = (id) => advances.find((a) => a.invoice_id === id) ?? creditState?.advances.find((a) => a.invoice_id === id)
-  const set = (field) => (e) => { setHeader({ ...header, [field]: e.target.value }); setPreview(null) }
+  const set = (field) => (e) => {
+    setHeader({ ...header, [field]: e.target.value }); setPreview(null)
+    if (field === 'corrected_invoice_id' || field === 'document_kind') setLines((prev) => prev.map((l) => ({ ...l, credited: '' })))   // el bien era de la otra factura
+  }
   // Al elegir el tercero de una factura recibida, su retención por defecto (la ficha manda, como en los ERP)
   const choosePartner = (e) => {
     const p = partners.find((x) => x.id === e.target.value)
@@ -157,7 +161,7 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
   const setLine = (i, field, value) => {
     setLines((prev) => prev.map((l, j) => {
       if (j !== i) return l
-      const next = { ...l, [field]: value }
+      const next = { ...l, [field]: value, ...(field === 'account_no' ? { credited: '' } : {}) }
       return field === 'account_no' ? { ...next, tax_code: proposedFor(next, proposal) } : next
     }))
     setPreview(null)
@@ -207,6 +211,15 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
     return () => { alive = false }
   }, [corrected, message])
   const creditNow = corrected && creditState?.id === corrected ? creditState : null
+  // v1.21.10 · los bienes de esa factura: si hay varios en la cuenta, se pregunta cuál corrige la línea (ADR 0141)
+  const [assetOptions, setAssetOptions] = useState({ id: '', rows: [] })
+  useEffect(() => {
+    if (!corrected) return undefined
+    let alive = true
+    supabase.rpc('credit_asset_options', { p_invoice: corrected }).then(({ data }) => { if (alive) setAssetOptions({ id: corrected, rows: data ?? [] }) })
+    return () => { alive = false }
+  }, [corrected, message])
+  const assetChoices = (l) => (corrected && assetOptions.id === corrected ? creditChoices(assetOptions.rows, l.account_no) : [])
   // v1.21.5 · compras apuntadas sin factura (4009) a la fecha de registro: con la factura, el gasto saldría dos veces
   const receivedOn = purchase && !credit && !header.is_advance ? registrationDate : ''
   const [unreceived, setUnreceived] = useState(null)
@@ -288,7 +301,7 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
       correction_cause: (receivedCredit && header.correction_cause) || null,
       received_on: receivedCredit ? creditReceived : null,
       operation_date: withOperation ? operationDate : null,
-      lines: [...usedLines.map((l) => ({ ...l, amount: cents(l.amount) / 100 })), ...(outlayCents > 0 ? [{ outlay: true, amount: outlayCents / 100, description: 'Suplidos' }] : [])],
+      lines: [...usedLines.map(({ credited, ...l }) => ({ ...l, ...creditTarget(assetChoices(l), credited), amount: cents(l.amount) / 100 })), ...(outlayCents > 0 ? [{ outlay: true, amount: outlayCents / 100, description: 'Suplidos' }] : [])],
       currency_code: header.currency_code,
       fx_rate: foreign ? fxRate : 1,
       related_party: related, relation: related ? header.relation : null, fair_value: related ? amountOf(header.fair_value) || null : null,
@@ -518,6 +531,14 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
             </select>
             <button type="button" className="secundario" disabled={lines.length === 1} title={t('removeLine')}
                     onClick={() => { setLines(lines.filter((_, j) => j !== i)); setPreview(null) }}>✕</button>
+            {assetChoices(l).length > 1 && (
+              <label className="bien-linea">{t(purchase ? 'fa.creditWhich' : 'fa.creditWhichSale')}
+                <select value={l.credited ?? ''} onChange={(e) => setLine(i, 'credited', e.target.value)}>
+                  <option value="">—</option>
+                  {assetChoices(l).map((c) => <option key={c.key} value={c.key}>{c.asset_code ? `${c.asset_code} · ${c.asset_name}` : `${t('fa.creditLine').replace('{n}', c.line_no)}${c.description ? ` · ${c.description}` : ''}`} · {money(c.amount, language)}</option>)}
+                </select>
+              </label>
+            )}
             {lineTax?.exemption_key && <span className="causa-exencion">{descr(lineTax)}</span>}
           </div>
         )

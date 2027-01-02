@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.invoice_entry_lines · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0011_invoices 0018_withholding_exempt 0019_reverse_charge_surcharge 0020_pro_rata 0041_fixed_assets 0061_equity_integration 0063_financing_integration 0103_treasury_accounts_transfers_advances 0105_bank_reconciliation 0133_online_store_case 0134_construction_case 0135_advisory_case 0137_errors_estimates_related 0159_advances_numbering 0160_refunds_and_locks 0162_pro_rata_cost 0163_intra_eu_periods   →   la vigente es la de 0163_intra_eu_periods
+-- Definida en: 0011_invoices 0018_withholding_exempt 0019_reverse_charge_surcharge 0020_pro_rata 0041_fixed_assets 0061_equity_integration 0063_financing_integration 0103_treasury_accounts_transfers_advances 0105_bank_reconciliation 0133_online_store_case 0134_construction_case 0135_advisory_case 0137_errors_estimates_related 0159_advances_numbering 0160_refunds_and_locks 0162_pro_rata_cost 0163_intra_eu_periods 0165_assets_by_invoice_line   →   la vigente es la de 0165_assets_by_invoice_line
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.invoice_entry_lines(p jsonb)
@@ -38,7 +38,8 @@ declare
   v_pr        numeric;              -- prorrata provisional del año (null = deducción total)
   v_ded       numeric;
   v_adv_nd    numeric;              -- 0162: impuesto no deducible que sale de la cuenta del anticipo
-  v_whole     boolean := coalesce(current_setting('erp.loan_engine', true), '') = 'on';   -- 0162: la cuota de un leasing, como antes
+  v_whole     boolean := coalesce(current_setting('erp.loan_engine', true), '') = 'on';   -- 0162: la cuota de un leasing
+  v_nd_acc    uuid := nullif(current_setting('erp.loan_nd_account', true), '')::uuid;   -- 0165: la cuenta de su impuesto no deducible
   u           record;
   v_adv_for   text := erp.invoice_advance_for(p);   -- 0163: el anticipo intracomunitario, de bienes o de servicios
   v_con_acc   uuid;                 -- 0134: la 4309 del contrato que se certifica
@@ -351,7 +352,7 @@ begin
       end if;
       -- parte no deducible por la prorrata: a las cuentas de la compra
       for u in select d.share, d.gl_account_id as acc, g.account_no as no, g.name as nm
-               from erp.nondeductible_split(v_work, t.code, v_signed - v_ded, v_whole) with ordinality d(gl_account_id, share, o) join erp.gl_accounts g on g.id = d.gl_account_id order by d.o
+               from erp.nondeductible_rows(v_work, t.code, v_signed - v_ded, v_whole, v_nd_acc) with ordinality d(gl_account_id, share, o) join erp.gl_accounts g on g.id = d.gl_account_id order by d.o
       loop   -- 0162: cada cuenta, con su parte (PGC, NRV 12.ª)
         v_n := v_n + 1;
         line_no := v_n; gl_account_id := u.acc; account_no := u.no; account_name := u.nm;
@@ -383,7 +384,7 @@ begin
         return next;
       end if;
       for u in select d.share, d.gl_account_id as acc, g.account_no as no, g.name as nm
-               from erp.nondeductible_split(v_work, t.code, v_signed - v_ded, v_whole) with ordinality d(gl_account_id, share, o) join erp.gl_accounts g on g.id = d.gl_account_id order by d.o
+               from erp.nondeductible_rows(v_work, t.code, v_signed - v_ded, v_whole, v_nd_acc) with ordinality d(gl_account_id, share, o) join erp.gl_accounts g on g.id = d.gl_account_id order by d.o
       loop   -- 0162: cada cuenta, con su parte (PGC, NRV 12.ª)
         v_n := v_n + 1;
         line_no := v_n; gl_account_id := u.acc; account_no := u.no; account_name := u.nm;
@@ -410,7 +411,7 @@ begin
         v_total := v_total + v_re;
         if v_nd then
           for u in select d.share, d.gl_account_id as acc, g.account_no as no, g.name as nm
-                   from erp.nondeductible_split(v_work, t.code, v_re, v_whole) with ordinality d(gl_account_id, share, o) join erp.gl_accounts g on g.id = d.gl_account_id order by d.o
+                   from erp.nondeductible_rows(v_work, t.code, v_re, v_whole, v_nd_acc) with ordinality d(gl_account_id, share, o) join erp.gl_accounts g on g.id = d.gl_account_id order by d.o
           loop   -- 0162: cada cuenta, con su parte (PGC, NRV 12.ª)
             v_n := v_n + 1;
             line_no := v_n; gl_account_id := u.acc; account_no := u.no; account_name := u.nm;
@@ -485,12 +486,14 @@ begin
   end if;
 
   -- 4) Tercero: lado contrario, por el total menos la retención (lo que realmente se paga o se cobra)
-  if v_total = 0 then
+  if v_total = 0 and not exists (select 1 from jsonb_array_elements(v_work) x where x->>'adv_id' is not null) then
     raise exception 'The invoice total is zero';
   end if;
   if v_kind = 'invoice' and v_total < 0 then
     raise exception 'The invoice total is negative: register it as a credit memo';
   end if;
+  -- 0165: con un anticipo del 100 % ya está todo cobrado o pagado. El asiento no necesita al tercero
+  if v_total - v_wh_amt = 0 then return; end if;
   v_n := v_n + 1;
   line_no := v_n; gl_account_id := v_pacc.id; account_no := v_pacc.account_no; account_name := v_pacc.name;
   debit  := case when (v_type = 'purchase') = (v_total - v_wh_amt > 0) then 0 else abs(v_total - v_wh_amt) end;

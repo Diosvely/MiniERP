@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { accumulatedAt, addMonths, annualPct, assetTotals, classesFor, endOfMonth, invoiceAssetLines, isAssetAccount, taxWarnings, withCosts } from '../src/assets'
+import { accumulatedAt, addMonths, annualPct, assetTotals, classesFor, endOfMonth, invoiceAssetLines, isAssetAccount, creditChoices, creditTarget, taxWarnings, withCosts } from '../src/assets'
 
 // Las cifras son las del supuesto de referencia de la fase 36 (calculadas a mano desde la NRV 2.ª y 3.ª)
 describe('inmovilizado', () => {
@@ -42,11 +42,11 @@ describe('inmovilizado', () => {
       { invoice_id: 'f1', line_no: 2, amount: 50, sign: 1, gl_account_id: 'a2' },
       { invoice_id: 'f2', line_no: 1, amount: 900, sign: 1, gl_account_id: 'a1' },
       { invoice_id: 'f3', line_no: 1, amount: 400, sign: 1, gl_account_id: 'a1' }]
-    const alta = invoiceAssetLines(lines, accounts, invoices, 'purchase', new Set(['f2']))
+    const alta = invoiceAssetLines(lines, accounts, invoices, 'purchase', [{ invoice_id: 'f2', line_no: 1, cost: 900 }])
     expect(alta).toHaveLength(1)
     expect(alta[0]).toMatchObject({ invoice_no: 'A-7', account_no: '21700001', amount: 1200 })
-    expect(invoiceAssetLines(lines, accounts, invoices, 'sale', new Set(), '21700001')[0].amount).toBe(400)
-    expect(invoiceAssetLines(lines, accounts, invoices, 'sale', new Set(), '21800001')).toEqual([])
+    expect(invoiceAssetLines(lines, accounts, invoices, 'sale', [], '21700001')[0].amount).toBe(400)
+    expect(invoiceAssetLines(lines, accounts, invoices, 'sale', [], '21800001')).toEqual([])
   })
   it('el coste lleva el impuesto que no se deduce (NRV 12.ª): 4.000 + 21 % × 40 % = 4.336', () => {
     const lines = withCosts([{ invoice_id: 'f1', line_no: 1, amount: 400, sign: 1, gl_account_id: 'g' }, { invoice_id: 'f1', line_no: 2, amount: 4000, sign: 1, gl_account_id: 'a' }],
@@ -55,6 +55,30 @@ describe('inmovilizado', () => {
       [{ id: 'f1', invoice_type: 'purchase', document_kind: 'invoice', invoice_no: 'C-1', invoice_date: '2026-03-10' }], 'purchase')
     expect(c).toMatchObject({ amount: 4000, cost: 4336, nondeductible: 336 })
     expect(withCosts([{ invoice_id: 'f2', line_no: 1 }], [])[0].nondeductible).toBe(0)
+  })
+  it('cada bien con su línea: lo abonado baja el suyo y lo ya dado de alta no se ofrece dos veces', () => {
+    const acc = [{ id: 'm', account_no: '21300001', name: 'Maquinaria' }]
+    const inv = (id, type = 'purchase') => ({ id, invoice_type: type, document_kind: 'invoice', invoice_no: id, invoice_date: '2026-01-01' })
+    const line = (invoice_id, line_no, amount, more = {}) => ({ invoice_id, line_no, amount, sign: 1, gl_account_id: 'm', ...more })
+    const lines = [line('f1', 1, 6000), line('f1', 2, 4000), line('r1', 1, 600, { sign: -1, corrected_line_no: 2 })]
+    const credits = new Map([['r1', 'f1']])
+    const of = (links) => invoiceAssetLines(lines, acc, [inv('f1')], 'purchase', links, null, credits).map((c) => [c.line_no, c.cost])
+    expect(of([])).toEqual([[1, 6000], [2, 3400]])
+    expect(of([{ invoice_id: 'f1', line_no: 1, cost: 6000 }])).toEqual([[2, 3400]])
+    // una línea con dos unidades: queda por dar de alta la otra
+    expect(of([{ invoice_id: 'f1', line_no: 1, cost: 3000 }])).toEqual([[1, 3000], [2, 3400]])
+    // venta conjunta: la línea usada en una baja deja de ofrecerse y la otra sigue
+    const sale = invoiceAssetLines([line('v1', 1, 5000), line('v1', 2, 3500)], acc, [inv('v1', 'sale')], 'sale', [{ invoice_id: 'v1', line_no: 1 }], '21300001')
+    expect(sale.map((c) => [c.line_no, c.amount])).toEqual([[2, 3500]])
+  })
+  it('la rectificativa solo pregunta qué bien corrige cuando hay varios', () => {
+    const rows = [{ line_no: 1, account_no: '21300001', asset_id: 'a' }, { line_no: 2, account_no: '21300001', asset_id: null }, { line_no: 3, account_no: '21700001', asset_id: 'c' }]
+    const two = creditChoices(rows, '21300001')
+    expect(two).toHaveLength(2)
+    expect(creditTarget(two, '1/a')).toEqual({ corrected_line_no: 1, credited_asset: 'a' })
+    expect(creditTarget(two, '2/')).toEqual({ corrected_line_no: 2, credited_asset: null })
+    expect(creditTarget(two, '')).toEqual({})
+    expect(creditTarget(creditChoices(rows, '21700001'), '3/c')).toEqual({})
   })
   it('clases fiscales de la cuenta, primero; y totales', () => {
     const classes = [{ code: 'MOBILIARIO', sort: 80, pgc_prefix: '216' }, { code: 'INFORMATICA', sort: 130, pgc_prefix: '217' }]

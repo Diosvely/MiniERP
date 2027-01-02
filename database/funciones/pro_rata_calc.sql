@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.pro_rata_calc · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0020_pro_rata 0042_assets_integration 0162_pro_rata_cost   →   la vigente es la de 0162_pro_rata_cost
+-- Definida en: 0020_pro_rata 0042_assets_integration 0162_pro_rata_cost 0163_intra_eu_periods   →   la vigente es la de 0163_intra_eu_periods
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.pro_rata_calc(p_company uuid, p_tax_type text, p_year integer)
@@ -36,7 +36,12 @@ begin
     into v_with, v_total
   from erp.v_invoice_register r
   where r.company_id = p_company and r.tax_type = p_tax_type and r.fiscal_year = p_year and r.invoice_type = 'sale'
-    and r.rate_category <> 'retail_surcharge';
+    and r.rate_category not in ('retail_surcharge', 'intra_eu');
+  -- 0163: las intracomunitarias, en el año en que nace el impuesto (art. 104.Seis LIVA) y sin los anticipos de bienes
+  if p_tax_type = 'VAT' then
+    select v_with + coalesce(sum(x.amount), 0), v_total + coalesce(sum(x.amount), 0) into v_with, v_total
+    from erp.intra_eu_lines(p_company) x where x.op_key in ('E', 'S') and extract(year from x.posting_date) = p_year;
+  end if;
 
   -- v0.35.0 · art. 104.Tres.2.º LIVA: las entregas de bienes de inversión no se computan en ningún término
   -- (las ventas de inmovilizado se facturan a su cuenta 20x / 21x / 22x)
@@ -78,12 +83,12 @@ begin
     select jsonb_agg(jsonb_build_object('account_no', g.account_no, 'debit', l.debit, 'credit', l.credit) order by l.line_no) into v_lines
     from erp.journal_lines l join erp.gl_accounts g on g.id = l.gl_account_id where l.entry_id = v_pr.entry_id;
   else
-    select coalesce(sum(round(r.tax_amount * k.base / r.tax_base, 2)), 0), coalesce(sum(round(r.deductible_amount * k.base / r.tax_base, 2)), 0)
+    select coalesce(sum(round(r.tax_amount * k.base / (r.tax_base + r.moved_base), 2)), 0), coalesce(sum(round(r.deductible_amount * k.base / (r.tax_base + r.moved_base), 2)), 0)
       into v_inv_tax, v_inv_ded
     from erp.v_invoice_register r
     cross join lateral (select sum(l.sign * l.amount) as base from erp.invoice_lines l join erp.gl_accounts g on g.id = l.gl_account_id
                         where l.invoice_id = r.invoice_id and l.tax_code = r.tax_code and g.account_no ~ '^2[12]' and l.amount >= 3005.06) k
-    where r.company_id = p_company and r.tax_type = p_tax_type and r.fiscal_year = p_year and r.invoice_type = 'purchase' and r.tax_base <> 0
+    where r.company_id = p_company and r.tax_type = p_tax_type and r.fiscal_year = p_year and r.invoice_type = 'purchase' and r.tax_base + r.moved_base <> 0
       and r.tax_amount <> 0 and r.surcharge_amount = 0 and (r.deductible or r.deductible_amount <> r.tax_amount) and k.base is not null;
     v_inv := round(v_inv_tax * v_def / 100, 2) - v_inv_ded;
     select coalesce(jsonb_agg(jsonb_build_object('account_no', x.acc, 'debit', greatest(x.amt, 0), 'credit', greatest(-x.amt, 0)) order by x.amt < 0, x.o), '[]'::jsonb) into v_lines

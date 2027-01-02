@@ -162,6 +162,8 @@ const RULES = [
   [/^The corrected invoice must be an invoice of the same partner$/, 'creditMemoSamePartner'],
   [/^Tax code (\S+) needs an input \(472\) and an output \(477\) account$/, 'taxNeedsAccounts', 'taxes'],
   [/^Line (\d+): a certification goes to the account of its contract \((\S+)\)/, 'ctrAccount', 'contracts'],
+  [/^Line (\d+): an exempt intra-EU supply of goods needs the EU VAT number of the customer.*\(now: (.*)\)$/, 'euVat', 'partners'],   // 0163
+  [/^An advance is for goods or for services/, 'euAdvanceFor'],   // 0163
   [/^Line (\d+): a sale under the reverse charge needs a business customer/, 'isvBusiness', 'partners'],
   [/^Line (\d+): (\S+) \(sale under the reverse charge\) is only for issued invoices$/, 'isvSale'],
   // Casos especiales (ISP, intracomunitarias, exportaciones, recargo): la regla exacta va en el detalle técnico

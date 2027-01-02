@@ -2,6 +2,27 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [1.21.8] - 2027-01-02
+### Corregido
+- **El modelo 349 sale por sus periodos reales** (ADR 0139): trimestre, mes, o enero y febrero juntos. Dice por qué. Un abono posterior ya no cambia el periodo.
+- **Una segunda rectificación del 349 resta también la primera.**
+- **Una entrega de bienes a otro país de la UE se declara el día 15 del mes siguiente, o en la fecha de la factura si es anterior.** Corrige la v1.21.3.
+- **El anticipo de bienes intracomunitario ya no se declara al cobrarlo o pagarlo.** Se declara todo con la factura final.
+- Las claves de bienes y servicios salen de la cuenta, también en descuentos y devoluciones.
+- Textos de las casillas 59 y 122 del 303.
+- No se propone la inversión del sujeto pasivo para mercancía en Canarias.
+- La comparación con el caso ya no da por buena una partida que no existe, y las ventas cobradas en el acto no saltan como error.
+
+### Añadido
+- **Sin NIF-IVA no se registra una entrega exenta de bienes.** El NIF-IVA se puede completar en Clientes y proveedores.
+- El balance separa el resultado del ejercicio del de años anteriores sin aplicar. Lopi recibe las dos cifras.
+
+### Límites
+- Los asientos y los importes ya registrados no cambian. Una entrega de bienes antigua sí puede cambiar de periodo en el 303 y en el 349: hay una consulta para encontrarlas.
+- El ERP mira la forma del NIF-IVA, no consulta VIES. No hace operaciones triangulares ni ventas en consigna.
+
+**Migración 0163**: ejecutar en Supabase antes de fusionar y pasar el diagnóstico.
+
 ## [1.21.7] - 2027-01-02
 ### Corregido
 - **El impuesto que no se deduce se reparte entre las cuentas de la compra** (ADR 0138). Antes iba entero a la primera línea y el coste cambiaba con el orden. Pasaba con la prorrata y con el recargo de equivalencia, en IVA y en IGIC.

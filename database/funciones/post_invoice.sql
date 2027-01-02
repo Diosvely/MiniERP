@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.post_invoice · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0011_invoices 0018_withholding_exempt 0019_reverse_charge_surcharge 0020_pro_rata 0103_treasury_accounts_transfers_advances 0105_bank_reconciliation 0120_stock_kardex 0125_management_forecast 0130_foreign_currency 0134_construction_case 0135_advisory_case 0137_errors_estimates_related 0158_operation_date 0159_advances_numbering 0160_refunds_and_locks 0161_tax_year_end 0162_pro_rata_cost   →   la vigente es la de 0162_pro_rata_cost
+-- Definida en: 0011_invoices 0018_withholding_exempt 0019_reverse_charge_surcharge 0020_pro_rata 0103_treasury_accounts_transfers_advances 0105_bank_reconciliation 0120_stock_kardex 0125_management_forecast 0130_foreign_currency 0134_construction_case 0135_advisory_case 0137_errors_estimates_related 0158_operation_date 0159_advances_numbering 0160_refunds_and_locks 0161_tax_year_end 0162_pro_rata_cost 0163_intra_eu_periods   →   la vigente es la de 0163_intra_eu_periods
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.post_invoice(p jsonb)
@@ -45,6 +45,7 @@ declare
   v_no_year   int;       -- 0158: el año del número
   v_cause     text := nullif(p->>'correction_cause', '');     -- 0161: rectificativa recibida
   v_received  date := nullif(p->>'received_on', '')::date;
+  v_adv_for   text;                                            -- 0163
 begin
   -- 0158 · v1.21.3: una emitida se contabiliza en la fecha de la operación, así su impuesto cae en ese periodo
   p := erp.operation_invoice_payload(p);
@@ -182,6 +183,13 @@ begin
           from jsonb_to_recordset(v_lines) as e(tax_code text, tax_base numeric, debit numeric, credit numeric, line_role text)
           where e.line_role in ('tax', 'tax_exempt', 'tax_nd', 'tax_rc', 'surcharge', 'surcharge_nd', 'advance_cost')) e
     group by e.tax_code) x;
+  -- 0163: lo que espera a la entrega sale de la base del anticipo y entra en la de la factura final. El total de cada una no cambia
+  v_adv_for := erp.invoice_advance_for(p);
+  select jsonb_agg(x.o || jsonb_build_object('moved_base', m.moved, 'tax_base', (x.o->>'tax_base')::numeric - m.moved)) into v_taxes
+  from jsonb_array_elements(v_taxes) x(o)
+  cross join lateral (select coalesce(-sum(e.sign * e.amount), 0) as moved from jsonb_to_recordset(v_lines) as e(src_line int, tax_code text, sign int, amount numeric, line_role text)
+                      where e.line_role = 'base' and e.tax_code = x.o->>'tax_code'
+                        and erp.eu_line_waits(p, (select tc.rate_category from erp.tax_codes tc where tc.code = e.tax_code), nullif(p->'lines'->(e.src_line - 1)->>'advance_invoice_id', '')::uuid)) m;
   -- Total de la factura: lo que cobra el proveedor (en ISP la cuota no la cobra él)
   select sum(x.tax_base), sum(x.tax_amount) filter (where not x.reverse_charge), sum(x.surcharge_amount)
     into v_base, v_tax, v_surcharge
@@ -201,7 +209,7 @@ begin
                             withholding_code, withholding_base, withholding_amount, total_surcharge, is_advance,
                             currency_code, fx_rate, book_fx_rate, total_amount_fc,
                             contract_id, retention_pct, retention_amount, retention_due_date, outlay_amount, operation_date,
-                            correction_cause, received_on)   -- 0134, 0135, 0158 y 0161
+                            correction_cause, received_on, advance_for)   -- 0134, 0135, 0158, 0161 y 0163
   values (v_company, v_fy.id, v_type, v_kind, v_no, v_ext, v_partner.id, v_date, v_posting,
           coalesce(v_desc, ''), v_corr, v_corr_ref, v_base, v_tax, v_base + v_tax + v_surcharge, v_entry,
           case when v_wh_amt is not null then v_wh_code end, v_wh_base, coalesce(v_wh_amt, 0), v_surcharge,
@@ -209,16 +217,16 @@ begin
           v_cur, v_rate, v_rate, v_base_fc,   -- 0130: divisa, tipo inicial, tipo en libros y total en divisa
           nullif(p->>'contract_id', '')::uuid, case when v_ret is not null then (p->>'retention_pct')::numeric end, coalesce(v_ret, 0),   -- 0134
           case when v_ret is not null then (p->>'retention_due_date')::date end, coalesce(v_outlay, 0), v_operation,
-          v_cause, v_received)
+          v_cause, v_received, v_adv_for)
   returning id into v_inv;
 
   -- 0162: los impuestos van antes que las líneas, porque el coste de un activo necesita su parte no deducible
   insert into erp.invoice_tax_lines (invoice_id, company_id, tax_code, tax_base, tax_amount, surcharge_amount, deductible,
-                                     deductible_amount, advance_cost)
+                                     deductible_amount, advance_cost, moved_base)
   select v_inv, v_company, x.tax_code, x.tax_base, x.tax_amount, x.surcharge_amount, x.deductible,
-         case when v_type = 'purchase' then x.deductible_amount else 0 end, x.advance_cost
+         case when v_type = 'purchase' then x.deductible_amount else 0 end, x.advance_cost, x.moved_base
   from jsonb_to_recordset(v_taxes) as x(tax_code text, tax_base numeric, tax_amount numeric, surcharge_amount numeric,
-                                        deductible boolean, deductible_amount numeric, advance_cost numeric);
+                                        deductible boolean, deductible_amount numeric, advance_cost numeric, moved_base numeric);
 
   insert into erp.invoice_lines (invoice_id, company_id, line_no, gl_account_id, description, amount, tax_code, sign,
                                  advance_invoice_id, material_id, quantity, product_id)

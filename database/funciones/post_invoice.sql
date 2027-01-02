@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.post_invoice · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0011_invoices 0018_withholding_exempt 0019_reverse_charge_surcharge 0020_pro_rata 0103_treasury_accounts_transfers_advances 0105_bank_reconciliation 0120_stock_kardex 0125_management_forecast 0130_foreign_currency 0134_construction_case 0135_advisory_case 0137_errors_estimates_related 0158_operation_date 0159_advances_numbering 0160_refunds_and_locks   →   la vigente es la de 0160_refunds_and_locks
+-- Definida en: 0011_invoices 0018_withholding_exempt 0019_reverse_charge_surcharge 0020_pro_rata 0103_treasury_accounts_transfers_advances 0105_bank_reconciliation 0120_stock_kardex 0125_management_forecast 0130_foreign_currency 0134_construction_case 0135_advisory_case 0137_errors_estimates_related 0158_operation_date 0159_advances_numbering 0160_refunds_and_locks 0161_tax_year_end   →   la vigente es la de 0161_tax_year_end
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.post_invoice(p jsonb)
@@ -43,6 +43,8 @@ declare
   v_outlay    numeric;   -- 0135: suplidos
   v_operation date := nullif(p->>'operation_date', '')::date;   -- 0158: cuándo se entregó o se cobró el anticipo
   v_no_year   int;       -- 0158: el año del número
+  v_cause     text := nullif(p->>'correction_cause', '');     -- 0161: rectificativa recibida
+  v_received  date := nullif(p->>'received_on', '')::date;
 begin
   -- 0158 · v1.21.3: una emitida se contabiliza en la fecha de la operación, así su impuesto cae en ese periodo
   p := erp.operation_invoice_payload(p);
@@ -65,6 +67,16 @@ begin
   end if;
   if v_type = 'purchase' and v_ext is null then
     raise exception 'Enter the vendor invoice number';
+  end if;
+
+  if (v_cause is not null or v_received is not null) and (v_type <> 'purchase' or v_kind <> 'credit_memo') then   -- 0161
+    raise exception 'Only a received credit memo has a cause and a reception date';
+  end if;
+  if v_received < v_date then
+    raise exception 'A credit memo cannot be received before its own date';
+  end if;
+  if v_cause is not null and v_cause not in ('return_discount', 'bad_debt', 'law_error', 'insolvency', 'other') then
+    raise exception 'Invalid cause of the credit memo: %', v_cause;
   end if;
 
   select * into v_partner from erp.business_partners where id = (p->>'partner_id')::uuid and company_id = v_company;
@@ -187,14 +199,16 @@ begin
                             total_base, total_tax, total_amount, entry_id,
                             withholding_code, withholding_base, withholding_amount, total_surcharge, is_advance,
                             currency_code, fx_rate, book_fx_rate, total_amount_fc,
-                            contract_id, retention_pct, retention_amount, retention_due_date, outlay_amount, operation_date)   -- 0134, 0135 y 0158
+                            contract_id, retention_pct, retention_amount, retention_due_date, outlay_amount, operation_date,
+                            correction_cause, received_on)   -- 0134, 0135, 0158 y 0161
   values (v_company, v_fy.id, v_type, v_kind, v_no, v_ext, v_partner.id, v_date, v_posting,
           coalesce(v_desc, ''), v_corr, v_corr_ref, v_base, v_tax, v_base + v_tax + v_surcharge, v_entry,
           case when v_wh_amt is not null then v_wh_code end, v_wh_base, coalesce(v_wh_amt, 0), v_surcharge,
           erp.invoice_is_advance(p),   -- 0103: factura de anticipo
           v_cur, v_rate, v_rate, v_base_fc,   -- 0130: divisa, tipo inicial, tipo en libros y total en divisa
           nullif(p->>'contract_id', '')::uuid, case when v_ret is not null then (p->>'retention_pct')::numeric end, coalesce(v_ret, 0),   -- 0134
-          case when v_ret is not null then (p->>'retention_due_date')::date end, coalesce(v_outlay, 0), v_operation)
+          case when v_ret is not null then (p->>'retention_due_date')::date end, coalesce(v_outlay, 0), v_operation,
+          v_cause, v_received)
   returning id into v_inv;
 
   insert into erp.invoice_lines (invoice_id, company_id, line_no, gl_account_id, description, amount, tax_code, sign,

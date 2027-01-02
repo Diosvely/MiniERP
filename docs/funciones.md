@@ -85,6 +85,8 @@ La lista completa de funciones, por áreas. Antes estaba en el README. Volver al
   cobrado, avisa.
 - **Rectificativas** (v1.21.5): la de un anticipo solo toca lo que queda sin descontar, y la de una factura final puede devolver
   su anticipo. Avisa si supera lo que le queda a la factura.
+- **Rectificativa recibida** (v1.21.6): pregunta la causa y el día en que llegó, dice en qué trimestre baja lo deducido y avisa si
+  se registra en otro.
 - **Dinero devuelto** (v1.21.5): después de una rectificativa, en Cobros y pagos se registra lo que devuelve un proveedor o lo
   que se devuelve a un cliente.
 - **Casos especiales:**
@@ -94,7 +96,7 @@ La lista completa de funciones, por áreas. Antes estaba en el README. Volver al
   - **recargo de equivalencia**;
   - **prorrata general** con regularización anual.
 - **Liquidación trimestral** (modelos **303 IVA / 420 IGIC**):
-  - compensación de cuotas y devolución en el 4T;
+  - compensación de cuotas durante cuatro años, y devolución en el 4T de todo el saldo a 31 de diciembre (v1.21.6);
   - cuadre *libro registro ↔ contabilidad*;
   - bloqueo del trimestre declarado.
 - **Cobros y pagos contra la factura** (como la liquidación de BC o la compensación de partidas abiertas de SAP):

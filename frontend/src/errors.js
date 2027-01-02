@@ -151,6 +151,9 @@ const RULES = [
   [/^The invoice date is required$/, 'invoiceDate'],
   [/^The posting date cannot be earlier than the invoice date$/, 'postingBeforeInvoice'],
   [/^Only an issued invoice has an operation date$/, 'operationOnlyIssued'],
+  [/^Only a received credit memo has a cause and a reception date$/, 'causeOnlyReceived'],   // 0161
+  [/^A credit memo cannot be received before its own date$/, 'receivedBeforeDate'],
+  [/^Invalid cause of the credit memo: (.+)$/, 'creditCause'],
   [/^Line (\d+): the advance (.+) was collected on (.+), after the operation \((.+)\)$/, 'advanceAfterOperation'],
   [/^A credit memo must identify the invoice it corrects$/, 'creditMemoNeedsInvoice'],
   [/^A received invoice needs a vendor/, 'receivedNeedsVendor', 'partners'],
@@ -666,6 +669,7 @@ const RULES = [
   [/^Quarter (\S+)T (\S+) \(or a later one\) is already settled$/, 'quarterSettledLater', 'settlement'],
   [/^Q4 (\S+) is already settled/, 'q4Settled', 'settlement'],
   [/^Only the last settlement can be cancelled$/, 'lastSettlement'],
+  [/^The invoice register and the tax accounts differ on each side, output (\S+) and input (\S+):/, 'registerDiffSides', 'journal'],   // 0161
   [/^The invoice register and the tax accounts differ by (\S+):/, 'registerDiff', 'journal'],
   [/^The (\S+) pro rata of (\S+) is already regularized/, 'proRataDone', 'prorata'],
 

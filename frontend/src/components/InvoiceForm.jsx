@@ -10,6 +10,8 @@ import Link from './Link'
 import { companyPath } from '../router'
 import ErrorBox from './ErrorBox'
 import UnbilledSales from './UnbilledSales'
+import CreditMemoPeriod from './CreditMemoPeriod'
+import { byReception } from '../creditMemo'
 import { CURRENCIES, fcText, parseRate, rateText } from '../fx'
 import { RELATIONS, amountOf, relatedSplit } from '../restatements'
 
@@ -28,6 +30,7 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
     currency_code: 'EUR', fx_rate: '',   // v0.91.0 · moneda extranjera (ADR 0102)
     retention_pct: '', retention_due_date: '', contract_id: '',   // v0.95.0 · retención de garantía (ADR 0106)
     related_party: false, relation: 'shareholder_company', fair_value: '',   // v0.98.0 · parte vinculada (ADR 0109)
+    correction_cause: '', received_on: '',   // v1.21.6 · rectificativa recibida (ADR 0137)
     operation_date: '',   // v1.21.3 · cuándo se entregó o se cobró el anticipo (ADR 0134); vacía = la de la factura
   })
   const [header, setHeader] = useState(emptyHeader())
@@ -157,6 +160,10 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
   // v1.21.3 · una emitida se contabiliza en la fecha de la operación. Las recibidas y las rectificativas siguen con la de registro
   const withOperation = !purchase && !credit
   const operationDate = header.operation_date || header.invoice_date
+  // v1.21.6 · rectificativa recibida: si manda la recepción, se registra el día en que llegó
+  const receivedCredit = purchase && credit
+  const creditReceived = header.received_on || header.invoice_date
+  const registrationDate = header.posting_date || (receivedCredit && byReception(header.correction_cause) ? creditReceived : header.invoice_date)
   const beforeInvoice = withOperation && operationDate < header.invoice_date
   const [dateNotices, setDateNotices] = useState(null)
   useEffect(() => {
@@ -186,7 +193,7 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
   }, [corrected, message])
   const creditNow = corrected && creditState?.id === corrected ? creditState : null
   // v1.21.5 · compras apuntadas sin factura (4009) a la fecha de registro: con la factura, el gasto saldría dos veces
-  const receivedOn = purchase && !credit && !header.is_advance ? header.posting_date || header.invoice_date : ''
+  const receivedOn = purchase && !credit && !header.is_advance ? registrationDate : ''
   const [unreceived, setUnreceived] = useState(null)
   useEffect(() => {
     if (!receivedOn) return undefined
@@ -248,7 +255,9 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
       retention_pct: retentionPct || null,
       retention_due_date: retentionPct ? header.retention_due_date || null : null,
       contract_id: (purchase && header.contract_id) || null,
-      posting_date: withOperation ? operationDate : header.posting_date || header.invoice_date,
+      posting_date: withOperation ? operationDate : registrationDate,
+      correction_cause: (receivedCredit && header.correction_cause) || null,
+      received_on: receivedCredit ? creditReceived : null,
       operation_date: withOperation ? operationDate : null,
       lines: [...usedLines.map((l) => ({ ...l, amount: cents(l.amount) / 100 })), ...(outlayCents > 0 ? [{ outlay: true, amount: outlayCents / 100, description: 'Suplidos' }] : [])],
       currency_code: header.currency_code,
@@ -377,11 +386,16 @@ export default function InvoiceForm({ company, invoiceType, invoices, onPosted }
           </label>
         ) : (
           <label>{t('registrationDate')}
-            <DateField value={header.posting_date || header.invoice_date} company={company} id="factura-registro"
+            <DateField value={registrationDate} company={company} id="factura-registro"
                        onChange={(d) => { setHeader((h) => ({ ...h, posting_date: d })); setPreview(null) }} />
           </label>
         )}
       </div>
+      {receivedCredit && (
+        <CreditMemoPeriod company={company} cause={header.correction_cause} receivedOn={creditReceived} postingDate={registrationDate} corrected={header.corrected_invoice_id}
+                          onCause={(c) => { setHeader((h) => ({ ...h, correction_cause: c })); setPreview(null) }}
+                          onReceived={(d) => { setHeader((h) => ({ ...h, received_on: d })); setPreview(null) }} />
+      )}
       {withOperation && <p className="ayuda">{t(header.is_advance ? 'opd.helpAdvance' : 'opd.help')}</p>}
       {beforeInvoice && <OperationNotices date={operationDate} advance={header.is_advance} notices={dateNotices} tax={company.tax_territory === 'canary_islands' ? 'IGIC' : 'IVA'} t={t} />}
       {receivedOn && unreceived && (

@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.tax_settlement_calc · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0012_tax_settlement 0019_reverse_charge_surcharge 0020_pro_rata 0039_review_fixes 0082_tax_dashboard 0102_audit_view_and_powerbi_control   →   la vigente es la de 0102_audit_view_and_powerbi_control
+-- Definida en: 0012_tax_settlement 0019_reverse_charge_surcharge 0020_pro_rata 0039_review_fixes 0082_tax_dashboard 0102_audit_view_and_powerbi_control 0161_tax_year_end   →   la vigente es la de 0161_tax_year_end
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.tax_settlement_calc(p_company uuid, p_tax_type text, p_year integer, p_quarter integer, p_refund boolean DEFAULT false)
@@ -18,6 +18,9 @@ declare
   v_reg_out  numeric;
   v_reg_in   numeric;
   v_carry    numeric;
+  v_expired  numeric;   -- 0161: lo que pasa de cuatro años
+  v_items    jsonb;
+  v_form     text := case p_tax_type when 'VAT' then '303' else '420' end;
   v_applied  numeric := 0;
   v_result   numeric;
   v_final    numeric;
@@ -101,12 +104,11 @@ begin
   ) b;
 
   -- 3) Cuotas a compensar de periodos anteriores
-  select coalesce(sum(case when outcome = 'carry_forward' then -final_result else 0 end), 0)
-         - coalesce(sum(carry_applied), 0)
-    into v_carry
-  from erp.tax_settlements
-  where company_id = p_company and tax_type = p_tax_type and status = 'posted'
-    and (year, quarter) < (p_year, p_quarter);
+  -- 0161: solo las de los últimos cuatro años; las demás se enseñan aparte y siguen en la 4700
+  select coalesce(sum(i.pending) filter (where not i.expired), 0), coalesce(sum(i.pending) filter (where i.expired), 0),
+         coalesce(jsonb_agg(to_jsonb(i) order by i.year, i.quarter), '[]'::jsonb)
+    into v_carry, v_expired, v_items
+  from erp.tax_carry_items(p_company, p_tax_type, p_year, p_quarter) i;
 
   v_result := v_out - v_in;
   if v_result > 0 and v_carry > 0 then
@@ -115,25 +117,36 @@ begin
   v_final := v_result - v_applied;
   v_outcome := case when v_final > 0 then 'payable'
                     when v_final = 0 then 'zero'
-                    when p_quarter = 4 and p_refund then 'refund'
                     else 'carry_forward' end;
+  -- 0161: la devolución es del saldo a favor a 31 de diciembre (Ley 37/1992, art. 115.Uno; Ley 20/1991, art. 45.Uno), no del trimestre
+  if p_quarter = 4 and p_refund and v_result - v_carry < 0 then
+    v_applied := v_carry; v_final := v_result - v_carry; v_outcome := 'refund';
+  end if;
+  if v_done.id is not null then   -- 0161: lo registrado manda
+    v_applied := v_done.carry_applied; v_final := v_done.final_result; v_outcome := v_done.outcome; v_carry := greatest(v_carry, v_applied);
+  end if;
 
   -- 4) Líneas de compensación y resultado
-  if v_applied > 0 then
+  -- 0161: al pedir la devolución, la 4700 solo se mueve por lo del trimestre: el saldo anterior ya está en ella
+  if v_outcome = 'refund' and v_result <> 0 then
+    v_lines := v_lines || jsonb_build_object('account_no', (select account_no from erp.gl_accounts where id = v_set.receivable_account_id),
+      'account_name', (select name from erp.gl_accounts where id = v_set.receivable_account_id), 'debit', greatest(-v_result, 0), 'credit', greatest(v_result, 0));
+  end if;
+  if v_applied > 0 and v_outcome <> 'refund' then
     v_lines := v_lines || jsonb_build_object('account_no', (select account_no from erp.gl_accounts where id = v_set.receivable_account_id),
       'account_name', (select name from erp.gl_accounts where id = v_set.receivable_account_id), 'debit', 0, 'credit', v_applied);
   end if;
   if v_final > 0 then
     v_lines := v_lines || jsonb_build_object('account_no', (select account_no from erp.gl_accounts where id = v_set.payable_account_id),
       'account_name', (select name from erp.gl_accounts where id = v_set.payable_account_id), 'debit', 0, 'credit', v_final);
-  elsif v_final < 0 then
+  elsif v_final < 0 and v_outcome <> 'refund' then
     v_lines := v_lines || jsonb_build_object('account_no', (select account_no from erp.gl_accounts where id = v_set.receivable_account_id),
       'account_name', (select name from erp.gl_accounts where id = v_set.receivable_account_id), 'debit', -v_final, 'credit', 0);
   end if;
 
   return jsonb_build_object(
     'tax_type', p_tax_type, 'year', p_year, 'quarter', p_quarter,
-    'form', case p_tax_type when 'VAT' then '303' else '420' end,
+    'form', v_form,
     'period_start', v_start, 'period_end', v_end,
     'boxes', v_boxes,
     'output_tax', v_out, 'input_tax', v_in,
@@ -144,7 +157,8 @@ begin
     'difference_output', v_out - v_reg_out, 'difference_input', v_in - v_reg_in,
     'result', v_result, 'carry_available', v_carry, 'carry_applied', v_applied,
     'final_result', v_final, 'outcome', v_outcome,
-    'can_refund', p_quarter = 4 and v_final < 0,
+    'can_refund', p_quarter = 4 and v_result - v_carry < 0, 'refundable', case when p_quarter = 4 then greatest(v_carry - v_result, 0) else 0 end,
+    'carry_expired', v_expired, 'carry_items', v_items,   -- 0161
     'lines', v_lines,
     'settled', v_done.id is not null, 'settlement_id', v_done.id);
 end $function$

@@ -5,7 +5,7 @@ import { useI18n } from '../i18n'
 import { money, shortDate } from '../format'
 import { workDate } from '../workDate'
 import { companyPath } from '../router'
-import { accumulatedAt, annualPct, assetTotals, classesFor, endOfMonth, invoiceAssetLines, isAssetAccount, taxWarnings } from '../assets'
+import { accumulatedAt, annualPct, assetTotals, classesFor, endOfMonth, invoiceAssetLines, isAssetAccount, taxWarnings, withCosts } from '../assets'
 import Link from './Link'
 import AssetOperations from './AssetOperations'
 import Empty from './Empty'
@@ -51,15 +51,17 @@ export default function Assets({ company, readOnly }) {
       .eq('account_type', 'posting').like('account_no', '2%').order('account_no')),
     fetchAll(() => supabase.from('invoice_lines').select('invoice_id, line_no, amount, sign, gl_account_id, description')
       .eq('company_id', company.id)),
+    fetchAll(() => supabase.from('v_invoice_line_costs').select('invoice_id, line_no, nondeductible').eq('company_id', company.id)
+      .order('invoice_id').order('line_no')),
     supabase.from('v_invoices').select('id, invoice_type, document_kind, invoice_no, external_document_no, partner_name, invoice_date, description, entry_no, fiscal_year')
       .eq('company_id', company.id),
     supabase.from('asset_depreciations').select('entry_id, period_end').eq('company_id', company.id)
       .order('period_end', { ascending: false }).limit(1),
   ])
-  function show([a, c, g, l, i, d]) {
-    const failed = a.error || c.error || g.error || l.error || i.error || d.error
+  function show([a, c, g, l, k, i, d]) {
+    const failed = a.error || c.error || g.error || l.error || k.error || i.error || d.error
     if (failed) return setError(failed.code === 'PGRST205' || failed.code === '42P01' ? t('fa.dbMissing') : failed.message)
-    setAssets(a.data ?? []); setClasses(c.data ?? []); setAccounts(g.data ?? []); setLines(l.data ?? [])
+    setAssets(a.data ?? []); setClasses(c.data ?? []); setAccounts(g.data ?? []); setLines(withCosts(l.data ?? [], k.data ?? []))
     setInvoices(i.data ?? []); setLast(d.data?.[0] ?? null)
   }
   const load = () => read().then(show)
@@ -78,6 +80,7 @@ export default function Assets({ company, readOnly }) {
   const tot = assetTotals(assets)
   const usedPurchase = new Set(assets.map((a) => a.invoice_id).filter(Boolean))
   const candidates = invoiceAssetLines(lines, accounts, invoices, 'purchase', usedPurchase)
+  const chosen = candidates.find((c) => c.key === form.lineKey)
   const assetAccounts = accounts.filter((a) => isAssetAccount(a.account_no))
   const life = (Number(form.years) || 0) * 12 + (Number(form.months) || 0)
   const cls = classes.find((c) => c.code === form.class_code)
@@ -91,7 +94,7 @@ export default function Assets({ company, readOnly }) {
     const c = candidates.find((x) => x.key === key)
     if (!c) return setForm((f) => ({ ...f, lineKey: '' }))
     const first = classesFor(classes, c.account_no)[0]
-    setForm((f) => ({ ...f, lineKey: key, name: c.description || c.account_name, account_no: c.account_no, cost: String(c.amount),
+    setForm((f) => ({ ...f, lineKey: key, name: c.description || c.account_name, account_no: c.account_no, cost: String(c.cost),
       acquisition_date: c.date, start_date: c.date,
       class_code: first && first.pgc_prefix === c.account_no.slice(0, 3) ? first.code : f.class_code }))
   }
@@ -317,7 +320,8 @@ export default function Assets({ company, readOnly }) {
                 {assetAccounts.map((a) => <option key={a.id} value={a.account_no}>{a.account_no} · {a.name}</option>)}
               </select>
             </label>
-            <label>{t('fa.cost')}<input inputMode="decimal" required value={form.cost} onChange={(e) => setForm({ ...form, cost: e.target.value })} /></label>
+            <label>{t('fa.cost')}<input inputMode="decimal" required value={form.cost} onChange={(e) => setForm({ ...form, cost: e.target.value })} />
+              {chosen?.nondeductible ? <small className="ayuda">{t('prx.costHint').replace('{n}', m(chosen.nondeductible))}</small> : null}</label>
             <label>{t('fa.residual')}<input inputMode="decimal" value={form.residual} placeholder="0" onChange={(e) => setForm({ ...form, residual: e.target.value })} /></label>
             <label>{t('fa.acquisition')}<input type="date" required value={form.acquisition_date} onChange={(e) => setForm({ ...form, acquisition_date: e.target.value })} /></label>
             <label>{t('fa.start')}<input type="date" required value={form.start_date} onChange={(e) => setForm({ ...form, start_date: e.target.value })} /></label>

@@ -758,7 +758,7 @@ export default {
     done: 'Stay {c} collected', doneInvoice: 'Invoice {n} to the agency: {a}.', doneBank: '{b} reach the bank. Its fee is {f}. Entry {e}.',
     model: 'How it is collected', models: { hotel: 'The guest pays at the hotel', virtual_card: 'Virtual card from the agency' }, publicPrice: 'What the guest pays per night (without IGIC)', commissionPct: 'Agency fee, %',
     netHelp: 'The hotel gets €{a} net per night. Choose the agency as the customer: it is the one that pays.', savedStay: 'At check-out, charge the virtual card.',
-    proposal: 'This supplier is from outside the Canary Islands: we suggest IGIC with reverse charge. You record it yourself, as output and as input. It is meant for services. If you buy goods that go through customs, change the type.',
+    proposal: 'This supplier is from outside the Canary Islands: we suggest IGIC with reverse charge. You record it yourself, as output and as input. Under the pro rata you deduct only a part, and the rest is a higher cost. It is meant for services located in the Canary Islands. It does not apply to renting property or brokering such rentals. If you buy goods that go through customs, change the type.',
     case: {
       title: 'A prepaid stay', help: 'The case can also have a July stay the agency collected in advance: 10 nights at €130. It is separate because it creates entries.', add: 'Add the prepaid stay',
       confirm: 'Add it? The invoice of €1,140.62 to the agency and its payment on 28 July 2026 are created. IGIC is settled again from the third quarter: €74.62 more. It cannot be removed in one go.', done: 'Stay added', doneTax: 'IGIC for the third quarter is settled again, with €74.62 more.',
@@ -2853,7 +2853,7 @@ export default {
   previewRole: {
     outlay: 'outlays',
     retention: 'guarantee retention',
-    tax: 'tax', tax_rc: 'self-assessed tax', tax_nd: 'non-deductible VAT', surcharge: 'equivalence surcharge',
+    tax: 'tax', tax_rc: 'self-assessed tax', tax_nd: 'non-deductible tax', advance_cost: 'non-deductible, from the advance', advance_nd: 'leaves the advance', surcharge: 'equivalence surcharge',
     surcharge_nd: 'non-deductible surcharge', withholding: 'IRPF withholding',
   },
 
@@ -2865,7 +2865,15 @@ export default {
   noProRata: 'No pro rata',
   saveProRata: 'Save pro rata',
   removeProRata: 'Remove pro rata',
-  provisionalHelp: 'The provisional rate is last year\'s definitive one (or a reasonable estimate in the first year). It applies to the received invoices you register from now on.',
+  provisionalHelp: 'The provisional percentage is last year\'s final one. A new business does not choose it alone: for VAT it proposes one to the tax office, and for IGIC the regional ministry approves it. It applies to the received invoices you register from now on.',
+  prx: {
+    limits: 'This ERP only calculates the general pro rata. It does not do the special one, separate sectors, or the adjustment of capital goods in later years.',
+    outdated: 'You registered invoices after the adjustment. An adjustment of {s} was posted. With today\'s invoices, the final percentage is {p} and the adjustment is {a}.',
+    outdatedUndo: 'Undo the adjustment and repeat it before settling Q4.',
+    outdatedSettled: 'Q4 is already settled: to correct it, cancel that settlement first.',
+    noOperations: 'There are no sales this year to calculate the final percentage. The provisional one stays, with no adjustment.',
+    costHint: 'The cost includes {n} of tax that cannot be deducted.',
+  },
   proRataSaved: 'Pro rata saved.',
   proRataRemoved: 'Pro rata removed: new invoices are 100% deductible.',
   proRataRegularization: 'Regularization',
@@ -5232,6 +5240,8 @@ export default {
     registerDiffSides: { title: 'The net matches but each side does not: output {1}, input {2}', hint: 'Manual entries on 472 and 477 offset each other. Check them in the general journal, or accept the difference.' },
     registerDiff: { title: 'The tax register and the tax accounts differ by {1}', hint: 'Usually a manual entry on 472 or 477. Check it in the general journal before settling.' },
     proRataDone: { title: 'The {1} pro rata of {2} is already regularized', hint: 'Undo the regularization if you need to repeat it.' },
+    proRataPending: { title: 'The {1} pro rata of {2} still needs its adjustment ({3})', hint: 'It goes in Q4. Post the adjustment on the Pro rata screen and then settle.' },
+    proRataOutdated: { title: 'The {1} pro rata adjustment of {2} is out of date', hint: 'An adjustment of {3} was posted and today it would be {4}. Undo it on the Pro rata screen, repeat it and then settle.' },
     noPermissionAction: { title: 'Your role in this company does not allow this', hint: 'Admins and accountants can post; the read-only role can only view.' },
     onlyAdmin: { title: 'Only the company admin can do this', hint: 'It is a setup or closing task.' },
     onlyOwner: { title: 'Only the application owner can do this', hint: '' },

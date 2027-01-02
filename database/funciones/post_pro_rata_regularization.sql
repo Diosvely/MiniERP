@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.post_pro_rata_regularization · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0020_pro_rata   →   la vigente es la de 0020_pro_rata
+-- Definida en: 0020_pro_rata 0162_pro_rata_cost   →   la vigente es la de 0162_pro_rata_cost
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.post_pro_rata_regularization(p_company uuid, p_tax_type text, p_year integer)
@@ -30,13 +30,13 @@ begin
 
   perform set_config('erp.pro_rata_engine', 'on', true);
   if jsonb_array_length(c->'lines') > 0 then
-    -- Cuentas de ajuste (6341 / 6391) si no existen
+    -- Cuentas de ajuste (6341 / 6342 / 6391 / 6392) si no existen
     for l in select * from jsonb_array_elements(c->'lines') loop
       if not exists (select 1 from erp.gl_accounts where company_id = p_company and account_no = l->>'account_no') then
         v_st := 'linked';
         perform erp.ensure_tax_account(p_company, l->>'account_no',
-          case when l->>'account_no' like '634%' then 'Ajustes negativos en ' || v_tax || ' de activo corriente'
-               else 'Ajustes positivos en ' || v_tax || ' de activo corriente' end,
+          case when l->>'account_no' like '634%' then 'Ajustes negativos en ' else 'Ajustes positivos en ' end || v_tax
+            || case when l->>'account_no' ~ '^63[49]2' then ' de inversiones' else ' de activo corriente' end,   -- 0162
           case when l->>'account_no' like '634%' then 'Negative ' || p_tax_type || ' adjustments' else 'Positive ' || p_tax_type || ' adjustments' end,
           v_st);
       end if;
@@ -65,7 +65,7 @@ begin
   insert into erp.pro_rata (company_id, tax_type, year, provisional_pct)
   values (p_company, p_tax_type, p_year + 1, (c->>'definitive_pct')::numeric)
   on conflict (company_id, tax_type, year) do update set provisional_pct = excluded.provisional_pct
-    where erp.pro_rata.entry_id is null;
+    where erp.pro_rata.entry_id is null and erp.pro_rata.regularized_at is null;   -- 0162
   perform set_config('erp.pro_rata_engine', 'off', true);
 
   return jsonb_build_object('definitive_pct', c->'definitive_pct', 'adjustment', c->'adjustment', 'entry_no', v_no);

@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.set_pro_rata · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0020_pro_rata   →   la vigente es la de 0020_pro_rata
+-- Definida en: 0020_pro_rata 0162_pro_rata_cost   →   la vigente es la de 0162_pro_rata_cost
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.set_pro_rata(p_company uuid, p_tax_type text, p_year integer, p_pct numeric)
@@ -13,7 +13,7 @@ begin
     raise exception 'Only the company admin can set the pro rata';
   end if;
   if exists (select 1 from erp.pro_rata where company_id = p_company and tax_type = p_tax_type and year = p_year
-             and entry_id is not null) then
+             and (entry_id is not null or regularized_at is not null)) then   -- 0162: también con ajuste cero
     raise exception 'The % pro rata of % is already regularized: undo the regularization first', p_tax_type, p_year;
   end if;
   if (select vat_regime from erp.companies where id = p_company) = 'equivalence_surcharge' then

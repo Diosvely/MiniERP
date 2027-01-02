@@ -2,6 +2,27 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [1.21.7] - 2027-01-02
+### Corregido
+- **El impuesto que no se deduce se reparte entre las cuentas de la compra** (ADR 0138). Antes iba entero a la primera línea y el coste cambiaba con el orden. Pasaba con la prorrata y con el recargo de equivalencia, en IVA y en IGIC.
+- **El anticipo a un proveedor ya no deja un saldo olvidado en la 407** cuando parte del impuesto no se deduce.
+- **El cuarto trimestre no se liquida con la prorrata sin regularizar o desactualizada.** El mensaje dice qué ajuste falta y dónde se hace.
+- En un año sin ventas se mantiene la prorrata provisional. Antes salía el 100 %.
+- Una prorrata regularizada sin ajuste ya no se puede editar sin deshacerla.
+- Los modelos 303, 390, 420 y 425 llevan la base deducible entera.
+- El ajuste de la prorrata de los bienes de inversión va a la 6342 o la 6392.
+- La ficha de un activo propone el coste con el impuesto que no se deduce.
+
+### Añadido
+- Lopi distingue la cuota soportada, la deducible y la que es más coste.
+- La pantalla de Prorrata dice lo que no calcula y avisa si la regularización se ha quedado vieja.
+
+### Límites
+- Lo ya registrado no cambia. El leasing con impuesto no deducible queda para otra versión.
+- Falta confirmar la base del 425 en el programa de ayuda de la Agencia Tributaria Canaria.
+
+**Migración 0162**: ejecutar en Supabase antes de fusionar y pasar el diagnóstico.
+
 ## [1.21.6] - 2027-01-02
 ### Corregido
 - **La devolución del cuarto trimestre pide todo el saldo a favor a 31 de diciembre** (ADR 0137). Antes pedía solo lo del trimestre y dejaba compensar otra vez el saldo anterior. Pasaba con IVA y con IGIC.

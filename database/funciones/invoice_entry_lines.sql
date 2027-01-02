@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.invoice_entry_lines · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0011_invoices 0018_withholding_exempt 0019_reverse_charge_surcharge 0020_pro_rata 0041_fixed_assets 0061_equity_integration 0063_financing_integration 0103_treasury_accounts_transfers_advances 0105_bank_reconciliation 0133_online_store_case 0134_construction_case 0135_advisory_case 0137_errors_estimates_related 0159_advances_numbering 0160_refunds_and_locks   →   la vigente es la de 0160_refunds_and_locks
+-- Definida en: 0011_invoices 0018_withholding_exempt 0019_reverse_charge_surcharge 0020_pro_rata 0041_fixed_assets 0061_equity_integration 0063_financing_integration 0103_treasury_accounts_transfers_advances 0105_bank_reconciliation 0133_online_store_case 0134_construction_case 0135_advisory_case 0137_errors_estimates_related 0159_advances_numbering 0160_refunds_and_locks 0162_pro_rata_cost   →   la vigente es la de 0162_pro_rata_cost
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.invoice_entry_lines(p jsonb)
@@ -37,6 +37,9 @@ declare
   v_posting   date := coalesce(nullif(p->>'posting_date', ''), p->>'invoice_date')::date;
   v_pr        numeric;              -- prorrata provisional del año (null = deducción total)
   v_ded       numeric;
+  v_adv_nd    numeric;              -- 0162: impuesto no deducible que sale de la cuenta del anticipo
+  v_whole     boolean := coalesce(current_setting('erp.loan_engine', true), '') = 'on';   -- 0162: la cuota de un leasing, como antes
+  u           record;
   v_con_acc   uuid;                 -- 0134: la 4309 del contrato que se certifica
   v_ret_amt   numeric := 0;         -- 0134: retención de garantía
   v_outlay    numeric := 0;         -- 0135: suplidos
@@ -243,6 +246,7 @@ begin
       'amount', round(r.amount_txt::numeric, 2), 'tax_code', r.code, 'sign', v_sign, 'rate', tc.rate_pct,
       'description', r.descr,
       'cat', tc.rate_category, 're_pct', tc.equivalence_surcharge_pct, 'ttype', tc.tax_type,
+      'adv', v_type = 'purchase' and r.adv is not null, 'adv_id', r.adv,   -- 0162
       'in_acc', s.input_account_id, 'out_acc', s.output_account_id, 're_acc', s.surcharge_account_id);
   end loop;
 
@@ -276,8 +280,7 @@ begin
   for t in
     select w.tax_code as code, max(w.rate) as rate, max(w.re_pct) as re_pct, max(w.cat) as cat, max(w.ttype) as ttype,
            sum(w.sign * w.amount) as base,
-           (array_agg(w.in_acc))[1] as in_acc, (array_agg(w.out_acc))[1] as out_acc, (array_agg(w.re_acc))[1] as re_acc,
-           (array_agg(w.gl_account_id order by w.n))[1] as first_acc
+           (array_agg(w.in_acc))[1] as in_acc, (array_agg(w.out_acc))[1] as out_acc, (array_agg(w.re_acc))[1] as re_acc
     from jsonb_to_recordset(v_work) as w(n int, tax_code text, rate numeric, re_pct numeric, cat text, ttype text, sign int,
                                          amount numeric, in_acc uuid, out_acc uuid, re_acc uuid, gl_account_id uuid)
     group by w.tax_code order by w.tax_code
@@ -285,6 +288,31 @@ begin
     v_signed := round(t.base * t.rate / 100, 2);
     src_line := null; amount := null; sign := null; description := null;
     tax_code := t.code; tax_base := t.base;
+
+    -- 0162: el anticipo llevaba dentro su impuesto no deducible. Al descontarlo, pasa al coste de lo comprado
+    if v_type = 'purchase' then
+      select coalesce(sum(erp.advance_nondeductible(q.adv_id, t.code, q.amt)), 0) into v_adv_nd from (
+        select w.adv_id, sum(-w.sign * w.amount) as amt from jsonb_to_recordset(v_work) as w(tax_code text, sign int, amount numeric, adv boolean, adv_id uuid)
+        where w.adv and w.tax_code = t.code group by w.adv_id) q;
+      if v_adv_nd <> 0 and exists (select 1 from jsonb_to_recordset(v_work) as w(tax_code text, adv boolean) where w.tax_code = t.code and not w.adv) then
+        for u in
+          select z.acc, z.share, z.what, g.account_no as no, g.name as nm from (
+            select 1 as o, d.gl_account_id as acc, d.share, 'advance_cost' as what from erp.nondeductible_split(v_work, t.code, v_adv_nd, false) d
+            union all
+            select 2, w.gl_account_id, -sum(erp.advance_nondeductible(w.adv_id, t.code, w.amt)), 'advance_nd' from (
+              select x.gl_account_id, x.adv_id, sum(-x.sign * x.amount) as amt from jsonb_to_recordset(v_work) as x(gl_account_id uuid, tax_code text, sign int, amount numeric, adv boolean, adv_id uuid)
+              where x.adv and x.tax_code = t.code group by 1, 2) w group by 2) z
+          join erp.gl_accounts g on g.id = z.acc where z.share <> 0 order by z.o, g.account_no
+        loop
+          v_n := v_n + 1;
+          line_no := v_n; gl_account_id := u.acc; account_no := u.no; account_name := u.nm;
+          debit := greatest(u.share, 0); credit := greatest(-u.share, 0);
+          tax_base := null; line_role := u.what;
+          return next;
+        end loop;
+        tax_base := t.base;
+      end if;
+    end if;
 
     if v_signed = 0 then
       -- tipo 0 % o sin cuota: no hay apunte, pero sí base para el libro registro
@@ -314,15 +342,16 @@ begin
         line_role := 'tax';
         return next;
       end if;
-      if v_signed - v_ded <> 0 then   -- parte no deducible por la prorrata: a la cuenta de la compra
+      -- parte no deducible por la prorrata: a las cuentas de la compra
+      for u in select d.share, d.gl_account_id as acc, g.account_no as no, g.name as nm
+               from erp.nondeductible_split(v_work, t.code, v_signed - v_ded, v_whole) with ordinality d(gl_account_id, share, o) join erp.gl_accounts g on g.id = d.gl_account_id order by d.o
+      loop   -- 0162: cada cuenta, con su parte (PGC, NRV 12.ª)
         v_n := v_n + 1;
-        line_no := v_n; gl_account_id := t.first_acc;
-        select g.account_no, g.name into account_no, account_name from erp.gl_accounts g where g.id = t.first_acc;
-        debit  := case when v_signed - v_ded > 0 then v_signed - v_ded else 0 end;
-        credit := case when v_signed - v_ded > 0 then 0 else v_ded - v_signed end;
+        line_no := v_n; gl_account_id := u.acc; account_no := u.no; account_name := u.nm;
+        debit := greatest(u.share, 0); credit := greatest(-u.share, 0);
         line_role := 'tax_nd';
         return next;
-      end if;
+      end loop;
       v_n := v_n + 1;
       line_no := v_n; gl_account_id := t.out_acc;
       select g.account_no, g.name into account_no, account_name from erp.gl_accounts g where g.id = t.out_acc;
@@ -334,8 +363,9 @@ begin
     end if;
 
     v_total := v_total + v_signed;
-    if v_pr is not null then
-      -- Prorrata: 472 por la parte deducible y la cuenta de la compra por el resto
+    if v_pr is not null or v_nd then
+      -- Prorrata: 472 por la parte deducible y las cuentas de la compra por el resto. En recargo de equivalencia, todo es coste
+      if v_nd then v_ded := 0; end if;   -- 0162
       if v_ded <> 0 then
         v_n := v_n + 1;
         line_no := v_n; gl_account_id := t.in_acc;
@@ -345,24 +375,24 @@ begin
         line_role := 'tax';
         return next;
       end if;
-      if v_signed - v_ded <> 0 then
+      for u in select d.share, d.gl_account_id as acc, g.account_no as no, g.name as nm
+               from erp.nondeductible_split(v_work, t.code, v_signed - v_ded, v_whole) with ordinality d(gl_account_id, share, o) join erp.gl_accounts g on g.id = d.gl_account_id order by d.o
+      loop   -- 0162: cada cuenta, con su parte (PGC, NRV 12.ª)
         v_n := v_n + 1;
-        line_no := v_n; gl_account_id := t.first_acc;
-        select g.account_no, g.name into account_no, account_name from erp.gl_accounts g where g.id = t.first_acc;
-        debit  := case when v_signed - v_ded > 0 then v_signed - v_ded else 0 end;
-        credit := case when v_signed - v_ded > 0 then 0 else v_ded - v_signed end;
+        line_no := v_n; gl_account_id := u.acc; account_no := u.no; account_name := u.nm;
+        debit := greatest(u.share, 0); credit := greatest(-u.share, 0);
         line_role := 'tax_nd';
         return next;
-      end if;
+      end loop;
     else
-      -- Cuota normal (o no deducible: comerciante en recargo de equivalencia → mayor coste, a la cuenta de la compra)
-      v_side_acc := case when v_nd then t.first_acc when v_type = 'purchase' then t.in_acc else t.out_acc end;
+      -- Cuota normal
+      v_side_acc := case when v_type = 'purchase' then t.in_acc else t.out_acc end;
       v_n := v_n + 1;
       line_no := v_n; gl_account_id := v_side_acc;
       select g.account_no, g.name into account_no, account_name from erp.gl_accounts g where g.id = v_side_acc;
       debit  := case when (v_type = 'purchase') = (v_signed > 0) then abs(v_signed) else 0 end;
       credit := case when (v_type = 'purchase') = (v_signed > 0) then 0 else abs(v_signed) end;
-      line_role := case when v_nd then 'tax_nd' else 'tax' end;
+      line_role := 'tax';
       return next;
     end if;
 
@@ -371,13 +401,25 @@ begin
       v_re := round(t.base * t.re_pct / 100, 2);
       if v_re <> 0 then
         v_total := v_total + v_re;
-        v_side_acc := case when v_nd then t.first_acc else t.re_acc end;
+        if v_nd then
+          for u in select d.share, d.gl_account_id as acc, g.account_no as no, g.name as nm
+                   from erp.nondeductible_split(v_work, t.code, v_re, v_whole) with ordinality d(gl_account_id, share, o) join erp.gl_accounts g on g.id = d.gl_account_id order by d.o
+          loop   -- 0162: cada cuenta, con su parte (PGC, NRV 12.ª)
+            v_n := v_n + 1;
+            line_no := v_n; gl_account_id := u.acc; account_no := u.no; account_name := u.nm;
+            debit := greatest(u.share, 0); credit := greatest(-u.share, 0);
+            line_role := 'surcharge_nd';
+            return next;
+          end loop;
+          continue;
+        end if;
+        v_side_acc := t.re_acc;
         v_n := v_n + 1;
         line_no := v_n; gl_account_id := v_side_acc;
         select g.account_no, g.name into account_no, account_name from erp.gl_accounts g where g.id = v_side_acc;
         debit  := case when (v_type = 'purchase') = (v_re > 0) then abs(v_re) else 0 end;
         credit := case when (v_type = 'purchase') = (v_re > 0) then 0 else abs(v_re) end;
-        line_role := case when v_nd then 'surcharge_nd' else 'surcharge' end;
+        line_role := 'surcharge';
         return next;
       end if;
     end if;

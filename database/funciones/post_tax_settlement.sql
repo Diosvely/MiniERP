@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.post_tax_settlement · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0012_tax_settlement 0161_tax_year_end   →   la vigente es la de 0161_tax_year_end
+-- Definida en: 0012_tax_settlement 0161_tax_year_end 0162_pro_rata_cost   →   la vigente es la de 0162_pro_rata_cost
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.post_tax_settlement(p_company uuid, p_tax_type text, p_year integer, p_quarter integer, p_refund boolean DEFAULT false, p_accept_difference boolean DEFAULT false)
@@ -10,6 +10,7 @@ CREATE OR REPLACE FUNCTION erp.post_tax_settlement(p_company uuid, p_tax_type te
 AS $function$
 declare
   c         jsonb;
+  pr        jsonb;   -- 0162
   v_fy      erp.fiscal_years;
   v_entry   uuid;
   v_no      int;
@@ -36,6 +37,18 @@ begin
   if ((c->>'difference_output')::numeric <> 0 or (c->>'difference_input')::numeric <> 0) and not p_accept_difference then
     raise exception 'The invoice register and the tax accounts differ on each side, output % and input %: review manual entries on 472/477 before settling',
       c->>'difference_output', c->>'difference_input';
+  end if;
+
+  -- 0162: la prorrata definitiva se regulariza en la última liquidación del año (Ley 37/1992, art. 105.Cuatro; Ley 20/1991, art. 38.3)
+  if p_quarter = 4 and exists (select 1 from erp.pro_rata x where x.company_id = p_company and x.tax_type = p_tax_type and x.year = p_year) then
+    pr := erp.pro_rata_calc(p_company, p_tax_type, p_year);
+    if not (pr->>'regularized')::boolean then
+      raise exception 'The % pro rata of % is not regularized: do it before settling Q4 (adjustment %)', p_tax_type, p_year, pr->>'current_adjustment';
+    end if;
+    if (pr->>'outdated')::boolean then
+      raise exception 'The % pro rata regularization of % is out of date: undo it and repeat it before settling Q4 (posted %, now %)', p_tax_type, p_year,
+        coalesce(pr->>'adjustment', '0'), pr->>'current_adjustment';
+    end if;
   end if;
 
   perform set_config('erp.tax_settlement_engine', 'on', true);

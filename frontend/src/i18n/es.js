@@ -757,7 +757,7 @@ export default {
     done: 'Estancia {c} cobrada', doneInvoice: 'Factura {n} a la agencia: {a}.', doneBank: 'Entran {b} en el banco. Su comisión son {f}. Asiento {e}.',
     model: 'Cómo se cobra', models: { hotel: 'El cliente paga en el hotel', virtual_card: 'Tarjeta virtual de la agencia' }, publicPrice: 'Lo que paga el cliente por noche (sin IGIC)', commissionPct: 'Comisión de la agencia, %',
     netHelp: 'El hotel cobra {a} € netos por noche. Elige como cliente a la agencia: es quien paga.', savedStay: 'Al salir, cóbrala con la tarjeta virtual.',
-    proposal: 'Este proveedor es de fuera de Canarias: te proponemos el IGIC con inversión del sujeto pasivo. Lo apuntas tú, a pagar y a deducir. Vale para servicios. Si compras mercancía que pasa por la aduana, cambia el tipo.',
+    proposal: 'Este proveedor es de fuera de Canarias: te proponemos el IGIC con inversión del sujeto pasivo. Lo apuntas tú, a pagar y a deducir. Con prorrata, solo deduces una parte y el resto es más coste. Vale para servicios que se localizan en Canarias. No vale para el alquiler de inmuebles ni para intermediar en él. Si compras mercancía que pasa por la aduana, cambia el tipo.',
     case: {
       title: 'Una estancia en prepago', help: 'El caso puede tener además una estancia de julio que la agencia cobró por adelantado: 10 noches a 130 €. Va aparte porque crea asientos.', add: 'Añadir la estancia en prepago',
       confirm: '¿Añadirla? Se crean la factura de 1.140,62 € a la agencia y su cobro del 28 de julio de 2026. Se vuelve a liquidar el IGIC desde el tercer trimestre: salen 74,62 € más. No se puede quitar de una vez.', done: 'Estancia añadida', doneTax: 'El IGIC del tercer trimestre está liquidado otra vez, con 74,62 € más.',
@@ -2853,7 +2853,7 @@ export default {
   previewRole: {
     outlay: 'suplidos',
     retention: 'retención de garantía',
-    tax: 'cuota', tax_rc: 'cuota autorrepercutida', tax_nd: 'IVA no deducible', surcharge: 'recargo de equivalencia',
+    tax: 'cuota', tax_rc: 'cuota autorrepercutida', tax_nd: 'impuesto no deducible', advance_cost: 'no deducible del anticipo', advance_nd: 'sale del anticipo', surcharge: 'recargo de equivalencia',
     surcharge_nd: 'recargo no deducible', withholding: 'retención IRPF',
   },
 // Prorrata
@@ -2864,7 +2864,15 @@ export default {
   noProRata: 'Sin prorrata',
   saveProRata: 'Guardar prorrata',
   removeProRata: 'Quitar prorrata',
-  provisionalHelp: 'La provisional es la definitiva del año anterior (o una estimación razonable el primer año). Se aplica a las facturas recibidas que registres desde ahora.',
+  provisionalHelp: 'La provisional es la definitiva del año anterior. Quien empieza no la elige por su cuenta: en el IVA propone un porcentaje a Hacienda y en el IGIC lo aprueba la Consejería. Se aplica a las facturas recibidas que registres desde ahora.',
+  prx: {
+    limits: 'Este ERP solo calcula la prorrata general. No hace la especial, ni los sectores diferenciados, ni la regularización de los bienes de inversión en los años siguientes.',
+    outdated: 'Has registrado facturas después de regularizar. Se contabilizó un ajuste de {s}. Con las facturas de hoy, la definitiva es el {p} y el ajuste, {a}.',
+    outdatedUndo: 'Deshaz la regularización y repítela antes de liquidar el 4T.',
+    outdatedSettled: 'El 4T ya está liquidado: para corregirlo, deshaz primero esa liquidación.',
+    noOperations: 'Este año no hay ventas con las que calcular la definitiva. Se mantiene la provisional, sin ajuste.',
+    costHint: 'El coste incluye {n} de impuesto que no se puede deducir.',
+  },
   proRataSaved: 'Prorrata guardada.',
   proRataRemoved: 'Prorrata quitada: las facturas nuevas se deducen al 100 %.',
   proRataRegularization: 'Regularización',
@@ -5232,6 +5240,8 @@ export default {
     registerDiffSides: { title: 'El neto cuadra, pero cada lado no: devengado {1}, deducible {2}', hint: 'Hay apuntes a mano en la 472 y en la 477 que se anulan entre sí. Revísalos en el Libro diario, o acepta la diferencia.' },
     registerDiff: { title: 'El libro registro y las cuentas de impuestos no cuadran (diferencia {1})', hint: 'Suele ser un asiento manual en la 472 o la 477. Revísalo en el Libro diario antes de liquidar.' },
     proRataDone: { title: 'La prorrata de {1} de {2} ya está regularizada', hint: 'Deshaz la regularización si necesitas repetirla.' },
+    proRataPending: { title: 'Falta regularizar la prorrata de {1} de {2} (ajuste: {3})', hint: 'Va dentro del 4T. Contabiliza la regularización en la pantalla Prorrata y después liquida.' },
+    proRataOutdated: { title: 'La regularización de la prorrata de {1} de {2} está desactualizada', hint: 'Se contabilizó un ajuste de {3} y hoy saldría {4}. Deshazla en la pantalla Prorrata, repítela y después liquida.' },
     noPermissionAction: { title: 'Tu rol en esta empresa no permite esta acción', hint: 'Contabilizar lo hacen el administrador y el contable; el rol de solo lectura solo consulta.' },
     onlyAdmin: { title: 'Solo el administrador de la empresa puede hacerlo', hint: 'Es una tarea de configuración o de cierre.' },
     onlyOwner: { title: 'Solo el propietario de la aplicación puede hacerlo', hint: '' },

@@ -137,9 +137,9 @@ do $$ declare e uuid := (select v from public.ctx where k = 'E'); z jsonb; run j
     'y llega al concepto de la indemnización';
   -- abril no cambia en el zoom
   assert (erp.personnel_drilldown(e, '2026-04-01', '2026-04-30')->'pyg'->>'amount')::numeric = 14019.41, 'abril: 14.019,41';
-  -- modelo 111 del 2T: Luis entra con su base de IRPF (la indemnización exenta no) y 0 de retención
-  assert (select base from erp.withholding_summary(e, 2026, 2) where withholding_code = 'payroll') = 12679.44 + 8988.33, 'percepciones 10.565,00 + 2.114,44 (+ mayo 8.988,33 desde la v0.87.0)';
-  assert (select amount from erp.withholding_summary(e, 2026, 2) where withholding_code = 'payroll') = 855.18 + 750.15, 'retenciones 855,18 (+ mayo 750,15 desde la v0.87.0)';
+  -- 0164: sin pagar, aún no va al 111. Retenido a 30 de junio: Luis entra con su base de IRPF (la indemnización exenta no) y 0 de retención
+  assert (select sum(base) from erp.withholding_waiting(e, '2026-06-30') where source = 'payroll') = 12679.44 + 8988.33, 'percepciones 10.565,00 + 2.114,44 (+ mayo 8.988,33 desde la v0.87.0)';
+  assert (select sum(amount) from erp.withholding_waiting(e, '2026-06-30') where source = 'payroll') = 855.18 + 750.15, 'retenciones 855,18 (+ mayo 750,15 desde la v0.87.0)';
   -- la 465 y la 476 siguen saliendo de Nóminas
   assert (select status from erp.run_audit_checks(e, 2026) where code = 'payroll_ledger') = 'ok', 'comprobación de la 465 / 476';
 end $$;

@@ -50,7 +50,7 @@ begin
   perform erp.create_fiscal_year(e, 2026);
   perform erp.setup_taxes(e);
   perform erp.create_posting_account(e, s.no, s.name) from (values
-    ('62100001', 'Arrendamientos'), ('62300001', 'Servicios profesionales'),
+    ('57200001', 'Banco'), ('62100001', 'Arrendamientos'), ('62300001', 'Servicios profesionales'),
     ('70000001', 'Ventas de mercaderías'), ('70500001', 'Prestaciones de servicios')) as s(no, name);
   select partner_id into abogado from erp.create_partner(e, 'creditor', 'Abogada Ruiz', '12345678Z');
   select partner_id into casero  from erp.create_partner(e, 'creditor', 'Locales Centro SL', 'B12345674');
@@ -90,6 +90,10 @@ begin
   raise notice 'OK  · factura emitida con retención: 473 al Debe (pago a cuenta) y cliente por 2.120';
 
   -- ---------- Resumen trimestral (modelos 111 / 115) ----------
+  -- 0164: a la abogada se le declara cuando se le paga (RIRPF, art. 78.1). Al casero, que es una sociedad, con la factura (RIS, art. 65.1)
+  assert not exists (select 1 from erp.withholding_summary(e, 2026, 1) where form = '111'), 'sin pagar, nada en el 111';
+  perform erp.post_payment(jsonb_build_object('company_id', e, 'payment_type', 'payment', 'partner_id', abogado, 'payment_date', '2026-03-31', 'cash_account_no', '57200001',
+    'applications', jsonb_build_array(jsonb_build_object('invoice_id', (select id from erp.invoices where company_id = e and partner_id = abogado and document_kind = 'invoice'), 'amount', 954))));
   select * into r from erp.withholding_summary(e, 2026, 1) where form = '111';
   assert r.recipients = 1 and r.base = 900 and r.amount = 135, 'mod. 111: 1.000 − 100';
   select * into r from erp.withholding_summary(e, 2026, 1) where form = '115';

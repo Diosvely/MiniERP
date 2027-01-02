@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.chat_taxes · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0154_chat_taxes 0161_tax_year_end 0162_pro_rata_cost   →   la vigente es la de 0162_pro_rata_cost
+-- Definida en: 0154_chat_taxes 0161_tax_year_end 0162_pro_rata_cost 0164_withholdings_when_due   →   la vigente es la de 0164_withholdings_when_due
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.chat_taxes(p_company uuid, p_year integer, p_date date, p_en boolean)
@@ -16,6 +16,7 @@ declare
   v_q int; v_out numeric; v_in numeric; v_start date; v_phrase text; v_day text := to_char(p_date, 'DD/MM/YYYY');
   v_refund numeric; v_kept numeric; v_expired numeric; v_4700 numeric;   -- 0161
   v_pro jsonb; v_pc jsonb;   -- 0162
+  v_wait jsonb; v_waits numeric; v_man int; v_mana numeric;   -- 0164
 begin
   v_vat := case when v_type = 'IGIC' then 'IGIC' when p_en then 'IVA (VAT)' else 'IVA' end;
   select min(y.year)::int, max(y.ending_date) filter (where y.year = p_year) into v_first, v_end from erp.fiscal_years y where y.company_id = p_company;
@@ -23,7 +24,7 @@ begin
   -- ----- Lo que se debe: la 475, por impuesto y periodo -----
   -- todos los ejercicios, sin los asientos de cierre ni los de apertura que solo repiten el saldo del año anterior
   with l as (
-    select g.account_no, g.name, e.posting_date, e.entry_type, y.year as fy, y.ending_date, x.debit, x.credit, t.year as ty, t.quarter as tq, c.year as cy, c.ending_date as cend
+    select g.account_no, g.id as acc_id, e.id as entry_id, e.posting_date, e.entry_type, y.year as fy, y.ending_date, x.debit, x.credit, t.year as ty, t.quarter as tq, c.year as cy, c.ending_date as cend
     from erp.gl_accounts g
     join erp.journal_lines x on x.gl_account_id = g.id and x.company_id = p_company
     join erp.journal_entries e on e.id = x.entry_id and e.status = 'posted' and e.posting_date <= p_date and e.entry_type <> 'closing'
@@ -31,14 +32,24 @@ begin
     left join erp.tax_settlements t on t.entry_id = e.id
     left join lateral (select z.year, z.ending_date from erp.corporate_tax_returns r join erp.fiscal_years z on z.id = r.fiscal_year_id where r.current_entry_id = e.id limit 1) c on true
     where g.company_id = p_company and g.account_no like '475%' and not (e.entry_type = 'opening' and y.year > v_first)),
+  -- 0164: los asientos con factura o nómina detrás. Su retención no se debe desde el asiento, sino desde que nace (ADR 0140)
+  docs as (
+    select i.entry_id from erp.invoices i where i.company_id = p_company and i.invoice_type = 'purchase' and i.withholding_amount <> 0
+    union select x from erp.payroll_runs r, unnest(array[r.entry_id, r.cancel_entry_id]) x where r.company_id = p_company and x is not null),
+  ev as (
+    select coalesce((select min(erp.withholding_form_of(p_company, l.acc_id)) from l where l.entry_id = w.entry_id and l.account_no like '4751%' and l.account_no not like '47512%'), w.form) as form,
+           (date_trunc('quarter', w.event_date) + interval '3 months')::date - 1 as pend, w.amount
+    from erp.withholding_events(p_company) w where w.side = 'withheld' and w.posting_date <= p_date and w.event_date <= p_date),
   k as (
-    select left(l.account_no, 4) as acc, case when l.account_no like '4751%' then coalesce(substring(l.name from '(?:mod\.|modelo) *(\d{3})'), '111') when l.account_no like '4752%' then '200'
+    select '4751' as acc, ev.form, ev.pend, greatest(-sum(ev.amount), 0) as debit, greatest(sum(ev.amount), 0) as credit from ev group by 2, 3
+    union all
+    select left(l.account_no, 4) as acc, case when l.account_no like '4751%' then erp.withholding_form_of(p_company, l.acc_id) when l.account_no like '4752%' then '200'
              when l.account_no like '4750%' then case v_type when 'IGIC' then '420' else '303' end end as form,
            case when l.entry_type = 'opening' then null                                 -- de antes de usar el ERP: no se sabe de qué periodo es
                 when l.account_no like '4752%' then coalesce(l.cend, l.ending_date)
                 when l.ty is not null then erp.quarter_end(l.ty, l.tq)
                 else (date_trunc('quarter', l.posting_date) + interval '3 months')::date - 1 end as pend,
-           l.debit, l.credit from l),
+           l.debit, l.credit from l where not (l.account_no like '4751%' and l.entry_id in (select d.entry_id from docs d))),
   p as (select k.acc, k.form, k.pend, sum(k.credit) as amount from k group by 1, 2, 3 having sum(k.credit) > 0),
   b as (select k.acc, k.form, sum(k.credit - k.debit) as balance from k group by 1, 2),
   -- del periodo más nuevo al más antiguo: lo que queda del saldo es de los últimos
@@ -58,6 +69,11 @@ begin
            case when o.due is null then '' when o.due < p_date then case when p_en then ', the deadline was ' else ', el plazo acabó el ' end || to_char(o.due, 'DD/MM/YYYY')
                 else case when p_en then ', until ' else ', hasta el ' end || to_char(o.due, 'DD/MM/YYYY') end), case when p_en then '; ' else '; ' end order by o.acc, o.due) filter (where o.pending > 0)
     into v_total, v_n, v_late, v_rows, v_parts from o;
+
+  -- ----- 0164 · Retenido en los libros, pero aún sin pagar a quien se le retiene: todavía no se debe -----
+  select coalesce(sum(w.amount), 0), jsonb_agg(jsonb_strip_nulls(jsonb_build_object('modelo', w.form, 'documento', case when w.source = 'payroll' then case when p_en then 'Payroll ' else 'Nómina ' end else '' end || w.doc_no, 'tercero', w.recipient, 'importe', w.amount)) order by w.posting_date, w.doc_no) filter (where w.rn <= 10)
+    into v_waits, v_wait from (select x.*, row_number() over (order by x.posting_date, x.doc_no) as rn from erp.withholding_waiting(p_company, p_date) x where x.amount > 0) w;
+  select m.entries, m.amount into v_man, v_mana from erp.withholding_manual(p_company, make_date(p_year, 1, 1), p_date) m;
 
   -- ----- A favor de la empresa -----
   -- 0161: en la 4700 están juntos lo que se ha pedido en devolución y no consta cobrado, lo que se puede compensar y lo que pasa de cuatro años
@@ -137,6 +153,7 @@ begin
 
   v_phrase := case when v_total > 0 then format(case when p_en then 'At %s, %s is owed to the tax office: %s.' else 'A %s se deben a Hacienda %s: %s.' end, v_day, erp.chat_money(v_total, p_en), v_parts)
                    else format(case when p_en then 'At %s there is no debt with the tax office in the accounts.' else 'A %s no hay deuda con Hacienda en la contabilidad.' end, v_day) end
+    || case when v_waits > 0 then format(case when p_en then ' Another %s is withheld on documents not paid yet: it is declared in the quarter they are paid, so it is not owed yet.' else ' Hay %s más retenidos en documentos sin pagar: se declaran en el trimestre en que se paguen, así que aún no se deben.' end, erp.chat_money(v_waits, p_en)) else '' end
     || case when v_refund > 0 then format(case when p_en then ' A refund of %s of %s has been requested and is not recorded as collected.' else ' Hay pedida una devolución de %s de %s que no consta cobrada.' end, erp.chat_money(v_refund, p_en), v_vat) else '' end
     || case when v_corp is not null and (v_corp ->> 'resultado')::numeric > 0 and v_c ->> 'status' <> 'posted' then format(case when p_en then ' The income tax of %s, calculated but not posted, comes to %s.' else ' Aparte, el impuesto sobre beneficios de %s está calculado y sin contabilizar: %s.' end, p_year, erp.chat_money((v_corp ->> 'resultado')::numeric, p_en)) else '' end
     || case when jsonb_array_length(v_missing) > 0 then format(case when p_en then ' Still to be settled, %s: %s.' else ' Falta por liquidar, de %s: %s.' end, v_vat,
@@ -145,7 +162,11 @@ begin
 
   return jsonb_strip_nulls(jsonb_build_object('hasta', p_date, 'en_una_frase', v_phrase, 'deuda_total', v_total, 'fuera_de_plazo', nullif(v_late, 0), 'a_favor', v_favour,
     'plazos', case when p_en then 'ultimo_dia is the quarterly deadline without direct debit. If it is not a working day, it moves to the next one.' else 'ultimo_dia es el plazo de quien presenta por trimestres y sin domiciliar. Si cae en día inhábil, pasa al siguiente hábil.' end,
-    'filas', v_rows, 'liquidaciones_' || lower(v_type), v_set, 'sin_liquidar', nullif(v_missing, '[]'::jsonb), 'trimestre_en_curso', v_open, 'prorrata', v_pro, 'impuesto_sobre_beneficios', v_corp,
+    'filas', v_rows,
+    'retenido_sin_pagar', case when v_waits > 0 then jsonb_build_object('total', v_waits, 'documentos', v_wait) end,
+    'retenciones_por_asiento', case when v_man > 0 then jsonb_build_object('asientos', v_man, 'importe', v_mana, 'nota', case when p_en then 'Withholdings posted with an entry, with no invoice or payroll run behind them: this ERP does not know who they were withheld from, and they are not in its draft of forms 111 and 115.'
+      else 'Retenciones registradas con un asiento, sin factura ni nómina detrás: este ERP no sabe a quién se retuvo y no están en su borrador de los modelos 111 y 115.' end) end,
+    'liquidaciones_' || lower(v_type), v_set, 'sin_liquidar', nullif(v_missing, '[]'::jsonb), 'trimestre_en_curso', v_open, 'prorrata', v_pro, 'impuesto_sobre_beneficios', v_corp,
     'fuente', case when p_en then 'Taxes calculated by the ERP, ' else 'Impuestos calculados por el ERP, ' end || v_day, 'pantalla', 'settlement'));
 end $function$
 ;

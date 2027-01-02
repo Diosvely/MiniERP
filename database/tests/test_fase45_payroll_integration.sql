@@ -91,6 +91,9 @@ begin
   perform erp.post_invoice(jsonb_build_object('company_id', e, 'invoice_type', 'purchase', 'document_kind', 'invoice',
     'partner_id', abogada, 'external_document_no', 'A-1', 'invoice_date', '2026-02-10', 'withholding_code', 'IRPF15',
     'lines', '[{"account_no":"62300001","amount":1000,"tax_code":"IGIC7"}]'::jsonb));
+  -- 0164: a la abogada se le declara cuando se le paga (RIRPF, art. 78.1)
+  perform erp.post_payment(jsonb_build_object('company_id', e, 'payment_type', 'payment', 'partner_id', abogada, 'payment_date', '2026-03-20', 'cash_account_no', '57200001',
+    'applications', jsonb_build_array(jsonb_build_object('invoice_id', (select id from erp.invoices where company_id = e and partner_id = abogada), 'amount', 920))));
   select * into r from erp.withholding_summary(e, 2026, 1) where withholding_code = 'payroll';
   assert r.side = 'withheld' and r.form = '111' and r.rate_pct is null and r.recipients = 2 and r.base = 11250 and r.amount = 825, r::text;
   assert (select string_agg(coalesce(withholding_code, '-') || ' ' || amount, ', ') from erp.withholding_summary(e, 2026, 1) where form = '111')

@@ -88,7 +88,9 @@ end $$;
 rollback;
 -- la fábrica recién cargada no ha liquidado nada: la 475 sola se quedaría corta, y se dice
 do $$ declare r jsonb := public.pide('{"fecha":"2026-12-31"}', 'salsas'); begin
-  assert (r->>'deuda_total')::numeric = public.saldo('salsas', 2026, '2026-12-31', '475') and (r->>'fuera_de_plazo')::numeric = 1785.33 and r->>'en_una_frase' ~ 'el plazo acabó el 20/07/2026', r::text;
+  -- 0164: los 1.785,33 están retenidos en cuatro facturas y dos nóminas sin pagar. Están en la 4751, pero aún no se deben (RIRPF, art. 78.1)
+  assert public.saldo('salsas', 2026, '2026-12-31', '475') = 1785.33 and (r->>'deuda_total')::numeric = 0 and not r ? 'fuera_de_plazo' and (r#>>'{retenido_sin_pagar,total}')::numeric = 1785.33
+     and r->>'en_una_frase' ~ 'Hay 1\.785,33 € más retenidos en documentos sin pagar: .* aún no se deben', r::text;
   assert jsonb_array_length(r->'sin_liquidar') = 4 and r->>'en_una_frase' ~ '1T 2026, 1\.753,08 € a pagar hasta el 20/04/2026; .*3T 2026, 141,12 € a compensar', r->>'en_una_frase';
 end $$;
 
@@ -97,12 +99,12 @@ do $$ declare c uuid := public.e('salsas'); r jsonb; n jsonb; q int; begin
   for q in 1..4 loop perform erp.post_tax_settlement(c, 'IGIC', 2026, q); end loop;
   perform erp.corporate_tax_prepare(c, 2026); perform erp.corporate_tax_post(c, 2026); perform erp.close_fiscal_year(c, 2026, true);
   r := public.pide('{}', 'salsas');
-  assert (r->>'deuda_total')::numeric = public.saldo('salsas', 2026, null, '475') and (r->>'deuda_total')::numeric > 4000 and r#>>'{a_favor,0,concepto}' = 'IGIC a compensar' and (r#>>'{a_favor,0,importe}')::numeric = 702.24, r::text;
+  assert (r->>'deuda_total')::numeric = public.saldo('salsas', 2026, null, '475') - 1785.33 and (r->>'deuda_total')::numeric > 4000 and r#>>'{a_favor,0,concepto}' = 'IGIC a compensar' and (r#>>'{a_favor,0,importe}')::numeric = 702.24, r::text;
   assert r#>>'{impuesto_sobre_beneficios,estado}' = 'contabilizado' and r->>'en_una_frase' ~ '€ de impuesto sobre beneficios \(2026, hasta el 25/07/2027\)' and r->>'en_una_frase' !~ 'Aparte|Falta', r->>'en_una_frase';
   assert r#>>'{liquidaciones_igic,2,sale}' = 'a compensar', r->>'liquidaciones_igic';
   -- el asiento de apertura repite lo que se debía: no se cuenta dos veces ni se pierde de qué trimestre es
   n := public.pide('{}', 'salsas', 2027);
-  assert (n->>'deuda_total')::numeric = public.saldo('salsas', 2027, (n->>'hasta')::date, '475') and exists (select 1 from jsonb_array_elements(n->'filas') f where f->>'periodo' = '2T 2026' and f->>'impuesto' = 'IGIC' and (f->>'pendiente')::numeric = 2388.33), n::text;
+  assert (n->>'deuda_total')::numeric = public.saldo('salsas', 2027, (n->>'hasta')::date, '475') - 1785.33 and exists (select 1 from jsonb_array_elements(n->'filas') f where f->>'periodo' = '2T 2026' and f->>'impuesto' = 'IGIC' and (f->>'pendiente')::numeric = 2388.33), n::text;
 end $$;
 
 \echo '7. Inglés y tamaño'

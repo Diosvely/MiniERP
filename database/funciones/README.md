@@ -1,6 +1,6 @@
 # Funciones del esquema erp (versión vigente)
 
-Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0163`.
+Generado por `scripts/volcar-funciones.sh` con las migraciones `0001` … `0164`.
 No se edita a mano: el código fuente son las migraciones. Esto es para **estudiar** cada función en su forma
 actual sin rastrear sus redefiniciones.
 
@@ -9,7 +9,7 @@ actual sin rastrear sus redefiniciones.
 - **Tipo:** *invoker* (se ejecuta con los permisos de quien llama: manda la RLS), *security definer* (con los del
   dueño: comprueba ella misma los permisos) o *trigger*.
 
-1003 funciones.
+1012 funciones.
 
 | Función | Versiones | Vigente en | Tipo |
 |---|---|---|---|
@@ -180,7 +180,7 @@ actual sin rastrear sus redefiniciones.
 | [`capacity_temp_cost`](capacity_temp_cost.sql) | 1 | 0139_workforce_capacity | invoker |
 | [`card_fee`](card_fee.sql) | 1 | 0131_retail_case | invoker |
 | [`case_balance`](case_balance.sql) | 1 | 0066_complete_case | invoker |
-| [`case_compare`](case_compare.sql) | 4 | 0163_intra_eu_periods | invoker |
+| [`case_compare`](case_compare.sql) | 5 | 0164_withholdings_when_due | invoker |
 | [`case_continue`](case_continue.sql) | 8 | 0141_shorter_case_loads | security definer |
 | [`case_entry`](case_entry.sql) | 1 | 0066_complete_case | invoker |
 | [`case_invoice`](case_invoice.sql) | 1 | 0066_complete_case | invoker |
@@ -194,7 +194,7 @@ actual sin rastrear sus redefiniciones.
 | [`cash_flow_check`](cash_flow_check.sql) | 3 | 0074_report_simulation | security definer |
 | [`cash_flow_statement`](cash_flow_statement.sql) | 2 | 0074_report_simulation | security definer |
 | [`cash_forecast`](cash_forecast.sql) | 1 | 0104_treasury_forecast | security definer |
-| [`cash_forecast_rows`](cash_forecast_rows.sql) | 3 | 0118_payroll_termination | security definer |
+| [`cash_forecast_rows`](cash_forecast_rows.sql) | 4 | 0164_withholdings_when_due | security definer |
 | [`cash_moves_at`](cash_moves_at.sql) | 1 | 0081_treasury_dashboard | security definer |
 | [`cf_account_flows`](cf_account_flows.sql) | 2 | 0066_complete_case | security definer |
 | [`cf_account_map`](cf_account_map.sql) | 1 | 0022_cash_flow | invoker |
@@ -208,7 +208,7 @@ actual sin rastrear sus redefiniciones.
 | [`charge_virtual_card`](charge_virtual_card.sql) | 1 | 0144_hotel_allotments_virtual_card | security definer |
 | [`chat_departments`](chat_departments.sql) | 1 | 0153_chat_departments | security definer |
 | [`chat_money`](chat_money.sql) | 1 | 0154_chat_taxes | invoker |
-| [`chat_taxes`](chat_taxes.sql) | 3 | 0162_pro_rata_cost | security definer |
+| [`chat_taxes`](chat_taxes.sql) | 4 | 0164_withholdings_when_due | security definer |
 | [`chat_tool`](chat_tool.sql) | 5 | 0163_intra_eu_periods | security definer |
 | [`check_advance_credit`](check_advance_credit.sql) | 1 | 0160_refunds_and_locks | invoker |
 | [`check_advance_date`](check_advance_date.sql) | 1 | 0159_advances_numbering | invoker |
@@ -464,7 +464,7 @@ actual sin rastrear sus redefiniciones.
 | [`forecast_split`](forecast_split.sql) | 1 | 0104_treasury_forecast | security definer |
 | [`forecast_to_operations`](forecast_to_operations.sql) | 1 | 0143_hotel_bookings_daily_close | security definer |
 | [`forecast_zoom`](forecast_zoom.sql) | 2 | 0158_operation_date | security definer |
-| [`form_347`](form_347.sql) | 3 | 0133_online_store_case | invoker |
+| [`form_347`](form_347.sql) | 4 | 0164_withholdings_when_due | invoker |
 | [`form_349`](form_349.sql) | 2 | 0163_intra_eu_periods | invoker |
 | [`form_349_at`](form_349_at.sql) | 1 | 0163_intra_eu_periods | invoker |
 | [`form_349_ops`](form_349_ops.sql) | 1 | 0163_intra_eu_periods | invoker |
@@ -850,6 +850,7 @@ actual sin rastrear sus redefiniciones.
 | [`seniority`](seniority.sql) | 1 | 0146_seasonal_payroll | security definer |
 | [`seq_no`](seq_no.sql) | 1 | 0159_advances_numbering | invoker |
 | [`service_profitability`](service_profitability.sql) | 1 | 0135_advisory_case | security definer |
+| [`service_share`](service_share.sql) | 1 | 0164_withholdings_when_due | invoker |
 | [`set_budget_status`](set_budget_status.sql) | 2 | 0124_master_budget | security definer |
 | [`set_company_demo`](set_company_demo.sql) | 3 | 0086_synthetic_companies | security definer |
 | [`set_control_mode`](set_control_mode.sql) | 1 | 0036_controlled_accounts | security definer |
@@ -913,6 +914,7 @@ actual sin rastrear sus redefiniciones.
 | [`tax_due_date`](tax_due_date.sql) | 1 | 0154_chat_taxes | invoker |
 | [`tax_form_boxes`](tax_form_boxes.sql) | 4 | 0163_intra_eu_periods | invoker |
 | [`tax_form_lines`](tax_form_lines.sql) | 4 | 0163_intra_eu_periods | invoker |
+| [`tax_id_key`](tax_id_key.sql) | 1 | 0164_withholdings_when_due | invoker |
 | [`tax_moves_at`](tax_moves_at.sql) | 1 | 0082_tax_dashboard | security definer |
 | [`tax_rate_text`](tax_rate_text.sql) | 1 | 0010_tax_setup | invoker |
 | [`tax_settlement_calc`](tax_settlement_calc.sql) | 7 | 0161_tax_year_end | invoker |
@@ -1009,8 +1011,15 @@ actual sin rastrear sus redefiniciones.
 | [`web_usage`](web_usage.sql) | 1 | 0034_web_usage | security definer |
 | [`wip_figures`](wip_figures.sql) | 1 | 0135_advisory_case | security definer |
 | [`wip_month_end`](wip_month_end.sql) | 1 | 0135_advisory_case | security definer |
+| [`withholding_annual`](withholding_annual.sql) | 1 | 0164_withholdings_when_due | invoker |
+| [`withholding_detail`](withholding_detail.sql) | 1 | 0164_withholdings_when_due | invoker |
+| [`withholding_events`](withholding_events.sql) | 1 | 0164_withholdings_when_due | invoker |
+| [`withholding_form_of`](withholding_form_of.sql) | 1 | 0164_withholdings_when_due | invoker |
+| [`withholding_manual`](withholding_manual.sql) | 1 | 0164_withholdings_when_due | invoker |
 | [`withholding_setup_core`](withholding_setup_core.sql) | 1 | 0018_withholding_exempt | invoker |
-| [`withholding_summary`](withholding_summary.sql) | 3 | 0117_payroll_irpf | invoker |
+| [`withholding_split`](withholding_split.sql) | 1 | 0164_withholdings_when_due | security definer |
+| [`withholding_summary`](withholding_summary.sql) | 4 | 0164_withholdings_when_due | invoker |
+| [`withholding_waiting`](withholding_waiting.sql) | 1 | 0164_withholdings_when_due | invoker |
 | [`work_month`](work_month.sql) | 1 | 0069_monthly_accounting | security definer |
 | [`work_period`](work_period.sql) | 1 | 0069_monthly_accounting | security definer |
 | [`write_off_receivable`](write_off_receivable.sql) | 1 | 0043_year_end_adjustments | security definer |

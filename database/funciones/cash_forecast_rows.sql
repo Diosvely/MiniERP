@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.cash_forecast_rows · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0104_treasury_forecast 0106_bills_portfolio 0118_payroll_termination   →   la vigente es la de 0118_payroll_termination
+-- Definida en: 0104_treasury_forecast 0106_bills_portfolio 0118_payroll_termination 0164_withholdings_when_due   →   la vigente es la de 0164_withholdings_when_due
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.cash_forecast_rows(p_company uuid, p_date date, p_mode text)
@@ -66,7 +66,9 @@ begin
   -- IVA/IGIC liquidado sin pagar (4750) y retenciones (4751): lo del trimestre anterior, en su plazo (vencido: ya);
   -- lo del trimestre en curso, en el suyo
   for v_pref, v_line in select * from (values ('4750', 'tax'), ('4751', 'withholdings')) x loop
-    select * into v_old, v_new from erp.forecast_split(p_company, v_pref, v_date, date_trunc('quarter', v_date)::date);
+    -- 0164: la 4751, por el trimestre en que nace cada retención
+    if v_pref = '4751' then select * into v_old, v_new from erp.withholding_split(p_company, v_date, date_trunc('quarter', v_date)::date);
+    else select * into v_old, v_new from erp.forecast_split(p_company, v_pref, v_date, date_trunc('quarter', v_date)::date); end if;
     if v_old > 0.005 then
       return query select v_line, greatest(v_date, erp.quarter_tax_deadline((date_trunc('quarter', v_date) - interval '1 day')::date)),
                           -v_old, false, null::uuid, v_pref, null::text;
@@ -75,6 +77,11 @@ begin
       return query select v_line, erp.quarter_tax_deadline(v_date), -v_new, false, null::uuid, v_pref, null::text;
     end if;
   end loop;
+  -- 0164: lo retenido en documentos sin pagar se ingresa en el plazo del trimestre en que se prevé pagarlos
+  return query
+  select 'withholdings'::text, q.d, -sum(q.a), false, null::uuid, '4751'::text, null::text
+  from (select erp.quarter_tax_deadline(greatest(w.due_date, v_date)) as d, w.amount as a from erp.withholding_waiting(p_company, v_date) w) q
+  where q.d <= v_end group by q.d having sum(q.a) > 0.005;
   -- H6 · el IVA/IGIC del trimestre en curso, estimado: 477 − 472 a la fecha (a devolver no cuenta)
   select coalesce(sum(jl.credit - jl.debit), 0) into v_bal
   from erp.journal_lines jl join erp.journal_entries e on e.id = jl.entry_id join erp.gl_accounts g on g.id = jl.gl_account_id

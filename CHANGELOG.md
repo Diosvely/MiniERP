@@ -2,6 +2,27 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [1.21.9] - 2027-01-02
+### Corregido
+- **Las retenciones se declaran en su trimestre** (ADR 0140). A un profesional o a una persona que alquila, cuando se le paga; la nómina, cuando se paga; a una sociedad que alquila, con la factura, o al pagarla si es antes. Un pago parcial declara su parte, y un pagaré cuenta cuando se atiende.
+- **Lopi ya no da por vencida una retención de una factura sin pagar.** La previsión de tesorería, tampoco.
+- **El modelo 347 suma por NIF**: dos fichas de la misma empresa son una sola persona.
+- El 347 incluye los servicios con otros países y deja fuera los envíos de mercancía entre la Península y Canarias.
+- El modelo de cada retención sale de la configuración, no del nombre de la cuenta.
+- El 111 del cuarto trimestre del Taller pasa de 90 € a 0 €: su factura de diciembre está sin pagar.
+
+### Añadido
+- **Resumen anual por perceptor**, para los modelos 190 y 180.
+- La pantalla de retenciones enseña lo retenido que aún no toca declarar, y avisa de las retenciones metidas con un asiento.
+- El 347 separa las fichas sin NIF, que pueden reunir a varios clientes.
+
+### Límites
+- Los asientos y la 4751 no cambian. Un trimestre ya presentado puede salir distinto: hay una consulta para encontrarlo.
+- Solo retenciones por trimestres. El ERP no guarda el NIF de los empleados ni los datos de los locales.
+- El modelo 415 no se prepara. No es una copia del 347.
+
+**Migración 0164**: ejecutar en Supabase antes de fusionar y pasar el diagnóstico.
+
 ## [1.21.8] - 2027-01-02
 ### Corregido
 - **El modelo 349 sale por sus periodos reales** (ADR 0139): trimestre, mes, o enero y febrero juntos. Dice por qué. Un abono posterior ya no cambia el periodo.

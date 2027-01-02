@@ -25,6 +25,9 @@ export function totals347(rows) {
   return { sales: sum('B'), purchases: sum('A'), count: rows.length, missing: rows.filter((r) => r.missing_vat_no).length }
 }
 
+// v1.21.9 · Una ficha sin NIF puede ser un grupo de clientes: no se declara como si fuera una persona
+export const split347 = (rows) => ({ declared: rows.filter((r) => !r.missing_vat_no), review: rows.filter((r) => r.missing_vat_no) })
+
 // Modelo 349: operaciones del periodo, rectificaciones y total por clave
 export function group349(rows) {
   const operations = rows.filter((r) => r.section === 'operation')

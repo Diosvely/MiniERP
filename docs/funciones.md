@@ -90,7 +90,7 @@ La lista completa de funciones, por áreas. Antes estaba en el README. Volver al
 - **Dinero devuelto** (v1.21.5): después de una rectificativa, en Cobros y pagos se registra lo que devuelve un proveedor o lo
   que se devuelve a un cliente.
 - **Casos especiales:**
-  - retenciones IRPF (modelos 111 / 115 / 190);
+  - retenciones IRPF (modelos 111 / 115) en el trimestre en que nacen: al pagar a una persona o la nómina, y con la factura si alquila una sociedad; con resumen anual por perceptor para el 190 y el 180 (v1.21.9);
   - operaciones exentas, exportaciones e intracomunitarias: las entregas de bienes a la UE piden el NIF-IVA, se declaran en su propia fecha y sus anticipos esperan a la entrega (v1.21.8);
   - **inversión del sujeto pasivo**;
   - **recargo de equivalencia**;
@@ -168,7 +168,7 @@ La lista completa de funciones, por áreas. Antes estaba en el README. Volver al
   saldo y finiquito** en A4 (normal y explicado) y el **comparador de causas**. El zoom de gastos de personal baja
   también a la 641.
 - **Modelos tributarios**: las casillas oficiales del 303 / 420 y de los resúmenes anuales 390 / 425, el 347
-  (operaciones con terceros) y el 349 (operaciones intracomunitarias), desde el libro registro, cuadrados con las
+  (operaciones con terceros, sumadas por NIF) y el 349 (operaciones intracomunitarias), desde el libro registro, cuadrados con las
   liquidaciones; cada modelo enseña sus **fuentes oficiales** (📘: instrucciones de la AEAT y la ATC y leyes del BOE).
 - **Impuesto sobre Sociedades**: del resultado contable a la base imponible y la cuota (modelo 200), con el régimen
   sugerido por la cifra de negocios, los ajustes propuestos con su artículo de la LIS, las bases negativas (art. 26) y el

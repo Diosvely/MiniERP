@@ -71,8 +71,8 @@ begin
     assert (public.item(t, 'TAX_RES') -> 'series' ->> (q - 1))::numeric
          = (select s.final_result from erp.tax_settlements s where s.company_id = c and s.year = 2026 and s.quarter = q and s.status = 'posted'),
            format('resultado contabilizado del %sT', q);
-    -- retenciones practicadas = las de los modelos del trimestre
-    select coalesce(sum(x.amount), 0) into w from erp.withholding_summary(c, 2026, q) x where x.side = 'withheld';
+    -- retenciones practicadas = las registradas en el trimestre (0164: lo que se declara depende del pago y va en la pantalla de retenciones)
+    select coalesce(sum(x.amount), 0) into w from (select r.withholding_amount as amount from erp.v_withholding_register r where r.company_id = c and r.fiscal_year = 2026 and r.quarter = q and r.side = 'withheld') x;
     assert (public.item(t, 'WHT_OUT') -> 'series' ->> (q - 1))::numeric = w, format('retenciones del %sT: %s', q, w);
   end loop;
   -- Caso: 1T 1.750 − 812 = 938; 2T 308; 3T 658; 4T 308

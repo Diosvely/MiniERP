@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.case_compare · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0066_complete_case 0067_case_screen 0068_case_labels 0163_intra_eu_periods   →   la vigente es la de 0163_intra_eu_periods
+-- Definida en: 0066_complete_case 0067_case_screen 0068_case_labels 0163_intra_eu_periods 0164_withholdings_when_due   →   la vigente es la de 0164_withholdings_when_due
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.case_compare(p_company uuid, p_case text DEFAULT NULL::text)
@@ -43,6 +43,8 @@ begin
            (select max(a.le) from act a where a.k = x.kind and a.c = x.code) as label_en,
            case x.kind when 'ecpn' then (v_ecpn #>> string_to_array(x.code, '.'))::numeric
                                 when 'cit' then (v_cit ->> x.code)::numeric
+                                -- 0164: un trimestre sin retenciones que declarar es un cero, no una cifra que falta
+                                when 'withholding' then coalesce((select sum(a.v) from act a where a.k = x.kind and a.c = x.code), case when x.code ~ '^[1-4]\.(111|115)$' then 0 end)
                                 else (select sum(a.v) from act a where a.k = x.kind and a.c = x.code) end as actual
     from erp.case_expected x where x.case_key = v_case.key) y
   order by y.sort;

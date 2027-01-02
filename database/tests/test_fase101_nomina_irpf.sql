@@ -150,9 +150,11 @@ do $$ declare e uuid := (select v from public.ctx where k = 'E'); r uuid := (sel
   end loop;
   assert (select sum(debit) from erp.journal_lines where entry_id = j) = 14019.41 and (select sum(credit) from erp.journal_lines where entry_id = j) = 14019.41, 'cuadra: 14.019,41';
   -- el modelo 111 del 2T: las seis nóminas de abril
-  assert (select amount from erp.withholding_summary(e, 2026, 2) where withholding_code = 'payroll') = 855.18 + 750.15, 'modelo 111 del 2T: abril 855,18 + mayo 750,15 (v0.87.0: mayo contabilizada)';
+  -- 0164: abril y mayo están sin pagar, así que aún no se declaran (RIRPF, art. 78.1)
+  assert not exists (select 1 from erp.withholding_summary(e, 2026, 2) where withholding_code = 'payroll'), 'sin pagar, fuera del 111';
+  assert (select sum(amount) from erp.withholding_waiting(e, '2026-06-30') where source = 'payroll') = 855.18 + 750.15, 'retenido y sin pagar: abril 855,18 + mayo 750,15 (v0.87.0: mayo contabilizada)';
   -- v0.79.0: el 2T incluye también la liquidación de Luis de mayo (base 2.114,44, retención 0; fase 102)
-  assert (select base from erp.withholding_summary(e, 2026, 2) where withholding_code = 'payroll') = 10565.00 + 2114.44 + 8988.33, 'percepciones 10.565,00 de abril (+ el finiquito y, desde la v0.87.0, mayo 8.988,33)';
+  assert (select sum(base) from erp.withholding_waiting(e, '2026-06-30') where source = 'payroll') = 10565.00 + 2114.44 + 8988.33, 'percepciones 10.565,00 de abril (+ el finiquito y, desde la v0.87.0, mayo 8.988,33)';
   -- los centros del §4.5
   for x in select * from (values ('01', 3145.47), ('02', 3418.81), ('03', 1718.83), ('04', 572.94), ('05', 2802.28), ('90', 2361.08)) v(c, amt) loop
     assert (select sum(amount) from erp.payroll_center_split(r) where center_code = x.c) = x.amt, 'centro ' || x.c;

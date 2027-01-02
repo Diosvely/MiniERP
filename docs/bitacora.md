@@ -2414,6 +2414,11 @@ portada; el glosario, el README y once ADR.
   y si van dos seguidos, uno hacia cada lado. La regla está en `flowLabels` (nomina.js), con su prueba.
 - **Lo aprendido:** un umbral en % no basta en el móvil: 9 % de una barra de 340 px son 30 px, menos que «574,41».
 
+## 2027-01-02 · v1.21.7 · Prorrata: coste, cierre y modelos
+- **Por qué:** la auditoría externa 04B. El coste de una compra cambiaba según el orden de sus líneas, y el año se podía cerrar sin regularizar la prorrata.
+- **Qué se hizo:** la migración 0162, la fase 144, un solo reparto para la contabilidad, el almacén y los activos, y el bloqueo del 4T.
+- **Lo aprendido:** una factura que cuadra puede tener el coste mal. El fallo no se veía porque el almacén y la contabilidad calculaban lo mismo por dos caminos. No todo lo que dice la auditoría pesa igual: la base de los modelos estaba mal, pero no cambiaba lo que se paga.
+
 ## 2027-01-02 · v1.21.6 · Cierre de IVA e IGIC
 - **Por qué:** la auditoría externa 04A vio que la devolución de fin de año pedía solo lo del último trimestre y dejaba
   usar otra vez el saldo anterior.

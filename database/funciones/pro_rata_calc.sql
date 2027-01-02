@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.pro_rata_calc · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0020_pro_rata 0042_assets_integration   →   la vigente es la de 0042_assets_integration
+-- Definida en: 0020_pro_rata 0042_assets_integration 0162_pro_rata_cost   →   la vigente es la de 0162_pro_rata_cost
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.pro_rata_calc(p_company uuid, p_tax_type text, p_year integer)
@@ -20,6 +20,11 @@ declare
   v_adj      numeric;
   v_acc472   uuid;
   v_settled  boolean;
+  v_now      numeric;     -- 0162: el ajuste que saldría hoy
+  v_inv_tax  numeric; v_inv_ded numeric; v_inv numeric;   -- 0162: la parte de los bienes de inversión
+  v_digits   int := (select posting_account_digits from erp.companies where id = p_company) - 1;
+  v_end      text := case p_tax_type when 'VAT' then '1' else '2' end;
+  v_done     boolean; v_old boolean; v_lines jsonb;
 begin
   select * into v_pr from erp.pro_rata where company_id = p_company and tax_type = p_tax_type and year = p_year;
   if not found then
@@ -45,7 +50,8 @@ begin
   join erp.tax_codes c on c.code = l.tax_code
   where i.company_id = p_company and i.invoice_type = 'sale' and fy.year = p_year and c.tax_type = p_tax_type
     and left(g.account_no, 2) in ('20', '21', '22');
-  v_def := case when v_total <= 0 then 100 else least(100, ceil(v_with / v_total * 100)) end;
+  -- 0162: sin operaciones no hay con qué calcular la definitiva. Se mantiene la provisional (antes, 100 %)
+  v_def := case when v_total <= 0 then v_pr.provisional_pct else greatest(0, least(100, ceil(v_with / v_total * 100))) end;
 
   -- Cuotas soportadas del año y lo que se dedujo con la provisional
   select coalesce(sum(r.tax_amount), 0), coalesce(sum(r.deductible_amount), 0)
@@ -54,7 +60,10 @@ begin
   where r.company_id = p_company and r.tax_type = p_tax_type and r.fiscal_year = p_year and r.invoice_type = 'purchase'
     and r.tax_amount <> 0 and r.surcharge_amount = 0 and (r.deductible or r.deductible_amount <> r.tax_amount);
   v_should := round(v_input * v_def / 100, 2);
-  v_adj := coalesce(v_pr.regularization_amount, v_should - v_deducted);
+  v_now := v_should - v_deducted;
+  v_adj := coalesce(v_pr.regularization_amount, v_now);
+  v_done := v_pr.entry_id is not null or v_pr.regularized_at is not null;
+  v_old := v_done and (v_pr.definitive_pct is distinct from v_def or v_pr.regularization_amount is distinct from v_now);   -- 0162
 
   select s.input_account_id into v_acc472
   from erp.tax_setup s join erp.tax_codes c on c.code = s.tax_code
@@ -64,6 +73,26 @@ begin
   select exists (select 1 from erp.tax_settlements t where t.company_id = p_company and t.tax_type = p_tax_type
                  and t.year = p_year and t.quarter = 4 and t.status = 'posted') into v_settled;
 
+  -- 0162: los bienes de inversión se ajustan en la 6342 / 6392, y lo demás en la 6341 / 6391 (PGC, quinta parte)
+  if v_pr.entry_id is not null then
+    select jsonb_agg(jsonb_build_object('account_no', g.account_no, 'debit', l.debit, 'credit', l.credit) order by l.line_no) into v_lines
+    from erp.journal_lines l join erp.gl_accounts g on g.id = l.gl_account_id where l.entry_id = v_pr.entry_id;
+  else
+    select coalesce(sum(round(r.tax_amount * k.base / r.tax_base, 2)), 0), coalesce(sum(round(r.deductible_amount * k.base / r.tax_base, 2)), 0)
+      into v_inv_tax, v_inv_ded
+    from erp.v_invoice_register r
+    cross join lateral (select sum(l.sign * l.amount) as base from erp.invoice_lines l join erp.gl_accounts g on g.id = l.gl_account_id
+                        where l.invoice_id = r.invoice_id and l.tax_code = r.tax_code and g.account_no ~ '^2[12]' and l.amount >= 3005.06) k
+    where r.company_id = p_company and r.tax_type = p_tax_type and r.fiscal_year = p_year and r.invoice_type = 'purchase' and r.tax_base <> 0
+      and r.tax_amount <> 0 and r.surcharge_amount = 0 and (r.deductible or r.deductible_amount <> r.tax_amount) and k.base is not null;
+    v_inv := round(v_inv_tax * v_def / 100, 2) - v_inv_ded;
+    select coalesce(jsonb_agg(jsonb_build_object('account_no', x.acc, 'debit', greatest(x.amt, 0), 'credit', greatest(-x.amt, 0)) order by x.amt < 0, x.o), '[]'::jsonb) into v_lines
+    from (values (1, (select account_no from erp.gl_accounts where id = v_acc472), v_adj),
+                 (2, rpad(case when v_adj - v_inv < 0 then '6341' else '6391' end, v_digits, '0') || v_end, v_inv - v_adj),
+                 (3, rpad(case when v_inv < 0 then '6342' else '6392' end, v_digits, '0') || v_end, -v_inv)) x(o, acc, amt)
+    where x.amt <> 0;
+  end if;
+
   return jsonb_build_object(
     'tax_type', p_tax_type, 'year', p_year,
     'provisional_pct', v_pr.provisional_pct,
@@ -71,16 +100,9 @@ begin
     'definitive_pct', coalesce(v_pr.definitive_pct, v_def),
     'input_tax', v_input, 'deducted', v_deducted, 'should_deduct', v_should,
     'adjustment', v_adj,
-    'lines', case when v_adj > 0 then jsonb_build_array(
-                   jsonb_build_object('account_no', (select account_no from erp.gl_accounts where id = v_acc472), 'debit', v_adj, 'credit', 0),
-                   jsonb_build_object('account_no', rpad('6391', (select posting_account_digits from erp.companies where id = p_company) - 1, '0')
-                                        || case p_tax_type when 'VAT' then '1' else '2' end, 'debit', 0, 'credit', v_adj))
-                  when v_adj < 0 then jsonb_build_array(
-                   jsonb_build_object('account_no', rpad('6341', (select posting_account_digits from erp.companies where id = p_company) - 1, '0')
-                                        || case p_tax_type when 'VAT' then '1' else '2' end, 'debit', -v_adj, 'credit', 0),
-                   jsonb_build_object('account_no', (select account_no from erp.gl_accounts where id = v_acc472), 'debit', 0, 'credit', -v_adj))
-                  else '[]'::jsonb end,
-    'regularized', v_pr.entry_id is not null or v_pr.regularized_at is not null,
+    'lines', v_lines,
+    'current_pct', v_def, 'current_adjustment', v_now, 'outdated', v_old, 'no_operations', v_total <= 0,   -- 0162
+    'regularized', v_done,
     'entry_no', (select entry_no from erp.journal_entries where id = v_pr.entry_id),
     'q4_settled', v_settled,
     'next_year_pct', (select provisional_pct from erp.pro_rata where company_id = p_company and tax_type = p_tax_type and year = p_year + 1));

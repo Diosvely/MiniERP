@@ -126,6 +126,7 @@ export default function ProRata({ company, readOnly }) {
           </div>
         )}
         <p className="ayuda">{t('provisionalHelp')}</p>
+        <p className="ayuda">{t('prx.limits')}</p>
         <ErrorBox error={error} company={company} />
         {message && <p className="exito">✓ {message}</p>}
       </section>
@@ -148,6 +149,13 @@ export default function ProRata({ company, readOnly }) {
               </tr>
             </tbody>
           </table>
+          {calc.outdated && (
+            <p className="aviso-reves" role="note">
+              ⚠ {t('prx.outdated').replace('{p}', p(calc.current_pct)).replace('{a}', m(calc.current_adjustment)).replace('{s}', m(adj))}
+              {' '}{t(calc.q4_settled ? 'prx.outdatedSettled' : 'prx.outdatedUndo')}
+            </p>
+          )}
+          {calc.no_operations && <p className="aviso-reves" role="note">⚠ {t('prx.noOperations')}</p>}
           <p className="ayuda">{t('definitiveHelp')}</p>
 
           {calc.lines.length > 0 && (

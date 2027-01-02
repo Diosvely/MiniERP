@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.tg_invoice_line_asset_cost · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0046_asset_impairment   →   la vigente es la de 0046_asset_impairment
+-- Definida en: 0046_asset_impairment 0162_pro_rata_cost   →   la vigente es la de 0162_pro_rata_cost
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.tg_invoice_line_asset_cost()
@@ -19,7 +19,8 @@ begin
   where x.invoice_id = v_inv.corrected_invoice_id and x.asset_account_id = new.gl_account_id
   order by x.code limit 1;
   if not found then return new; end if;
-  v_delta := round(new.amount * new.sign, 2);
+  v_delta := round(new.amount * new.sign, 2)   -- 0162: con su impuesto no deducible, que también baja de la cuenta
+             + coalesce((select c.nondeductible from erp.v_invoice_line_costs c where c.invoice_id = new.invoice_id and c.line_no = new.line_no), 0);
   if a.status <> 'active' then raise exception 'Asset % is disposed: its purchase can no longer be credited', a.code; end if;
   if exists (select 1 from erp.asset_depreciations d where d.asset_id = a.id and d.period_end > v_inv.posting_date) then
     raise exception 'Asset % is already depreciated after %: cancel that depreciation first', a.code, v_inv.posting_date;

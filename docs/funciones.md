@@ -94,7 +94,7 @@ La lista completa de funciones, por áreas. Antes estaba en el README. Volver al
   - operaciones exentas, exportaciones e intracomunitarias;
   - **inversión del sujeto pasivo**;
   - **recargo de equivalencia**;
-  - **prorrata general** con regularización anual.
+  - **prorrata general** con regularización anual: lo que no se deduce se reparte entre las cuentas de cada compra, y el 4T no se liquida sin la regularización al día (v1.21.7).
 - **Liquidación trimestral** (modelos **303 IVA / 420 IGIC**):
   - compensación de cuotas durante cuatro años, y devolución en el 4T de todo el saldo a 31 de diciembre (v1.21.6);
   - cuadre *libro registro ↔ contabilidad*;

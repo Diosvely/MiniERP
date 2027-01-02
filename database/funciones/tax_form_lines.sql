@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.tax_form_lines · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0051_tax_forms 0134_construction_case   →   la vigente es la de 0134_construction_case
+-- Definida en: 0051_tax_forms 0134_construction_case 0162_pro_rata_cost   →   la vigente es la de 0162_pro_rata_cost
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.tax_form_lines(p_company uuid, p_tax_type text, p_from date, p_to date)
@@ -63,12 +63,12 @@ AS $function$
               when s.cl = 'serv' then 'out_aib_serv' else 'out_aib_goods' end, s.rate_pct, s.amt, s.quota_c
   from s where s.invoice_type = 'purchase' and s.rate_category in ('intra_eu_acquisition', 'reverse_charge')
   union all
-  -- COMPRAS: la cuota DEDUCIBLE (tras la prorrata), con su base en la misma proporción
+  -- COMPRAS: la cuota DEDUCIBLE (tras la prorrata), con su base entera (0162: las instrucciones piden las bases sin prorratear)
   select case when s.document_kind = 'credit_memo' then 'in_mod'
               when s.rate_category = 'intra_eu_acquisition' then case s.cl when 'inv' then 'in_aib_inv' when 'serv' then 'in_aib_serv' else 'in_aib_cur' end
               else case s.cl when 'inv' then 'in_inv' else 'in_cur' end end,
          s.rate_pct,
-         case when s.quota_c = 0 then s.amt else round(s.amt * s.ded_c / s.quota_c, 2) end, s.ded_c
+         s.amt, s.ded_c
   from s where s.invoice_type = 'purchase' and s.ded_c <> 0
   union all
   -- regularización de la prorrata (4T)

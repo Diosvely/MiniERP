@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.chat_taxes · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0154_chat_taxes 0161_tax_year_end   →   la vigente es la de 0161_tax_year_end
+-- Definida en: 0154_chat_taxes 0161_tax_year_end 0162_pro_rata_cost   →   la vigente es la de 0162_pro_rata_cost
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.chat_taxes(p_company uuid, p_year integer, p_date date, p_en boolean)
@@ -15,6 +15,7 @@ declare
   v_rows jsonb; v_total numeric; v_n int; v_late numeric; v_parts text; v_set jsonb; v_open jsonb; v_missing jsonb := '[]'::jsonb; v_favour jsonb; v_corp jsonb; v_c jsonb;
   v_q int; v_out numeric; v_in numeric; v_start date; v_phrase text; v_day text := to_char(p_date, 'DD/MM/YYYY');
   v_refund numeric; v_kept numeric; v_expired numeric; v_4700 numeric;   -- 0161
+  v_pro jsonb; v_pc jsonb;   -- 0162
 begin
   v_vat := case when v_type = 'IGIC' then 'IGIC' when p_en then 'IVA (VAT)' else 'IVA' end;
   select min(y.year)::int, max(y.ending_date) filter (where y.year = p_year) into v_first, v_end from erp.fiscal_years y where y.company_id = p_company;
@@ -108,6 +109,23 @@ begin
     end if;
   end loop;
 
+  -- ----- 0162 · La prorrata: «soportado», en las liquidaciones, es solo lo que se deduce. Aquí está el resto -----
+  if exists (select 1 from erp.pro_rata x where x.company_id = p_company and x.tax_type = v_type and x.year = p_year) then
+    v_pc := erp.pro_rata_calc(p_company, v_type, p_year);
+    select jsonb_build_object('porcentaje_provisional', v_pc -> 'provisional_pct', 'porcentaje_definitivo', case when p_date = v_end and (v_pc ->> 'regularized')::boolean then v_pc -> 'definitive_pct' end,
+      'cuota_soportada', coalesce(sum(q.tax), 0), 'deducible', coalesce(sum(q.ded), 0), 'no_deducible', coalesce(sum(q.tax - q.ded), 0),
+      'por_trimestre', jsonb_agg(jsonb_build_object('trimestre', format(case when p_en then 'Q%s %s' else '%sT %s' end, q.n, p_year), 'cuota_soportada', q.tax, 'deducible', q.ded, 'no_deducible', q.tax - q.ded) order by q.n),
+      'regularizacion', case when p_date < v_end then null when not (v_pc ->> 'regularized')::boolean then case when p_en then 'pending' else 'pendiente' end
+                             when (v_pc ->> 'outdated')::boolean then case when p_en then 'out of date: undo it and repeat it' else 'desactualizada: hay que deshacerla y repetirla' end
+                             else case when p_en then 'done' else 'hecha' end end,
+      'ajuste', case when p_date = v_end then case when (v_pc ->> 'regularized')::boolean and not (v_pc ->> 'outdated')::boolean then v_pc -> 'adjustment' else v_pc -> 'current_adjustment' end end,
+      'nota', case when p_en then 'General pro rata: only part of the input tax is deducted. The rest is a higher cost in the same expense or asset accounts of each purchase. In the settlements, soportado is only the deducted part. This ERP does not do the special pro rata.'
+                   else 'Prorrata general: solo se deduce una parte de la cuota soportada. El resto es más coste, en las mismas cuentas de gasto o de activo de cada compra. En las liquidaciones, soportado es solo la parte que se deduce. Este ERP no hace la prorrata especial.' end)
+      into v_pro
+    from (select extract(quarter from r.posting_date)::int as n, sum(r.tax_amount) as tax, sum(r.deductible_amount) as ded from erp.v_invoice_register r
+          where r.company_id = p_company and r.tax_type = v_type and r.fiscal_year = p_year and r.invoice_type = 'purchase' and r.posting_date <= p_date and r.tax_amount <> 0 group by 1) q;
+  end if;
+
   -- ----- El impuesto sobre beneficios: solo al final del ejercicio, que es cuando se calcula -----
   if p_date = v_end then
     begin v_c := erp.corporate_tax_calc(p_company, p_year); exception when raise_exception then v_c := null; end;
@@ -127,7 +145,7 @@ begin
 
   return jsonb_strip_nulls(jsonb_build_object('hasta', p_date, 'en_una_frase', v_phrase, 'deuda_total', v_total, 'fuera_de_plazo', nullif(v_late, 0), 'a_favor', v_favour,
     'plazos', case when p_en then 'ultimo_dia is the quarterly deadline without direct debit. If it is not a working day, it moves to the next one.' else 'ultimo_dia es el plazo de quien presenta por trimestres y sin domiciliar. Si cae en día inhábil, pasa al siguiente hábil.' end,
-    'filas', v_rows, 'liquidaciones_' || lower(v_type), v_set, 'sin_liquidar', nullif(v_missing, '[]'::jsonb), 'trimestre_en_curso', v_open, 'impuesto_sobre_beneficios', v_corp,
+    'filas', v_rows, 'liquidaciones_' || lower(v_type), v_set, 'sin_liquidar', nullif(v_missing, '[]'::jsonb), 'trimestre_en_curso', v_open, 'prorrata', v_pro, 'impuesto_sobre_beneficios', v_corp,
     'fuente', case when p_en then 'Taxes calculated by the ERP, ' else 'Impuestos calculados por el ERP, ' end || v_day, 'pantalla', 'settlement'));
 end $function$
 ;

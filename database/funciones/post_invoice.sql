@@ -1,6 +1,6 @@
 -- =====================================================================
 -- erp.post_invoice · versión vigente (GENERADO por scripts/volcar-funciones.sh: no editar)
--- Definida en: 0011_invoices 0018_withholding_exempt 0019_reverse_charge_surcharge 0020_pro_rata 0103_treasury_accounts_transfers_advances 0105_bank_reconciliation 0120_stock_kardex 0125_management_forecast 0130_foreign_currency 0134_construction_case 0135_advisory_case 0137_errors_estimates_related 0158_operation_date 0159_advances_numbering 0160_refunds_and_locks 0161_tax_year_end   →   la vigente es la de 0161_tax_year_end
+-- Definida en: 0011_invoices 0018_withholding_exempt 0019_reverse_charge_surcharge 0020_pro_rata 0103_treasury_accounts_transfers_advances 0105_bank_reconciliation 0120_stock_kardex 0125_management_forecast 0130_foreign_currency 0134_construction_case 0135_advisory_case 0137_errors_estimates_related 0158_operation_date 0159_advances_numbering 0160_refunds_and_locks 0161_tax_year_end 0162_pro_rata_cost   →   la vigente es la de 0162_pro_rata_cost
 -- =====================================================================
 
 CREATE OR REPLACE FUNCTION erp.post_invoice(p jsonb)
@@ -168,18 +168,19 @@ begin
   --   tax_amount: cuota (en ISP, la autorrepercutida) · surcharge_amount: recargo de equivalencia · deductible: ¿se deduce?
   select jsonb_agg(jsonb_build_object('tax_code', x.tax_code, 'tax_base', x.tax_base, 'tax_amount', x.tax_amount,
            'surcharge_amount', x.surcharge, 'deductible', x.deductible, 'reverse_charge', x.rc,
-           'deductible_amount', x.deductible_amount))
+           'deductible_amount', x.deductible_amount, 'advance_cost', x.advance_cost))   -- 0162
     into v_taxes
   from (
     select e.tax_code, max(e.tax_base) as tax_base,
            coalesce(sum(e.sgn) filter (where e.line_role in ('tax', 'tax_nd')), 0) as tax_amount,
            coalesce(sum(e.sgn) filter (where e.line_role in ('surcharge', 'surcharge_nd')), 0) as surcharge,
            coalesce(sum(e.sgn) filter (where e.line_role = 'tax'), 0) as deductible_amount,
+           coalesce(sum(e.sgn) filter (where e.line_role = 'advance_cost'), 0) as advance_cost,
            not bool_or(e.line_role in ('tax_nd', 'surcharge_nd')) as deductible,
            bool_or(e.line_role = 'tax_rc') as rc
     from (select e.*, case when (v_type = 'purchase') = (e.debit > 0) then e.debit + e.credit else -(e.debit + e.credit) end as sgn
           from jsonb_to_recordset(v_lines) as e(tax_code text, tax_base numeric, debit numeric, credit numeric, line_role text)
-          where e.line_role in ('tax', 'tax_exempt', 'tax_nd', 'tax_rc', 'surcharge', 'surcharge_nd')) e
+          where e.line_role in ('tax', 'tax_exempt', 'tax_nd', 'tax_rc', 'surcharge', 'surcharge_nd', 'advance_cost')) e
     group by e.tax_code) x;
   -- Total de la factura: lo que cobra el proveedor (en ISP la cuota no la cobra él)
   select sum(x.tax_base), sum(x.tax_amount) filter (where not x.reverse_charge), sum(x.surcharge_amount)
@@ -211,6 +212,14 @@ begin
           v_cause, v_received)
   returning id into v_inv;
 
+  -- 0162: los impuestos van antes que las líneas, porque el coste de un activo necesita su parte no deducible
+  insert into erp.invoice_tax_lines (invoice_id, company_id, tax_code, tax_base, tax_amount, surcharge_amount, deductible,
+                                     deductible_amount, advance_cost)
+  select v_inv, v_company, x.tax_code, x.tax_base, x.tax_amount, x.surcharge_amount, x.deductible,
+         case when v_type = 'purchase' then x.deductible_amount else 0 end, x.advance_cost
+  from jsonb_to_recordset(v_taxes) as x(tax_code text, tax_base numeric, tax_amount numeric, surcharge_amount numeric,
+                                        deductible boolean, deductible_amount numeric, advance_cost numeric);
+
   insert into erp.invoice_lines (invoice_id, company_id, line_no, gl_account_id, description, amount, tax_code, sign,
                                  advance_invoice_id, material_id, quantity, product_id)
   select v_inv, v_company, e.src_line, e.gl_account_id, e.description, e.amount, e.tax_code, e.sign,
@@ -225,12 +234,6 @@ begin
                                         tax_code text, sign int, line_role text)
   where e.line_role = 'base';
 
-  insert into erp.invoice_tax_lines (invoice_id, company_id, tax_code, tax_base, tax_amount, surcharge_amount, deductible,
-                                     deductible_amount)
-  select v_inv, v_company, x.tax_code, x.tax_base, x.tax_amount, x.surcharge_amount, x.deductible,
-         case when v_type = 'purchase' then x.deductible_amount else 0 end
-  from jsonb_to_recordset(v_taxes) as x(tax_code text, tax_base numeric, tax_amount numeric, surcharge_amount numeric,
-                                        deductible boolean, deductible_amount numeric);
   if v_ret is not null then perform erp.retention_register(v_inv); end if;   -- 0134
   if v_outlay > 0 then perform erp.outlay_register(v_inv); end if;   -- 0135
   if p ? 'related_price' then perform erp.related_register(v_inv, p); end if;   -- 0137

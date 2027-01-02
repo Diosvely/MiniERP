@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { accumulatedAt, addMonths, annualPct, assetTotals, classesFor, endOfMonth, invoiceAssetLines, isAssetAccount, taxWarnings } from '../src/assets'
+import { accumulatedAt, addMonths, annualPct, assetTotals, classesFor, endOfMonth, invoiceAssetLines, isAssetAccount, taxWarnings, withCosts } from '../src/assets'
 
 // Las cifras son las del supuesto de referencia de la fase 36 (calculadas a mano desde la NRV 2.ª y 3.ª)
 describe('inmovilizado', () => {
@@ -47,6 +47,14 @@ describe('inmovilizado', () => {
     expect(alta[0]).toMatchObject({ invoice_no: 'A-7', account_no: '21700001', amount: 1200 })
     expect(invoiceAssetLines(lines, accounts, invoices, 'sale', new Set(), '21700001')[0].amount).toBe(400)
     expect(invoiceAssetLines(lines, accounts, invoices, 'sale', new Set(), '21800001')).toEqual([])
+  })
+  it('el coste lleva el impuesto que no se deduce (NRV 12.ª): 4.000 + 21 % × 40 % = 4.336', () => {
+    const lines = withCosts([{ invoice_id: 'f1', line_no: 1, amount: 400, sign: 1, gl_account_id: 'g' }, { invoice_id: 'f1', line_no: 2, amount: 4000, sign: 1, gl_account_id: 'a' }],
+      [{ invoice_id: 'f1', line_no: 1, nondeductible: '33.60' }, { invoice_id: 'f1', line_no: 2, nondeductible: '336.00' }])
+    const [c] = invoiceAssetLines(lines, [{ id: 'a', account_no: '21700001', name: 'Ordenadores' }, { id: 'g', account_no: '62900001', name: 'Servicios' }],
+      [{ id: 'f1', invoice_type: 'purchase', document_kind: 'invoice', invoice_no: 'C-1', invoice_date: '2026-03-10' }], 'purchase')
+    expect(c).toMatchObject({ amount: 4000, cost: 4336, nondeductible: 336 })
+    expect(withCosts([{ invoice_id: 'f2', line_no: 1 }], [])[0].nondeductible).toBe(0)
   })
   it('clases fiscales de la cuenta, primero; y totales', () => {
     const classes = [{ code: 'MOBILIARIO', sort: 80, pgc_prefix: '216' }, { code: 'INFORMATICA', sort: 130, pgc_prefix: '217' }]

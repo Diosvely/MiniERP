@@ -59,6 +59,12 @@ export const isAssetAccount = (no) => /^2[012]/.test(String(no ?? '')) && !/^2[1
 //   sale: las de facturas emitidas a la cuenta del activo que aún no se han usado en una baja (venta)
 //   lines: invoice_lines { invoice_id, line_no, amount, sign, gl_account_id } · accounts: { id, account_no, name }
 //   invoices: v_invoices · used: ids de facturas ya usadas
+// 0162: el impuesto que no se deduce es parte del coste del activo (PGC, NRV 12.ª)
+export function withCosts(lines, costs) {
+  const nd = new Map(costs.map((c) => [`${c.invoice_id}/${c.line_no}`, Number(c.nondeductible)]))
+  return lines.map((l) => ({ ...l, nondeductible: nd.get(`${l.invoice_id}/${l.line_no}`) ?? 0 }))
+}
+
 export function invoiceAssetLines(lines, accounts, invoices, type, used = new Set(), accountNo = null) {
   const acc = new Map(accounts.map((a) => [a.id, a]))
   const inv = new Map(invoices.filter((i) => i.invoice_type === type && i.document_kind === 'invoice').map((i) => [i.id, i]))
@@ -67,7 +73,8 @@ export function invoiceAssetLines(lines, accounts, invoices, type, used = new Se
     .filter(({ a, i }) => a && i && isAssetAccount(a.account_no) && !used.has(i.id) && (!accountNo || a.account_no === accountNo))
     .map(({ l, a, i }) => ({ key: `${i.id}/${l.line_no}`, invoice_id: i.id, invoice_no: i.external_document_no || i.invoice_no,
                              partner_name: i.partner_name, date: i.invoice_date, account_no: a.account_no, account_name: a.name,
-                             amount: Number(l.amount) * Number(l.sign ?? 1), description: l.description ?? i.description }))
+                             amount: Number(l.amount) * Number(l.sign ?? 1),
+                             cost: Math.round((Number(l.amount) * Number(l.sign ?? 1) + Number(l.nondeductible ?? 0)) * 100) / 100, nondeductible: Number(l.nondeductible ?? 0), description: l.description ?? i.description }))
     .sort((x, y) => (x.date < y.date ? 1 : x.date > y.date ? -1 : x.key.localeCompare(y.key)))
 }
 

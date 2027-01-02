@@ -672,6 +672,8 @@ const RULES = [
   [/^The invoice register and the tax accounts differ on each side, output (\S+) and input (\S+):/, 'registerDiffSides', 'journal'],   // 0161
   [/^The invoice register and the tax accounts differ by (\S+):/, 'registerDiff', 'journal'],
   [/^The (\S+) pro rata of (\S+) is already regularized/, 'proRataDone', 'prorata'],
+  [/^The (\S+) pro rata of (\S+) is not regularized: .*\(adjustment (\S+)\)$/, 'proRataPending', 'prorata'],   // 0162
+  [/^The (\S+) pro rata regularization of (\S+) is out of date: .*\(posted (\S+), now (\S+)\)$/, 'proRataOutdated', 'prorata'],
 
   // Permisos, límites e IA
   [/^No permission to (.+) (?:in|into) this company$/, 'noPermissionAction'],
